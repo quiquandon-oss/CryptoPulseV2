@@ -83,6 +83,7 @@
   /* chart wrapper: the full-screen control sits in its own band above the plot, always visible (chart internals untouched) */
   .chart-fs-host { padding-top: 48px; }
   .pf-empty-hide { display: none !important; }
+  footer a, #appFooter a { display: inline-block; padding: .65rem .15rem; }
   .pj-nocopy { height: 170px !important; }
   .pj-nocopy > canvas { display: none; }
   .chart-fs-btn { width: 40px; height: 40px; display: inline-flex; align-items: center; justify-content: center; opacity: 1 !important; }
@@ -4160,7 +4161,7 @@ function renderNav(){
   sheet.innerHTML = '<div class="sheet-handle" aria-hidden="true"></div>' + more.map(a => `<button type="button" role="menuitem" data-area="${a.key}" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-left ${a.key === r.area ? 'text-[#00E0FF] bg-[#00E0FF]/10' : 'text-[#E6E8EC]'}"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">${a.icon}</span>${esc(a.label)}</button>`).join('');
   setMoreSheet(false);
   const area = AREAS.find(a => a.key === r.area);
-  const an = document.getElementById('areaName'); if(an) an.textContent = area.label;
+  const an = document.getElementById('areaName'); if(an) an.textContent = area.label.length > 12 && area.short ? area.short : area.label;
   const tabs = document.getElementById('areaTabs');
   tabs.classList.toggle('hidden', !area.tabs);
   tabs.setAttribute('aria-label', area.label + ' sections');
@@ -4993,7 +4994,7 @@ function renderPfTransactions(m){
     <td class="px-2 font-mono-data">${esc(t.asset || '')} ${t.qty !== undefined && t.qty !== null ? pfQty(t.qty) : ''}</td>
     <td class="px-2 font-mono-data">${t.price !== null && t.price !== undefined ? esc(String(t.price)) + ' ' + esc(t.price_ccy || '') : ''}${t.fee ? '<br><span class="text-[#98A4A8]">fee ' + esc(String(t.fee)) + ' ' + esc(t.fee_ccy || t.price_ccy || '') + '</span>' : ''}${t.fx_to_usd ? '<br><span class="text-[#98A4A8]">FX ' + esc(String(t.fx_to_usd)) + '</span>' : ''}${t.transfer_id ? '<br><span class="text-[#98A4A8]">transfer ' + esc(t.transfer_id) + '</span>' : ''}</td>
     <td class="px-2 text-[#98A4A8]">${esc(t.note || '')}</td>
-    <td class="px-2">${t.type !== 'reversal' && !isRev ? `<button type="button" data-rev="${esc(t.id)}" class="text-[12px] underline text-[#BAC9CD] hover:text-[#FF8A80]">Reverse</button>` : ''}</td></tr>`; }).join('') || '<tr><td colspan="7" class="py-3 px-2 text-[#BAC9CD]">No transactions yet.</td></tr>';
+    <td class="px-2">${t.type !== 'reversal' && !isRev ? `<button type="button" data-rev="${esc(t.id)}" class="text-[13px] px-3 min-h-[40px] rounded-lg border border-[#3B494C] text-[#BAC9CD] hover:text-[#FF8A80]">Reverse</button>` : ''}</td></tr>`; }).join('') || '<tr><td colspan="7" class="py-3 px-2 text-[#BAC9CD]">No transactions yet.</td></tr>';
   document.querySelectorAll('#pfLedger [data-rev]').forEach(b => { b.onclick = () => {
     if(!confirm('Add a reversal row for this transaction? The original stays in the ledger, marked reversed; to correct it, enter the right transaction afterwards.')) return;
     const err = pfAppend({ type: 'reversal', reverses_id: b.dataset.rev, ts: Date.now(), note: 'reversal' });
@@ -6885,7 +6886,9 @@ function uxFoldCards(view){
   cards.forEach((card, i) => {
     if(card.dataset.uxFold) return;
     const cid = card.id || card.getAttribute('aria-labelledby') || (card.firstElementChild && card.firstElementChild.id) || '';
-    const def = uxCardOpenByDefault(view.id, i, cid);
+    // chart cards get a generated id from the full-screen helper, so the heading id also counts
+    const def0 = uxCardOpenByDefault(view.id, i, cid), alt = card.getAttribute('aria-labelledby');
+    const def = def0 === false && alt && uxCardOpenByDefault(view.id, i, alt) ? true : def0;
     if(def === null || !card.firstElementChild || (i === 0 && def)) return;   // an open lead card (title + answer) never folds
     const key = view.id + ':' + (cid || i);
     card.dataset.uxFold = key;

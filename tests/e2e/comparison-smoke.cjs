@@ -67,7 +67,7 @@ async function common(p, name, errs) {
       if (!process.env.LIVE) await mockRoutes(ctx, scenario, seen);
       const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
       await p.goto(BASE + '#comparison');
-      await p.evaluate(() => { const orig = window.loadComparisonIfNeeded; window.__cmpCalls = []; window.loadComparisonIfNeeded = function(f){ window.__cmpCalls.push((new Error().stack || '').split('\n').slice(2, 4).map((x) => x.trim()).join(' < ')); return orig(f); }; });
+      await p.evaluate(() => { const orig = window.loadComparisonIfNeeded; window.__cmpCalls = []; document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('button'); window.__cmpCalls.push('click ' + (b ? (b.dataset.k || b.textContent.trim().slice(0, 12)) : e.target.tagName) + ' trusted=' + e.isTrusted + ' x=' + e.clientX + ' y=' + e.clientY + ' t=' + (Date.now() % 100000)); }, true); window.loadComparisonIfNeeded = function(f){ window.__cmpCalls.push('asset=' + _cmp.asset + ' t=' + (Date.now() % 100000)); return orig(f); }; });
       await p.waitForSelector('#cmpExec .font-mono-data, #cmpExec .rounded-full, #cmpExec span', { timeout: 15000 }); await p.waitForTimeout(1500);
       // controls
       ok((await p.$$eval('#cmpPresets button', (b) => b.map((x) => x.textContent.trim()).join('|'))) === '24H|7D|1M|All', `${tag}: windows 24H|7D|1M|All`);

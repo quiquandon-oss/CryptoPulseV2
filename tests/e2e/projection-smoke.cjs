@@ -41,7 +41,7 @@ async function mock(ctx){
   await p.click('#pjCopyBtn'); await p.waitForTimeout(3000);
   ok(/Copy made .* from 3 ledger rows/.test(await p.textContent('#pjCopyNote')), 'copy made from 3 rows');
   ok(await p.evaluate((b) => localStorage.getItem('cpv2_portfolio_v1') === b, before), 'accounting ledger unchanged');
-  ok(/projected between/.test(await p.textContent('#pjAnswer')), 'answer sentence: ' + (await p.textContent('#pjAnswer')).slice(0, 160));
+  ok(/holdings \(now \$47,000\.00\) are projected between/.test(await p.textContent('#pjAnswer')), 'holdings only, cash excluded; answer sentence: ' + (await p.textContent('#pjAnswer')).slice(0, 160));
   const rows = await p.$$eval('#pjTable tbody tr', (t) => t.map((r) => r.children[0].textContent.trim()));
   ok(rows.join('|') === 'Neutral|Sentiment V1|Sentiment V2|Sentiment V2 research', 'four lines: ' + rows.join('|'));
   ok((await p.$$eval('#pjEval tbody tr', (t) => t.length)) === 6, 'evaluation: 3 lines × 2 horizons');

@@ -23,7 +23,7 @@ Requests send only an asset symbol and dates (Hyperliquid) or nothing (GETs). No
 ## 3. Model
 Horizons: **1 day and 7 days**. Longer horizons are not conditioned: there is too little sentiment history (≈ 12 independent 7-day windows of V1 today).
 
-- **Market:** BTC daily log-return volatility σ over the last 180 closes (at least 30). For every other asset, β to BTC and residual volatility σε over the same days. With no history an asset is held at today's price and listed as such. Cash stays constant.
+- **Market:** BTC daily log-return volatility σ over the last 180 closes (at least 30). For every other asset, β to BTC and residual volatility σε over the same days. With no history an asset is held at today's price and listed as such. Cash is not included, as in the portfolio's own value (recorded cash can be negative when buys were imported without their deposits).
 - **Neutral:** BTC log return over H days ~ N(0, σ²H). Each asset's log return = β·R_BTC + ε, with ε ~ N(0, σε²H).
 - **Sentiment line s:**
   - **Bands:** the current reading is placed in its signal's low / middle / high third. The cuts are the 1/3 and 2/3 quantiles of the signal's resolved history. Cuts are inclusive when they differ, so tied integer scores still split.

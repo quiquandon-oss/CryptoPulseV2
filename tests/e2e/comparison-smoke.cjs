@@ -97,9 +97,9 @@ async function common(p, name, errs) {
         // wait for the ETH state itself, not a fixed delay (CI runners are slower than local)
         await p.waitForFunction(() => /NOT AVAILABLE YET/.test(document.querySelector('#cmpExec')?.textContent || '') && document.querySelectorAll('#cmpTable tbody tr').length === 0 && /not available/i.test(document.querySelector('#cmpGlm')?.textContent || ''), null, { timeout: 10000 }).catch(() => {});
         const e = (await text(p, '#cmpExec')) + (await text(p, '#cmpTable')) + (await text(p, '#cmpTrendState'));
-        ok(/NOT AVAILABLE YET/.test(e) && !/\d+\.\d%/.test(await text(p, '#cmpExec')) && (await rows(p)).length === 0, `${tag}: ETH alone shows an explicit not-available state, no figures`);
+        ok(/NOT AVAILABLE YET/.test(e) && !/\d+\.\d%/.test(await text(p, '#cmpExec')) && (await rows(p)).length === 0, `${tag}: ETH alone shows an explicit not-available state, no figures` + (/NOT AVAILABLE YET/.test(e) && (await rows(p)).length === 0 ? '' : ` [exec=${(await text(p, '#cmpExec')).slice(0, 160)} | rows=${(await rows(p)).length} | trend=${(await text(p, '#cmpTrendState')).slice(0, 80)}]`));
         ok(/not available yet/i.test(await text(p, '#cmpHeadline')) || /NOT AVAILABLE YET/.test(await text(p, '#cmpHeadline')), `${tag}: ETH headline says not available`);
-        ok(/not available yet|NOT AVAILABLE/i.test(await text(p, '#cmpGlm')), `${tag}: ETH GLM block is a state, not an error`);
+        ok(/not available yet|NOT AVAILABLE/i.test(await text(p, '#cmpGlm')), `${tag}: ETH GLM block is a state, not an error` + ` [glm=${(await text(p, '#cmpGlm')).slice(0, 160)}]`);
         await p.click('#cmpAssets button:has-text("BTC")'); await p.waitForTimeout(1200);
         ok((await rows(p)).length > 0 && (await rows(p)).every((a) => a === 'BTC'), `${tag}: switching back to BTC restores the table`);
       } else if (scenario === 'all-assets') {
@@ -123,7 +123,7 @@ async function common(p, name, errs) {
         await p.click('#cmpAssets button:has-text("LINK")');
         await p.waitForFunction(() => { const r = [...document.querySelectorAll('#cmpTable tbody tr')].map((x) => x.children[0].textContent.trim()); return r.length === 100 && r.every((a) => a === 'LINK'); }, null, { timeout: 10000 }).catch(() => {});
         const l = await rows(p);
-        ok(l.length === 100 && l.every((a) => a === 'LINK'), `${tag}: table filter LINK shows only LINK rows (${l.length})`);
+        ok(l.length === 100 && l.every((a) => a === 'LINK'), `${tag}: table filter LINK shows only LINK rows (${l.length})` + (l.length === 100 && l.every((a) => a === 'LINK') ? '' : ` [first=${l.slice(0, 3).join(',')} distinct=${[...new Set(l)].join(',')}]`));
         ok(/not in scope|only/i.test(await text(p, '#cmpGlm')), `${tag}: GLM says out of scope for LINK`);
         await p.click('#cmpAssets button:has-text("All")'); await p.waitForTimeout(1200);
         await p.click('#cmpHorizons button:has-text("12 h")'); await p.waitForTimeout(1200);

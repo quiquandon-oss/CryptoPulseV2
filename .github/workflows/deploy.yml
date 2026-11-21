@@ -13,8 +13,9 @@ permissions:
   pages: write
   id-token: write
 
+# One queue per ref: a run started from another branch (deploy job skipped) must never cancel a main deploy in progress.
 concurrency:
-  group: "pages"
+  group: pages-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:

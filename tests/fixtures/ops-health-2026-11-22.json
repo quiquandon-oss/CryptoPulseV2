@@ -1,0 +1,533 @@
+{
+ "ok": true,
+ "version": "ops-health-1",
+ "generated_ts": 1795343400000,
+ "cache_s": 300,
+ "functions": [
+  {
+   "id": "v1",
+   "name": "Sentiment V1 (hourly server reading)",
+   "category": "core",
+   "status": "LIVE",
+   "why": "on schedule",
+   "last_success_ts": 1795341600000,
+   "last_attempt_ts": 1795341600000,
+   "expected_ms": 3600000,
+   "source": "D1 server_composite_readings (written by the V1 Worker)",
+   "details": {
+    "completeness": 0.9,
+    "below_floor": false
+   }
+  },
+  {
+   "id": "v2",
+   "name": "Sentiment V2 decision generation",
+   "category": "core",
+   "status": "UNKNOWN",
+   "why": "no run recorded",
+   "last_success_ts": null,
+   "last_attempt_ts": null,
+   "expected_ms": 7200000,
+   "source": "D1 sentiment_v2_results + hourly chain record",
+   "details": {
+    "latest_run": {
+     "ts": 1795341600000,
+     "written": 1,
+     "deferred": false
+    }
+   }
+  },
+  {
+   "id": "v2_research",
+   "name": "V2 forecast research score (TimesFM, Chronos, k-NN, GLM family)",
+   "category": "core",
+   "status": "UNKNOWN",
+   "why": "no run recorded",
+   "last_success_ts": null,
+   "last_attempt_ts": null,
+   "expected_ms": 7200000,
+   "source": "computed with each V2 decision (sentiment_v2_results); research only, never the production score",
+   "details": null
+  },
+  {
+   "id": "knn_btc",
+   "name": "BTC price prediction (k-NN core, 12 h and 24 h)",
+   "category": "core",
+   "status": "UNKNOWN",
+   "why": "its evidence could not be read",
+   "last_success_ts": null,
+   "last_attempt_ts": null,
+   "expected_ms": 10800000,
+   "source": "/prediction-freshness (prediction tables, cached)",
+   "details": {
+    "latest_12h": null,
+    "latest_24h": null,
+    "status_12h": null,
+    "status_24h": null
+   }
+  },
+  {
+   "id": "knn_eth",
+   "name": "ETH price prediction (k-NN core, 12 h and 24 h)",
+   "category": "core",
+   "status": "UNKNOWN",
+   "why": "its evidence could not be read",
+   "last_success_ts": null,
+   "last_attempt_ts": null,
+   "expected_ms": 10800000,
+   "source": "/prediction-freshness (prediction tables, cached)",
+   "details": {
+    "latest_12h": null,
+    "latest_24h": null,
+    "status_12h": null,
+    "status_24h": null
+   }
+  },
+  {
+   "id": "knn_link",
+   "name": "LINK price prediction (k-NN core, 12 h and 24 h)",
+   "category": "core",
+   "status": "UNKNOWN",
+   "why": "its evidence could not be read",
+   "last_success_ts": null,
+   "last_attempt_ts": null,
+   "expected_ms": 10800000,
+   "source": "/prediction-freshness (prediction tables, cached)",
+   "details": {
+    "latest_12h": null,
+    "latest_24h": null,
+    "status_12h": null,
+    "status_24h": null
+   }
+  },
+  {
+   "id": "challenger",
+   "name": "Challenger model (regime-trend)",
+   "category": "core",
+   "status": "UNKNOWN",
+   "why": "no run recorded",
+   "last_success_ts": null,
+   "last_attempt_ts": null,
+   "expected_ms": 10800000,
+   "source": "D1 challenger_predictions",
+   "details": null
+  },
+  {
+   "id": "glm_adjust",
+   "name": "V2 probability adjustment (GLM tick hook)",
+   "category": "core",
+   "status": "UNKNOWN",
+   "why": "no run recorded",
+   "last_success_ts": null,
+   "last_attempt_ts": null,
+   "expected_ms": 10800000,
+   "source": "D1 glm_adjustments (one record per BTC 24 h prediction)",
+   "details": null
+  },
+  {
+   "id": "glm_influence",
+   "name": "GLM influence on BTC 24 h (cap 0.03)",
+   "category": "core",
+   "status": "UNKNOWN",
+   "why": "no run recorded",
+   "last_success_ts": null,
+   "last_attempt_ts": null,
+   "expected_ms": 10800000,
+   "source": "configuration + latest adjustment record",
+   "details": null
+  },
+  {
+   "id": "glm_daily",
+   "name": "GLM daily evidence analysis (07:00 UTC)",
+   "category": "core",
+   "status": "DOWN",
+   "why": "latest attempt failed and no success within schedule (latest: timeout)",
+   "last_success_ts": null,
+   "last_attempt_ts": 1795330800000,
+   "expected_ms": 86400000,
+   "source": "D1 glm_runs",
+   "details": {
+    "latest_status": "timeout",
+    "latest_reason": "no answer within the time limit"
+   }
+  },
+  {
+   "id": "timesfm",
+   "name": "TimesFM 2.5 forecasts",
+   "category": "core",
+   "status": "UNKNOWN",
+   "why": "no run recorded",
+   "last_success_ts": null,
+   "last_attempt_ts": null,
+   "expected_ms": 86400000,
+   "source": "D1 experiment_4_timesfm (written by the GitHub Action)",
+   "details": null
+  },
+  {
+   "id": "chronos",
+   "name": "Chronos-2 forecasts",
+   "category": "core",
+   "status": "UNKNOWN",
+   "why": "its evidence could not be read",
+   "last_success_ts": null,
+   "last_attempt_ts": null,
+   "expected_ms": 86400000,
+   "source": "Chronos ledger (GitHub, read by the Worker)",
+   "details": null
+  },
+  {
+   "id": "knn_shadow",
+   "name": "Corrected k-NN core (shadow, knn-core-v2)",
+   "category": "core",
+   "status": "DISABLED",
+   "why": "switched off by configuration",
+   "last_success_ts": null,
+   "last_attempt_ts": null,
+   "expected_ms": null,
+   "source": "configuration (KNN_V2_SHADOW_ENABLED)",
+   "details": null
+  },
+  {
+   "id": "gemini_daily",
+   "name": "Gemini daily analysis",
+   "category": "core",
+   "status": "DISABLED",
+   "why": "switched off by configuration",
+   "last_success_ts": null,
+   "last_attempt_ts": null,
+   "expected_ms": null,
+   "source": "configuration (GEMINI_DAILY_CRON_ENABLED)",
+   "details": null
+  },
+  {
+   "id": "price_log",
+   "name": "Price data logging (BTC, ETH, LINK)",
+   "category": "data",
+   "status": "LIVE",
+   "why": "on schedule",
+   "last_success_ts": 1795338000000,
+   "last_attempt_ts": 1795338000000,
+   "expected_ms": 10800000,
+   "source": "D1 btc_data",
+   "details": null
+  },
+  {
+   "id": "events",
+   "name": "Event detection",
+   "category": "data",
+   "status": "LIVE",
+   "why": "on schedule",
+   "last_success_ts": 1795341600000,
+   "last_attempt_ts": 1795341600000,
+   "expected_ms": 7200000,
+   "source": "hourly chain record (event_runs)",
+   "details": null
+  },
+  {
+   "id": "v1_sync",
+   "name": "V1 archive synchronisation",
+   "category": "data",
+   "status": "LIVE",
+   "why": "on schedule",
+   "last_success_ts": 1795341600000,
+   "last_attempt_ts": 1795341600000,
+   "expected_ms": 7200000,
+   "source": "hourly chain record + D1 research_sentiment_archive",
+   "details": null
+  },
+  {
+   "id": "collector",
+   "name": "News / evidence collector",
+   "category": "data",
+   "status": "DELAYED",
+   "why": "held by the daily D1 safety stop until 00:00 UTC",
+   "last_success_ts": 1795311000000,
+   "last_attempt_ts": 1795341600000,
+   "expected_ms": 7200000,
+   "source": "D1 sv2_collection_runs + hourly chain record",
+   "details": {
+    "latest_run": {
+     "ts": 1795341600000,
+     "ok": true,
+     "skipped": true,
+     "reason": "collector stopped: daily D1 usage ...",
+     "auto_stop": "d1_daily_budget",
+     "q": 37
+    }
+   }
+  },
+  {
+   "id": "glm_trigger",
+   "name": "Forecast-triggered GLM check",
+   "category": "data",
+   "status": "LIVE",
+   "why": "on schedule",
+   "last_success_ts": 1795341600000,
+   "last_attempt_ts": 1795341600000,
+   "expected_ms": 7200000,
+   "source": "hourly chain record (glm step) + glm_runs",
+   "details": {
+    "latest_run": {
+     "ts": 1795341600000,
+     "status": "nothing_due",
+     "ran": false,
+     "q": 38
+    }
+   }
+  },
+  {
+   "id": "catalyst",
+   "name": "Catalyst and source validation",
+   "category": "data",
+   "status": "UNKNOWN",
+   "why": "no run recorded",
+   "last_success_ts": null,
+   "last_attempt_ts": null,
+   "expected_ms": null,
+   "source": "D1 coin_catalyst_log",
+   "details": null
+  },
+  {
+   "id": "resolution",
+   "name": "Historical outcome resolution (predictions)",
+   "category": "data",
+   "status": "LIVE",
+   "why": "on schedule",
+   "last_success_ts": 1795338000000,
+   "last_attempt_ts": 1795338000000,
+   "expected_ms": 10800000,
+   "source": "D1 predictions.resolved_ts",
+   "details": null
+  },
+  {
+   "id": "calibration",
+   "name": "Calibration curves (daily refresh)",
+   "category": "research",
+   "status": "UNKNOWN",
+   "why": "no run recorded",
+   "last_success_ts": null,
+   "last_attempt_ts": null,
+   "expected_ms": 86400000,
+   "source": "D1 calibration_curve",
+   "details": null
+  },
+  {
+   "id": "comparison",
+   "name": "V1 vs V2 forecast comparison",
+   "category": "research",
+   "status": "UNKNOWN",
+   "why": "no run recorded (inputs: V1 LIVE, V2 UNKNOWN)",
+   "last_success_ts": null,
+   "last_attempt_ts": null,
+   "expected_ms": 7200000,
+   "source": "on demand; depends on V1 and V2 decisions",
+   "details": null
+  },
+  {
+   "id": "evaluation",
+   "name": "Model evaluation (resolved outcomes, GLM evaluation)",
+   "category": "research",
+   "status": "LIVE",
+   "why": "on schedule",
+   "last_success_ts": 1795338000000,
+   "last_attempt_ts": 1795338000000,
+   "expected_ms": 10800000,
+   "source": "D1 predictions.resolved_ts",
+   "details": null
+  },
+  {
+   "id": "learning",
+   "name": "Audit and learning ledger",
+   "category": "research",
+   "status": "UNKNOWN",
+   "why": "no run recorded",
+   "last_success_ts": null,
+   "last_attempt_ts": null,
+   "expected_ms": null,
+   "source": "D1 learning_candidates + research_events",
+   "details": null
+  },
+  {
+   "id": "exp002",
+   "name": "Research experiment EXP-002 (scheduled)",
+   "category": "research",
+   "status": "DISABLED",
+   "why": "switched off by configuration",
+   "last_success_ts": null,
+   "last_attempt_ts": null,
+   "expected_ms": null,
+   "source": "configuration (EXP002_CRON_ENABLED)",
+   "details": null
+  },
+  {
+   "id": "exp003",
+   "name": "Research experiment EXP-003 (scheduled)",
+   "category": "research",
+   "status": "DISABLED",
+   "why": "switched off by configuration",
+   "last_success_ts": null,
+   "last_attempt_ts": null,
+   "expected_ms": null,
+   "source": "configuration (EXP003_CRON_ENABLED)",
+   "details": null
+  },
+  {
+   "id": "worker",
+   "name": "Cloudflare Worker (this API)",
+   "category": "infra",
+   "status": "LIVE",
+   "why": "produced output recently",
+   "last_success_ts": 1795343400000,
+   "last_attempt_ts": 1795343400000,
+   "expected_ms": null,
+   "source": "this response",
+   "details": null
+  },
+  {
+   "id": "d1",
+   "name": "D1 database",
+   "category": "infra",
+   "status": "LIVE",
+   "why": "every read succeeded",
+   "last_success_ts": 1795343400000,
+   "last_attempt_ts": 1795343400000,
+   "expected_ms": null,
+   "source": "18 bounded reads in this response",
+   "details": null
+  },
+  {
+   "id": "cron_hourly",
+   "name": "Scheduled cron: hourly (0 * * * *)",
+   "category": "infra",
+   "status": "LIVE",
+   "why": "on schedule",
+   "last_success_ts": 1795341660000,
+   "last_attempt_ts": 1795341660000,
+   "expected_ms": 3600000,
+   "source": "D1 d1_usage_daily (scheduled invocations)",
+   "details": null
+  },
+  {
+   "id": "cron_daily",
+   "name": "Scheduled cron: daily (0 7 * * *)",
+   "category": "infra",
+   "status": "LIVE",
+   "why": "on schedule",
+   "last_success_ts": 1795330920000,
+   "last_attempt_ts": 1795330920000,
+   "expected_ms": 86400000,
+   "source": "D1 d1_usage_daily (scheduled invocations)",
+   "details": null
+  },
+  {
+   "id": "glm_provider",
+   "name": "GLM inference provider (Workers AI)",
+   "category": "infra",
+   "status": "DOWN",
+   "why": "latest attempt failed and no success within schedule (latest call: timeout)",
+   "last_success_ts": null,
+   "last_attempt_ts": 1795330800000,
+   "expected_ms": 86400000,
+   "source": "D1 sv2_ai_neurons (latest model call)",
+   "details": null
+  }
+ ],
+ "summary": {
+  "total": 32,
+  "LIVE": 11,
+  "DELAYED": 1,
+  "DOWN": 2,
+  "DISABLED": 4,
+  "UNKNOWN": 14
+ },
+ "usage": {
+  "d1": {
+   "day": "2026-11-22",
+   "reset_ts": 1795392000000,
+   "rows_read": 2000500,
+   "rows_written": 55,
+   "rows_read_by_kind": {
+    "http": 1995000,
+    "scheduled": 5500
+   },
+   "collector_read_stop": 2500000,
+   "pct_of_stop": 80,
+   "note": "Lower bound recorded by this Worker: requests reading fewer than 50 rows and other Workers on the account (V1) are not counted.",
+   "queries_per_run": {
+    "ceiling": 50,
+    "runs": [
+     {
+      "run_ts": 1795341600000,
+      "q_total": 38,
+      "q_after": {
+       "detection": 23,
+       "sync": 25,
+       "v2": 36,
+       "collector": 37,
+       "glm": 38
+      }
+     }
+    ],
+    "latest": {
+     "run_ts": 1795341600000,
+     "q_total": 38,
+     "q_after": {
+      "detection": 23,
+      "sync": 25,
+      "v2": 36,
+      "collector": 37,
+      "glm": 38
+     }
+    },
+    "headroom_latest": 12
+   },
+   "invocations_recorded": {
+    "http": 200,
+    "scheduled": 11,
+    "note": "Invocations that read D1 rows (lower bound); not the Worker request count."
+   }
+  },
+  "glm": {
+   "day": "2026-11-22",
+   "reset_ts": 1795392000000,
+   "budget": 300,
+   "neurons": {
+    "actual": 0,
+    "reserved_open": 206.05,
+    "committed": 206.05,
+    "estimated_reserved": 206.05,
+    "remaining": 93.95,
+    "pct": 68.7
+   },
+   "ledger_calls": 1,
+   "by_status": {
+    "ok": 0,
+    "timeout": 1,
+    "invalid_output": 0,
+    "rate_limited": 0,
+    "account_limited": 0,
+    "error": 0,
+    "pending": 0
+   },
+   "runs_today": {
+    "model_calls": 1,
+    "answered": 0,
+    "timeouts": 1,
+    "invalid": 0,
+    "budget_skipped": 0
+   },
+   "latency_ms": {
+    "latest": 120000,
+    "average": 120000,
+    "n": 1,
+    "note": "run duration (started to finished), includes building the package; a timeout counts as its full wait"
+   },
+   "last_success_ts": null
+  },
+  "worker": {
+   "available": false,
+   "reason": "read-only Account Analytics token not configured (Worker secrets CF_ANALYTICS_TOKEN and CF_ACCOUNT_ID)"
+  }
+ },
+ "read_errors": []
+}

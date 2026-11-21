@@ -979,6 +979,11 @@
   </div>
 
   <div id="view-settings" class="hidden">
+    <section id="opsPanel" class="rounded-2xl border border-[#3B494C] bg-[#14181C] p-4 sm:p-5 mb-6" aria-labelledby="opsTitle">
+      <h2 id="opsTitle" class="text-lg font-bold tracking-tight">System health and functions</h2>
+      <p class="text-[12px] text-[#98A4A8] mb-3">Which functions are live, delayed, down or switched off, when each last worked, and what the system is consuming.</p>
+      <div id="opsPanelBody" class="text-xs"></div>
+    </section>
     <section class="rounded-2xl border border-[#3B494C] bg-[#14181C] p-4 sm:p-5 mb-6" aria-labelledby="stTitle">
       <h2 id="stTitle" class="text-lg font-bold tracking-tight mb-3">Settings</h2>
       <div id="settingsBody" class="space-y-3 text-xs"></div>
@@ -3220,6 +3225,143 @@ function pjVerdict(ev){
   if(ev.active === 0) return { code: 'inactive', text: 'Never moved away from Neutral' };
   return ev.skill >= PJ_MIN_SKILL ? { code: 'beats', text: 'Beats Neutral on this sample' } : { code: 'no_gain', text: 'No measurable improvement over Neutral' };
 }
+// ---- Ops control panel (Settings, OD-20): pure helpers. Statuses come only from evidence; nothing is assumed live. ----
+var OPS_STATUSES = ['LIVE', 'DELAYED', 'DOWN', 'DISABLED', 'UNKNOWN'];
+var OPS_STATUS_TONE = { LIVE: 'good', DELAYED: 'warn', DOWN: 'bad', DISABLED: 'neutral', UNKNOWN: 'neutral' };
+var OPS_CATEGORIES = [['core', 'Core prediction engines'], ['data', 'Data collection and evidence'], ['research', 'Research and evaluation'], ['infra', 'Infrastructure and automation']];
+var OPS_GH_REPOS = ['quiquandon-oss/PulseWorkerV2', 'quiquandon-oss/CryptoPulseV2'];
+// Display names and categories for the scheduled GitHub workflows (labels only; status always comes from their runs).
+var OPS_GH_FN = {
+  'exp004-timesfm.yml': ['core', 'TimesFM 2.5 run (GitHub Action)'], 'exp008-chronos.yml': ['core', 'Chronos-2 run (GitHub Action)'],
+  'event-detection-schedule.yml': ['data', 'Event detection schedule (GitHub Action)'], 'live-evidence-collection.yml': ['data', 'Evidence collection (GitHub Action)'],
+  'research-archive-feed.yml': ['data', 'Research archive feed (GitHub Action)'], 'exp009-event-source-evidence.yml': ['research', 'EXP-009 event source evidence'],
+  'exp010-source-dialogue-validation.yml': ['research', 'EXP-010 source validation'], 'exp005-source-effectiveness.yml': ['research', 'EXP-005 source effectiveness'],
+  'research-forward-schedule.yml': ['research', 'Prospective forward evaluation'], 'pev1p-candle-archive.yml': ['research', 'PEV-1P candle archive'],
+  'pev1p-counts.yml': ['research', 'PEV-1P prospective counts'], 'export-learning-data.yml': ['research', 'Audit and learning data export'],
+  'prediction-staleness-alert.yml': ['infra', 'Prediction staleness alert'],
+};
+// Same rules as the Worker's opsClassify (observability/ops-health.js), for the functions the browser measures (GitHub).
+function opsClassify(o){
+  const now = o.now, H = 3600000;
+  if(o.enabled === false) return { status: 'DISABLED', why: 'switched off (workflow disabled)' };
+  if(o.readable === false) return { status: 'UNKNOWN', why: 'its evidence could not be read' };
+  if(o.lastSuccessTs == null && o.lastAttemptTs == null) return { status: 'UNKNOWN', why: 'no run recorded' };
+  const age = o.lastSuccessTs == null ? Infinity : now - o.lastSuccessTs;
+  if(o.expectedMs == null){
+    if(o.lastAttemptOk === false && o.lastAttemptTs >= (o.lastSuccessTs || 0)) return { status: 'DOWN', why: 'latest run failed' };
+    return o.lastSuccessTs != null ? { status: 'LIVE', why: 'latest run succeeded' } : { status: 'UNKNOWN', why: 'no successful run recorded' };
+  }
+  const grace = o.graceMs == null ? Math.max(30 * 60000, o.expectedMs * 0.5) : o.graceMs;
+  if(age <= o.expectedMs + grace){
+    if(o.lastAttemptOk === false && o.lastAttemptTs > o.lastSuccessTs) return { status: 'DELAYED', why: 'latest run failed; previous success still within schedule' };
+    return { status: 'LIVE', why: 'on schedule' };
+  }
+  if(o.lastAttemptOk === false && o.lastAttemptTs != null && (o.lastSuccessTs == null || o.lastAttemptTs > o.lastSuccessTs)) return { status: 'DOWN', why: 'latest run failed and no success within schedule' };
+  if(age > 3 * o.expectedMs + grace) return { status: 'DOWN', why: o.lastSuccessTs == null ? 'never succeeded' : 'no successful run for more than three scheduled intervals' };
+  return { status: 'DELAYED', why: 'behind its schedule' };
+}
+// Cron (5 fields, UTC, as GitHub and Cloudflare evaluate it): numbers, *, */n, a-b, a-b/n and lists.
+function cronField(spec, lo, hi){
+  const out = new Set();
+  for(const part of String(spec).split(',')){
+    const [range, stepS] = part.split('/'); const step = stepS ? Number(stepS) : 1;
+    let a = lo, b = hi;
+    if(range !== '*'){ const [x, y] = range.split('-'); a = Number(x); b = y === undefined ? (stepS ? hi : a) : Number(y); }
+    if(!Number.isInteger(a) || !Number.isInteger(b) || !Number.isInteger(step) || step < 1) return null;
+    for(let v = a; v <= b; v += step) if(v >= lo && v <= hi) out.add(v);
+  }
+  return out;
+}
+function cronParse(expr){
+  const f = String(expr || '').trim().split(/\s+/);
+  if(f.length !== 5) return null;
+  const p = [cronField(f[0], 0, 59), cronField(f[1], 0, 23), cronField(f[2], 1, 31), cronField(f[3], 1, 12), cronField(f[4], 0, 7)];
+  if(p.some(x => !x)) return null;
+  if(p[4].has(7)) p[4].add(0);
+  return { min: p[0], hour: p[1], dom: p[2], mon: p[3], dow: p[4], domAny: f[2] === '*', dowAny: f[4] === '*' };
+}
+function cronNext(expr, fromTs, n = 1){
+  const c = cronParse(expr); if(!c) return [];
+  const out = []; let t = Math.floor(fromTs / 60000) * 60000 + 60000;
+  const limit = fromTs + 400 * 86400000;
+  while(out.length < n && t < limit){
+    const d = new Date(t);
+    if(!c.mon.has(d.getUTCMonth() + 1)){ t = Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1); continue; }
+    const domOk = c.dom.has(d.getUTCDate()), dowOk = c.dow.has(d.getUTCDay());
+    const dayOk = c.domAny && c.dowAny ? true : c.domAny ? dowOk : c.dowAny ? domOk : (domOk || dowOk);
+    if(!dayOk){ t = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + 1); continue; }
+    if(!c.hour.has(d.getUTCHours())){ t = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), d.getUTCHours() + 1); continue; }
+    if(c.min.has(d.getUTCMinutes())) out.push(t);
+    t += 60000;
+  }
+  return out;
+}
+// The longest gap between consecutive runs over the next occurrences (the schedule a function must keep).
+function cronIntervalMs(exprs, fromTs){
+  const times = [].concat(...exprs.map(e => cronNext(e, fromTs, 12))).sort((a, b) => a - b);
+  if(times.length < 2) return null;
+  let max = 0; for(let i = 1; i < times.length; i++) max = Math.max(max, times[i] - times[i - 1]);
+  return max;
+}
+function ghWorkflowCrons(yamlText){
+  const out = [];
+  for(const m of String(yamlText || '').matchAll(/^\s*-\s*cron:\s*['"]?([^'"#\n]+?)['"]?\s*(?:#.*)?$/gm)) out.push(m[1].trim());
+  return out;
+}
+// One GitHub workflow as an inventory row. runs: newest first, this workflow only.
+function ghWorkflowFunction(repo, wf, runs, crons, now){
+  const file = String(wf.path || '').split('/').pop();
+  const map = OPS_GH_FN[file] || (file === 'deploy.yml' && /CryptoPulseV2$/.test(repo) ? ['infra', 'Frontend deployment (GitHub Pages)'] : ['infra', wf.name || file]);
+  const done = runs.filter(r => r.status === 'completed');
+  const ok = done.find(r => r.conclusion === 'success'), last = done[0];
+  const ts = (r) => r ? Date.parse(r.run_started_at || r.created_at) : null;
+  const expectedMs = crons.length ? cronIntervalMs(crons, now) : null;
+  const c = opsClassify({ enabled: wf.state === 'active', readable: true, lastSuccessTs: ts(ok), lastAttemptTs: ts(last),
+    lastAttemptOk: last ? last.conclusion === 'success' || last.conclusion === 'skipped' : null, expectedMs, now });
+  const next = crons.length ? [].concat(...crons.map(e => cronNext(e, now, 1))).sort((a, b) => a - b)[0] || null : null;
+  return { id: 'gh:' + repo + ':' + file, name: map[1], category: map[0], status: c.status, why: c.why + (last && last.conclusion && last.conclusion !== 'success' ? ` (latest: ${last.conclusion})` : ''),
+    last_success_ts: ts(ok), last_attempt_ts: ts(last), expected_ms: expectedMs, next_ts: next,
+    source: `GitHub Actions ${repo.split('/')[1]}/${file}`, details: { workflow_state: wf.state, cron: crons.join(' · ') || 'on push / manual', latest_run_url: last ? last.html_url : null, latest_conclusion: last ? last.conclusion : null } };
+}
+// GitHub usage card from the public API (no token). Billable minutes and the plan allowance need an authenticated
+// owner token: they are NOT AVAILABLE here, never estimated. Run time is measured from run timestamps and labelled so.
+function ghUsageModel(repos, now){
+  const month = new Date(now).toISOString().slice(0, 7);
+  const ok = repos.filter(r => r && r.ok);
+  if(!ok.length) return { available: false, reason: (repos.find(r => r && r.reason) || {}).reason || 'GitHub API unavailable', month };
+  const runs = [].concat(...ok.map(r => r.runs || []));
+  const latest = runs.slice().sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at))[0] || null;
+  const wall = runs.filter(r => r.status === 'completed' && r.run_started_at && r.updated_at).reduce((s, r) => s + Math.max(0, Date.parse(r.updated_at) - Date.parse(r.run_started_at)), 0);
+  return { available: true, month, partial: ok.length < repos.length,
+    executions: ok.reduce((s, r) => s + (r.total_count || 0), 0), failed: ok.reduce((s, r) => s + (r.failed_count || 0), 0),
+    latest: latest ? { name: latest.name, repo: latest.repository && latest.repository.name, conclusion: latest.conclusion || latest.status, ts: Date.parse(latest.created_at), url: latest.html_url } : null,
+    wall_minutes_sampled: Math.round(wall / 60000), sampled_runs: runs.length,
+    billable_minutes: null, allowance: null, billing_note: 'Billable minutes and the plan allowance need an authenticated owner token (GitHub billing API): NOT AVAILABLE.' };
+}
+function opsSummary(fns){
+  const s = { total: fns.length }; for(const k of OPS_STATUSES) s[k] = fns.filter(f => f.status === k).length; return s;
+}
+function opsFilter(fns, cat, status){
+  return fns.filter(f => (!cat || cat === 'all' || f.category === cat) && (!status || status === 'all' || f.status === status));
+}
+// Usage bar tone: below 70 % fine, 70-90 % warning, 90 % and above critical; unknown when there is no figure.
+function opsBar(pct){
+  if(pct == null || !isFinite(pct)) return { pct: null, tone: 'neutral', width: 0 };
+  return { pct, tone: pct >= 90 ? 'bad' : pct >= 70 ? 'warn' : 'good', width: Math.max(0, Math.min(100, pct)) };
+}
+function opsAgeText(ts, now){
+  if(ts == null) return '—';
+  const m = Math.round((now - ts) / 60000);
+  if(m < 0) return 'in ' + opsDurText(-m * 60000);
+  return m < 1 ? 'just now' : opsDurText(m * 60000) + ' ago';
+}
+function opsDurText(ms){
+  if(ms == null) return '—';
+  const m = Math.round(ms / 60000);
+  if(m < 60) return m + ' min';
+  const h = m / 60; if(h < 48) return (Math.round(h * 10) / 10).toString().replace(/\.0$/, '') + ' h';
+  return Math.round(h / 24) + ' d';
+}
 // ---- END view-model helpers ----
 
 // ---- Shared GET memo: one request per URL per minute, shared by every panel that needs it (several panels read
@@ -4241,7 +4383,7 @@ function loadActiveView(force){
   if (on('sentiment-v1')) loadSentimentV1IfNeeded(force);
   if (on('comparison')) loadComparisonIfNeeded(force);
   if (on('alerts')) { loadSystemStatus(force); loadV1Alerts(force); }
-  if (on('settings')) renderSettings();
+  if (on('settings')) { renderSettings(); loadOpsPanel(force); }
   if (on('portfolio')) loadPortfolio(force);
 }
 function goRoute(target){
@@ -5765,6 +5907,160 @@ async function runTraderAnalysis(){
   _trader.busy = false; renderTrader();
 }
 // ---- Settings: display and connection preferences only; no model, weight or production configuration. ----
+// ---- Settings › System health and usage (OD-20): loading and rendering. Read-only: GET requests only, no controls. ----
+var _ops = { health: null, healthErr: null, gh: null, cat: 'all', status: 'all', loadedAt: 0, open: {} };
+var OPS_REFRESH_MS = 5 * 60 * 1000, OPS_GH_CACHE_MS = 30 * 60 * 1000, OPS_CRON_CACHE_MS = 6 * 3600 * 1000;
+function opsStore(key, val){ try { if(val === undefined){ const v = localStorage.getItem(key); return v ? JSON.parse(v) : null; } localStorage.setItem(key, JSON.stringify(val)); } catch(e){ return null; } }
+async function opsWorkflowCrons(repo, wf){
+  const key = 'cpv2_ops_cron_v1', all = opsStore(key) || {}, id = repo + ':' + wf.path, hit = all[id];
+  if(hit && Date.now() - hit.t < OPS_CRON_CACHE_MS) return hit.crons;
+  try {
+    const r = await fetch('https://raw.githubusercontent.com/' + repo + '/main/' + wf.path);
+    if(!r.ok) return null;
+    const crons = ghWorkflowCrons(await r.text());
+    all[id] = { t: Date.now(), crons }; opsStore(key, all);
+    return crons;
+  } catch(e){ return null; }
+}
+async function opsGithubRepo(repo, now){
+  const api = 'https://api.github.com/repos/' + repo, since = new Date(now).toISOString().slice(0, 7) + '-01';
+  const [wfs, runs, failed] = await Promise.all([getJson(api + '/actions/workflows?per_page=100'),
+    getJson(api + '/actions/runs?per_page=100&created=%3E%3D' + since), getJson(api + '/actions/runs?per_page=1&status=failure&created=%3E%3D' + since)]);
+  if(!wfs.ok || !runs.ok) return { ok: false, repo, reason: (wfs.status === 403 || runs.status === 403 || wfs.status === 429) ? 'GitHub API rate limit reached (60 requests per hour without sign-in); try again later' : 'GitHub API unavailable (' + (wfs.error || runs.error) + ')' };
+  const workflows = (wfs.data.workflows || []), list = runs.data.workflow_runs || [];
+  const rows = [];
+  for(const wf of workflows){
+    const crons = await opsWorkflowCrons(repo, wf);
+    const isPages = /CryptoPulseV2$/.test(repo) && /deploy\.yml$/.test(wf.path);
+    if(!isPages && !(crons && crons.length)) continue;   // inventory: scheduled workflows + the frontend deployment
+    let wr = list.filter(r => r.workflow_id === wf.id);
+    if(!wr.length){ const one = await getJson(api + '/actions/workflows/' + wf.id + '/runs?per_page=5'); wr = one.ok ? (one.data.workflow_runs || []) : []; }
+    rows.push(ghWorkflowFunction(repo, wf, wr, crons || [], now));
+  }
+  return { ok: true, repo, runs: list, total_count: runs.data.total_count || 0, failed_count: failed.ok ? (failed.data.total_count || 0) : null, rows };
+}
+async function opsLoadGithub(force){
+  const cached = opsStore('cpv2_ops_github_v1');
+  if(!force && cached && Date.now() - cached.t < OPS_GH_CACHE_MS) return cached.v;
+  const now = Date.now();
+  const repos = await Promise.all(OPS_GH_REPOS.map(r => opsGithubRepo(r, now).catch(e => ({ ok: false, repo: r, reason: String(e) }))));
+  const v = { t: now, repos };
+  if(repos.some(r => r.ok)) opsStore('cpv2_ops_github_v1', { t: now, v });
+  return v;
+}
+function loadOpsPanel(force){
+  if(!force && _ops.loadedAt && Date.now() - _ops.loadedAt < OPS_REFRESH_MS){ renderOpsPanel(); return; }
+  _ops.loadedAt = Date.now();
+  renderOpsPanel();
+  getJson(WORKER_URL + '/api/ops/health').then(r => { _ops.health = r.ok ? r.data : null; _ops.healthErr = r.ok ? null : (r.error || 'request failed'); _ops.healthAt = Date.now(); renderOpsPanel(); });
+  opsLoadGithub(force).then(v => { _ops.gh = v; renderOpsPanel(); }).catch(e => { _ops.gh = { t: Date.now(), repos: [{ ok: false, reason: String(e) }] }; renderOpsPanel(); });
+}
+function opsFunctions(){
+  const now = Date.now(), fns = [];
+  const h = _ops.health;
+  if(h && Array.isArray(h.functions)) for(const f of h.functions) fns.push({ ...f, origin: 'worker' });
+  fns.push({ id: 'api', name: 'API endpoints (ops health route)', category: 'infra', status: h ? 'LIVE' : (_ops.healthErr ? 'DOWN' : 'UNKNOWN'),
+    why: h ? 'answered' : (_ops.healthErr ? 'request failed: ' + _ops.healthErr : 'loading'), last_success_ts: h ? h.generated_ts : null, last_attempt_ts: _ops.healthAt || null,
+    expected_ms: null, source: WORKER_URL + '/api/ops/health' });
+  const gh = _ops.gh;
+  if(gh){
+    const rows = [].concat(...gh.repos.filter(r => r.ok).map(r => r.rows));
+    for(const r of rows) fns.push({ ...r, origin: 'github' });
+    const failedRepos = gh.repos.filter(r => !r.ok);
+    const sched = rows.filter(r => r.id.indexOf('deploy.yml') < 0);
+    const worst = ['DOWN', 'DELAYED', 'UNKNOWN'].find(s => sched.some(r => r.status === s));
+    fns.push({ id: 'gh_actions', name: 'GitHub Actions workflows (scheduled)', category: 'infra',
+      status: !rows.length ? (failedRepos.length ? 'UNKNOWN' : 'UNKNOWN') : (worst || 'LIVE'),
+      why: !rows.length ? (failedRepos[0] ? failedRepos[0].reason : 'no data') : `${sched.length} scheduled workflows: ` + OPS_STATUSES.map(s => [s, sched.filter(r => r.status === s).length]).filter(x => x[1]).map(x => x[1] + ' ' + x[0].toLowerCase()).join(', ') + (failedRepos.length ? ' (one repository unreadable)' : ''),
+      last_success_ts: null, last_attempt_ts: gh.t, expected_ms: null, source: 'GitHub Actions API (public, no token)' });
+  }
+  return fns;
+}
+function opsBarHtml(bar, label){
+  const col = { good: '#4AE176', warn: '#FBBF24', bad: '#FF8A80', neutral: '#3B494C' }[bar.tone];
+  return `<div class="mt-1.5" role="meter" aria-label="${esc(label)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${bar.pct == null ? '' : Math.round(bar.pct)}">
+    <div class="h-2 rounded-full bg-[#1C2126] overflow-hidden"><div class="h-2 rounded-full" style="width:${bar.width}%;background:${col}"></div></div>
+    <div class="flex justify-between text-[11px] text-[#98A4A8] mt-0.5"><span>${bar.pct == null ? 'NOT AVAILABLE' : (Math.round(bar.pct * 10) / 10) + ' %'}</span><span>warning 70 % · critical 90 %</span></div></div>`;
+}
+function opsKv(k, v, sub){ return `<div class="flex items-start justify-between gap-3 py-1.5 border-t border-[#3B494C]/40 first:border-t-0"><span class="text-[#98A4A8]">${k}</span><span class="text-right text-[#E6E8EC] tabular-nums">${v}${sub ? `<span class="block text-[11px] text-[#98A4A8]">${sub}</span>` : ''}</span></div>`; }
+var OPS_NA = '<span class="text-[#98A4A8]">NOT AVAILABLE</span>';
+function renderOpsPanel(){
+  const host = document.getElementById('opsPanelBody'); if(!host) return;
+  const now = Date.now(), fns = opsFunctions(), sum = opsSummary(fns), h = _ops.health;
+  const tile = (k, label) => `<div class="rounded-lg border border-[#3B494C] bg-[#0B0E11] px-3 py-2 min-w-0"><p class="text-[11px] uppercase tracking-wide text-[#98A4A8]">${label}</p><p class="text-xl font-semibold tabular-nums ${k === 'LIVE' ? 'text-[#4AE176]' : k === 'DELAYED' ? 'text-[#FBBF24]' : k === 'DOWN' ? 'text-[#FF8A80]' : 'text-[#E6E8EC]'}">${sum[k]}</p></div>`;
+  const shown = opsFilter(fns, _ops.cat, _ops.status);
+  const row = (f) => `<details class="ops-fn border-t border-[#3B494C]/50 first:border-t-0" data-id="${esc(f.id)}" data-status="${f.status}" data-cat="${f.category}"${_ops.open[f.id] ? ' open' : ''}>
+      <summary class="flex items-center gap-2 px-3 py-2.5 cursor-pointer list-none">
+        <span class="shrink-0 w-[5.75rem] sm:w-24">${chip(f.status, OPS_STATUS_TONE[f.status])}</span>
+        <span class="min-w-0 flex-1"><span class="block text-[13px] text-[#E6E8EC]">${esc(f.name)}</span><span class="block text-[12px] text-[#98A4A8] truncate">${esc(f.why || '')}</span></span>
+        <span class="shrink-0 text-right text-[12px] text-[#BAC9CD] tabular-nums hidden sm:block">${f.last_success_ts ? esc(opsAgeText(f.last_success_ts, now)) : '—'}<span class="block text-[11px] text-[#98A4A8]">${f.expected_ms ? 'every ' + esc(opsDurText(f.expected_ms)) : 'on demand'}</span></span>
+      </summary>
+      <div class="px-3 pb-3 text-[12px]">
+        ${opsKv('Category', esc((OPS_CATEGORIES.find(c => c[0] === f.category) || [0, f.category])[1]))}
+        ${opsKv('Last successful execution', f.last_success_ts ? esc(fmtUtc(f.last_success_ts)) + ' · ' + esc(opsAgeText(f.last_success_ts, now)) : '—')}
+        ${opsKv('Last attempted execution', f.last_attempt_ts ? esc(fmtUtc(f.last_attempt_ts)) : '—')}
+        ${opsKv('Expected frequency', f.expected_ms ? 'every ' + esc(opsDurText(f.expected_ms)) : 'on demand / event driven')}
+        ${opsKv('Data freshness', f.last_success_ts ? esc(opsDurText(now - f.last_success_ts)) + (f.expected_ms && now - f.last_success_ts > f.expected_ms ? ' (behind by ' + esc(opsDurText(now - f.last_success_ts - f.expected_ms)) + ')' : '') : '—')}
+        ${f.next_ts ? opsKv('Next scheduled run', esc(fmtUtc(f.next_ts))) : ''}
+        ${opsKv('Status explanation', esc(f.why || '—'))}
+        ${opsKv('Source', `<span class="break-all">${esc(f.source || '—')}</span>`)}
+        ${f.details ? `<pre class="mt-2 p-2 rounded bg-[#0B0E11] border border-[#3B494C] text-[11px] text-[#BAC9CD] whitespace-pre-wrap break-all">${esc(JSON.stringify(f.details, null, 1))}</pre>` : ''}
+      </div></details>`;
+  const groups = OPS_CATEGORIES.map(([k, label]) => { const g = shown.filter(f => f.category === k); return g.length ? `<p class="text-[11px] uppercase tracking-wide text-[#98A4A8] px-1 mt-3 mb-1">${label} · ${g.length}</p><div class="rounded-xl border border-[#3B494C] bg-[#0B0E11]">${g.map(row).join('')}</div>` : ''; }).join('');
+  // ---- usage cards ----
+  const ghm = _ops.gh ? ghUsageModel(_ops.gh.repos, now) : null;
+  const ghCard = !ghm ? '<p class="text-[#98A4A8]">Loading…</p>' : !ghm.available ? `<p>${chip('NOT AVAILABLE', 'neutral')} <span class="text-[#BAC9CD]">${esc(ghm.reason)}</span></p>` :
+    opsKv('Billable Actions minutes', OPS_NA, 'needs an authenticated owner token') + opsKv('Allowance / quota', OPS_NA, 'not readable without the billing API') +
+    opsKv('Workflow executions this month', ghm.executions.toLocaleString('en-US'), ghm.partial ? 'one repository unreadable' : 'both repositories, since ' + ghm.month + '-01') +
+    opsKv('Failed executions this month', ghm.failed == null ? OPS_NA : ghm.failed.toLocaleString('en-US')) +
+    opsKv('Latest execution', ghm.latest ? `<a class="text-[#00E0FF] underline" href="${esc(ghm.latest.url)}" target="_blank" rel="noopener noreferrer">${esc(ghm.latest.name)}</a> · ${esc(ghm.latest.conclusion || '')}` : '—', ghm.latest ? esc(opsAgeText(ghm.latest.ts, now)) : '') +
+    opsKv('Run time, measured', ghm.wall_minutes_sampled.toLocaleString('en-US') + ' min', `wall clock of the latest ${ghm.sampled_runs} runs this month (from run timestamps; not billable minutes)`) +
+    opsKv('Next scheduled executions', (() => { const nx = fns.filter(f => f.next_ts).sort((a, b) => a.next_ts - b.next_ts).slice(0, 3); return nx.length ? nx.map(f => esc(f.name) + ' · ' + esc(opsAgeText(f.next_ts, now))).join('<br>') : '—'; })());
+  const d1 = h && h.usage && h.usage.d1, wk = h && h.usage && h.usage.worker, glm = h && h.usage && h.usage.glm;
+  const cfCard = !h ? `<p class="text-[#98A4A8]">${_ops.healthErr ? chip('UNAVAILABLE', 'bad') + ' ' + esc(_ops.healthErr) : 'Loading…'}</p>` :
+    `<p class="text-[11px] uppercase tracking-wide text-[#98A4A8] mt-1">D1 database · rows</p>` +
+    (d1 && d1.available !== false ? opsKv('Rows read today', d1.rows_read == null ? OPS_NA : d1.rows_read.toLocaleString('en-US'), d1.rows_read_by_kind ? `HTTP ${d1.rows_read_by_kind.http.toLocaleString('en-US')} · scheduled ${d1.rows_read_by_kind.scheduled.toLocaleString('en-US')}` : '') +
+      opsKv('Collector safety stop', d1.collector_read_stop.toLocaleString('en-US') + ' rows', '50 % of the free 5,000,000 rows/day') + opsBarHtml(opsBar(d1.pct_of_stop), 'D1 rows read against the collector stop') +
+      opsKv('Rows written today', d1.rows_written == null ? OPS_NA : d1.rows_written.toLocaleString('en-US')) +
+      opsKv('Daily reset', esc(fmtUtc(d1.reset_ts)), esc(opsAgeText(d1.reset_ts, now))) +
+      `<p class="text-[11px] text-[#98A4A8] mt-1">${esc(d1.note)}</p>` +
+      `<p class="text-[11px] uppercase tracking-wide text-[#98A4A8] mt-3">D1 · queries per scheduled run</p>` +
+      opsKv('Latest hourly run', d1.queries_per_run.latest ? `${d1.queries_per_run.latest.q_total} of ${d1.queries_per_run.ceiling} queries` : OPS_NA, d1.queries_per_run.latest ? 'headroom ' + d1.queries_per_run.headroom_latest + ' · ' + esc(opsAgeText(d1.queries_per_run.latest.run_ts, now)) : 'no chain record yet') +
+      opsBarHtml(opsBar(d1.queries_per_run.latest ? d1.queries_per_run.latest.q_total / d1.queries_per_run.ceiling * 100 : null), 'D1 queries of the latest hourly run against the 50-query budget')
+      : `<p>${chip('NOT AVAILABLE', 'neutral')} ${esc(d1 ? d1.reason : '')}</p>`) +
+    `<p class="text-[11px] uppercase tracking-wide text-[#98A4A8] mt-3">Worker · requests and CPU (separate from D1 rows)</p>` +
+    (wk && wk.available ? opsKv('Requests today', wk.requests.toLocaleString('en-US')) + opsKv('Errors today', wk.errors.toLocaleString('en-US'), 'exceeded CPU: ' + wk.exceeded_cpu) +
+      opsKv('CPU per invocation', wk.cpu_ms ? `p50 ${wk.cpu_ms.p50} ms · p99 ${wk.cpu_ms.p99} ms` : OPS_NA, 'Workers Free limit: 10 ms') + opsBarHtml(opsBar(wk.cpu_ms ? wk.cpu_ms.p99 / 10 * 100 : null), 'Worker CPU p99 against the 10 ms limit')
+      : opsKv('Requests, errors, CPU p50 / p99', OPS_NA, esc(wk ? wk.reason : 'loading'))) +
+    opsKv('Invocations recorded today', d1 && d1.invocations_recorded ? `HTTP ${d1.invocations_recorded.http.toLocaleString('en-US')} · scheduled ${d1.invocations_recorded.scheduled.toLocaleString('en-US')}` : OPS_NA, d1 && d1.invocations_recorded ? esc(d1.invocations_recorded.note) : '') +
+    opsKv('Latest successful scheduled run', (() => { const c = fns.find(f => f.id === 'cron_hourly'); return c && c.last_success_ts ? esc(fmtUtc(c.last_success_ts)) : '—'; })());
+  const g = glm && glm.available !== false ? glm : null;
+  const glmCard = !h ? '<p class="text-[#98A4A8]">Loading…</p>' : !g ? `<p>${chip('NOT AVAILABLE', 'neutral')} ${esc(glm ? glm.reason : '')}</p>` :
+    opsKv('Committed today (ledger)', `${g.neurons.committed} of ${g.budget} Neurons`, 'actual where reconciled, otherwise the reservation (what the budget gate counts)') + opsBarHtml(opsBar(g.neurons.pct), 'GLM Neurons committed against the daily budget') +
+    opsKv('Actual (reconciled)', g.neurons.actual + ' Neurons') + opsKv('Reserved, not reconciled', g.neurons.reserved_open + ' Neurons', 'pending or timed-out calls stay counted') +
+    opsKv('Estimated at reservation', g.neurons.estimated_reserved + ' Neurons') + opsKv('Remaining before reset', g.neurons.remaining == null ? OPS_NA : g.neurons.remaining + ' Neurons') +
+    opsKv('Model calls today', String(g.runs_today.model_calls), `answered ${g.runs_today.answered} · timeouts ${g.runs_today.timeouts} · invalid ${g.runs_today.invalid} · budget-skipped ${g.runs_today.budget_skipped}`) +
+    opsKv('Inference latency', g.latency_ms ? `latest ${opsDurText(g.latency_ms.latest).replace(' min', ' min')} (${Math.round(g.latency_ms.latest / 1000)} s) · average ${Math.round(g.latency_ms.average / 1000)} s` : OPS_NA, g.latency_ms ? esc(g.latency_ms.note) : 'no model call today') +
+    opsKv('Last successful inference', g.last_success_ts ? esc(fmtUtc(g.last_success_ts)) : '—') +
+    opsKv('Daily reset', esc(fmtUtc(g.reset_ts)), esc(opsAgeText(g.reset_ts, now)));
+  const card = (title, body, src, ts) => `<section class="rounded-xl border border-[#3B494C] bg-[#0B0E11] p-3 text-[12px] min-w-0"><h4 class="text-[13px] font-semibold text-[#E6E8EC]">${title}</h4>${body}
+    <p class="text-[11px] text-[#98A4A8] mt-2">Source: ${src}${ts ? ' · updated ' + esc(fmtUtc(ts)) : ''}</p></section>`;
+  host.innerHTML = `
+    <div class="grid grid-cols-3 sm:grid-cols-6 gap-2">${tile('total', 'Functions')}${tile('LIVE', 'Live')}${tile('DELAYED', 'Delayed')}${tile('DOWN', 'Down')}${tile('DISABLED', 'Disabled')}${tile('UNKNOWN', 'Unknown')}</div>
+    <p class="text-[12px] text-[#98A4A8] mt-2">Every status comes from recorded evidence (latest outputs, run records, configuration); nothing here is assumed. Worker data ${h ? 'generated ' + esc(fmtUtc(h.generated_ts)) + ' (cached up to 5 min)' : _ops.healthErr ? 'unavailable' : 'loading'} · GitHub ${_ops.gh ? 'read ' + esc(fmtUtc(_ops.gh.t)) + ' (cached up to 30 min)' : 'loading'}.</p>
+    <div class="flex flex-wrap gap-2 mt-3"><div id="opsCat" class="flex flex-wrap gap-1 rounded-lg border border-[#3B494C] p-0.5" role="group" aria-label="Category"></div><div id="opsStat" class="flex flex-wrap gap-1 rounded-lg border border-[#3B494C] p-0.5" role="group" aria-label="Status"></div></div>
+    <div id="opsList">${groups || '<p class="text-[#98A4A8] mt-3">No function matches these filters.</p>'}</div>
+    <h3 class="text-[15px] font-semibold mt-6 mb-2">Infrastructure and AI usage</h3>
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-3">
+      ${card('GitHub', ghCard, 'GitHub Actions API (public, no token)', _ops.gh && _ops.gh.t)}
+      ${card('Cloudflare', cfCard, '/api/ops/health (d1_usage_daily, hourly chain record; analytics token when configured)', h && h.generated_ts)}
+      ${card('GLM Neurons', glmCard, '/api/ops/health (sv2_ai_neurons ledger, glm_runs)', h && h.generated_ts)}
+    </div>
+    <p class="text-[12px] text-[#98A4A8] mt-3">Monitoring only: nothing on this page changes models, budgets, schedules or engines.</p>`;
+  host.querySelectorAll('details.ops-fn').forEach(d => d.addEventListener('toggle', () => { _ops.open[d.dataset.id] = d.open; }));
+  flSeg('opsCat', [['all', 'All'], ['core', 'Core'], ['data', 'Data'], ['research', 'Research'], ['infra', 'Infra']], _ops.cat, k => { _ops.cat = k; renderOpsPanel(); });
+  flSeg('opsStat', [['all', 'All'], ...OPS_STATUSES.map(s => [s, s.charAt(0) + s.slice(1).toLowerCase()])], _ops.status, k => { _ops.status = k; renderOpsPanel(); });
+}
 function renderSettings(){
   const staging = /staging/.test(WORKER_URL);
   const q = new URLSearchParams(location.search);

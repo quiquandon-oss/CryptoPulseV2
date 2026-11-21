@@ -43,6 +43,6 @@ jobs:
       - name: Smoke tests
         run: |
           set -e
-          for t in stage2-smoke stage7-portfolio-smoke projection-smoke holdings-cards-smoke comparison-smoke backup-smoke; do
+          for t in stage2-smoke stage7-portfolio-smoke projection-smoke holdings-cards-smoke ops-panel-smoke comparison-smoke backup-smoke; do
             echo "== $t"; node tests/e2e/$t.cjs http://127.0.0.1:8765/index.html
           done

@@ -10,7 +10,7 @@ const SRC = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const a = SRC.indexOf('// ---- BEGIN view-model helpers'), b = SRC.indexOf('// ---- END view-model helpers ----');
 assert.ok(a > 0 && b > a, 'helper block markers present');
 const ctx = vm.createContext({});
-vm.runInContext(SRC.slice(a, b) + '\nthis.api = { headlineOf, glmHeadlineNote, forecastTileModel, predictionRunsModel, eventDetectionModel, collectorModel, variantCycleRows, nextTickTs, d1UsageModel, alertModel, sentimentV2Model, SV2_PERIODS, sv2LineBreakMs, sv2SeriesStyle, sv2AiAnnotationModel, sv2EvidenceModel, flTimesfmRows, flChronosRows, flWilson, flPairs, flDirectionStats, flErrorStats, flScatterPoints, flWindowStats, flCumulative, flAgreement, flModelCard, flPev1Model, flLedgerFilter, FL_SEAL_END, FL_PROSPECTIVE_START, sv2StatusModel, glmStatusModel, glmSignalModel, glmAdjustmentRows, glmEvidenceGroups, glmReasonText, apiBaseFor, GLM_CLASS_ORDER, CHART_PRESETS, CHART_DEFAULT_PRESET, chartPreset, clipSeries, coverageNote, AREAS, LEGACY_ROUTES, MOBILE_PRIMARY_AREAS, resolveRoute, allAreaViews, cmpSentimentSummary, flCoverage, glmEvalModel, GLM_PE1_MIN_APPLIED, foufiModel, V1_WORKER_URL, pfValidateTx, pfCompute, pfDryPowder, pfScenario, pfParseCsv, pfCsvRowsToTxs, pfToCsv, pfFromV1Backup, pfDedupKey, PF_TYPES, v1AlertsModel, cmpSummaryModel, cmpRecordRows, CMP_CLAIM_TEXT, cmpFeedStatus, cmpFeed, cmpGate, cmpDirCorrect, cmpScore, cmpWeekStart, cmpBuckets, cmpAgreement, cmpAgreementRows, cmpAssetRows, cmpHorizonRows, cmpGlmSplit, cmpDetailRows, cmpDifference, cmpHeadline, cmpExecutive, traderTechnicals, traderPayloadV2, techRsi, techSma, normCDF, beRealizedVol, beSigma, beProba, breakEvenTable, BE_COIN_PARAMS, BE_HORIZONS, pfParseEcbCsv, pfFxLookup, pfStmtNum, pfStmtDate, pfRowObjects, pfDetectStatement, pfFromRevolut, pfFromNeverless, pfStmtMatchKey, pfHasV1NeverlessSeed, pfXlsxSheetRows, PF_NEVERLESS_V1_SEED_DATE, pfParseV1Embedded, pfV1InterestAt, pfDailyHistory, pfV1RepairPlan, pfV1Compare, pfCandlesToDaily, SV2F_SERIES, sv2fState, sv2fClaimText, sv2fHeadToHeadRows, sv2fTrackRows, sv2fCounts, sv2fBandRows, sv2fDir, sv2fCorrect, sv2fMark, sv2fOutcomeText, sv2fNowModel, sv2fAgeText, sv2fRecordRows, sv2fChartPoints, sv2fMethodologyItems, uxWords, uxShouldClamp, uxTablePlan, uxCaptionFor, uxCardOpenByDefault, UX_CAPTIONS, UX_FOLD_VIEWS };', ctx);
+vm.runInContext(SRC.slice(a, b) + '\nthis.api = { headlineOf, glmHeadlineNote, forecastTileModel, predictionRunsModel, eventDetectionModel, collectorModel, variantCycleRows, nextTickTs, d1UsageModel, alertModel, sentimentV2Model, SV2_PERIODS, sv2LineBreakMs, sv2SeriesStyle, sv2AiAnnotationModel, sv2EvidenceModel, flTimesfmRows, flChronosRows, flWilson, flPairs, flDirectionStats, flErrorStats, flScatterPoints, flWindowStats, flCumulative, flAgreement, flModelCard, flPev1Model, flLedgerFilter, FL_SEAL_END, FL_PROSPECTIVE_START, sv2StatusModel, glmStatusModel, glmSignalModel, glmAdjustmentRows, glmEvidenceGroups, glmReasonText, apiBaseFor, GLM_CLASS_ORDER, CHART_PRESETS, CHART_DEFAULT_PRESET, chartPreset, clipSeries, coverageNote, AREAS, LEGACY_ROUTES, MOBILE_PRIMARY_AREAS, resolveRoute, allAreaViews, cmpSentimentSummary, flCoverage, glmEvalModel, GLM_PE1_MIN_APPLIED, foufiModel, V1_WORKER_URL, pfValidateTx, pfCompute, pfDryPowder, pfScenario, pfParseCsv, pfCsvRowsToTxs, pfToCsv, pfFromV1Backup, pfDedupKey, PF_TYPES, v1AlertsModel, cmpSummaryModel, cmpRecordRows, CMP_CLAIM_TEXT, cmpFeedStatus, cmpFeed, cmpGate, cmpDirCorrect, cmpScore, cmpWeekStart, cmpBuckets, cmpAgreement, cmpAgreementRows, cmpAssetRows, cmpHorizonRows, cmpGlmSplit, cmpDetailRows, cmpDifference, cmpHeadline, cmpExecutive, traderTechnicals, traderPayloadV2, techRsi, techSma, normCDF, beRealizedVol, beSigma, beProba, breakEvenTable, BE_COIN_PARAMS, BE_HORIZONS, pfParseEcbCsv, pfFxLookup, pfStmtNum, pfStmtDate, pfRowObjects, pfDetectStatement, pfFromRevolut, pfFromNeverless, pfStmtMatchKey, pfHasV1NeverlessSeed, pfXlsxSheetRows, PF_NEVERLESS_V1_SEED_DATE, pfParseV1Embedded, pfV1InterestAt, pfDailyHistory, pfV1RepairPlan, pfV1Compare, pfCandlesToDaily, SV2F_SERIES, sv2fState, sv2fClaimText, sv2fHeadToHeadRows, sv2fTrackRows, sv2fCounts, sv2fBandRows, sv2fDir, sv2fCorrect, sv2fMark, sv2fOutcomeText, sv2fNowModel, sv2fAgeText, sv2fRecordRows, sv2fChartPoints, sv2fMethodologyItems, sv2fResearchModel, glmRunsModel, cmpBaselines, uxWords, uxShouldClamp, uxTablePlan, uxCaptionFor, uxCardOpenByDefault, UX_CAPTIONS, UX_FOLD_VIEWS };', ctx);
 const H = ctx.api;
 const plain = (v) => JSON.parse(JSON.stringify(v));
 const NOW = Date.UTC(2026, 10, 13, 14, 0, 0);
@@ -1422,7 +1422,7 @@ test('portfolio value history opens on All (owner exception to the 24H default, 
 // ---- Sentiment V2 › V2 Forecast (SV2F-1) ----
 test('sv2f: navigation, container and loader are wired; no POST and no V1 call added', () => {
   assert.deepEqual(plain(H.AREAS.find((x) => x.key === 'sentiment-v2').tabs.map((t) => t.label)), ['Overview', 'Forecast', 'Price models', 'Evidence']);
-  assert.ok(/<div id="view-v2forecast" class="hidden">/.test(SRC) && /if \(on\('v2forecast'\)\) loadSv2ForecastIfNeeded\(force\);/.test(SRC));
+  assert.ok(/<div id="view-v2forecast" class="hidden">/.test(SRC) && /if \(on\('v2forecast'\)\) \{ loadSv2ForecastIfNeeded\(force\); loadSv2Research\(force\); \}/.test(SRC));
   const block = SRC.slice(SRC.indexOf('// ---- Sentiment V2 › V2 Forecast (render'), SRC.indexOf('// ---- Sentiment V2 tab ----'));
   assert.match(block, /getJson\(WORKER_URL \+ '\/api\/sv2-forecast\?horizon='/);
   assert.doesNotMatch(block, /method:\s*'POST'|V1_WORKER_URL/);
@@ -1535,4 +1535,30 @@ test('ux: the layer only adds toggles; it never deletes nodes or rewrites text',
   const a = SRC.indexOf('// ---- UX layer (DOM side)'), dom = SRC.slice(a, SRC.indexOf('</script>', a));
   assert.ok(a > 0);
   assert.doesNotMatch(dom, /\.remove\(\)|\.innerHTML\s*=\s*''|removeChild|replaceChildren/);
+});
+
+// ---- Audit review 2026-11-21 (P2): research card, GLM runs, Comparison baselines ----
+test('research card model: latest row with research, sources in order, neutralised flag, recent deltas', () => {
+  const res = { ok: true, data: { points: [
+    { decision_ts: 2, baseline_score: 37.17, research: { version: 'sv2f-research-0.2', enhanced_score: 38.5, delta: 1.33, agreement: { up: ['model_original'], down: ['forecast_timesfm'] },
+      sources: { model_original: { state: 'fresh', direction: 'UP', reading: 49.2, resolved_n: 509, raw_hit_rate: 0.49 }, forecast_timesfm: { state: 'fresh', direction: 'DOWN', reading: 50, neutralized: true, resolved_n: 75, raw_hit_rate: 0.39 } }, glm: { state: 'no_signal' } } },
+    { decision_ts: 1, baseline_score: 34.5, research: null }] } };
+  const m = H.sv2fResearchModel(res);
+  assert.equal(m.state, 'ok'); assert.equal(m.research, 38.5); assert.equal(m.recent.n, 1);
+  assert.deepEqual(plain(m.sources.map((x) => [x.key, x.state, x.neutralized])), [['model_original', 'fresh', false], ['model_calibrated', 'missing', false], ['forecast_timesfm', 'fresh', true], ['forecast_chronos', 'missing', false]]);
+  assert.equal(H.sv2fResearchModel({ ok: true, data: { points: [{ research: null }] } }).state, 'empty');
+  assert.equal(H.sv2fResearchModel({ ok: false }).state, 'error');
+});
+test('GLM runs model: plain status text and origin; error and empty states', () => {
+  const m = H.glmRunsModel({ ok: true, data: { runs: [{ decision_cutoff_ts: 1, status: 'skipped_budget', origin: 'timesfm', forecast_ref: 'tfm:162', neurons: { reserved: null, actual: null } }, { decision_cutoff_ts: 0, status: 'timeout', origin: 'daily_0700', neurons: { reserved: 206.05, actual: null } }] } });
+  assert.deepEqual(plain(m.rows.map((r) => [r.origin, r.text, r.neurons])), [['TimesFM forecast', 'skipped: daily AI budget used', null], ['daily 07:00', 'no answer in time', 206.05]]);
+  assert.equal(H.glmRunsModel({ ok: true, data: { runs: [] } }).state, 'empty');
+  assert.equal(H.glmRunsModel({ ok: false }).state, 'error');
+});
+test('Comparison baselines: matched decisions only, with always-up / always-down on the same decisions', () => {
+  const rec = (v1, fc, out) => ({ v1: { score: 30, direction: v1 }, v2_final: { direction: fc }, outcome: { status: 'resolved', direction: out } });
+  const x = H.cmpBaselines([rec('DOWN', 'UP', 'DOWN'), rec('DOWN', 'DOWN', 'DOWN'), rec('UP', 'UP', 'UP'), rec('NO_CALL', 'UP', 'UP'), { ...rec('DOWN', 'UP', 'UP'), outcome: { status: 'pending' } }]);
+  assert.equal(x.n, 3);
+  assert.deepEqual([x.v1.correct, x.forecast.correct, x.alwaysUp.correct, x.alwaysDown.correct], [3, 2, 1, 2]);
+  assert.equal(H.cmpBaselines([]).n, 0);
 });

@@ -28,6 +28,11 @@ function mockRecords(asset, horizon, n) {
 }
 const json = (r, status, body) => r.fulfill({ status, headers: { 'Access-Control-Allow-Origin': '*', 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
 async function mockRoutes(ctx, scenario, seen) {
+  // Hermetic: every other backend / market call gets a fixed "not available" answer, so CI (which has network) renders
+  // exactly what a sandbox without network renders. Without this, live responses re-render parts of the page during
+  // the asset clicks in CI. Routes registered later take precedence, so the comparison fixtures below still win.
+  const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'Content-Type', 'Content-Type': 'application/json' };
+  await ctx.route(/^https:\/\/(pulseworker-v2[^/]*\.workers\.dev|sentiment-ff75\.quiquandon\.workers\.dev|api\.hyperliquid\.xyz|api\.frankfurter\.dev)\//, (r) => r.fulfill({ status: 404, headers: cors, body: '{"ok":false,"error":"fixture: not mocked in this test"}' }));
   await ctx.route(/\/api\/comparison\/v1-v2/, (r) => {
     const u = new URL(r.request().url()); seen.push(u.pathname + u.search);
     const asset = u.searchParams.get('asset'), h = Number(u.searchParams.get('horizon'));
@@ -37,6 +42,13 @@ async function mockRoutes(ctx, scenario, seen) {
     const recs = scenario === 'all-assets' ? mockRecords(asset, h, 130) : (h === 24 ? REC.records : []);
     return json(r, 200, { ...REC, asset, horizon_hours: h, records: recs.slice(0, lim), count: Math.min(lim, recs.length) });
   });
+}
+async function pickAsset(p, k){
+  const sel = `#cmpAssets button[data-k="${k}"]`;
+  await p.locator(sel).scrollIntoViewIfNeeded();
+  const hit = await p.$eval(sel, (b) => { const r = b.getBoundingClientRect(), e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return e === b || b.contains(e) ? 'self' : (e ? e.tagName + '#' + e.id + '.' + String(e.className).slice(0, 60) : 'none'); });
+  await p.locator(sel).click();
+  return hit;
 }
 const text = async (p, sel) => (await p.textContent(sel)).replace(/\s+/g, ' ');
 const rows = (p) => p.$$eval('#cmpTable tbody tr', (t) => t.map((x) => x.children[0].textContent.trim()));
@@ -54,7 +66,9 @@ async function common(p, name, errs) {
       const ctx = await browser.newContext(opts); const seen = [];
       if (!process.env.LIVE) await mockRoutes(ctx, scenario, seen);
       const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
-      await p.goto(BASE + '#comparison'); await p.waitForSelector('#cmpExec .font-mono-data, #cmpExec .rounded-full, #cmpExec span', { timeout: 15000 }); await p.waitForTimeout(1500);
+      await p.goto(BASE + '#comparison');
+      await p.evaluate(() => { const orig = window.loadComparisonIfNeeded; window.__cmpCalls = []; document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('button'); window.__cmpCalls.push('click ' + (b ? (b.dataset.k || b.textContent.trim().slice(0, 12)) : e.target.tagName) + ' trusted=' + e.isTrusted + ' x=' + e.clientX + ' y=' + e.clientY + ' t=' + (Date.now() % 100000)); }, true); window.loadComparisonIfNeeded = function(f){ window.__cmpCalls.push('asset=' + _cmp.asset + ' t=' + (Date.now() % 100000)); return orig(f); }; });
+      await p.waitForSelector('#cmpExec .font-mono-data, #cmpExec .rounded-full, #cmpExec span', { timeout: 15000 }); await p.waitForTimeout(1500);
       // controls
       ok((await p.$$eval('#cmpPresets button', (b) => b.map((x) => x.textContent.trim()).join('|'))) === '24H|7D|1M|All', `${tag}: windows 24H|7D|1M|All`);
       ok((await p.$eval('#cmpPresets [aria-pressed="true"]', (b) => b.textContent.trim())) === 'All', `${tag}: window defaults to All`);
@@ -93,11 +107,13 @@ async function common(p, name, errs) {
         ok(/ETH · NOT AVAILABLE YET/.test(head) && /LINK · NOT AVAILABLE YET/.test(head), `${tag}: unavailable chips next to the answer`);
         ok(tb.length > 0 && tb.every((a) => a === 'BTC'), `${tag}: table only has BTC rows (${tb.length})`);
         ok(await p.evaluate(() => Chart.getChart('cmpAssetChart').data.labels.join()) === 'BTC', `${tag}: asset chart draws BTC only, nothing invented`);
-        await p.click('#cmpAssets button:has-text("ETH")'); await p.waitForTimeout(1200);
+        const hitEth = await pickAsset(p, 'ETH');
+        // wait for the ETH state itself, not a fixed delay (CI runners are slower than local)
+        await p.waitForFunction(() => /NOT AVAILABLE YET/.test(document.querySelector('#cmpExec')?.textContent || '') && document.querySelectorAll('#cmpTable tbody tr').length === 0 && /not available/i.test(document.querySelector('#cmpGlm')?.textContent || ''), null, { timeout: 10000 }).catch(() => {});
         const e = (await text(p, '#cmpExec')) + (await text(p, '#cmpTable')) + (await text(p, '#cmpTrendState'));
-        ok(/NOT AVAILABLE YET/.test(e) && !/\d+\.\d%/.test(await text(p, '#cmpExec')) && (await rows(p)).length === 0, `${tag}: ETH alone shows an explicit not-available state, no figures`);
+        ok(/NOT AVAILABLE YET/.test(e) && !/\d+\.\d%/.test(await text(p, '#cmpExec')) && (await rows(p)).length === 0, `${tag}: ETH alone shows an explicit not-available state, no figures` + (/NOT AVAILABLE YET/.test(e) && (await rows(p)).length === 0 ? '' : ` [hit=${hitEth} calls=${JSON.stringify(await p.evaluate(() => window.__cmpCalls))} state=${JSON.stringify(await p.evaluate(() => ({ asset: _cmp.asset, seq: _cmp.seq, pressed: [...document.querySelectorAll('#cmpAssets button')].map((b) => b.dataset.k + ':' + b.getAttribute('aria-pressed')).join(','), view: activeView, hash: location.hash })))} seen=${seen.slice(-4).join(' ; ')}] [exec=${(await text(p, '#cmpExec')).slice(0, 80)} | rows=${(await rows(p)).length} | trend=${(await text(p, '#cmpTrendState')).slice(0, 80)}]`));
         ok(/not available yet/i.test(await text(p, '#cmpHeadline')) || /NOT AVAILABLE YET/.test(await text(p, '#cmpHeadline')), `${tag}: ETH headline says not available`);
-        ok(/not available yet|NOT AVAILABLE/i.test(await text(p, '#cmpGlm')), `${tag}: ETH GLM block is a state, not an error`);
+        ok(/not available yet|NOT AVAILABLE/i.test(await text(p, '#cmpGlm')), `${tag}: ETH GLM block is a state, not an error` + ` [glm=${(await text(p, '#cmpGlm')).slice(0, 160)}]`);
         await p.click('#cmpAssets button:has-text("BTC")'); await p.waitForTimeout(1200);
         ok((await rows(p)).length > 0 && (await rows(p)).every((a) => a === 'BTC'), `${tag}: switching back to BTC restores the table`);
       } else if (scenario === 'all-assets') {
@@ -118,10 +134,16 @@ async function common(p, name, errs) {
         ok((await rows(p)).length === 200, `${tag}: show more adds 100 rows (${(await rows(p)).length})`);
         ok(await p.evaluate(() => Chart.getChart('cmpAssetChart').data.labels.join()) === 'BTC,ETH,LINK', `${tag}: asset chart has BTC, ETH, LINK`);
         ok(/pooled|Pools/.test(await text(p, '#cmpExec')), `${tag}: All pools records and says the claim is per asset`);
-        await p.click('#cmpAssets button:has-text("LINK")'); await p.waitForTimeout(1200);
+        const hitLink = await pickAsset(p, 'LINK');
+        await p.waitForFunction(() => { const r = [...document.querySelectorAll('#cmpTable tbody tr')].map((x) => x.children[0].textContent.trim()); return r.length === 100 && r.every((a) => a === 'LINK'); }, null, { timeout: 10000 }).catch(() => {});
         const l = await rows(p);
-        ok(l.length === 100 && l.every((a) => a === 'LINK'), `${tag}: table filter LINK shows only LINK rows (${l.length})`);
+        ok(l.length === 100 && l.every((a) => a === 'LINK'), `${tag}: table filter LINK shows only LINK rows (${l.length})` + (l.length === 100 && l.every((a) => a === 'LINK') ? '' : ` [first=${l.slice(0, 3).join(',')} distinct=${[...new Set(l)].join(',')} hit=${hitLink} calls=${JSON.stringify(await p.evaluate(() => window.__cmpCalls))} state=${JSON.stringify(await p.evaluate(() => ({ asset: _cmp.asset, seq: _cmp.seq, view: activeView, hash: location.hash })))} seen=${seen.slice(-3).join(' ; ')}]`));
         ok(/not in scope|only/i.test(await text(p, '#cmpGlm')), `${tag}: GLM says out of scope for LINK`);
+        // regression (CI 2026-11-21): one tap delivered as two click events at the same point must keep the choice
+        const dbl = await p.evaluate(() => { const b = document.querySelector('#cmpAssets button[data-k="ETH"]'), r = b.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+          b.click(); const same = document.querySelector('#cmpAssets button[data-k="ETH"]') === b; const again = document.elementFromPoint(x, y); if(again) again.click();
+          return { asset: _cmp.asset, same, second: again && again.closest('button') ? again.closest('button').dataset.k : null }; });
+        ok(dbl.same && dbl.asset === 'ETH' && dbl.second === 'ETH', `${tag}: a tap does not replace the button under the pointer, and a duplicated tap keeps the choice (${JSON.stringify(dbl)})`);
         await p.click('#cmpAssets button:has-text("All")'); await p.waitForTimeout(1200);
         await p.click('#cmpHorizons button:has-text("12 h")'); await p.waitForTimeout(1200);
         ok(seen.some((q) => /horizon=12/.test(q)) && (await rows(p)).length > 0, `${tag}: horizon drives the API and the table`);

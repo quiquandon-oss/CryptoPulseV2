@@ -5803,10 +5803,24 @@ var FL_TOOLTIP = { backgroundColor: '#191C1F', borderColor: '#3B494C', borderWid
 function flPct(v, d = 1){ return v === null || v === undefined ? '—' : (v * 100).toFixed(d) + '%'; }
 function flPp(v){ return v === null || v === undefined ? '—' : (v > 0 ? '+' : '') + v.toFixed(2) + '%'; }
 function flUsd(v){ return v === null || v === undefined ? '—' : '$' + Math.round(v).toLocaleString('en-US'); }
+// Segmented control. When the same buttons are already there, only their state and handler are updated: rebuilding
+// them inside their own click handler swaps the element under the pointer, so a duplicated tap (seen in CI: two click
+// events 6 ms apart at the same point) landed on a different, freshly created button and undid the choice.
+var FL_SEG_ON = 'px-2.5 py-1 rounded-md text-xs font-semibold transition-colors bg-[#00E0FF] text-[#0B0E11]';
+var FL_SEG_OFF = 'px-2.5 py-1 rounded-md text-xs font-semibold transition-colors text-[#BAC9CD] hover:text-[#E6E8EC]';
 function flSeg(host, items, active, onPick){
   const el = document.getElementById(host);
-  el.innerHTML = items.map(([k, l]) => `<button type="button" data-k="${k}" aria-pressed="${String(k) === String(active)}" class="px-2.5 py-1 rounded-md text-xs font-semibold transition-colors ${String(k) === String(active) ? 'bg-[#00E0FF] text-[#0B0E11]' : 'text-[#BAC9CD] hover:text-[#E6E8EC]'}">${l}</button>`).join('');
-  el.querySelectorAll('button').forEach(b => { b.onclick = () => onPick(b.dataset.k); });
+  const keys = items.map(([k]) => String(k));
+  const cur = [...el.querySelectorAll(':scope > button')];
+  if(cur.length !== keys.length || cur.some((b, i) => b.dataset.k !== keys[i])){
+    el.innerHTML = items.map(([k, l]) => `<button type="button" data-k="${k}">${l}</button>`).join('');
+  }
+  el.querySelectorAll(':scope > button').forEach(b => {
+    const on = b.dataset.k === String(active);
+    b.setAttribute('aria-pressed', String(on));
+    b.className = on ? FL_SEG_ON : FL_SEG_OFF;
+    b.onclick = () => onPick(b.dataset.k);
+  });
 }
 async function loadForecastLabIfNeeded(force){
   flSeg('flHorizons', [[12, '12 h'], [24, '24 h']], _fl.horizon, k => { _fl.horizon = Number(k); renderForecastLab(); });

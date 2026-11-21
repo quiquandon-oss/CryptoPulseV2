@@ -139,6 +139,11 @@ async function common(p, name, errs) {
         const l = await rows(p);
         ok(l.length === 100 && l.every((a) => a === 'LINK'), `${tag}: table filter LINK shows only LINK rows (${l.length})` + (l.length === 100 && l.every((a) => a === 'LINK') ? '' : ` [first=${l.slice(0, 3).join(',')} distinct=${[...new Set(l)].join(',')} hit=${hitLink} calls=${JSON.stringify(await p.evaluate(() => window.__cmpCalls))} state=${JSON.stringify(await p.evaluate(() => ({ asset: _cmp.asset, seq: _cmp.seq, view: activeView, hash: location.hash })))} seen=${seen.slice(-3).join(' ; ')}]`));
         ok(/not in scope|only/i.test(await text(p, '#cmpGlm')), `${tag}: GLM says out of scope for LINK`);
+        // regression (CI 2026-11-21): one tap delivered as two click events at the same point must keep the choice
+        const dbl = await p.evaluate(() => { const b = document.querySelector('#cmpAssets button[data-k="ETH"]'), r = b.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+          b.click(); const same = document.querySelector('#cmpAssets button[data-k="ETH"]') === b; const again = document.elementFromPoint(x, y); if(again) again.click();
+          return { asset: _cmp.asset, same, second: again && again.closest('button') ? again.closest('button').dataset.k : null }; });
+        ok(dbl.same && dbl.asset === 'ETH' && dbl.second === 'ETH', `${tag}: a tap does not replace the button under the pointer, and a duplicated tap keeps the choice (${JSON.stringify(dbl)})`);
         await p.click('#cmpAssets button:has-text("All")'); await p.waitForTimeout(1200);
         await p.click('#cmpHorizons button:has-text("12 h")'); await p.waitForTimeout(1200);
         ok(seen.some((q) => /horizon=12/.test(q)) && (await rows(p)).length > 0, `${tag}: horizon drives the API and the table`);

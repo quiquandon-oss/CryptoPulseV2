@@ -825,7 +825,7 @@
       </section>
       <details class="rounded-2xl border border-[#3B494C] bg-[#191C1F] p-4 sm:p-5 mb-6"><summary class="cursor-pointer text-sm font-semibold text-[#BAC9CD]">How the projection works</summary>
         <ul class="text-[11px] text-[#BAC9CD] mt-2 space-y-1 list-disc pl-4">
-          <li><b>Neutral</b>: BTC moves with zero expected drift and the volatility of the last 180 daily closes; every other asset follows BTC through its own beta plus its own extra volatility (Hyperliquid daily closes). Cash stays as it is.</li>
+          <li><b>Neutral</b>: BTC moves with zero expected drift and the volatility of the last 180 daily closes; every other asset follows BTC through its own beta plus its own extra volatility (Hyperliquid daily closes). Like the portfolio value, cash is not included.</li>
           <li><b>Sentiment lines</b>: the current reading is placed in its signal's low / middle / high third (from its own history). The average BTC return that followed that third, minus the average after all readings, shifts BTC's drift. The shift is shrunk toward zero by n / (n + 10), where n counts independent windows, so little history means a projection close to Neutral.</li>
           <li><b>V2 research</b> uses the forecast-family score that is still in research stage (not the production score). It starts with no history.</li>
           <li>Only outcomes known on the as-of day are used. Readings older than 36 h do not condition the projection. All lines use the same random draws, so differences come only from the drift.</li>
@@ -5139,7 +5139,8 @@ function pjModels(){
   const m = pfCompute(copy, _pf.prices, _pf.fxNow);
   const signals = pjSignalsFrom(_pj.cmp.points, _pj.research ? _pj.research.points : null), now = Date.now();
   const positions = m.positions.filter((p) => !pfIsFiat(p.asset));
-  const input = { positions, cashUsd: m.totals.cashUsd.usd, cashComplete: m.totals.cashUsd.complete, dailyByAsset: _pj.daily, signals, now };
+  // Holdings only, like the portfolio's own value: recorded cash can be negative (buys imported without their deposits)
+  const input = { positions, cashUsd: 0, cashComplete: true, dailyByAsset: _pj.daily, signals, now };
   _pj.models = {}; for(const H of PJ_HORIZONS) _pj.models[H] = pjModel({ ...input, H });
   _pj.modelKey = key; return _pj.models;
 }
@@ -5166,7 +5167,7 @@ function renderProjection(){
     const N = M.sim.lines.neutral, pct = (v) => (v >= 0 ? '+' : '−') + Math.abs(v * 100).toFixed(2) + '%';
     const others = M.lines.filter((l) => l.key !== 'neutral').map((l) => { const d = M.sim.lines[l.key].p50 - N.p50;
       return l.state === 'ok' && Math.abs(d) >= 0.5 ? `${esc(l.label)} moves the median by ${pfSigned(d)}` : `${esc(l.label)}: ${esc(pjStateText(l))}`; });
-    ans.innerHTML = `In ${hTxt}, the projection portfolio (now ${pfMoney(M.sim.nowValue)}) is projected between <b>${pfMoney(N.p10)}</b> and <b>${pfMoney(N.p90)}</b> (Neutral, median ${pfMoney(N.p50)}). ${others.join(' · ')}.`
+    ans.innerHTML = `In ${hTxt}, the projection portfolio's holdings (now ${pfMoney(M.sim.nowValue)}) are projected between <b>${pfMoney(N.p10)}</b> and <b>${pfMoney(N.p90)}</b> (Neutral, median ${pfMoney(N.p50)}). ${others.join(' · ')}.`
       + (M.disagree ? ` ${chip('V1 AND V2 DISAGREE', 'warn')} V1 is in its ${M.bands.v1} third and V2 in its ${M.bands.v2} third.` : '');
     const lo = Math.min(...Object.values(M.sim.lines).map((x) => x.p10)), hi = Math.max(...Object.values(M.sim.lines).map((x) => x.p90)), W = hi - lo || 1;
     const bar = (x) => `<div class="relative h-3 w-40 max-w-full bg-[#0B0E11] rounded" aria-hidden="true"><div class="absolute h-3 rounded bg-[#00E5FF]/30" style="left:${(x.p10 - lo) / W * 100}%;width:${Math.max(1, (x.p90 - x.p10) / W * 100)}%"></div><div class="absolute h-3 w-0.5 bg-[#00E5FF]" style="left:${(x.p50 - lo) / W * 100}%"></div></div>`;

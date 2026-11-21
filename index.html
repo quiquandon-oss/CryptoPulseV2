@@ -827,7 +827,8 @@
       <div id="pfProjKpis" class="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-3 text-xs"></div>
       <ul id="pfIssues" class="space-y-1 text-[12px] mb-3"></ul>
       <section class="rounded-2xl border border-[#3B494C] bg-[#14181C] p-4 sm:p-5 mb-6" aria-labelledby="pfPosTitle"><h3 id="pfPosTitle" class="text-sm font-semibold mb-2">Holdings</h3>
-        <div class="overflow-x-auto"><table class="w-full text-xs"><thead class="text-left text-[#98A4A8]"><tr><th class="py-1 px-2 font-normal ">Asset</th><th class="py-1 px-2 font-normal text-right">Quantity</th><th class="py-1 px-2 font-normal text-right">Price</th><th class="py-1 px-2 font-normal text-right">Value</th><th class="py-1 px-2 font-normal text-right">Avg cost</th><th class="py-1 px-2 font-normal text-right">Invested</th><th class="py-1 px-2 font-normal text-right">Paper P&amp;L</th><th class="py-1 px-2 font-normal text-right">Locked-in P&amp;L</th></tr></thead><tbody id="pfPositions"></tbody></table></div>
+        <div id="pfPosCards" class="sm:hidden space-y-3"></div>
+        <div class="overflow-x-auto hidden sm:block"><table class="w-full text-xs"><thead class="text-left text-[#98A4A8]"><tr><th class="py-1 px-2 font-normal ">Asset</th><th class="py-1 px-2 font-normal text-right">Quantity</th><th class="py-1 px-2 font-normal text-right">Price</th><th class="py-1 px-2 font-normal text-right">Value</th><th class="py-1 px-2 font-normal text-right">Avg cost</th><th class="py-1 px-2 font-normal text-right">Invested</th><th class="py-1 px-2 font-normal text-right">Paper P&amp;L</th><th class="py-1 px-2 font-normal text-right">Locked-in P&amp;L</th></tr></thead><tbody id="pfPositions"></tbody></table></div>
         <p class="text-[12px] text-[#98A4A8] mt-2">Average-cost method. Fees paid in the price currency are part of the cost; a fee paid in the asset reduces the quantity. Internal transfers move quantity and cost between accounts without a buy or a sell. A cost recorded in another currency without an FX rate stays in that currency and is never converted with a guessed rate.</p>
       </section>
       <div>
@@ -4946,6 +4947,60 @@ function renderPortfolio(){
   if(tab === 'transactions') renderPfTransactions(m);
   if(tab === 'planning') renderPfPlanning(m);
 }
+// Phone holdings tiles (owner request 2026-11-21): icon, asset and quantity; value with paper P&L and % of invested;
+// then price, avg cost, invested and locked-in P&L in one row. The chevron expands the share of holdings and, in the
+// consolidated view, which accounts hold the asset. Desktop keeps the table. Figures are the same as the table's.
+var PF_ASSET_ICON = { BTC: ['#F7931A', '₿'], ETH: ['#627EEA', 'Ξ'], LINK: ['#2A5ADA', '⬡'], SOL: ['#9945FF', 'S'], HYPE: ['#0FB5A6', 'H'], USDC: ['#2775CA', '$'], USDT: ['#26A17B', '₮'] };
+function pfAssetIcon(a){
+  const ic = PF_ASSET_ICON[a] || ['#3B494C', String(a || '?').slice(0, 1)];
+  return `<span class="shrink-0 w-9 h-9 min-[400px]:w-10 min-[400px]:h-10 rounded-full flex items-center justify-center text-white text-lg font-bold" style="background:${ic[0]}" aria-hidden="true">${esc(ic[1])}</span>`;
+}
+function pfPosCardsModel(positions, accounts){
+  const held = positions.filter(p => Math.abs(p.qty) > PF_EPS);
+  const tv = held.reduce((s, p) => s + (p.valueUsd > 0 ? p.valueUsd : 0), 0);
+  return held.map(p => ({
+    asset: p.asset, qty: p.qty, price: p.price, valueUsd: p.valueUsd, avgCostUsd: p.avgCostUsd, costUsd: p.costUsd, costByCcy: p.costByCcy,
+    unrealizedUsd: p.unrealizedUsd, realizedUsd: p.realizedUsd,
+    pnlPct: p.unrealizedUsd !== null && p.costUsd !== null && p.costUsd > 0 ? p.unrealizedUsd / p.costUsd * 100 : null,
+    share: tv > 0 && p.valueUsd > 0 ? p.valueUsd / tv : null,
+    accounts: (accounts || []).map(a => ({ name: a.name, qty: (a.positions.find(x => x.asset === p.asset) || {}).qty || 0 })).filter(a => Math.abs(a.qty) > PF_EPS),
+  }));
+}
+function renderPfPosCards(positions, A, m, extra){
+  const host = document.getElementById('pfPosCards'); if(!host) return;
+  if(!pfLoad().txs.length){ host.innerHTML = `<p class="py-2 text-[#BAC9CD] text-xs">${chip('EMPTY', 'neutral')} No transactions yet. Add one in <button type="button" class="underline hover:text-[#00E0FF]" onclick="goRoute('portfolio/transactions')">Transactions</button>.</p>`; return; }
+  const cards = pfPosCardsModel(positions, A ? null : m.accounts);
+  const cell = (k, v, last) => `<div class="min-w-0 ${last ? '' : 'min-[400px]:border-r border-[#3B494C]/70 min-[400px]:pr-1.5'}"><p class="text-[11px] leading-tight text-[#98A4A8] whitespace-nowrap">${k}</p><p class="text-[12.5px] leading-tight tabular-nums text-[#E6E8EC] mt-1 whitespace-nowrap">${v}</p></div>`;
+  const pill = (c) => {
+    if(c.unrealizedUsd === null) return '<span class="block text-[12px] text-[#98A4A8]">P&amp;L unknown</span>';
+    const up = c.unrealizedUsd >= 0;
+    return `<span class="inline-block mt-1 rounded-lg min-[400px]:rounded-full px-1.5 min-[400px]:px-2 py-0.5 text-[11px] min-[400px]:text-[12px] tabular-nums min-[400px]:whitespace-nowrap ${up ? 'bg-[#4AE176]/15 text-[#4AE176]' : 'bg-[#FF8A80]/15 text-[#FF8A80]'}">${up ? '+' : ''}${pfMoney(c.unrealizedUsd)}${c.pnlPct === null ? '' : ` (${up ? '+' : '−'}${Math.abs(c.pnlPct).toFixed(2)}%)`}</span>`;
+  };
+  const invested = (c) => c.costUsd === null ? (Object.entries(c.costByCcy || {}).filter(([, v]) => Math.abs(v) > 1e-9).map(([k, v]) => esc(k) + ' ' + v.toFixed(2)).join(' + ') || '—') : pfMoney(c.costUsd);
+  const html = cards.map((c, i) => `<article class="pf-pos-card rounded-2xl border border-[#3B494C] bg-[#0B0E11] p-3" data-asset="${esc(c.asset)}">
+      <button type="button" class="w-full flex items-center gap-2 min-[400px]:gap-2.5 text-left" aria-expanded="false" aria-controls="pfPosMore${i}" onclick="pfTogglePosCard(this)">
+        ${pfAssetIcon(c.asset)}
+        <span class="shrink-0"><span class="block font-semibold text-[#E6E8EC] text-base">${esc(c.asset)}</span><span class="block text-[11px] min-[400px]:text-[12.5px] tabular-nums text-[#BAC9CD] whitespace-nowrap">${pfQty(c.qty)}</span></span>
+        <span class="text-right border-l border-[#3B494C]/70 pl-2 min-w-0 flex-1"><span class="block font-semibold tabular-nums text-[#E6E8EC] text-lg">${pfMoney(c.valueUsd)}</span>${pill(c)}</span>
+        <span class="material-symbols-outlined text-[#98A4A8] transition-transform shrink-0" aria-hidden="true">chevron_right</span>
+      </button>
+      <div class="grid grid-cols-2 min-[400px]:grid-cols-4 gap-x-1.5 gap-y-2 mt-3">
+        ${cell('Price', c.price === null ? '—' : pfMoney(c.price, c.price < 10 ? 4 : 2))}
+        ${cell('Avg cost', c.avgCostUsd === null ? (c.qty > 0 ? 'FX missing' : '—') : pfMoney(c.avgCostUsd, c.avgCostUsd < 10 ? 4 : 2))}
+        ${cell('Invested', invested(c))}
+        ${cell('Locked-in P&amp;L', pfSigned(c.realizedUsd), true)}
+      </div>
+      <div id="pfPosMore${i}" class="hidden mt-2 pt-2 border-t border-[#3B494C]/70 text-[12px] text-[#BAC9CD]">${c.share === null ? 'No market value yet.' : `${(c.share * 100).toFixed(1)}% of the holdings value.`}${c.accounts.length ? `<br>Held in: ${c.accounts.map(a => esc(a.name) + ' ' + pfQty(a.qty)).join(' · ')}` : ''}</div>
+    </article>`).join('');
+  const interest = extra && extra.iEur > 0 ? `<article class="rounded-2xl border border-[#3B494C] bg-[#0B0E11] p-3 flex items-center gap-3">${pfAssetIcon('€')}<span class="flex-1 min-w-0"><span class="block font-semibold text-[#E6E8EC]">EUR interest</span><span class="block text-[12px] text-[#98A4A8]">Neverless savings interest (V1 accrual)</span></span><span class="text-right font-mono-data"><span class="block text-[#E6E8EC] font-semibold">${extra.iUsd === null ? '—' : pfMoney(extra.iUsd)}</span><span class="block text-[12px] text-[#98A4A8]">€${extra.iEur.toFixed(2)}</span></span></article>` : '';
+  host.innerHTML = (html + interest) || '<p class="py-2 text-[#BAC9CD] text-xs">No holdings in this account.</p>';
+}
+function pfTogglePosCard(btn){
+  const more = document.getElementById(btn.getAttribute('aria-controls')); if(!more) return;
+  const open = !more.classList.toggle('hidden');
+  btn.setAttribute('aria-expanded', String(open));
+  const ic = btn.querySelector('.material-symbols-outlined'); if(ic) ic.style.transform = open ? 'rotate(90deg)' : '';
+}
 function renderPfHoldings(m){
   pfToggleEmpty('pfHoldEmpty', 'pf-holdings', !pfLoad().txs.length, 'Your portfolio is empty', 'Add an account and your first buy, or import a statement. Everything stays in this browser.');
   const sel = document.getElementById('pfAccountFilter');
@@ -4987,6 +5042,7 @@ function renderPfHoldings(m){
     <td class="px-2 font-mono-data text-right">${pfSigned(p.unrealizedUsd)}</td><td class="px-2 font-mono-data text-right">${pfSigned(p.realizedUsd)}</td></tr>`).join('')
     + (iEurH > 0 ? `<tr class="border-t border-[#3B494C]/60"><td class="py-1.5 px-2 font-semibold">EUR interest</td><td class="px-2 font-mono-data text-right">€${iEur.toFixed(2)}</td><td class="px-2 text-right text-[#98A4A8]">EUR/USD ${pfNum(_pf.fxNow) ? _pf.fxNow.toFixed(4) : '—'}</td><td class="px-2 font-mono-data text-right">${iUsd === null ? '—' : pfMoney(iUsd)}</td><td colspan="4" class="px-2 text-[12px] text-[#98A4A8]">Neverless savings interest, accrued daily as V1 does (V1's series, then ~€${(pfV1InterestAt(pfLoad().v1InterestEur, today) - pfV1InterestAt(pfLoad().v1InterestEur, new Date(Date.now() - 86400000).toISOString().slice(0, 10))).toFixed(4)}/day)</td></tr>` : '')
     || '<tr><td colspan="8" class="py-3 px-2 text-[#BAC9CD]">No holdings in this account.</td></tr>';
+  renderPfPosCards(positions, A, m, { iEur: iEurH, iUsd: iUsdH });
   // Allocation (static: full screen, no time presets) and value history (time-based: presets + full screen).
   const alloc = A ? (() => { const h = A.positions.filter(p => p.valueUsd > 0), tv = h.reduce((s, p) => s + p.valueUsd, 0); return tv > 0 ? h.map(p => ({ asset: p.asset, valueUsd: p.valueUsd, share: p.valueUsd / tv })) : []; })() : m.allocation;
   document.getElementById('pfAllocNote').textContent = alloc.length ? alloc.map(a => `${a.asset} ${(a.share * 100).toFixed(1)}%`).join(' · ') + (alloc.length && alloc[0].share > 0.5 ? ' · concentration: one asset is over half the portfolio' : '') : 'No priced holdings to allocate.';

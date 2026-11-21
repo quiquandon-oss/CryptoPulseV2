@@ -28,6 +28,11 @@ function mockRecords(asset, horizon, n) {
 }
 const json = (r, status, body) => r.fulfill({ status, headers: { 'Access-Control-Allow-Origin': '*', 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
 async function mockRoutes(ctx, scenario, seen) {
+  // Hermetic: every other backend / market call gets a fixed "not available" answer, so CI (which has network) renders
+  // exactly what a sandbox without network renders. Without this, live responses re-render parts of the page during
+  // the asset clicks in CI. Routes registered later take precedence, so the comparison fixtures below still win.
+  const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'Content-Type', 'Content-Type': 'application/json' };
+  await ctx.route(/^https:\/\/(pulseworker-v2[^/]*\.workers\.dev|sentiment-ff75\.quiquandon\.workers\.dev|api\.hyperliquid\.xyz|api\.frankfurter\.dev)\//, (r) => r.fulfill({ status: 404, headers: cors, body: '{"ok":false,"error":"fixture: not mocked in this test"}' }));
   await ctx.route(/\/api\/comparison\/v1-v2/, (r) => {
     const u = new URL(r.request().url()); seen.push(u.pathname + u.search);
     const asset = u.searchParams.get('asset'), h = Number(u.searchParams.get('horizon'));

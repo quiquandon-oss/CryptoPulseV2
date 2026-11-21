@@ -1,6 +1,6 @@
 # Portfolio projection with Sentiment V1 and V2 (OD-15)
 
-Version `pj-0.1`, 2026-11-21. Frontend only (`index.html`, Portfolio › Projection). Research stage: a model with stated
+Version `pj-0.1`, 2026-11-21 (layout OD-16). Frontend only (`index.html`, Portfolio › Projection and two tiles on Portfolio › Holdings). Research stage: a model with stated
 assumptions, not a forecast and not advice.
 
 ## 1. Owner decisions (OD-15)
@@ -9,10 +9,15 @@ assumptions, not a forecast and not advice.
 3. Binding rules hold: V1 is read-only, no paid services, no Gemini, bounded reads.
 4. Four lines: **Neutral**, **Sentiment V1**, **Sentiment V2** (production `sentiment_score`) and **Sentiment V2 research** (`forecast_research.enhanced_score`).
 
+## 1b. Where it is shown (OD-16)
+- **Projection tab:** the value + projection chart, the line table, the walk-forward test and the method. The copy card is folded at the bottom (open while no copy exists).
+- **Holdings:** two tiles, "Projected value · 1 day" and "· 7 days", with V2 and V1 medians, the change from today and the P10–P90 ranges. They cover the whole portfolio and are hidden when one account is selected.
+- **Holdings:** a copy of the BTC forecast-vs-actual chart (24 h, the same renderer as Sentiment V2 › Price models).
+
 ## 2. Data (all read-only, all free)
 | Input | Source |
 |---|---|
-| Projection copy | `localStorage['cpv2_portfolio_projection_v1']` = `{version:1, kind:'projection_copy', copied_at, source_rows, accounts, txs, fxRates}`. Written only by the owner's "Create / Refresh copy" click. It is the only time the ledger (`cpv2_portfolio_v1`) is read. Savings interest, snapshots and import runs are not copied. |
+| Projection copy | `localStorage['cpv2_portfolio_projection_v1']` = `{version:1, kind:'projection_copy', copied_at, source_rows, accounts, txs, fxRates}`. Written only by the owner's "Create / Refresh copy" click. It is the only time the ledger (`cpv2_portfolio_v1`) is read. The V1 savings-interest series is copied too and enters as a constant, so the projected total starts from the Market value tile. Snapshots and import runs are not copied. |
 | Current prices, EUR/USD | Same as the Portfolio (Hyperliquid `allMids`, ECB via Frankfurter) |
 | Daily closes | Hyperliquid `candleSnapshot` 1d, last 400 days, BTC plus every held asset. Today's open candle is dropped. |
 | V1 and V2 history | PulseWorkerV2 `GET /api/sentiment-v2/comparison?period=all`: V1 readings archived by V2 (from 2026-08-27) and V2 production scores (from 2026-11-14). The endpoint returns at most 500 points (downsampled). |
@@ -23,7 +28,7 @@ Requests send only an asset symbol and dates (Hyperliquid) or nothing (GETs). No
 ## 3. Model
 Horizons: **1 day and 7 days**. Longer horizons are not conditioned: there is too little sentiment history (≈ 12 independent 7-day windows of V1 today).
 
-- **Market:** BTC daily log-return volatility σ over the last 180 closes (at least 30). For every other asset, β to BTC and residual volatility σε over the same days. With no history an asset is held at today's price and listed as such. Cash is not included, as in the portfolio's own value (recorded cash can be negative when buys were imported without their deposits).
+- **Market:** BTC daily log-return volatility σ over the last 180 closes (at least 30). For every other asset, β to BTC and residual volatility σε over the same days. With no history an asset is held at today's price and listed as such. Cash is not included, as in the portfolio's own value (recorded cash can be negative when buys were imported without their deposits). The savings interest is a constant.
 - **Neutral:** BTC log return over H days ~ N(0, σ²H). Each asset's log return = β·R_BTC + ε, with ε ~ N(0, σε²H).
 - **Sentiment line s:**
   - **Bands:** the current reading is placed in its signal's low / middle / high third. The cuts are the 1/3 and 2/3 quantiles of the signal's resolved history. Cuts are inclusive when they differ, so tied integer scores still split.

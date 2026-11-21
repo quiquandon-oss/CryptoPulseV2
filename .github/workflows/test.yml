@@ -22,8 +22,8 @@ jobs:
       - run: node --test tests/*.test.mjs
 
   browser-smoke:
-    # Only the suites whose external calls are all answered from fixtures (no live backend, no flakiness):
-    # portfolio accounting, projection, comparison, and the encrypted backup round-trip.
+    # Mandatory per OPERATIONS.md §8: stage2 (navigation; reads the live public APIs), stage7 portfolio and projection;
+    # plus comparison and the encrypted backup round-trip (fixtures only).
     runs-on: ubuntu-latest
     timeout-minutes: 15
     needs: test
@@ -43,6 +43,6 @@ jobs:
       - name: Smoke tests
         run: |
           set -e
-          for t in stage7-portfolio-smoke projection-smoke comparison-smoke backup-smoke; do
+          for t in stage2-smoke stage7-portfolio-smoke projection-smoke comparison-smoke backup-smoke; do
             echo "== $t"; node tests/e2e/$t.cjs http://127.0.0.1:8765/index.html
           done

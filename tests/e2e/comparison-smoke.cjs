@@ -93,7 +93,9 @@ async function common(p, name, errs) {
         ok(/ETH · NOT AVAILABLE YET/.test(head) && /LINK · NOT AVAILABLE YET/.test(head), `${tag}: unavailable chips next to the answer`);
         ok(tb.length > 0 && tb.every((a) => a === 'BTC'), `${tag}: table only has BTC rows (${tb.length})`);
         ok(await p.evaluate(() => Chart.getChart('cmpAssetChart').data.labels.join()) === 'BTC', `${tag}: asset chart draws BTC only, nothing invented`);
-        await p.click('#cmpAssets button:has-text("ETH")'); await p.waitForTimeout(1200);
+        await p.click('#cmpAssets button:has-text("ETH")');
+        // wait for the ETH state itself, not a fixed delay (CI runners are slower than local)
+        await p.waitForFunction(() => /NOT AVAILABLE YET/.test(document.querySelector('#cmpExec')?.textContent || '') && document.querySelectorAll('#cmpTable tbody tr').length === 0 && /not available/i.test(document.querySelector('#cmpGlm')?.textContent || ''), null, { timeout: 10000 }).catch(() => {});
         const e = (await text(p, '#cmpExec')) + (await text(p, '#cmpTable')) + (await text(p, '#cmpTrendState'));
         ok(/NOT AVAILABLE YET/.test(e) && !/\d+\.\d%/.test(await text(p, '#cmpExec')) && (await rows(p)).length === 0, `${tag}: ETH alone shows an explicit not-available state, no figures`);
         ok(/not available yet/i.test(await text(p, '#cmpHeadline')) || /NOT AVAILABLE YET/.test(await text(p, '#cmpHeadline')), `${tag}: ETH headline says not available`);
@@ -118,7 +120,8 @@ async function common(p, name, errs) {
         ok((await rows(p)).length === 200, `${tag}: show more adds 100 rows (${(await rows(p)).length})`);
         ok(await p.evaluate(() => Chart.getChart('cmpAssetChart').data.labels.join()) === 'BTC,ETH,LINK', `${tag}: asset chart has BTC, ETH, LINK`);
         ok(/pooled|Pools/.test(await text(p, '#cmpExec')), `${tag}: All pools records and says the claim is per asset`);
-        await p.click('#cmpAssets button:has-text("LINK")'); await p.waitForTimeout(1200);
+        await p.click('#cmpAssets button:has-text("LINK")');
+        await p.waitForFunction(() => { const r = [...document.querySelectorAll('#cmpTable tbody tr')].map((x) => x.children[0].textContent.trim()); return r.length === 100 && r.every((a) => a === 'LINK'); }, null, { timeout: 10000 }).catch(() => {});
         const l = await rows(p);
         ok(l.length === 100 && l.every((a) => a === 'LINK'), `${tag}: table filter LINK shows only LINK rows (${l.length})`);
         ok(/not in scope|only/i.test(await text(p, '#cmpGlm')), `${tag}: GLM says out of scope for LINK`);

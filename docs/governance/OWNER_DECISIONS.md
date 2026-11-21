@@ -30,3 +30,66 @@ decision as a blocker; change it only through a new owner entry.
 - PEV-1P prospective window (from 2026-11-01; counts-only until the confirmatory analysis on 2027-05-01).
 - GLM-PE-1 prospective evaluation protocol (PulseWorkerV2 `77c2bfb`, #175).
 - V1 (OD-01). The `cryptopulse-v4` Worker and D1 (separate project).
+
+
+## OD-18 — 2026-11-21: implementation mandate for the independent audit proposal
+
+**Owner mandate:** Claude is authorised and instructed to implement the recommendations in
+`CryptoPulseV2_audit_challenge_2026-11-21.md`, using the priority order and acceptance criteria in that report.
+This is an implementation mandate, not a request for another review or a further decision round. Do not stop to ask
+for approval on choices resolved below. Claude may branch, implement, test, open PRs, fix review findings, merge and
+deploy under OD-10/OD-11 and the existing production approval gates.
+
+The following choices are accepted as part of this mandate and supersede conflicting earlier implementation
+assumptions or review comments:
+
+1. **GLM isolation (P0-1):** run baseline V2 and the collector before optional GLM; GLM runs last and must never defer,
+   block or reduce baseline V2/collector work. Remove the `glmTriggerRan` deferral. Apply a conservative D1 headroom
+   guard before GLM; if insufficient, leave the forecast eligible for a later scan. A stale `started` run older than
+   one hour is treated as failed/re-eligible. CPU telemetry should be collected, but lack of an Account Analytics
+   token must not be used to postpone the baseline-isolation fix.
+2. **D1 observability (P0-2):** add per-step query accounting and an alert for three consecutive non-tick hours
+   without a V2 decision. Keep all queries bounded and preserve the existing shared invocation limit.
+3. **Forecast trigger semantics (P1-1):** scan all eligible, unprocessed forecasts within the 36-hour freshness
+   window, bounded to four per provider, oldest first. Each forecast retains its own trigger/ledger record and
+   original ref/cutoff. Identical package hashes may share one inference; record the additional forecast as
+   `duplicate_package` / `covered` with an explicit link to the inference that covered it. Do not describe a covered
+   forecast as an independent inference. At most one model call per invocation; record budget skips in a batched
+   write; forecasts that do not fit remain unmarked and eligible for the next hourly scan.
+4. **Budget re-offer (P1-1):** a `skipped_budget` forecast may be offered once after the next 00:00 UTC reset if it
+   remains within 36 hours. Do not automatically retry timeouts, invalid outputs or calls whose resource use may
+   already have occurred. Preserve the original forecast cutoff and package inputs.
+5. **Prediction integrity (P1-2):** redo stale PR #110 on current main as versioned `knn-core-v2-asof` /
+   `fp-asof-v2`, shadow-first using existing variant machinery. Do not replace the served model automatically.
+   Promotion requires a separate owner decision after prospective comparison; 30 days is a minimum observation
+   period, not by itself a promotion criterion. Keep deployed prospective outcomes distinguishable from contaminated
+   historical replay/backtest results.
+6. **Forecast-family aggregation (P1-4):** count `model_original` and `model_calibrated` as one k-NN family vote,
+   retain both underlying readings for diagnostics, and version the research aggregation. Implement the proposed
+   mean of the two outputs initially. For a source below 50% accuracy, treat it as neutral (50) unless its Wilson
+   upper confidence bound is below 50%; only then may it contribute as a reversed vote. Keep the production V2
+   baseline untouched.
+7. **Frontend release gate (P1-3):** gate Pages deployment on tests, restrict manual deployment to main, and add
+   the three mandatory Playwright smoke suites specified in the audit. The owner must configure the GitHub Pages
+   environment branch policy if the repository permissions do not permit Claude to do so.
+8. **Transparency and methodology (P2):** implement the research score card in Sentiment V2, forecast revision/ref/
+   cutoff details, bounded read-only GLM run history and its UI, accurate schedule wording, trigger ref in package
+   headers, and the Comparison improvements. Keep Comparison read-only. Report episode rates only after at least
+   20 eligible episodes; use matched-pair metrics, naive baselines, failure rate and effective sample size.
+9. **Operations and optional debt (P3):** implement the portfolio backup reminder/encrypted export only if it remains
+   local and introduces no server-side personal data; fetch the Chronos ledger once per invocation; add the
+   forecast-trigger uniqueness constraint if it is safe and additive.
+
+**Unchanged hard constraints:** V1 remains immutable; no paid services or budget increase; GLM remains within the
+existing conservative internal budget and verified free allocation only; TimesFM/Chronos remain in their existing
+GitHub Actions workflows; PEV-1P and GLM-PE-1 frozen protocols remain untouched; no automatic model promotion,
+retraining or trading; portfolio data stays local; no destructive data changes. Any proposed deviation from these
+constraints is outside this mandate and requires a new owner decision.
+
+**Execution order:** P0-2 and documentation/wording work may start immediately; P0-1 is the first runtime priority;
+then P1-1, P1-2, P1-3 and P1-4, followed by P2 and P3 in the audit's dependency order. Workstreams may run in parallel
+where the audit says they are independent. Every change must have regression tests, CI evidence, PR review and
+deployment/runtime verification. Keep changes additive, bounded and reversible.
+
+**Source:** independent audit challenge dated 2026-11-21, especially §§3–6. This entry is the controlling owner
+decision if the report and older handoff notes conflict.

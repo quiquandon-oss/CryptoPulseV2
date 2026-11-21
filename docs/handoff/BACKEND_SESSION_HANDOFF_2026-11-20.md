@@ -63,3 +63,32 @@ PR → `ci-tests.yml` + `test.yml` green → staging (`deploy-sv2-staging.yml`, 
 1. Confirm or replace the 55/45 V1 comparison threshold (OD-12).
 2. Cloudflare plan, Observability ingestion, Worker CPU, V1 Workers AI usage (dashboard).
 3. Whether V2 Alerts may ever edit V1 alert configs (default: read-only).
+
+
+## 8. Owner mandate — independent audit implementation (2026-11-21)
+
+The owner has mandated Claude to implement the full recommendation set in
+`CryptoPulseV2_audit_challenge_2026-11-21.md`. This is not another review-only task and no further approval round
+is required for the choices recorded in CryptoPulseV2 `docs/governance/OWNER_DECISIONS.md` (OD-18).
+
+**First runtime priority:** baseline V2 and collector must complete before optional GLM. GLM runs last, with a
+conservative D1 headroom guard; remove the old GLM deferral of V2. Add per-step D1 accounting and the three-hour
+V2-staleness alert. Do not wait for an Account Analytics token to isolate the baseline.
+
+**Accepted design choices:** bounded per-forecast scan (36 h, up to four per provider, oldest first); each forecast
+gets its own ledger record, while byte-identical packages may share one inference and must be explicitly marked
+covered; one model call per invocation; re-offer a budget-skipped forecast once after daily reset if still fresh;
+redo PR #110 as a versioned shadow-first `knn-core-v2-asof`; count raw/calibrated k-NN as one research vote; apply
+the Wilson-bound rule for below-50% sources; complete the frontend test/deploy gate and the P2 transparency and
+Comparison work.
+
+**Execution rules:** use current `main`, not stale branches; split work into reviewable PRs; preserve V1, frozen
+protocols, no-spend limits, local portfolio privacy and existing model workflows. Run the full relevant test suites,
+obtain required reviews, merge only after checks, and verify the deployed commit and runtime behaviour. Do not
+claim a change is deployed from a CI checkmark alone. The Pages environment branch policy may require owner action
+in GitHub settings.
+
+**Telemetry:** account-wide Workers AI usage, Worker CPU and Observability remain unverified until the owner supplies
+read-only Account Analytics access or dashboard exports. Keep the current internal GLM budget and fail-closed
+behaviour; do not increase it. Missing telemetry is a documented limitation, not a reason to leave the baseline
+coupling unfixed.

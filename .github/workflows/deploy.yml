@@ -1,5 +1,8 @@
 name: Deploy to GitHub Pages
 
+# Publishes only from main and only after the unit tests and the mocked browser smoke tests pass (audit review
+# 2026-11-21, finding E). Also set the "github-pages" environment's deployment branches to "main" in the repository
+# settings, so a manual run from another branch is refused by GitHub as well.
 on:
   push:
     branches: [main]
@@ -15,7 +18,13 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  tests:
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/test.yml
+
   deploy:
+    needs: tests
+    if: github.ref == 'refs/heads/main' && needs.tests.result == 'success'
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

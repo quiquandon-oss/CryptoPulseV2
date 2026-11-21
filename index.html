@@ -719,6 +719,10 @@
       </div>
       <p id="sv2fStatus" class="text-[12px] text-[#98A4A8] mt-2" aria-live="polite">Loading…</p>
     </section>
+    <section id="sv2fResearchCard" class="rounded-2xl border border-[#3B494C] bg-[#14181C] p-4 sm:p-5 mb-6" aria-labelledby="sv2fResearchTitle">
+      <h3 id="sv2fResearchTitle" class="text-sm font-semibold">Research score <span class="text-xs font-normal text-[#98A4A8]">· what the price models and the AI check would add (not used in production)</span></h3>
+      <div id="sv2fResearch" class="text-xs mt-2" role="status">Loading…</div>
+    </section>
     <section class="rounded-2xl border border-[#3B494C] bg-[#14181C] p-4 sm:p-5 mb-6" aria-labelledby="sv2fNowTitle"><h3 id="sv2fNowTitle" class="text-sm font-semibold mb-2">Now</h3><div id="sv2fNow" class="text-xs">Loading…</div></section>
     <section class="rounded-2xl border border-[#3B494C] bg-[#14181C] p-4 sm:p-5 mb-6" aria-labelledby="sv2fTrackTitle"><h3 id="sv2fTrackTitle" class="text-sm font-semibold mb-2">Track record</h3><div id="sv2fTrack" class="text-xs">Loading…</div></section>
     <section class="rounded-2xl border border-[#3B494C] bg-[#14181C] p-4 sm:p-5 mb-6" aria-labelledby="sv2fH2hTitle"><h3 id="sv2fH2hTitle" class="text-sm font-semibold mb-1">V2 versus V1 on the same days <span class="text-[#98A4A8] font-normal">(same decisions)</span></h3><div id="sv2fH2h" class="text-xs">Loading…</div></section>
@@ -735,7 +739,7 @@
     <section id="glmPanel" class="rounded-2xl border border-[#3B494C] bg-[#14181C] p-4 sm:p-5 mb-6" aria-labelledby="glmTitle">
       <div class="flex items-start justify-between gap-3 flex-wrap">
         <div class="min-w-0">
-          <h3 id="glmTitle" class="text-sm font-semibold">AI evidence check <span class="text-[#98A4A8] font-normal">(BTC 24 h, daily at 07:00 UTC)</span></h3>
+          <h3 id="glmTitle" class="text-sm font-semibold">AI evidence check <span class="text-[#98A4A8] font-normal">(BTC 24 h · daily at 07:00 UTC and after each new TimesFM / Chronos forecast)</span></h3>
           <p class="text-[12px] text-[#BAC9CD] mt-1 leading-relaxed">GLM reads V1 sources (including V1's existing Gemini summaries, labelled as interpretations next to their originals), the evidence collector, market and V2 records, and the TimesFM / Chronos-2 forecasts. It returns an interpretation and at most a directional signal: <span class="text-[#E6E8EC]">it is not a price forecast</span>. Independence is counted in code: a summary and its original count once.</p>
         </div>
         <span id="glmModeChip"></span>
@@ -764,6 +768,10 @@
           <p class="mt-2 text-[#BAC9CD]">Counts-only until its single confirmatory analysis; the per-origin results and the counts are in <button type="button" class="underline hover:text-[#00E0FF]" onclick="goRoute('sentiment-v2/forecast')">Sentiment V2 › Forecast</button>. No interim verdict is shown anywhere.</p></div>
       </div>
     </section>
+      <section id="glmRunsCard" class="rounded-2xl border border-[#3B494C] bg-[#14181C] p-4 sm:p-5 mb-6" aria-labelledby="glmRunsTitle">
+      <h3 id="glmRunsTitle" class="text-sm font-semibold">Every AI check, run or skipped</h3>
+      <div id="glmRuns" class="text-xs mt-2" role="status">Loading…</div>
+    </section>
   </div>
 
   <div id="view-comparison" class="hidden">
@@ -777,6 +785,7 @@
       </div>
       <p class="text-[12px] text-[#98A4A8] mt-2">The window selects decisions; short windows rarely reach a usable sample, so All is the default. Up to the newest 500 decisions per asset and horizon are read.</p>
       <div id="cmpHeadline" class="mt-3 text-sm" role="status">Loading…</div>
+      <div id="cmpBaselines" class="mt-3 text-xs" role="status"></div>
     </section>
     <section id="cmpSecA" class="rounded-2xl border border-[#3B494C] bg-[#14181C] p-4 sm:p-5 mb-6" aria-labelledby="cmpATitle"><h3 id="cmpATitle" class="text-sm font-semibold mb-2">Summary <span class="text-[#BAC9CD] font-normal text-xs">· directional accuracy on resolved calls</span></h3>
       <div id="cmpExec" class="text-xs" role="status">Loading…</div></section>
@@ -814,6 +823,7 @@
       <div id="pfHoldEmpty" class="hidden rounded-2xl border border-[#3B494C] bg-[#14181C] p-5 mb-6 text-center"></div>
       <div class="flex items-center gap-2 mb-3 flex-wrap"><label class="flex flex-col gap-0.5 min-w-0 w-64 max-w-full"><span class="text-[12px] text-[#98A4A8]">View</span><select id="pfAccountFilter" class="bg-[#0B0E11] border border-[#3B494C] rounded-md px-2 py-1.5 text-xs min-w-0 w-full"></select></label></div>
       <div id="pfKpis" class="grid grid-cols-2 lg:grid-cols-4 gap-2 mb-3 text-xs"></div>
+      <div id="pfBackupNote" class="mb-3 text-xs"></div>
       <div id="pfProjKpis" class="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-3 text-xs"></div>
       <ul id="pfIssues" class="space-y-1 text-[12px] mb-3"></ul>
       <section class="rounded-2xl border border-[#3B494C] bg-[#14181C] p-4 sm:p-5 mb-6" aria-labelledby="pfPosTitle"><h3 id="pfPosTitle" class="text-sm font-semibold mb-2">Holdings</h3>
@@ -870,6 +880,7 @@
         <div class="flex flex-wrap gap-2 text-xs">
           <button type="button" id="pfExportCsv" class="px-3 py-1.5 rounded-lg border border-[#3B494C] hover:border-[#00E0FF]">Export CSV</button>
           <button type="button" id="pfExportJson" class="px-3 py-1.5 rounded-lg border border-[#3B494C] hover:border-[#00E0FF]">Export full backup (JSON)</button>
+          <button type="button" id="pfExportEnc" class="px-3 py-1.5 rounded-lg border border-[#3B494C] hover:border-[#00E0FF]">Export password-protected backup</button>
           <label class="px-3 py-1.5 rounded-lg border border-[#3B494C] hover:border-[#00E0FF] cursor-pointer">Import CSV / XLSX / JSON…<input id="pfImportFile" type="file" accept=".csv,.xlsx,.json,text/csv,application/json,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" class="hidden"></label>
           <button type="button" id="pfImportV1" class="px-3 py-1.5 rounded-lg border border-[#3B494C] hover:border-[#00E0FF]">Import from V1 backup</button>
           <button type="button" id="pfImportV1Embedded" class="px-3 py-1.5 rounded-lg border border-[#3B494C] hover:border-[#00E0FF]">Import V1 embedded data</button>
@@ -1462,7 +1473,7 @@ function flTimesfmRows(res){
     if(origin === null || p0 === null || origin < FL_SEAL_END) continue;
     const resolved = flNum(r.resolved_ts) !== null && flNum(r.actual_return_pct) !== null;
     const actualRet = resolved ? r.actual_return_pct : null;
-    out.push({ model: 'timesfm', id: 'EXP-004 #' + r.id, source: 'experiment_4_timesfm id ' + r.id, coin: r.coin || 'BTC',
+    out.push({ model: 'timesfm', version: r.model_version || null, id: 'EXP-004 #' + r.id, source: 'experiment_4_timesfm id ' + r.id, coin: r.coin || 'BTC',
       horizon: r.horizon_hours, originTs: origin, issuedTs: flNum(r.ts), targetTs: flNum(r.target_ts), p0,
       forecastPrice: flNum(r.forecast_price), predRet: flNum(r.predicted_return_pct), direction: r.direction || null,
       q10: null, q90: null, persistenceDirection: null, persistenceCorrect: null,
@@ -1483,7 +1494,7 @@ function flChronosRows(res){
     const origin = flNum(r && r.input_end_ts), p0 = flNum(r && r.price_at_prediction);
     if(origin === null || p0 === null || origin < FL_SEAL_END) continue;
     const resolved = r.status === 'resolved' && flNum(r.actual_return_pct) !== null;
-    out.push({ model: 'chronos', id: r.id, source: r.forecast_file + (resolved && r.resolution_file ? ' + ' + r.resolution_file : ''),
+    out.push({ model: 'chronos', version: [r.model_id, r.model_revision_resolved ? String(r.model_revision_resolved).slice(0, 7) : null].filter(Boolean).join('@') || null, id: r.id, source: r.forecast_file + (resolved && r.resolution_file ? ' + ' + r.resolution_file : ''),
       coin: r.coin || 'BTC', horizon: r.horizon_hours, originTs: origin, issuedTs: flNum(r.issued_ts), targetTs: flNum(r.target_ts), p0,
       forecastPrice: flNum(r.forecast_median), predRet: flNum(r.predicted_return_pct), direction: r.direction || null,
       q10: flNum(r.forecast_q10), q90: flNum(r.forecast_q90),
@@ -2940,7 +2951,7 @@ var UX_CAPTIONS = {
 // cards that stay open by default; every other card in these views folds to its title (the user's choice is remembered)
 var UX_FOLD_VIEWS = {
   'view-comparison': ['#0', 'cmpSecA'], 'view-forecast': ['#0', 'flMainTitle'], 'view-lab': ['labCompareCard', 'selectedModelCard'],
-  'view-v2forecast': ['#0', '#1', '#2', 'sv2fChartSection'], 'view-dashboard': ['overviewCard', 'predictionCard', 'predictionEmpty', 'chartSection'], 'view-experiments': ['#0'], 'view-glm': ['glmPanel'],
+  'view-v2forecast': ['#0', 'sv2fResearchCard', '#2', '#3', 'sv2fChartSection'], 'view-dashboard': ['overviewCard', 'predictionCard', 'predictionEmpty', 'chartSection'], 'view-experiments': ['#0'], 'view-glm': ['glmPanel'],
   // Portfolio › Transactions: the ledger stays open; the entry forms (accounts, add, transfer, import) fold to their titles
   'pf-transactions': ['pfLedgerTitle'],
   // OD-17: collapsible tiles on the remaining screens; the answer stays open, details fold to a one-line summary
@@ -2964,7 +2975,7 @@ var UX_SUMMARIES = {
   sv2fBandsTitle: 'Whether a stronger score is more reliable.', sv2fRecTitle: 'The latest readings and what BTC did next.', sv2fHowTitle: 'How the V2 forecast is worked out.',
   prospectiveTitle: 'Long-running tests with rules fixed in advance.', cmpBTitle: 'Accuracy week by week.', cmpCTitle: 'Who was right when they disagreed.',
   cmpDTitle: 'Results per coin and per horizon.', cmpETitle: 'Whether the AI evidence check helped.', cmpFTitle: 'Every individual decision.',
-  registryTitle: 'All research questions and where they stand.', historyBacktestTitle: 'Results of past simulations.', regimeSplitTitle: 'Accuracy in calm and in stressed markets.'
+  registryTitle: 'All research questions and where they stand.', glmRunsTitle: 'Every AI check, including the ones skipped or covered.', historyBacktestTitle: 'Results of past simulations.', regimeSplitTitle: 'Accuracy in calm and in stressed markets.'
 };
 function uxWords(text){ return String(text || '').trim().split(/\s+/).filter(Boolean).length; }
 function uxShouldClamp(text){ return uxWords(text) >= UX_CLAMP_WORDS; }
@@ -3163,6 +3174,41 @@ function pjTileModel(models, H){
     v1: { p10: L.v1.p10, p50: L.v1.p50, p90: L.v1.p90, state: st('v1'), shift: M.shifts.v1 || 0 },
     v2: { p10: L.v2.p10, p50: L.v2.p50, p90: L.v2.p90, state: st('v2'), shift: M.shifts.v2 || 0 },
     disagree: M.disagree, fixedAssets: M.sim.fixedAssets };
+}
+// ---- Audit review 2026-11-21 (P2): research card, GLM runs list, Comparison baselines (pure) ----
+var SV2F_SOURCE_LABELS = { model_original: 'Production model', model_calibrated: 'Production model (calibrated)', forecast_timesfm: 'TimesFM 2.5', forecast_chronos: 'Chronos-2' };
+function sv2fResearchModel(res){
+  if(!res || !res.ok || !res.data) return { state: 'error', error: (res && res.error) || 'unavailable' };
+  const pts = Array.isArray(res.data.points) ? res.data.points : [];
+  const withR = pts.filter((p) => p.research && Number.isFinite(p.research.enhanced_score));
+  if(!withR.length) return { state: 'empty', decisions: pts.length };
+  const p = withR[0], r = p.research, src = r.sources || {};
+  const sources = Object.keys(SV2F_SOURCE_LABELS).map((k) => { const x = src[k] || { state: 'missing' };
+    return { key: k, label: SV2F_SOURCE_LABELS[k], state: x.state, direction: x.direction || null, reading: Number.isFinite(x.reading) ? x.reading : null,
+      neutralized: !!x.neutralized, n: x.resolved_n ?? null, hitRate: Number.isFinite(x.raw_hit_rate) ? x.raw_hit_rate : null }; });
+  const deltas = withR.map((x) => x.research.enhanced_score - x.baseline_score);
+  return { state: 'ok', ts: p.decision_ts, version: r.version || null, baseline: p.baseline_score, research: r.enhanced_score, delta: r.delta,
+    sources, votes: r.votes || null, glm: r.glm || null, agreement: r.agreement || { up: [], down: [] },
+    recent: { n: withR.length, meanDelta: deltas.reduce((a, d) => a + d, 0) / deltas.length, maxAbs: Math.max(...deltas.map(Math.abs)) } };
+}
+var GLM_RUN_STATUS_TEXT = { ok: 'answered', signal: 'answered', no_signal: 'answered, no signal', timeout: 'no answer in time', invalid_output: 'answer rejected (invalid)',
+  skipped_budget: 'skipped: daily AI budget used', duplicate_package: 'covered by another check', model_disabled: 'AI switched off', insufficient_evidence: 'not enough evidence',
+  model_unavailable: 'AI model unavailable', quota_exhausted: 'account allowance used', started: 'in progress', failed: 'failed' };
+function glmRunsModel(res){
+  if(!res || !res.ok || !res.data || !Array.isArray(res.data.runs)) return { state: 'error', error: (res && res.error) || 'unavailable' };
+  return { state: res.data.runs.length ? 'ok' : 'empty', rows: res.data.runs.map((r) => ({ ts: r.decision_cutoff_ts, status: r.status,
+    text: GLM_RUN_STATUS_TEXT[r.status] || String(r.status || '').replace(/_/g, ' '),
+    origin: r.origin === 'timesfm' ? 'TimesFM forecast' : r.origin === 'chronos' ? 'Chronos forecast' : 'daily 07:00',
+    ref: r.forecast_ref, coveredBy: r.covered_by, neurons: r.neurons ? (r.neurons.actual ?? r.neurons.reserved ?? null) : null })) };
+}
+// Matched decisions only (both V1 and the forecast made an UP/DOWN call and the outcome is known), with naive baselines on
+// the SAME decisions: a signal no better than "always DOWN" is following the trend, not predicting it.
+function cmpBaselines(records){
+  const m = (records || []).filter((r) => r && r.outcome && r.outcome.status === 'resolved' && (r.outcome.direction === 'UP' || r.outcome.direction === 'DOWN')
+    && cmpHasV1(r) && (r.v1.direction === 'UP' || r.v1.direction === 'DOWN') && r.v2_final && (r.v2_final.direction === 'UP' || r.v2_final.direction === 'DOWN'));
+  const acc = (f) => { const c = m.filter((r) => f(r) === r.outcome.direction).length; return { n: m.length, correct: c, rate: m.length ? c / m.length : null, ci: m.length ? flWilson(c, m.length) : null }; };
+  return { n: m.length, v1: acc((r) => r.v1.direction), forecast: acc((r) => r.v2_final.direction), alwaysUp: acc(() => 'UP'), alwaysDown: acc(() => 'DOWN'),
+    upShare: m.length ? m.filter((r) => r.outcome.direction === 'UP').length / m.length : null };
 }
 // Pre-declared reading of the walk-forward score (docs/PORTFOLIO_PROJECTION.md §5): a line "beats Neutral" only with at
 // least PJ_MIN_EVAL_NEFF non-overlapping windows and a pinball skill of at least +2%.
@@ -4188,9 +4234,9 @@ function loadActiveView(force){
   if (on('history')) loadHistoryIfNeeded();
   if (on('experiments')) { if (force) _experimentsLoaded = false; loadExperimentsIfNeeded(); }
   if (on('sentiment')) loadSentimentV2IfNeeded(force);
-  if (on('v2forecast')) loadSv2ForecastIfNeeded(force);
+  if (on('v2forecast')) { loadSv2ForecastIfNeeded(force); loadSv2Research(force); }
   if (on('forecast') || on('glm')) loadForecastLabIfNeeded(force);
-  if (on('glm')) loadGlmEvaluation(force);
+  if (on('glm')) { loadGlmEvaluation(force); loadGlmRuns(force); }
   if (on('sentiment-v1')) loadSentimentV1IfNeeded(force);
   if (on('comparison')) loadComparisonIfNeeded(force);
   if (on('alerts')) { loadSystemStatus(force); loadV1Alerts(force); }
@@ -4587,6 +4633,7 @@ function renderCmpDashboard(entries, feeds, h){
   const run = (name, fn) => { try{ fn(); }catch(e){ const el = document.getElementById(name); if(el) el.innerHTML = cmpNote('error', 'This section could not be drawn.'); } };
   const main = feeds.filter(f => f.horizon === h);
   run('cmpExec', () => renderCmpExec(cmpExecutive(entries, main)));
+  run('cmpBaselines', () => renderCmpBaselines(cmpBaselines(main.flatMap((f) => f.records || []))));
   run('cmpTrendState', () => renderCmpTrend(main));
   run('cmpAgreeState', () => renderCmpAgree(main));
   run('cmpDState', () => renderCmpAssets(feeds, h));
@@ -4920,7 +4967,7 @@ function renderPfHoldings(m){
   const intHere = !A || A.name.toLowerCase() === 'neverless', iEurH = intHere ? iEur : 0, iUsdH = intHere ? iUsd : 0;
   _pf.liveAccountValue = A ? (T.valueUsd.complete && iUsdH !== null ? T.valueUsd.value + (iUsdH || 0) : null) : null;
   const cashCard = (cash, cu) => kpi(A ? 'Cash in account' : 'Cash ready to invest', cu.complete ? pfMoney(cu.usd) : 'partial', (Object.entries(cash).filter(([, v]) => Math.abs(v) > 1e-9).map(([c, v]) => esc(c) + ' ' + v.toFixed(2)).join(' · ') || 'none') + ' · uninvested cash: deposits − buys + sells');
-  renderPfProjTiles(!!A); renderPfBtc();
+  renderPfProjTiles(!!A); renderPfBtc(); renderPfBackupNote();
   document.getElementById('pfKpis').innerHTML = !pfLoad().txs.length ? '' :
       kpi('Market value', pfMoney(T.valueUsd.value + (iUsdH || 0)) + pfPartial({ complete: T.valueUsd.complete && iUsdH !== null }), (A ? esc(A.name) + ' · ' : '') + (iEurH > 0 ? `current prices + Neverless interest €${iEurH.toFixed(2)} (V1 accrual)` : 'current prices')) +
       kpi('Amount invested', pfKpiAmount(pfMoney(T.costUsd.value), T.costUsd), 'what was paid for what is still held') +
@@ -5138,6 +5185,10 @@ async function pfImportFile(file){
   const text = await file.text(), h = await pfHash(text);
   if(/\.json$/i.test(file.name)){
     let j; try{ j = JSON.parse(text); }catch(e){ return pfMsg('pfImportMsg', ['not valid JSON']); }
+    if(j && j.format === PF_ENC_FORMAT){   // password-protected backup: decrypted here, in the browser
+      const pw = prompt('This backup is password-protected. Password:'); if(pw === null) return;
+      try{ j = JSON.parse(await pfDecrypt(j, pw)); }catch(e){ return pfMsg('pfImportMsg', ['wrong password or damaged file']); }
+    }
     if(j && j.version === 1 && Array.isArray(j.txs) && Array.isArray(j.accounts)){   // a full V2 backup: restore as a whole, reversals included
       const cur = pfLoad();
       if(cur.txs.length || cur.accounts.length) return pfMsg('pfImportMsg', ['a full backup restores only into an empty portfolio (this one has data); use CSV to add rows']);
@@ -5256,6 +5307,42 @@ function pfExport(kind){
   const s = pfLoad(), stamp = new Date().toISOString().slice(0, 10);
   if(kind === 'json') pfDownload(`cryptopulse-v2-portfolio-${stamp}.json`, JSON.stringify(s, null, 1), 'application/json');
   else pfDownload(`cryptopulse-v2-transactions-${stamp}.csv`, pfToCsv(s), 'text/csv');
+  if(kind === 'json') pfMarkBackup();
+}
+// ---- Backups (audit review 2026-11-21, finding I): the ledger lives only in this browser. A reminder after 14 days
+// without a full backup, and an optional password-protected backup encrypted in the browser (AES-GCM, key from the
+// password with PBKDF2-SHA-256, 250,000 rounds). Nothing is sent anywhere; a lost password cannot be recovered. ----
+var PF_BACKUP_KEY = 'cpv2_portfolio_last_backup', PF_BACKUP_REMIND_DAYS = 14, PF_ENC_FORMAT = 'cpv2-encrypted-backup';
+function pfMarkBackup(){ try{ localStorage.setItem(PF_BACKUP_KEY, String(Date.now())); }catch(e){} }
+function pfLastBackup(){ try{ const v = Number(localStorage.getItem(PF_BACKUP_KEY)); return v > 0 ? v : null; }catch(e){ return null; } }
+function renderPfBackupNote(){
+  const host = document.getElementById('pfBackupNote'); if(!host) return;
+  const n = pfLoad().txs.length, last = pfLastBackup();
+  const due = n > 0 && (!last || Date.now() - last > PF_BACKUP_REMIND_DAYS * 86400000);
+  host.innerHTML = !due ? '' : `<div class="rounded-lg border border-[#FBBF24]/40 bg-[#FBBF24]/10 p-3 flex items-center justify-between gap-3 flex-wrap"><span class="text-[#E6E8EC]">${chip('BACKUP', 'warn')} ${last ? 'Last full backup ' + Math.floor((Date.now() - last) / 86400000) + ' days ago.' : 'No full backup made on this device yet.'} Your portfolio is stored only in this browser: clearing site data or changing device loses it.</span><button type="button" class="px-3 rounded-lg border border-[#FBBF24] text-[#FBBF24] font-semibold min-h-[40px]" onclick="pfExportEncrypted()">Back up now</button></div>`;
+}
+function pfB64(u8){ let s = ''; for(const b of u8) s += String.fromCharCode(b); return btoa(s); }
+function pfUnB64(t){ const s = atob(t), u = new Uint8Array(s.length); for(let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; }
+async function pfKeyFrom(password, salt){
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: 250000, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+}
+async function pfEncrypt(text, password){
+  const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+  const data = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await pfKeyFrom(password, salt), new TextEncoder().encode(text)));
+  return JSON.stringify({ format: PF_ENC_FORMAT, v: 1, kdf: 'PBKDF2-SHA-256', iterations: 250000, cipher: 'AES-256-GCM', salt: pfB64(salt), iv: pfB64(iv), data: pfB64(data) });
+}
+async function pfDecrypt(obj, password){
+  const key = await pfKeyFrom(password, pfUnB64(obj.salt));
+  return new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: pfUnB64(obj.iv) }, key, pfUnB64(obj.data)));
+}
+async function pfExportEncrypted(){
+  if(!(window.crypto && crypto.subtle)) return alert('This browser cannot encrypt files; use "Export full backup (JSON)" instead.');
+  const p1 = prompt('Choose a password for this backup (at least 8 characters). It cannot be recovered if lost.'); if(p1 === null) return;
+  if(p1.length < 8) return alert('The password must have at least 8 characters.');
+  const p2 = prompt('Type the password again.'); if(p2 !== p1) return alert('The two passwords differ. Nothing was exported.');
+  pfDownload(`cryptopulse-v2-portfolio-${new Date().toISOString().slice(0, 10)}.protected.json`, await pfEncrypt(JSON.stringify(pfLoad()), p1), 'application/json');
+  pfMarkBackup(); renderPfBackupNote();
 }
 // OD-17 empty states: one onboarding tile instead of empty charts and tables (nothing is computed differently).
 function pfOnboardingHtml(title, text){
@@ -5501,6 +5588,50 @@ function renderPjChart(models){
           return i.raw && i.raw.h ? `${i.dataset.label} ${i.raw.h} d median: ${flUsd(i.parsed.y)}` : `${i.dataset.label}: ${flUsd(i.parsed.y)}`; } } } } } });
   enableChartFullscreen('pjChart', () => _pjChart.chart);
 }
+// ---- Research card, GLM runs list, Comparison baselines (renderers) ----
+var _sv2r = { at: 0, res: null }, _glmRuns = { at: 0, res: null };
+async function loadSv2Research(force){
+  if(!force && _sv2r.res && Date.now() - _sv2r.at < 5 * 60000) return renderSv2Research();
+  _sv2r.res = await getJson(WORKER_URL + '/api/sentiment-v2/forecast-research?limit=48'); _sv2r.at = Date.now(); renderSv2Research();
+}
+function renderSv2Research(){
+  const host = document.getElementById('sv2fResearch'); if(!host) return;
+  const m = sv2fResearchModel(_sv2r.res);
+  if(m.state === 'error'){ host.innerHTML = `${chip('UNAVAILABLE', 'neutral')} <span class="text-[#BAC9CD]">The research score could not be loaded.</span>`; return; }
+  if(m.state === 'empty'){ host.innerHTML = '<span class="text-[#BAC9CD]">No research score yet: it is added to each new V2 reading.</span>'; return; }
+  const sign = (d) => (d >= 0 ? '+' : '−') + Math.abs(d).toFixed(2);
+  const dirTxt = (d) => (d === 'UP' ? '▲ up' : d === 'DOWN' ? '▼ down' : '—');
+  host.innerHTML = `<div class="grid grid-cols-2 gap-2"><div class="rounded-lg border border-[#3B494C] bg-[#0B0E11] p-3"><p class="text-[11px] uppercase tracking-wide text-[#98A4A8]">V2 score (production)</p><p class="font-mono-data text-2xl text-[#E6E8EC] mt-1">${m.baseline.toFixed(1)}</p></div>
+    <div class="rounded-lg border border-[#3B494C] bg-[#0B0E11] p-3"><p class="text-[11px] uppercase tracking-wide text-[#98A4A8]">Research score</p><p class="font-mono-data text-2xl text-[#E6E8EC] mt-1">${m.research.toFixed(1)} <span class="text-sm ${m.delta >= 0 ? 'text-[#4AE176]' : 'text-[#FF8A80]'}">${sign(m.delta)}</span></p></div></div>
+    <p class="text-[12px] text-[#98A4A8] mt-2">Reading of ${esc(fmtUtc(m.ts))} · last ${m.recent.n} readings: average change ${sign(m.recent.meanDelta)}, largest ${m.recent.maxAbs.toFixed(2)} points · ${esc(m.version || '')}</p>
+    <table class="w-full text-[13px] mt-2"><thead class="text-left text-[#98A4A8]"><tr><th class="py-1 font-normal">Source</th><th class="font-normal">Says</th><th class="font-normal text-right">Right so far</th><th class="font-normal text-right">Counts as</th></tr></thead><tbody>
+    ${m.sources.map((x) => `<tr class="border-t border-[#3B494C]/50"><td class="py-1">${esc(x.label)}</td><td>${x.state === 'fresh' ? dirTxt(x.direction) : `<span class="text-[#98A4A8]">${esc(x.state)}</span>`}</td><td class="text-right font-mono-data">${x.hitRate === null ? '—' : Math.round(x.hitRate * 100) + '% of ' + x.n}</td><td class="text-right font-mono-data">${x.reading === null ? '—' : x.reading.toFixed(1)}${x.neutralized ? ' <span class="text-[#98A4A8]">(no info)</span>' : ''}</td></tr>`).join('')}
+    <tr class="border-t border-[#3B494C]/50"><td class="py-1">AI evidence check</td><td colspan="3" class="text-[#BAC9CD]">${m.glm && m.glm.state === 'applied' ? 'applied, ' + sign(m.glm.adjustment) + ' points' : 'no effect (' + esc(String((m.glm && m.glm.state) || 'missing').replace(/_/g, ' ')) + ')'}</td></tr></tbody></table>
+    <p class="text-[12px] text-[#98A4A8] mt-2">Agreement: ${m.agreement.up.length} say up, ${m.agreement.down.length} say down. The two production-model readings share one vote. A source that has been right less than half the time counts as "no info" unless it is clearly worse than chance. Research only: the production V2 score is not changed.</p>`;
+}
+async function loadGlmRuns(force){
+  if(!force && _glmRuns.res && Date.now() - _glmRuns.at < 5 * 60000) return renderGlmRuns();
+  _glmRuns.res = await getJson(WORKER_URL + '/api/glm/runs?limit=30'); _glmRuns.at = Date.now(); renderGlmRuns();
+}
+function renderGlmRuns(){
+  const host = document.getElementById('glmRuns'); if(!host) return;
+  const m = glmRunsModel(_glmRuns.res);
+  if(m.state === 'error'){ host.innerHTML = `${chip('UNAVAILABLE', 'neutral')} <span class="text-[#BAC9CD]">The list of AI checks could not be loaded.</span>`; return; }
+  if(m.state === 'empty'){ host.innerHTML = '<span class="text-[#BAC9CD]">No AI check recorded yet.</span>'; return; }
+  host.innerHTML = `<table class="w-full text-[13px]"><thead class="text-left text-[#98A4A8]"><tr><th class="py-1 font-normal">Time (UTC)</th><th class="font-normal">Started by</th><th class="font-normal">Result</th><th class="font-normal text-right">AI units</th></tr></thead><tbody>
+    ${m.rows.map((r) => `<tr class="border-t border-[#3B494C]/50"><td class="py-1 font-mono-data whitespace-nowrap">${esc(fmtUtc(r.ts))}</td><td>${esc(r.origin)}${r.ref ? ` <span class="text-[#98A4A8] font-mono-data">${esc(r.ref)}</span>` : ''}</td><td>${chip(r.text.toUpperCase(), r.status === 'ok' || r.status === 'signal' || r.status === 'no_signal' ? 'good' : r.status === 'timeout' || r.status === 'failed' || r.status === 'invalid_output' ? 'bad' : 'neutral')}</td><td class="text-right font-mono-data">${r.neurons === null ? '—' : Number(r.neurons).toFixed(1)}</td></tr>`).join('')}</tbody></table>
+    <p class="text-[12px] text-[#98A4A8] mt-2">Each new TimesFM or Chronos forecast gets its own record. "Covered" means the same evidence was already checked. "Skipped" means the free daily AI allowance was used up; it is offered again after midnight UTC.</p>`;
+}
+function renderCmpBaselines(x){
+  const host = document.getElementById('cmpBaselines'); if(!host) return;
+  if(!x || !x.n){ host.innerHTML = ''; return; }
+  const pct = (a) => (a.rate === null ? '—' : Math.round(a.rate * 100) + '%');
+  const row = (label, a, note) => `<tr class="border-t border-[#3B494C]/50"><td class="py-1">${label}</td><td class="text-right font-mono-data">${pct(a)}</td><td class="text-right font-mono-data text-[#98A4A8]">${a.ci ? Math.round(a.ci[0] * 100) + '–' + Math.round(a.ci[1] * 100) + '%' : ''}</td><td class="text-[#98A4A8] pl-2">${note || ''}</td></tr>`;
+  host.innerHTML = `<div class="rounded-lg border border-[#3B494C] bg-[#0B0E11] p-3"><p class="font-semibold text-[#E6E8EC]">Same decisions, compared with simple rules</p>
+    <p class="text-[12px] text-[#98A4A8] mt-0.5">${x.n} decisions where both made a call and the result is known · the price went up ${Math.round(x.upShare * 100)}% of the time</p>
+    <table class="w-full text-[13px] mt-1"><tbody>${row('Sentiment V1', x.v1)}${row('Forecast engine', x.forecast)}${row('Always "up"', x.alwaysUp, 'simple rule')}${row('Always "down"', x.alwaysDown, 'simple rule')}</tbody></table>
+    <p class="text-[12px] text-[#98A4A8] mt-1">If a side is not clearly better than the best simple rule, its accuracy mostly reflects the market trend of the period, not real foresight.</p></div>`;
+}
 function renderPfBreakEvenProb(m){
   const host = document.getElementById('pfBeProb');
   const held = m.positions.filter(p => p.qty > PF_EPS && p.price !== null);
@@ -5726,6 +5857,7 @@ function renderFlCards(now){
       <div class="flex items-center justify-between gap-2"><h3 class="text-sm font-semibold" style="color:${FL_MODELS[m].color}">${c.label}</h3>${chip(c.status, c.tone)}</div>
       ${L ? `<div class="mt-3 flex items-baseline gap-3 flex-wrap"><span class="text-2xl font-bold ${L.direction === 'UP' ? 'text-[#4AE176]' : 'text-[#FF8A80]'}">${L.direction === 'UP' ? '▲' : '▼'} ${esc(L.direction)}</span><span class="font-mono-data text-sm">${flPp(L.predRet)}</span><span class="text-[12px] text-[#98A4A8]">${L.horizon} h from ${fmtUtc(L.originTs)}</span></div>
       <dl class="mt-2 text-[12px]">${line('Forecast price', flUsd(L.forecastPrice) + (L.q10 !== null ? ` <span class="text-[#98A4A8]">(q10–q90 ${flUsd(L.q10)}–${flUsd(L.q90)})</span>` : ''))}${line('Price at origin', flUsd(L.p0))}${line('Target', fmtUtc(L.targetTs))}${line('Outcome', L.status === 'resolved' ? `${esc(L.actualDir)} ${flPp(L.actualRet)} · ${L.correct === 1 ? 'right' : 'wrong'}` : 'pending')}
+      ${line('Model version', esc((L && L.version) || 'not reported'))}${line('Forecast id', esc(L ? String(L.id) : '—'))}
       ${line('Latest resolved', R ? `${R.horizon} h ${fmtUtc(R.originTs)}: called ${esc(R.direction)}, actual ${esc(R.actualDir)} (${R.correct === 1 ? 'right' : 'wrong'})` : '—')}${c.lastRunTs ? line('Last run', fmtUtc(c.lastRunTs)) : line('Latest forecast issued', fmtUtc(L.issuedTs))}${line('Pending outcomes', String(c.pending))}${line('Model', esc(L.modelVersion || '—'))}</dl>` : '<p class="text-xs text-[#BAC9CD] mt-2">No persisted forecasts after the seal.</p>'}
       <div class="flex gap-3 mt-3">${prog}</div>
       <p class="text-[12px] text-[#98A4A8] mt-2">${c.evaluated ? 'Checkpoint reached: see the frozen analysis.' : 'Collecting toward the frozen checkpoint; no verdict yet.'}</p></section>`;
@@ -5901,6 +6033,7 @@ document.getElementById('pfTxType').onchange = pfTypeFields;
 document.getElementById('pfTrAdd').onclick = pfSubmitTransfer;
 document.getElementById('pfExportCsv').onclick = () => pfExport('csv');
 document.getElementById('pfExportJson').onclick = () => pfExport('json');
+document.getElementById('pfExportEnc').onclick = () => pfExportEncrypted();
 document.getElementById('pfImportV1Embedded').onclick = () => pfImportV1Embedded();
 document.getElementById('pfV1Check').onclick = () => pfV1Check();
 document.getElementById('pfImportFile').onchange = (ev) => { pfImportFile(ev.target.files && ev.target.files[0]); ev.target.value = ''; };

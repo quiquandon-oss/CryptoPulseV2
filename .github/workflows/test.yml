@@ -1,9 +1,11 @@
 name: Test
 
+# Unit tests and the mocked browser smoke tests. Runs on every pull request and is the required gate of the
+# GitHub Pages deploy (deploy.yml calls it): an untested build cannot be published (audit review 2026-11-21, finding E).
 on:
   pull_request:
-  push:
-    branches: [main]
+  workflow_call:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -18,3 +20,29 @@ jobs:
         with:
           node-version: 22
       - run: node --test tests/*.test.mjs
+
+  browser-smoke:
+    # Only the suites whose external calls are all answered from fixtures (no live backend, no flakiness):
+    # portfolio accounting, projection, comparison, and the encrypted backup round-trip.
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright (Chromium)
+        run: |
+          npm install --no-save --no-package-lock playwright@1.49.1
+          npx playwright install --with-deps chromium
+      - name: Serve the page
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 &
+          sleep 2
+      - name: Smoke tests
+        run: |
+          set -e
+          for t in stage7-portfolio-smoke projection-smoke comparison-smoke backup-smoke; do
+            echo "== $t"; node tests/e2e/$t.cjs http://127.0.0.1:8765/index.html
+          done

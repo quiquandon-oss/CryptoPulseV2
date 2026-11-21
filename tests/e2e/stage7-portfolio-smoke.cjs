@@ -80,10 +80,13 @@ async function mock(ctx){
   ok(!/FX MISSING/.test(await p.textContent('#pfIssues')), 'no FX issue left once ECB rates are stored');
   ok((await p.$eval('#pfValuePresets [aria-pressed="true"]', (b) => b.textContent.trim())) === 'All', 'value chart presets default All (owner exception to OD-08, 2026-11-20)');
   ok(await p.$('#pfValueChartFsBtn') && await p.$('#pfAllocChartFsBtn'), 'value and allocation charts have full screen');
+  // OD-17: secondary tiles start folded; open them before interacting
+  await p.evaluate(() => document.querySelectorAll('#pf-holdings .ux-card.ux-folded > .ux-fold-btn').forEach((b) => b.click())); await p.waitForTimeout(300);
   await p.click('#pfAllocChartFsBtn'); await p.waitForTimeout(250); ok((await p.getAttribute('#pfAllocChartFsBtn', 'aria-pressed')) === 'true', 'allocation full screen'); await p.keyboard.press('Escape'); await p.waitForTimeout(200);
   await p.screenshot({ path: (process.env.SMOKE_OUT || os.tmpdir()) + '/pf-holdings.png', fullPage: true });
   // planning
   await p.click('#areaTabs [data-route="portfolio/planning"]'); await p.waitForTimeout(400);
+  await p.evaluate(() => document.querySelectorAll('#pf-planning .ux-card.ux-folded > .ux-fold-btn').forEach((b) => b.click())); await p.waitForTimeout(300);
   await p.selectOption('#pfDryAsset', 'BTC'); await p.fill('#pfDryAmount', '1000'); await p.waitForTimeout(150);
   ok(/Average cost .* → .*\(\+/.test(await p.textContent('#pfDryOut')), 'dry powder planner computes new average');
   ok((await p.$$eval('#pfScenarios tr', (t) => t.length)) === 8, 'scenario table');

@@ -73,7 +73,7 @@ async function common(p, name, errs) {
         } else ok(/V1 sentiment/.test(exec) && /Forecast \+ GLM/.test(exec) && /Forecast \(/.test(exec) && /95% CI \d/.test(exec) && /n=\d+/.test(exec), `${tag}: A shows pooled V1 / V2 / baseline with CI and n`);
         ok(/Resolved comparable predictions/.test(exec) && /V1 coverage \/ missing/.test(exec) && /Agreement \/ disagreement/.test(exec), `${tag}: A coverage, missing, agreement`);
         ok(/V1 higher/.test(exec) && /\+?-?\d+(\.\d)? pp/.test(exec), `${tag}: difference shown because the backend claim supports it (${s.claim})`);
-        ok(/^BTC: No: V1 was right more often|^No: V1 was right more often/.test(head), `${tag}: headline follows the backend claim`);
+        ok(/^BTC\s*V1 BETTER/.test(head) && /No: V1 was right more often/.test(head), `${tag}: headline follows the backend claim (verdict chip per coin, full wording under "How this is decided")`);
       }
       ok(/proposed/i.test(await text(p, '#view-comparison')) && /market-wide/.test(await text(p, '#view-comparison')), `${tag}: V1 proposed 45/55 and market-wide stated`);
       // charts

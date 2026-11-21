@@ -1421,7 +1421,7 @@ test('portfolio value history opens on All (owner exception to the 24H default, 
 
 // ---- Sentiment V2 › V2 Forecast (SV2F-1) ----
 test('sv2f: navigation, container and loader are wired; no POST and no V1 call added', () => {
-  assert.deepEqual(plain(H.AREAS.find((x) => x.key === 'sentiment-v2').tabs.map((t) => t.label)), ['Overview', 'V2 Forecast', 'Price models', 'Evidence / GLM']);
+  assert.deepEqual(plain(H.AREAS.find((x) => x.key === 'sentiment-v2').tabs.map((t) => t.label)), ['Overview', 'Forecast', 'Price models', 'Evidence']);
   assert.ok(/<div id="view-v2forecast" class="hidden">/.test(SRC) && /if \(on\('v2forecast'\)\) loadSv2ForecastIfNeeded\(force\);/.test(SRC));
   const block = SRC.slice(SRC.indexOf('// ---- Sentiment V2 › V2 Forecast (render'), SRC.indexOf('// ---- Sentiment V2 tab ----'));
   assert.match(block, /getJson\(WORKER_URL \+ '\/api\/sv2-forecast\?horizon='/);
@@ -1526,7 +1526,10 @@ test('ux: the lead cards stay open, the rest fold, and views outside the list ne
   assert.equal(H.uxCardOpenByDefault('view-comparison', 1, 'cmpSecA'), true);
   assert.equal(H.uxCardOpenByDefault('view-comparison', 6, 'cmpSecF'), false);
   assert.equal(H.uxCardOpenByDefault('view-portfolio', 3, 'x'), null);
-  assert.equal(H.uxCardOpenByDefault('view-history', 0, 'historyRecapCard'), null);
+  // OD-17: History now folds its secondary cards; the prediction history (lead) stays open
+  assert.equal(H.uxCardOpenByDefault('view-history', 0, 'historyRecapCard'), true);
+  assert.equal(H.uxCardOpenByDefault('view-history', 2, 'regimeSplitTitle'), false);
+  assert.equal(H.uxCardOpenByDefault('view-settings', 0, 'x'), null);
 });
 test('ux: the layer only adds toggles; it never deletes nodes or rewrites text', () => {
   const a = SRC.indexOf('// ---- UX layer (DOM side)'), dom = SRC.slice(a, SRC.indexOf('</script>', a));

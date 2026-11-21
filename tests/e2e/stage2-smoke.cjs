@@ -45,7 +45,7 @@ const results = []; const ok = (c, m) => { results.push((c ? 'PASS ' : 'FAIL ') 
   ok(await page.$('#areaNavDesktop [data-area="learning"]') === null && await page.$('#view-learningblock') === null, 'Learning & Audit is not a frontend destination any more');
   // Sentiment V2 tabs
   await page.click('#areaNavDesktop [data-area="sentiment-v2"]'); await page.waitForTimeout(2500);
-  ok((await page.$$eval('#areaTabs [role="tab"]', bs => bs.map(b => b.textContent.trim()).join('|'))) === 'Overview|V2 Forecast|Price models|Evidence / GLM', 'Sentiment V2 tabs Overview|V2 Forecast|Price models|Evidence / GLM');
+  ok((await page.$$eval('#areaTabs [role="tab"]', bs => bs.map(b => b.textContent.trim()).join('|'))) === 'Overview|Forecast|Price models|Evidence', 'Sentiment V2 tabs Overview|V2 Forecast|Price models|Evidence / GLM');
   ok((await page.$eval('#sv2Periods [aria-pressed="true"]', b => b.textContent.trim())) === '24H', 'SV2 chart default 24H');
   ok((await page.$$eval('#sv2Periods button', bs => bs.map(b => b.textContent.trim()).join('|'))) === '24H|7D|1M|All', 'SV2 presets 24H|7D|1M|All');
   ok(await page.$('#sv2Chart ~ .chart-fs-btn, #sv2Chart + .chart-fs-btn') !== null, 'SV2 chart has a full-screen control');
@@ -60,7 +60,7 @@ const results = []; const ok = (c, m) => { results.push((c ? 'PASS ' : 'FAIL ') 
   await page.click('#areaTabs [data-route="sentiment-v2/evidence"]'); await page.waitForTimeout(4000);
   ok(await page.isVisible('#glmPanel') && await page.isVisible('#prospectiveCard'), 'Evidence / GLM tab: GLM panel and the frozen protocols (GLM-PE-1, PEV-1P)');
   await page.click('#areaNavDesktop [data-area="sentiment-v1"]'); await page.waitForTimeout(1500);
-  ok((await page.$$eval('#areaTabs [role="tab"]', bs => bs.map(b => b.textContent.trim()).join('|'))) === 'Overview|Forecast|History & model|Trader Analysis', 'Sentiment V1 tabs Overview|Forecast|History & model|Trader Analysis');
+  ok((await page.$$eval('#areaTabs [role="tab"]', bs => bs.map(b => b.textContent.trim()).join('|'))) === 'Overview|Forecast|History|Trader', 'Sentiment V1 tabs Overview|Forecast|History & model|Trader Analysis');
   await page.click('#areaTabs [data-route="sentiment-v1/history"]'); await page.waitForTimeout(3500);
   ok(await page.isVisible('#view-lab') && await page.isVisible('#view-history'), 'V1 > History & model: prediction history and the model challenger (Lab)');
   await page.click('#areaTabs [data-route="sentiment-v1/trader"]'); await page.waitForTimeout(800);
@@ -73,7 +73,7 @@ const results = []; const ok = (c, m) => { results.push((c ? 'PASS ' : 'FAIL ') 
   await page.goto(BASE + '#sentiment-v1', { waitUntil: 'domcontentloaded' }); await page.waitForTimeout(4500);
   ok((await page.$eval('#v1Presets [aria-pressed="true"]', b => b.textContent.trim())) === '24H', 'V1 chart default 24H');
   ok(!/Loading/.test(await page.textContent('#v1Status')), 'V1 status resolved: ' + (await page.textContent('#v1Status')).slice(0, 90));
-  ok(await page.$('#v1Chart') && await page.$eval('#v1Summary', e => e.children.length) === 4, 'V1 summary rendered');
+  ok(await page.$('#v1Chart') && await page.$eval('#v1Summary', e => e.children.length) === 2, 'V1 summary rendered (reading first, then readings in range)');
   await page.screenshot({ path: OUT + '/d-sentiment-v1.png' });
   await page.goto(BASE + '#comparison', { waitUntil: 'domcontentloaded' }); await page.waitForTimeout(4500);
   const cmp = await page.textContent('#cmpSummary');

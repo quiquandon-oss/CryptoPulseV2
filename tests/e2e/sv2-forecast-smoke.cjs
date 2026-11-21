@@ -26,7 +26,7 @@ const text = async (p, sel) => (await p.textContent(sel)).replace(/\s+/g, ' ');
       const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
       await p.goto(BASE + '#sentiment-v2/v2forecast'); await p.waitForFunction(() => !/^Loading/.test(document.getElementById('sv2fStatus').textContent), null, { timeout: 15000 }); await p.waitForTimeout(500);
       ok(await p.isVisible('#view-v2forecast') && !(await p.isVisible('#view-sentiment')), `${tag}: V2 Forecast view visible`);
-      ok((await p.$$eval('#areaTabs [role="tab"]', (b) => b.map((x) => x.textContent.trim()).join('|'))) === 'Overview|V2 Forecast|Price models|Evidence / GLM', `${tag}: tabs Overview|V2 Forecast|Price models|Evidence / GLM`);
+      ok((await p.$$eval('#areaTabs [role="tab"]', (b) => b.map((x) => x.textContent.trim()).join('|'))) === 'Overview|Forecast|Price models|Evidence', `${tag}: tabs Overview|V2 Forecast|Price models|Evidence / GLM`);
       ok((await p.$eval('#sv2fHorizon [aria-pressed="true"]', (b) => b.textContent.trim())) === '24h', `${tag}: horizon defaults to 24h`);
       ok(seen.every((s) => s.startsWith('GET ')) && seen.some((s) => /horizon=24/.test(s)), `${tag}: GET only, 24h requested (${seen.join(', ')})`);
       for (const id of ['sv2fNow', 'sv2fTrack', 'sv2fH2h', 'sv2fBands', 'sv2fRecords', 'sv2fHowBody']) ok(!/^Loading…$/.test(await text(p, '#' + id)), `${tag}: ${id} resolved`);

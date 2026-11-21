@@ -8,7 +8,7 @@ import vm from 'node:vm';
 const SRC = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const a = SRC.indexOf('// ---- BEGIN view-model helpers'), b = SRC.indexOf('// ---- END view-model helpers ----');
 const ctx = vm.createContext({});
-vm.runInContext(SRC.slice(a, b) + '\nthis.api = { pjDayAdd, pjCloses, pjSignalDaily, pjSignalsFrom, pjPairs, pjConditional, pjMarket, pjSimulate, pjEvaluate, pjVerdict, pjMakeCopy, pjValidCopy, pjModel, pjQuantile, PJ_LINES, PJ_HORIZONS, PJ_K, PJ_MIN_EVAL_NEFF, pfCompute, resolveRoute, AREAS };', ctx);
+vm.runInContext(SRC.slice(a, b) + '\nthis.api = { pjDayAdd, pjCloses, pjSignalDaily, pjSignalsFrom, pjPairs, pjConditional, pjMarket, pjSimulate, pjEvaluate, pjVerdict, pjMakeCopy, pjValidCopy, pjModel, pjQuantile, pjChartSeries, pjTileModel, PJ_COLORS, PJ_LINES, PJ_HORIZONS, PJ_K, PJ_MIN_EVAL_NEFF, pfCompute, resolveRoute, AREAS };', ctx);
 const H = ctx.api;
 const plain = (v) => JSON.parse(JSON.stringify(v));
 const DAY = 86400000, T0 = Date.UTC(2026, 6, 1);
@@ -110,13 +110,14 @@ test('evaluate: a signal that really leads returns gets positive skill; an unrel
   assert.equal(H.pjVerdict({ n: 0 }).code, 'no_data');
 });
 
-test('copy: a separate projection copy holds accounts, transactions and FX only, and computes like the ledger', () => {
+test('copy: a separate projection copy holds accounts, transactions, FX and the savings-interest series, and computes like the ledger', () => {
   const store = { version: 1, accounts: [{ id: 'a1', name: 'Ex', kind: 'exchange' }],
     txs: [{ id: 't1', account_id: 'a1', ts: T0, type: 'buy', asset: 'BTC', qty: 0.5, price: 60000, price_ccy: 'USD' }],
     importRuns: [{ x: 1 }], snapshots: [{ ts: 1, totalUsd: 1 }], v1InterestEur: { '2026-01-01': 5 } };
   const c = H.pjMakeCopy(store, 123);
   assert.ok(H.pjValidCopy(c)); assert.equal(c.copied_at, 123); assert.equal(c.source_rows, 1);
-  assert.equal(c.snapshots, undefined); assert.equal(c.v1InterestEur, undefined);
+  assert.equal(c.snapshots, undefined); assert.equal(c.importRuns, undefined);
+  assert.deepEqual(plain(c.v1InterestEur), { '2026-01-01': 5 }, 'interest copied so the projection matches the market value');
   c.txs[0].qty = 9; assert.equal(store.txs[0].qty, 0.5, 'deep copy: editing the copy never touches the ledger');
   const m = H.pfCompute(H.pjMakeCopy(store, 1), { BTC: 70000 }, null);
   assert.equal(m.totals.valueUsd.value, 35000);
@@ -138,4 +139,32 @@ test('model: four lines, stale or missing readings fall back to Neutral, disagre
   assert.equal(m.sim.lines.v2r.p50, m.sim.lines.neutral.p50);
   const none = H.pjModel({ positions: [], cashUsd: 0, dailyByAsset: { BTC: btc }, signals: {}, now, H: 1 });
   assert.equal(none.sim, null); assert.equal(none.lines[1].state, 'no_reading');
+});
+
+test('chart series: history up to now, each line from now to its 1 d and 7 d medians, one P10–P90 bar per line and horizon', () => {
+  const now = Date.parse(day(200)) + 12 * 3600000, btc = walk(201, 3);
+  const pts = []; for(let i = 0; i < 199; i++) pts.push({ ts: Date.parse(day(i)) + 3600000, v: (i % 3) * 30 + 10 });
+  pts.push({ ts: now - 3600000, v: 5 });
+  const base = { positions: [{ asset: 'BTC', qty: 1, price: 100 }], cashUsd: 7, dailyByAsset: { BTC: btc }, signals: { v1: pts, v2: [], v2r: [] }, now };
+  const models = { 1: H.pjModel({ ...base, H: 1 }), 7: H.pjModel({ ...base, H: 7 }) };
+  const S = H.pjChartSeries([{ ts: now - 2 * DAY, totalUsd: 90 }, { ts: now - DAY, totalUsd: 95 }, { ts: now + DAY, totalUsd: 1 }], now, models);
+  assert.equal(S.nowValue, 107);
+  assert.deepEqual(plain(S.history.map((p) => p.y)), [90, 95, 107], 'no history point after now; ends at the current value');
+  assert.deepEqual(plain(Object.keys(S.lines)), ['neutral', 'v1', 'v2', 'v2r']);
+  for(const k of Object.keys(S.lines)){ assert.equal(S.lines[k][0].x, now); assert.equal(S.lines[k][1].x, now + DAY); assert.equal(S.lines[k][2].x, now + 7 * DAY); }
+  assert.equal(S.bands.length, 8);
+  assert.ok(S.bands.every((b) => b.p10 < b.p50 && b.p50 < b.p90));
+  assert.equal(new Set(S.bands.filter((b) => b.h === 7).map((b) => b.x)).size, 4, 'bars offset per line');
+  assert.equal(H.pjChartSeries([], now, { 1: models[1] }), null);
+  assert.ok(H.PJ_COLORS.v1 && H.PJ_COLORS.v2 && H.PJ_COLORS.v2r && H.PJ_COLORS.neutral);
+});
+
+test('holdings tiles: V1 and V2 medians, ranges and states per horizon; whole portfolio including constant cash', () => {
+  const now = Date.parse(day(200)) + 12 * 3600000, btc = walk(201, 3);
+  const base = { positions: [{ asset: 'BTC', qty: 1, price: 100 }, { asset: 'HYPE', qty: 10, price: 1 }], cashUsd: 5, dailyByAsset: { BTC: btc }, signals: { v1: [], v2: [{ ts: now - 3600000, v: 40 }], v2r: [] }, now };
+  const t = H.pjTileModel({ 7: H.pjModel({ ...base, H: 7 }) }, 7);
+  assert.equal(t.nowValue, 115); assert.deepEqual(plain(t.fixedAssets), ['HYPE'], 'an asset without history stays in the total at today\'s price');
+  assert.equal(t.v1.state, 'no_reading'); assert.equal(t.v2.state, 'insufficient');
+  assert.equal(t.v1.p50, t.neutral); assert.ok(t.v2.p10 < t.v2.p50 && t.v2.p50 < t.v2.p90);
+  assert.equal(H.pjTileModel({}, 1), null);
 });

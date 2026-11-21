@@ -36,6 +36,9 @@ async function mock(ctx){
   await p.goto(BASE + '#portfolio/projection'); await p.waitForTimeout(1500);
   ok((await p.$$eval('#areaTabs [role=tab]', (b) => b.map((x) => x.textContent.trim()).join('|'))) === 'Holdings|Transactions|Planning|Projection', 'Projection tab present');
   ok(/No copy yet/.test(await p.textContent('#pjCopyNote')), 'no copy: explained, nothing projected');
+  ok(await p.evaluate(() => document.getElementById('pjCopyCard').open), 'no copy: the copy card (bottom) is open');
+  ok(await p.evaluate(() => { const c = document.getElementById('pjCopyCard'); return !!(c.compareDocumentPosition(document.getElementById('pjEval')) & Node.DOCUMENT_POSITION_PRECEDING); }), 'copy card is below the projection and the test');
+  ok(await p.evaluate(() => { const c = document.getElementById('pjChart'); return !!(c.compareDocumentPosition(document.getElementById('pjTable')) & Node.DOCUMENT_POSITION_FOLLOWING); }), 'chart is first, above the table');
   ok(await p.evaluate(() => localStorage.getItem('cpv2_portfolio_projection_v1') === null), 'no copy stored before the click');
   const before = await p.evaluate(() => localStorage.getItem('cpv2_portfolio_v1'));
   await p.click('#pjCopyBtn'); await p.waitForTimeout(3000);
@@ -46,13 +49,24 @@ async function mock(ctx){
   ok(rows.join('|') === 'Neutral|Sentiment V1|Sentiment V2|Sentiment V2 research', 'four lines: ' + rows.join('|'));
   ok((await p.$$eval('#pjEval tbody tr', (t) => t.length)) === 6, 'evaluation: 3 lines × 2 horizons');
   ok(/As of the \d{4}-\d{2}-\d{2} close/.test(await p.textContent('#pjNotes')), 'as-of note');
+  ok(await p.evaluate(() => document.getElementById('pjChartEmpty').classList.contains('hidden') && !!Chart.getChart('pjChart')), 'projection chart drawn');
+  ok(await p.evaluate(() => Chart.getChart('pjChart').data.datasets.length === 9), 'chart: value + 4 lines + 4 bands');
+  await p.reload(); await p.waitForTimeout(2500);
+  ok(await p.evaluate(() => !document.getElementById('pjCopyCard').open), 'with a copy, the copy card is folded');
+  // Holdings: projection tiles and the BTC forecast-vs-actual copy
+  await p.click('#areaTabs [data-route="portfolio/holdings"]'); await p.waitForTimeout(2500);
+  const tiles = await p.textContent('#pfProjKpis');
+  ok(/Projected value · 1 day/.test(tiles) && /Projected value · 7 days/.test(tiles) && /V2\s*\$/.test(tiles) && /V1\s*\$/.test(tiles), 'holdings: 1-day and 7-day tiles with V1 and V2');
+  ok(/From the projection copy/.test(tiles), 'holdings tiles say they come from the copy');
+  ok(!!(await p.$('#pfBtcChart')) && !/Loading/.test(await p.textContent('#pfBtcNote')), 'holdings: BTC forecast vs actual section rendered');
+  await p.click('#areaTabs [data-route="portfolio/projection"]'); await p.waitForTimeout(800);
   await p.click('#pjHorizonBtns button[data-h="1"]'); await p.waitForTimeout(300);
   ok(/In 1 day/.test(await p.textContent('#pjAnswer')), '1-day horizon');
   // the ledger grows -> the copy is flagged out of date; "Refresh copy" replaces it
   await p.evaluate(() => { const s = JSON.parse(localStorage.getItem('cpv2_portfolio_v1')); s.txs.push({ id: 't4', account_id: 'a1', ts: Date.now() - 86400000, type: 'buy', asset: 'BTC', qty: 0.1, price: 65000, price_ccy: 'USD' }); localStorage.setItem('cpv2_portfolio_v1', JSON.stringify(s)); });
   await p.reload(); await p.waitForTimeout(2500);
   ok(/refresh the copy/.test(await p.textContent('#pjCopyNote')), 'stale copy flagged');
-  await p.click('#pjCopyBtn'); await p.waitForTimeout(2500);
+  await p.click('#pjCopyCard summary'); await p.click('#pjCopyBtn'); await p.waitForTimeout(2500);
   ok(/from 4 ledger rows/.test(await p.textContent('#pjCopyNote')), 'copy refreshed');
   ok(errs.length === 0, 'no page errors ' + errs.join(' | '));
   const phone = await browser.newContext({ ...devices['iPhone 13'] }); await mock(phone);

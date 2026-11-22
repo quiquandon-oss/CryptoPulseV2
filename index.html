@@ -774,6 +774,71 @@
     </section>
   </div>
 
+  <!-- Sentiment V2 › Technical: deterministic indicators (PulseWorkerV2 /api/technical), GLM's validated technical reading,
+       the bounded V2 impact and GLM decision learning (/api/glm/technical, /api/glm/learning). Read-only; no logic here. -->
+  <div id="view-technical" class="hidden">
+    <section class="rounded-2xl border border-[#3B494C] bg-[#14181C] p-4 sm:p-5 mb-4" aria-labelledby="tivTitle">
+      <div class="flex items-start justify-between gap-3 flex-wrap">
+        <div class="min-w-0">
+          <h2 id="tivTitle" class="text-[15px] font-semibold flex items-center gap-2"><span class="material-symbols-outlined text-[#00E0FF]" aria-hidden="true">trending_up</span>Technical analysis</h2>
+          <p class="text-[12px] text-[#BAC9CD] mt-1 leading-relaxed">Indicators computed by the Worker from closed candles (never by the AI), interpreted by GLM and fed into V2 only through the existing bounded GLM adjustment.</p>
+        </div>
+        <div class="flex gap-2 flex-wrap">
+          <div id="tivAsset" role="group" aria-label="Asset" class="flex gap-1 bg-[#0B0E11] border border-[#3B494C] rounded-lg p-1"></div>
+          <div id="tivTf" role="group" aria-label="Candle timeframe" class="flex gap-1 bg-[#0B0E11] border border-[#3B494C] rounded-lg p-1"></div>
+        </div>
+      </div>
+      <p id="tivStatus" class="text-[12px] text-[#98A4A8] mt-2" aria-live="polite">Loading…</p>
+    </section>
+    <div id="tivTiles" class="grid grid-cols-2 md:grid-cols-5 gap-3 mb-4"></div>
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-4">
+      <section class="lg:col-span-2 rounded-2xl border border-[#3B494C] bg-[#14181C] p-3 sm:p-4" aria-labelledby="tivChartTitle">
+        <h3 id="tivChartTitle" class="text-sm font-semibold mb-1">Price, EMA 12 / 26 and Bollinger Bands (20, 2)</h3>
+        <p id="tivLegend" class="text-[12px] text-[#98A4A8] mb-2 font-mono-data"></p>
+        <div class="relative h-[280px]"><canvas id="tivPriceChart" role="img" aria-label="Close price with EMA 12, EMA 26 and Bollinger Bands"></canvas></div>
+        <h4 class="text-xs font-semibold mt-3" id="tivMacdLabel">MACD (12, 26, 9)</h4>
+        <div class="relative h-[120px]"><canvas id="tivMacdChart" role="img" aria-label="MACD line, signal line and histogram"></canvas></div>
+        <h4 class="text-xs font-semibold mt-3" id="tivMomLabel">Momentum (10)</h4>
+        <div class="relative h-[100px]"><canvas id="tivMomChart" role="img" aria-label="Momentum 10, price difference"></canvas></div>
+        <h4 class="text-xs font-semibold mt-3" id="tivBbLabel">Bollinger position (%B)</h4>
+        <div class="relative h-[100px]"><canvas id="tivBbChart" role="img" aria-label="Bollinger %B: 0 = lower band, 1 = upper band"></canvas></div>
+        <p id="tivSource" class="text-[11px] text-[#98A4A8] mt-2"></p>
+      </section>
+      <div class="flex flex-col gap-4">
+        <section class="rounded-2xl border border-[#3B494C] bg-[#14181C] p-4" aria-labelledby="tivGlmTitle">
+          <h3 id="tivGlmTitle" class="text-sm font-semibold flex items-center gap-2"><span class="text-[11px] font-bold px-1.5 py-0.5 rounded bg-[#A78BFA]/20 text-[#A78BFA]">AI</span>GLM technical interpretation</h3>
+          <div id="tivGlm" class="text-[12px] mt-2" role="status">Loading…</div>
+        </section>
+        <section class="rounded-2xl border border-[#3B494C] bg-[#14181C] p-4" aria-labelledby="tivImpactTitle">
+          <h3 id="tivImpactTitle" class="text-sm font-semibold">V2 sentiment impact <span class="text-[#98A4A8] font-normal text-xs">· BTC 24 h P(up)</span></h3>
+          <div id="tivImpact" class="text-[12px] mt-2" role="status">Loading…</div>
+        </section>
+      </div>
+    </div>
+    <section class="rounded-2xl border border-[#3B494C] bg-[#14181C] p-4 sm:p-5 mb-4" aria-labelledby="tivReadTitle">
+      <h3 id="tivReadTitle" class="text-sm font-semibold">Computed readings <span class="text-[#98A4A8] font-normal text-xs">· deterministic rules, provisional thresholds</span></h3>
+      <div id="tivReadings" class="text-[12px] mt-2">Loading…</div>
+    </section>
+    <section class="rounded-2xl border border-[#3B494C] bg-[#14181C] p-4 sm:p-5 mb-6" aria-labelledby="tivLearnTitle">
+      <h3 id="tivLearnTitle" class="text-sm font-semibold flex items-center gap-2"><span class="material-symbols-outlined text-[#00E0FF]" aria-hidden="true">layers</span>GLM learning — resolved decisions</h3>
+      <div id="tivLearning" class="text-[12px] mt-2" role="status">Loading…</div>
+    </section>
+  </div>
+
+  <!-- Sentiment V2 › Decisions: drill-down from a GLM decision to baseline, technical snapshot, inputs, learning used,
+       interpretation, applied adjustment, final V2 and outcome (/api/glm/signals, /api/glm/learning, /api/glm/decision). -->
+  <div id="view-decisions" class="hidden">
+    <section class="rounded-2xl border border-[#3B494C] bg-[#14181C] p-4 sm:p-5 mb-4" aria-labelledby="decTitle">
+      <h2 id="decTitle" class="text-[15px] font-semibold">Decision history <span class="text-[#98A4A8] font-normal text-xs">· BTC 24 h GLM decisions, newest first</span></h2>
+      <p class="text-[12px] text-[#BAC9CD] mt-1">Select a decision to see the full chain: V2 baseline → technical snapshot → GLM inputs → historical experience used → GLM interpretation → applied adjustment → final V2 → outcome.</p>
+      <div id="decList" class="text-xs mt-3" role="status">Loading…</div>
+    </section>
+    <section id="decDetailCard" class="rounded-2xl border border-[#3B494C] bg-[#14181C] p-4 sm:p-5 mb-6 hidden" aria-labelledby="decDetailTitle">
+      <h3 id="decDetailTitle" class="text-sm font-semibold">Decision detail</h3>
+      <div id="decDetail" class="text-[12px] mt-2" role="status"></div>
+    </section>
+  </div>
+
   <div id="view-comparison" class="hidden">
     <section class="rounded-2xl border border-[#3B494C] bg-[#14181C] p-4 sm:p-5 mb-6" aria-labelledby="cmpTitle">
       <h2 id="cmpTitle" class="text-lg font-bold tracking-tight">Does the forecast engine beat V1 sentiment? <span class="text-xs font-normal text-[#BAC9CD]">· outcome comparison, read-only</span></h2>
@@ -1784,7 +1849,9 @@ var AREAS = [
     { key: 'overview', label: 'Overview', views: ['sentiment'] },
     { key: 'v2forecast', label: 'Forecast', views: ['v2forecast'] },
     { key: 'forecast', label: 'Price models', views: ['forecast'] },
-    { key: 'evidence', label: 'Evidence', views: ['glm'] }] },
+    { key: 'evidence', label: 'Evidence', views: ['glm'] },
+    { key: 'technical', label: 'Technical', views: ['technical'] },
+    { key: 'decisions', label: 'Decisions', views: ['decisions'] }] },
   { key: 'comparison', label: 'Model Comparison', short: 'Compare', icon: 'compare_arrows', views: ['comparison'] },
   { key: 'research', label: 'Research', icon: 'science', views: ['experiments'] },
   { key: 'alerts', label: 'Alerts', icon: 'notifications', views: ['alerts'] },
@@ -3456,6 +3523,137 @@ function mpGaugeSvg(score, label, gid = 'mpG'){
     + (ok ? `<line x1="40" y1="40" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#E6E8EC" stroke-width="2.5" stroke-linecap="round"/><circle cx="40" cy="40" r="3.5" fill="#E6E8EC"/>` : '')
     + `</svg>`;
 }
+// ---- Sentiment V2 › Technical / Decisions (2026-11-22 mandate). Pure display models over the Worker's read-only
+// /api/technical, /api/glm/technical, /api/glm/learning and /api/glm/decision. No indicator is computed here: every
+// number comes from the Worker; this only words, groups and flags what is missing, stale or too small to trust. ----
+var TIV_ASSETS = ['BTC', 'ETH', 'LINK'];
+var TIV_TFS = ['1h', '4h', '1d'];
+var TIV_GLM_ASSET = 'BTC';   // GLM scope (owner decision 2026-11-19): BTC 24 h only
+function tivTrendText(dir, strength){
+  if(dir === 'bullish' || dir === 'bearish'){
+    const w = dir === 'bullish' ? 'bullish' : 'bearish';
+    return strength === 'weak' ? 'Mildly ' + w : strength === 'strong' ? 'Strongly ' + w : w.charAt(0).toUpperCase() + w.slice(1);
+  }
+  return { mixed: 'Mixed', neutral: 'No clear trend', unavailable: 'Unavailable' }[dir] || 'Unavailable';
+}
+function tivMomentumText(state){
+  return { positive_strengthening: 'Positive, accelerating', positive_weakening: 'Positive, not accelerating', negative_strengthening: 'Negative, accelerating',
+    negative_weakening: 'Negative, easing', flat: 'Flat', unavailable: 'Unavailable' }[state] || 'Unavailable';
+}
+function tivVolText(v){ return { low: 'Low', moderate: 'Moderate', elevated: 'Elevated', unclassified: 'Not enough history', unavailable: 'Unavailable' }[v] || 'Unavailable'; }
+function tivAgreementText(a){
+  return { aligned_bullish: 'Aligned (bullish)', aligned_bearish: 'Aligned (bearish)', aligned: 'Aligned', mixed: 'Mixed', conflicting: 'Conflicting', unavailable: 'Unavailable' }[a] || 'Unavailable';
+}
+function tivTone(kind, v){
+  const s = String(v || '');
+  if(kind === 'trend' || kind === 'momentum') return /bull|^positive/.test(s) ? 'good' : /bear|^negative/.test(s) ? 'bad' : s === 'unavailable' || !s ? 'neutral' : 'warn';
+  if(kind === 'volatility') return s === 'elevated' ? 'warn' : s === 'low' || s === 'moderate' ? 'info' : 'neutral';
+  if(kind === 'agreement') return /^aligned/.test(s) ? 'info' : s === 'conflicting' ? 'warn' : s === 'mixed' ? 'warn' : 'neutral';
+  return 'neutral';
+}
+// /api/technical -> what the Technical tab shows. state: loading | error | unavailable | ok; staleness is explicit.
+function tivSnapshotModel(res){
+  if(!res) return { state: 'loading' };
+  if(!res.ok) return { state: res.status === 404 ? 'unavailable' : 'error', message: res.status === 404 ? 'The technical route is not deployed on the Worker yet.' : 'Technical data could not be loaded (' + (res.error || 'error') + ').' };
+  const d = res.data || {}, s = d.snapshot || null;
+  if(!s || s.status === 'unavailable' || !s.values) return { state: 'unavailable', message: 'No closed candles available' + (s && s.reason ? ' (' + s.reason + ')' : '') + '. Indicators are not shown rather than estimated.' };
+  const v = s.values, it = s.interpretation || {}, q = s.quality || {};
+  const missing = q.unavailable_indicators || [];
+  return {
+    state: 'ok', asset: s.asset, tf: s.timeframe, status: s.status, freshness: q.freshness, stale: s.status !== 'ok',
+    latestCandleTs: s.latest_candle_ts, latestCloseTs: s.latest_close_ts, calculatedTs: s.calculated_ts, source: s.source, calcVersion: s.calc_version,
+    rulesVersion: s.rules_version, snapshotId: s.snapshot_id, hash: s.hash, coverage: q.coverage, nCandles: q.n_candles, gaps: q.gaps || 0, missing,
+    values: v,
+    trend: it.trend || { direction: 'unavailable' }, momentum: it.momentum || { state: 'unavailable' }, volatility: it.volatility || { regime: 'unavailable' },
+    atr: it.atr || {}, bollinger: it.bollinger || {}, agreement: it.agreement || { state: 'unavailable' },
+    series: d.series || null,
+    tiles: [
+      { key: 'close', label: s.asset + ' price', value: v.close, fmt: 'usd' },
+      { key: 'rsi14', label: 'RSI 14', value: v.rsi14, fmt: 'num1' },
+      { key: 'atr14', label: 'ATR 14', value: v.atr14, fmt: 'usd', sub: it.atr && it.atr.atr_pct_of_price != null ? it.atr.atr_pct_of_price.toFixed(2) + '% of price' : null },
+      { key: 'rv20_pct', label: 'Realised volatility 20', value: v.rv20_pct, fmt: 'pct2', sub: v.rv20_annualised_pct != null ? Math.round(v.rv20_annualised_pct) + '% annualised' : null },
+      { key: 'momentum10', label: 'Momentum 10', value: v.momentum10, fmt: 'signed', sub: v.roc10_pct != null ? (v.roc10_pct >= 0 ? '+' : '') + v.roc10_pct.toFixed(2) + '%' : null },
+    ],
+  };
+}
+// /api/glm/technical -> the GLM interpretation card and the impact card. GLM labels are shown only from a validated
+// glm-signal-3 answer; otherwise the card says so and shows nothing invented.
+function tivGlmModel(res, asset){
+  if(asset && asset !== TIV_GLM_ASSET) return { state: 'out_of_scope', message: 'GLM analyses BTC 24 h only (owner scope). ' + asset + ' indicators are shown for information and do not feed GLM.' };
+  if(!res) return { state: 'loading' };
+  if(!res.ok) return { state: res.status === 404 ? 'unavailable' : 'error', message: res.status === 404 ? 'The GLM technical route is not deployed on the Worker yet.' : 'GLM data could not be loaded (' + (res.error || 'error') + ').' };
+  const d = res.data || {};
+  const i = d.interpretation, ta = i && i.technical_assessment, la = i && i.learning_assessment;
+  const base = { flags: d.flags || {}, latestRun: d.latest_run || null, run: d.interpretation_run || null, signal: d.signal || null, contextRun: d.context_run || null };
+  if(!i || !ta) {
+    return { ...base, state: 'no_interpretation',
+      message: d.context_run ? 'GLM has recorded technical inputs but has not yet returned a validated technical interpretation (last run: ' + (d.latest_run ? d.latest_run.status : 'none') + ').'
+        : 'No GLM run with technical inputs yet. The first one happens at the next scheduled or forecast-triggered analysis.' };
+  }
+  const flags = [];
+  if(ta.indicator_agreement !== 'unavailable') flags.push('MACD, EMA and momentum are correlated: counted once, not as three confirmations.');
+  if(ta.volatility === 'elevated') flags.push('Elevated volatility qualifies risk; it adds no direction.');
+  return { ...base, state: 'ok', ta, la, direction: i.direction, strength: i.strength, rationale: i.rationale, uncertainty: i.uncertainty,
+    rows: [
+      // trend strength is the computed one (EMA spread in ATR units), never GLM's signal strength
+      { key: 'trend', label: 'Trend', text: tivTrendText(ta.trend, ta.trend === ((d.interpretation_technical && d.interpretation_technical.primary && d.interpretation_technical.primary.labels) || {}).trend ? d.interpretation_technical.primary.labels.trend_strength : null), tone: tivTone('trend', ta.trend) },
+      { key: 'momentum', label: 'Momentum', text: tivMomentumText(ta.momentum), tone: tivTone('momentum', ta.momentum) },
+      { key: 'volatility', label: 'Volatility', text: tivVolText(ta.volatility), tone: tivTone('volatility', ta.volatility) },
+      { key: 'agreement', label: 'Evidence agreement', text: tivAgreementText(ta.indicator_agreement), tone: tivTone('agreement', ta.indicator_agreement) },
+      { key: 'relation', label: 'Vs other evidence', text: { corroborates: 'Corroborates', conflicts: 'Conflicts', mixed: 'Mixed', no_other_evidence: 'No other evidence', unavailable: 'Unavailable' }[ta.evidence_relation] || '—', tone: ta.evidence_relation === 'corroborates' ? 'good' : ta.evidence_relation === 'conflicts' ? 'bad' : 'neutral' },
+    ],
+    flags, why: ta.note || '', riskNote: ta.risk_note || '' };
+}
+// Baseline -> applied adjustment -> final for the newest BTC 24 h tick (glm_adjustments). Probabilities, in points.
+function tivImpactModel(adj, flags){
+  if(!adj) return { state: 'none', message: 'No BTC 24 h tick has been recorded by the GLM hook yet.' };
+  const b = Number(adj.baseline_p_up), a = Number(adj.applied) || 0, f = Number(adj.final_p_up);
+  if(!isFinite(b) || !isFinite(f)) return { state: 'none', message: 'The latest tick has no baseline value.' };
+  const flip = (b - 0.5) * (f - 0.5) < 0;
+  const reasons = { applied: 'Applied: ELIGIBLE signal (two consistent daily runs).', applied_no_flip_capped: 'Applied, capped at 50% by the no-flip rule.',
+    candidate_not_applied: 'Not applied: the signal is a first-day CANDIDATE.', shadow_cap_0: 'Shadow mode: influence cap is 0.', no_signal: 'No GLM signal in force.',
+    expired_or_not_yet_valid: 'The last signal has expired.', no_baseline: 'No baseline.' };
+  return { state: 'ok', ts: adj.prediction_ts, baselinePct: b * 100, adjustPts: a * 100, finalPct: f * 100, capPts: (Number(adj.cap) || (flags && flags.influence_cap) || 0) * 100,
+    signalStatus: adj.signal_status, mode: adj.mode, reason: reasons[adj.reason] || (adj.reason || ''), noFlip: !flip,
+    withinCap: Math.abs(a) <= (Number(adj.cap) || 0) + 1e-9, resolved: adj.realized_up === 0 || adj.realized_up === 1, realizedUp: adj.realized_up };
+}
+// /api/glm/learning -> resolved / unresolved decisions with sample-size honesty.
+var TIV_SAMPLE_TEXT = { none: 'NO DATA', insufficient: 'INSUFFICIENT SAMPLE', limited: 'LIMITED SAMPLE', usable: 'USABLE SAMPLE' };
+function tivLearningModel(res){
+  if(!res) return { state: 'loading' };
+  if(!res.ok) return { state: res.status === 404 ? 'unavailable' : 'error', message: res.status === 404 ? 'The GLM learning route is not deployed on the Worker yet.' : 'Learning data could not be loaded (' + (res.error || 'error') + ').' };
+  const L = res.data && res.data.learning;
+  if(!L) return { state: 'unavailable', message: (res.data && res.data.unavailable) ? 'Decision outcomes are not available yet (the outcome table has not been created on the production database).' : 'No learning data.' };
+  const setup = (r) => [r.trend ? 'trend ' + r.trend : null, r.volatility ? r.volatility + ' volatility' : null, r.agreement ? String(r.agreement).replace('_', ' ') : null].filter(Boolean).join(' · ') || 'technical context not recorded';
+  const evalText = { correct: 'Correct', incorrect: 'Incorrect', neutral: 'Neutral (not scored)', unresolvable: 'Unresolvable' };
+  const rows = (L.recent || []).map((r) => ({ signalId: r.signal_id, asset: r.asset, horizon: r.horizon_hours + 'h', setup: setup(r), view: (r.proposed_direction || '—') + (r.proposed_strength ? ' · ' + r.proposed_strength : ''),
+    eligibility: r.eligibility, evaluation: r.evaluation, evalText: evalText[r.evaluation] || r.evaluation, tone: r.evaluation === 'correct' ? 'good' : r.evaluation === 'incorrect' ? 'bad' : 'neutral',
+    outcome: r.realized_up === 1 ? 'UP' : r.realized_up === 0 ? 'DOWN' : '—', decidedTs: r.decision_cutoff_ts, resolvedTs: r.resolved_ts, applied: r.applied, techAlign: r.technical_alignment }));
+  const groups = Object.entries(L.by_trend_volatility || {}).map(([k, g]) => ({ key: k.replace('|', ' · ') + ' volatility', ...g })).sort((a, b) => b.n - a.n);
+  const o = L.overall || {};
+  return { state: 'ok', overall: o, sampleText: TIV_SAMPLE_TEXT[o.sample] || 'NO DATA', reliable: o.sample === 'usable',
+    rows, groups, byAgreement: L.by_agreement || {}, unresolved: L.unresolved || { count: 0, decisions: [] }, freshness: L.freshness || {}, techVsOutcome: L.technical_trend_vs_outcome || {}, scope: L.scope, note: L.note };
+}
+// /api/glm/decision -> ordered drill-down steps. A missing step is named, never skipped silently.
+function tivDecisionModel(res){
+  if(!res) return { state: 'loading' };
+  if(!res.ok) return { state: 'error', message: 'Decision could not be loaded (' + (res.error || 'error') + ').' };
+  const d = res.data && res.data.decision;
+  if(!d) return { state: 'error', message: 'Decision not found.' };
+  const t = d.technical && d.technical.primary;
+  const adj = (d.adjustments || [])[0] || null;
+  const steps = [
+    { key: 'baseline', title: 'V2 baseline', ok: !!d.baseline, body: d.baseline ? { pUp: d.baseline.baseline_p_up, source: d.baseline.baseline_source, variant: d.baseline.chosen_variant } : null, missing: 'Not recorded (decision made before glm-input-4).' },
+    { key: 'technical', title: 'Technical snapshot', ok: !!(t && t.values), body: t || null, missing: d.technical ? 'Technical data was unavailable at this decision (' + ((t && (t.reason || t.status)) || 'missing') + ').' : 'Not recorded (decision made before glm-input-4).' },
+    { key: 'inputs', title: 'GLM input references', ok: !!d.run, body: d.run ? { byClass: d.run.input_refs_by_class, items: d.run.n_items, excluded: d.run.n_excluded, hash: d.run.package_hash, versions: d.run.versions } : null, missing: 'Run record unavailable.' },
+    { key: 'learning', title: 'Historical experience retrieved', ok: !!(d.learning_used && d.learning_used.available), body: d.learning_used || null, missing: d.learning_used ? 'Decision history was unavailable at this decision.' : 'Not recorded (decision made before glm-input-4).' },
+    { key: 'interpretation', title: 'GLM interpretation', ok: !!d.interpretation, body: d.interpretation || null, missing: 'No validated GLM answer (run status: ' + (d.run ? d.run.status : 'unknown') + ').' },
+    { key: 'adjustment', title: 'Applied adjustment', ok: !!adj, body: adj, missing: 'No BTC 24 h tick inside this decision\'s validity window yet.' },
+    { key: 'final', title: 'Final V2', ok: !!adj, body: adj ? { finalPUp: adj.final_p_up, baselinePUp: adj.baseline_p_up, applied: adj.applied, noFlip: (adj.baseline_p_up - 0.5) * (adj.final_p_up - 0.5) >= 0 } : null, missing: 'No tick yet.' },
+    { key: 'outcome', title: 'Outcome and evaluation', ok: !!d.outcome, body: d.outcome || null, missing: d.outcome_table === 'unavailable' ? 'Outcome table not created yet.' : 'Unresolved: the outcome is linked only after it resolves.' },
+  ];
+  return { state: 'ok', signal: d.signal, run: d.run, steps };
+}
 // ---- END view-model helpers ----
 
 // ---- Shared GET memo: one request per URL per minute, shared by every panel that needs it (several panels read
@@ -4474,6 +4672,8 @@ function loadActiveView(force){
   if (on('v2forecast')) { loadSv2ForecastIfNeeded(force); loadSv2Research(force); }
   if (on('forecast') || on('glm')) loadForecastLabIfNeeded(force);
   if (on('glm')) { loadGlmEvaluation(force); loadGlmRuns(force); }
+  if (on('technical')) loadTechnical(force);
+  if (on('decisions')) loadDecisions(force);
   if (on('sentiment-v1')) loadSentimentV1IfNeeded(force);
   if (on('comparison')) loadComparisonIfNeeded(force);
   if (on('alerts')) { loadSystemStatus(force); loadV1Alerts(force); }
@@ -4501,6 +4701,185 @@ document.getElementById('refreshBtn').onclick = () => {
   icon.classList.add('animate-spin'); setTimeout(() => icon.classList.remove('animate-spin'), 800);
   loadActiveView(true);
 };
+
+// ---- Sentiment V2 › Technical (render; models in tiv* helpers). GET only, cached 5 min per asset/timeframe. ----
+var _tiv = { asset: 'BTC', tf: '4h', res: {}, at: {}, glm: null, glmAt: 0, learn: null, learnAt: 0, charts: {}, seq: 0 };
+var TIV_REFRESH_MS = 5 * 60 * 1000;
+function tivFmt(v, f){
+  if(v == null || !isFinite(v)) return '—';
+  const n = Number(v);
+  if(f === 'usd') return '$' + n.toLocaleString('en-US', { maximumFractionDigits: Math.abs(n) < 100 ? 3 : 1, minimumFractionDigits: Math.abs(n) < 100 ? 3 : 1 });
+  if(f === 'pct2') return n.toFixed(2) + '%';
+  if(f === 'num1') return n.toFixed(1);
+  if(f === 'signed') return (n >= 0 ? '+' : '') + n.toLocaleString('en-US', { maximumFractionDigits: Math.abs(n) < 100 ? 3 : 1 });
+  return String(n);
+}
+function tivSegButtons(host, list, cur, onPick){
+  host.innerHTML = list.map(x => `<button type="button" data-v="${x}" aria-pressed="${x === cur}" class="min-h-[40px] px-2.5 py-1 rounded-md text-xs font-semibold transition-colors ${x === cur ? 'bg-[#00E0FF] text-[#0B0E11]' : 'text-[#BAC9CD] hover:text-[#E6E8EC]'}">${esc(x === '1h' || x === '4h' || x === '1d' ? x.toUpperCase() : x)}</button>`).join('');
+  host.querySelectorAll('button').forEach(b => { b.onclick = () => onPick(b.dataset.v); });
+}
+function loadTechnical(force){
+  tivSegButtons(document.getElementById('tivAsset'), TIV_ASSETS, _tiv.asset, (v) => { _tiv.asset = v; loadTechnical(false); });
+  tivSegButtons(document.getElementById('tivTf'), TIV_TFS, _tiv.tf, (v) => { _tiv.tf = v; loadTechnical(false); });
+  const key = _tiv.asset + '|' + _tiv.tf, seq = ++_tiv.seq;
+  if(force || !_tiv.res[key] || Date.now() - (_tiv.at[key] || 0) > TIV_REFRESH_MS){
+    _tiv.res[key] = null; renderTechnical();
+    getJson(WORKER_URL + '/api/technical?asset=' + encodeURIComponent(_tiv.asset) + '&tf=' + encodeURIComponent(_tiv.tf)).then(r => { _tiv.res[key] = r; _tiv.at[key] = Date.now(); if(seq === _tiv.seq) renderTechnical(); });
+  }
+  if(force || !_tiv.glm || Date.now() - _tiv.glmAt > TIV_REFRESH_MS){ _tiv.glm = null; getJson(WORKER_URL + '/api/glm/technical').then(r => { _tiv.glm = r; _tiv.glmAt = Date.now(); renderTechnical(); }); }
+  if(force || !_tiv.learn || Date.now() - _tiv.learnAt > TIV_REFRESH_MS){ _tiv.learn = null; getJson(WORKER_URL + '/api/glm/learning?limit=20').then(r => { _tiv.learn = r; _tiv.learnAt = Date.now(); renderTechnical(); }); }
+  renderTechnical();
+}
+function tivRow(label, valueHtml){ return `<div class="flex items-center justify-between gap-2 py-1.5 border-b border-[#3B494C]/60 last:border-0"><span class="text-[#BAC9CD]">${esc(label)}</span><span class="text-right">${valueHtml}</span></div>`; }
+function renderTechnical(){
+  const m = tivSnapshotModel(_tiv.res[_tiv.asset + '|' + _tiv.tf]);
+  const st = document.getElementById('tivStatus');
+  if(m.state === 'loading'){ st.textContent = 'Loading…'; }
+  else if(m.state !== 'ok'){ st.innerHTML = chip(m.state === 'error' ? 'ERROR' : 'UNAVAILABLE', m.state === 'error' ? 'bad' : 'warn') + ' ' + esc(m.message); }
+  else st.innerHTML = `${chip(m.stale ? (m.freshness || 'stale').toUpperCase() : 'FRESH', m.stale ? 'warn' : 'good')} <span class="font-mono-data">${esc(m.asset)} / USD · ${esc(m.tf.toUpperCase())}</span> · last closed candle ${esc(fmtUtc(m.latestCloseTs))} (${esc(ageStr(m.latestCloseTs))}) · ${m.nCandles} candles${m.gaps ? ' · ' + m.gaps + ' missing' : ''}${m.missing.length ? ' · not enough history for ' + esc(m.missing.join(', ')) : ''}`;
+  document.getElementById('tivTiles').innerHTML = m.state === 'ok' ? m.tiles.map(t => `<div class="rounded-xl border border-[#3B494C] bg-[#14181C] p-3 min-w-0"><p class="text-[11px] uppercase tracking-wide text-[#98A4A8]">${esc(t.label)}</p><p class="text-[22px] font-mono-data tabular-nums text-[#E6E8EC] leading-tight mt-1">${esc(tivFmt(t.value, t.fmt))}</p>${t.sub ? `<p class="text-[11px] text-[#98A4A8] font-mono-data">${esc(t.sub)}</p>` : ''}</div>`).join('')
+    : (m.state === 'loading' ? '<div class="col-span-2 md:col-span-5 h-[72px] ux-skel"></div>' : '');
+  tivCharts(m);
+  // computed readings
+  const rd = document.getElementById('tivReadings');
+  if(m.state !== 'ok') rd.textContent = m.state === 'loading' ? 'Loading…' : m.message;
+  else {
+    const it = m;
+    rd.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 gap-x-6">` +
+      tivRow('Trend (EMA 12 vs 26)', chip(tivTrendText(it.trend.direction, it.trend.strength).toUpperCase(), tivTone('trend', it.trend.direction)) + (it.trend.ema_spread_atr != null ? ` <span class="text-[#98A4A8] font-mono-data">${it.trend.ema_spread_atr} ATR</span>` : '')) +
+      tivRow('Momentum (MACD histogram)', chip(tivMomentumText(it.momentum.state).toUpperCase(), tivTone('momentum', it.momentum.state)) + (it.momentum.recent_cross ? ` <span class="text-[#98A4A8]">${esc(it.momentum.recent_cross.type)} cross ${it.momentum.recent_cross.candles_ago} candle(s) ago</span>` : '')) +
+      tivRow('Volatility regime (RV 20)', chip(tivVolText(it.volatility.regime).toUpperCase(), tivTone('volatility', it.volatility.regime)) + (it.volatility.rv20_percentile != null ? ` <span class="text-[#98A4A8] font-mono-data">p${it.volatility.rv20_percentile}</span>` : '')) +
+      tivRow('Movement risk (ATR 14)', chip(String(it.atr.movement_risk || 'unclassified').toUpperCase(), it.atr.movement_risk === 'elevated' ? 'warn' : 'neutral')) +
+      tivRow('Bollinger position', `<span class="font-mono-data">${esc(String(it.bollinger.position || '—').replace(/_/g, ' '))}</span> · ${esc(it.bollinger.width_state || '—')}`) +
+      tivRow('Indicator agreement', chip(tivAgreementText(it.agreement.state).toUpperCase(), tivTone('agreement', it.agreement.state))) +
+      `</div><p class="text-[11px] text-[#98A4A8] mt-2">EMA, MACD and momentum are computed from the same closes and form one piece of evidence. ATR and volatility qualify risk only. A Bollinger band touch is context, never an automatic reversal. Method ${esc(m.calcVersion)} / ${esc(m.rulesVersion)} · snapshot <span class="font-mono-data">${esc(String(m.hash || '').slice(0, 12))}</span>.</p>`;
+  }
+  // GLM card
+  const g = tivGlmModel(_tiv.glm, _tiv.asset), gh = document.getElementById('tivGlm');
+  if(g.state === 'loading') gh.textContent = 'Loading…';
+  else if(g.state !== 'ok') gh.innerHTML = `<p class="text-[#BAC9CD]">${esc(g.message)}</p>`;
+  else gh.innerHTML = `<div class="rounded-lg border border-[#3B494C] bg-[#0B0E11] px-3 py-1">${g.rows.map(r => tivRow(r.label, chip(r.text.toUpperCase(), r.tone))).join('')}</div>` +
+    g.flags.map(f => `<p class="mt-2 rounded-lg border border-[#FBBF24]/40 bg-[#FBBF24]/10 text-[#FBBF24] px-2.5 py-1.5 flex gap-1.5"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">warning</span>${esc(f)}</p>`).join('') +
+    `<p class="text-xs font-semibold text-[#E6E8EC] mt-3">Why this matters</p><p class="text-[#BAC9CD] leading-relaxed">${esc(g.why || g.rationale || '—')}</p>` +
+    (g.riskNote ? `<p class="text-[#98A4A8] mt-1">Risk: ${esc(g.riskNote)}</p>` : '') +
+    (g.la ? `<p class="text-[#98A4A8] mt-1">History: ${chip(TIV_SAMPLE_TEXT[g.la.sample] || g.la.sample, g.la.sample === 'usable' ? 'info' : 'neutral')} ${esc(g.la.note || '')}</p>` : '') +
+    `<p class="text-[11px] text-[#98A4A8] mt-2">GLM direction ${esc(g.direction || '—')}${g.strength ? ' · ' + esc(g.strength) : ''} · signal ${esc(g.signal ? g.signal.eligibility : '—')} · analysed ${esc(fmtUtc(g.run && g.run.decision_cutoff_ts))}</p>`;
+  // impact
+  const ih = document.getElementById('tivImpact');
+  if(_tiv.asset !== TIV_GLM_ASSET) ih.innerHTML = `<p class="text-[#BAC9CD]">The GLM adjustment applies to BTC 24 h only; ${esc(_tiv.asset)} predictions are not adjusted.</p>`;
+  else if(!_tiv.glm) ih.textContent = 'Loading…';
+  else if(!_tiv.glm.ok) ih.textContent = 'Unavailable.';
+  else {
+    const im = tivImpactModel(_tiv.glm.data.adjustment, _tiv.glm.data.flags);
+    if(im.state !== 'ok') ih.innerHTML = `<p class="text-[#BAC9CD]">${esc(im.message)}</p>`;
+    else {
+      const box = (label, val, sub, hi) => `<div class="flex-1 min-w-0 rounded-xl border ${hi ? 'border-[#4AE176]/60 bg-[#4AE176]/10' : 'border-[#3B494C] bg-[#0B0E11]'} p-2 text-center"><p class="text-[11px] text-[#BAC9CD]">${esc(label)}</p><p class="text-[17px] sm:text-[20px] whitespace-nowrap font-mono-data tabular-nums ${hi ? 'text-[#4AE176]' : 'text-[#E6E8EC]'}">${esc(val)}</p>${sub ? `<p class="text-[11px] text-[#98A4A8]">${esc(sub)}</p>` : ''}</div>`;
+      ih.innerHTML = `<div class="flex items-center gap-1.5">${box('Baseline V2', im.baselinePct.toFixed(1) + '%')}<span class="text-[#98A4A8]">+</span>${box('GLM adjustment', (im.adjustPts >= 0 ? '+' : '') + im.adjustPts.toFixed(1) + ' pts', 'cap ±' + im.capPts.toFixed(1) + ' pts')}<span class="text-[#98A4A8]">=</span>${box('Final V2', im.finalPct.toFixed(1) + '%', null, true)}</div>` +
+        `<p class="mt-2 flex items-center gap-1.5 ${im.noFlip ? 'text-[#4AE176]' : 'text-[#FF8A80]'}"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">${im.noFlip ? 'check_circle' : 'error'}</span>${im.noFlip ? 'No direction flip' : 'Direction flipped'}</p>` +
+        `<p class="text-[11px] text-[#98A4A8] mt-1">${esc(im.reason)} Tick ${esc(fmtUtc(im.ts))} · mode ${esc(im.mode)} · signal ${esc(im.signalStatus)}${im.resolved ? ' · resolved ' + (im.realizedUp === 1 ? 'UP' : 'DOWN') : ''}.</p>`;
+    }
+  }
+  renderTivLearning();
+}
+function renderTivLearning(){
+  const L = tivLearningModel(_tiv.learn), h = document.getElementById('tivLearning');
+  if(L.state === 'loading'){ h.textContent = 'Loading…'; return; }
+  if(L.state !== 'ok'){ h.innerHTML = `<p class="text-[#BAC9CD]">${esc(L.message)}</p>`; return; }
+  const o = L.overall;
+  const head = `<p class="text-[#BAC9CD]">${o.directional} resolved directional decision(s): ${o.correct} correct, ${o.incorrect} incorrect${o.neutral ? ', ' + o.neutral + ' neutral (not scored)' : ''} · ${L.unresolved.count} unresolved ${chip(L.sampleText, L.reliable ? 'info' : 'neutral')}</p>` +
+    (L.reliable ? '' : '<p class="text-[11px] text-[#FBBF24] mt-1">Fewer than 10 directional decisions: this is a record, not evidence of reliability.</p>');
+  const table = L.rows.length ? `<div class="overflow-x-auto mt-2"><table class="w-full text-left text-xs"><thead class="text-[#98A4A8]"><tr><th class="py-1.5 pr-3">Asset</th><th class="pr-3">Horizon</th><th class="pr-3">Setup (technical context)</th><th class="pr-3">Prior GLM view</th><th class="pr-3">Outcome</th><th class="pr-3">Resolution</th><th></th></tr></thead><tbody>` +
+    L.rows.map(r => `<tr class="border-t border-[#3B494C]/60"><td class="py-1.5 pr-3 font-semibold">${esc(r.asset)}</td><td class="pr-3">${esc(r.horizon)}</td><td class="pr-3">${esc(r.setup)}</td><td class="pr-3">${esc(r.view)}</td><td class="pr-3">${chip(r.evalText.toUpperCase(), r.tone)} <span class="text-[#98A4A8]">${esc(r.outcome)}</span></td><td class="pr-3 font-mono-data">${esc(fmtUtc(r.resolvedTs))}</td><td><button type="button" class="underline text-[#00E0FF]" data-dec="${esc(r.signalId)}">Details</button></td></tr>`).join('') + '</tbody></table></div>'
+    : '<p class="text-[#98A4A8] mt-2">No resolved decision yet. Decisions are linked to their outcome only after it resolves (24 h horizon).</p>';
+  const groups = L.groups.length ? `<p class="text-xs font-semibold mt-3">By technical condition</p><div class="flex flex-wrap gap-2 mt-1">${L.groups.map(g => `<span class="rounded-lg border border-[#3B494C] px-2 py-1">${esc(g.key)}: ${g.correct}/${g.n} ${chip(TIV_SAMPLE_TEXT[g.sample], g.sample === 'usable' ? 'info' : 'neutral')}</span>`).join('')}</div>` : '';
+  h.innerHTML = head + table + groups + `<p class="text-[11px] text-[#98A4A8] mt-2">Historical outcomes are retrieved only after resolution; never used as future-known inputs. Latest outcome linked ${esc(fmtUtc(L.freshness.latest_evaluated_ts))}. ${esc(L.scope || '')}</p>`;
+  h.querySelectorAll('[data-dec]').forEach(b => { b.onclick = () => { _dec.selected = b.dataset.dec; goRoute('sentiment-v2/decisions'); }; });
+}
+function tivCharts(m){
+  for(const k of Object.keys(_tiv.charts)){ try{ _tiv.charts[k].destroy(); }catch(e){} }
+  _tiv.charts = {};
+  if(m.state !== 'ok' || !m.series || typeof Chart === 'undefined') return;
+  const s = m.series;
+  const fmtT = (t) => { const iso = new Date(t).toISOString(); return m.tf === '1d' ? iso.slice(5, 10) : iso.slice(5, 10) + ' ' + iso.slice(11, 16); };
+  const labels = s.t.map(fmtT);
+  const v = m.values;
+  document.getElementById('tivLegend').innerHTML = `<span style="color:#60A5FA">EMA 12 ${esc(tivFmt(v.ema12, 'usd'))}</span> · <span style="color:#F59E0B">EMA 26 ${esc(tivFmt(v.ema26, 'usd'))}</span> · <span style="color:#A78BFA">BB ${esc(tivFmt(v.bb_upper, 'usd'))} / ${esc(tivFmt(v.bb_mid, 'usd'))} / ${esc(tivFmt(v.bb_lower, 'usd'))}</span>`;
+  document.getElementById('tivMacdLabel').innerHTML = `MACD (12, 26, 9) <span class="font-mono-data font-normal"><span style="color:#60A5FA">MACD ${esc(tivFmt(v.macd, 'signed'))}</span> · <span style="color:#F59E0B">Signal ${esc(tivFmt(v.macd_signal, 'signed'))}</span> · <span style="color:#4AE176">Hist ${esc(tivFmt(v.macd_hist, 'signed'))}</span></span>`;
+  document.getElementById('tivMomLabel').innerHTML = `Momentum (10) <span class="font-mono-data font-normal ${v.momentum10 != null && v.momentum10 < 0 ? 'text-[#FF8A80]' : 'text-[#4AE176]'}">${esc(tivFmt(v.momentum10, 'signed'))}</span>`;
+  document.getElementById('tivBbLabel').innerHTML = `Bollinger position (%B) <span class="font-mono-data font-normal text-[#A78BFA]">${esc(v.bb_position == null ? '—' : v.bb_position.toFixed(2))}</span> · bandwidth <span class="font-mono-data">${esc(v.bb_bandwidth_pct == null ? '—' : v.bb_bandwidth_pct.toFixed(1) + '%')}</span>`;
+  document.getElementById('tivSource').textContent = 'Source: ' + (m.source || '') + ' · ' + m.tf.toUpperCase() + ' closed candles · calculated ' + fmtUtc(m.calculatedTs) + '.';
+  const grid = { color: 'rgba(186,201,205,0.08)' }, tick = { color: '#98A4A8', font: { size: 10 }, maxTicksLimit: 6 };
+  const base = (extra = {}) => ({ responsive: true, maintainAspectRatio: false, animation: false, interaction: { mode: 'index', intersect: false },
+    plugins: { legend: { display: false }, tooltip: { enabled: true } }, scales: { x: { grid, ticks: { ...tick, maxRotation: 0 } }, y: { grid, ticks: tick, position: 'right', ...extra } } });
+  const line = (label, data, color, o = {}) => ({ type: 'line', label, data, borderColor: color, backgroundColor: color, borderWidth: 1.5, pointRadius: 0, spanGaps: false, ...o });
+  _tiv.charts.price = new Chart(document.getElementById('tivPriceChart').getContext('2d'), { data: { labels, datasets: [
+    line('BB upper', s.bb_upper, 'rgba(167,139,250,0.6)', { borderWidth: 1 }),
+    line('BB lower', s.bb_lower, 'rgba(167,139,250,0.6)', { borderWidth: 1, fill: '-1', backgroundColor: 'rgba(167,139,250,0.10)' }),
+    line('BB middle', s.bb_mid, 'rgba(167,139,250,0.35)', { borderWidth: 1, borderDash: [4, 3] }),
+    line('EMA 26', s.ema26, '#F59E0B'), line('EMA 12', s.ema12, '#60A5FA'), line('Close', s.close, '#E6E8EC', { borderWidth: 1.75 }),
+  ] }, options: base() });
+  _tiv.charts.macd = new Chart(document.getElementById('tivMacdChart').getContext('2d'), { data: { labels, datasets: [
+    { type: 'bar', label: 'Histogram', data: s.macd_hist, backgroundColor: s.macd_hist.map(x => x == null ? 'transparent' : x >= 0 ? 'rgba(74,225,118,0.6)' : 'rgba(255,138,128,0.6)') },
+    line('MACD', s.macd, '#60A5FA'), line('Signal', s.macd_signal, '#F59E0B'),
+  ] }, options: base() });
+  _tiv.charts.mom = new Chart(document.getElementById('tivMomChart').getContext('2d'), { data: { labels, datasets: [line('Momentum 10', s.mom10, '#2DD4BF', { fill: 'origin', backgroundColor: 'rgba(45,212,191,0.12)' })] }, options: base() });
+  _tiv.charts.bb = new Chart(document.getElementById('tivBbChart').getContext('2d'), { data: { labels, datasets: [line('%B', s.bb_pos, '#A78BFA'),
+    line('upper band', s.t.map(() => 1), 'rgba(186,201,205,0.3)', { borderDash: [4, 3], borderWidth: 1 }), line('lower band', s.t.map(() => 0), 'rgba(186,201,205,0.3)', { borderDash: [4, 3], borderWidth: 1 })] }, options: base() });
+}
+
+// ---- Sentiment V2 › Decisions (render; model in tivDecisionModel) ----
+var _dec = { signals: null, learn: null, at: 0, selected: null, detail: {} };
+function loadDecisions(force){
+  if(force || !_dec.signals || Date.now() - _dec.at > TIV_REFRESH_MS){
+    _dec.signals = null; _dec.learn = null; _dec.at = Date.now(); renderDecisions();
+    Promise.all([getJson(WORKER_URL + '/api/glm/signals?horizon=24&limit=30'), getJson(WORKER_URL + '/api/glm/learning?limit=50')]).then(([s, l]) => { _dec.signals = s; _dec.learn = l; renderDecisions(); });
+  } else renderDecisions();
+  if(_dec.selected) loadDecisionDetail(_dec.selected, force);
+}
+function loadDecisionDetail(id, force){
+  _dec.selected = id;
+  if(!force && _dec.detail[id]) { renderDecisionDetail(); return; }
+  _dec.detail[id] = null; renderDecisionDetail();
+  getJson(WORKER_URL + '/api/glm/decision?id=' + encodeURIComponent(id)).then(r => { _dec.detail[id] = r; renderDecisionDetail(); });
+}
+function renderDecisions(){
+  const h = document.getElementById('decList');
+  if(!_dec.signals){ h.textContent = 'Loading…'; return; }
+  if(!_dec.signals.ok){ h.innerHTML = chip('ERROR', 'bad') + ' Decisions could not be loaded.'; return; }
+  const outs = {}; const L = tivLearningModel(_dec.learn);
+  if(L.state === 'ok') for(const r of L.rows) outs[r.signalId] = r;
+  const unres = new Set(L.state === 'ok' ? (L.unresolved.decisions || []).map(d => d.signal_id) : []);
+  const rows = (_dec.signals.data.signals || []);
+  if(!rows.length){ h.textContent = 'No GLM decision recorded yet.'; return; }
+  h.innerHTML = `<div class="overflow-x-auto"><table class="w-full text-left text-xs"><thead class="text-[#98A4A8]"><tr><th class="py-1.5 pr-3">Decision cutoff</th><th class="pr-3">GLM proposal</th><th class="pr-3">Signal</th><th class="pr-3">Outcome</th><th></th></tr></thead><tbody>` +
+    rows.map(s => { const o = outs[s.signal_id];
+      const oc = o ? chip(o.evalText.toUpperCase(), o.tone) : unres.has(s.signal_id) ? chip('PENDING', 'neutral') : s.proposed_direction ? chip('PENDING', 'neutral') : '<span class="text-[#98A4A8]">no proposal</span>';
+      return `<tr class="border-t border-[#3B494C]/60 ${s.signal_id === _dec.selected ? 'bg-[#00E0FF]/5' : ''}"><td class="py-1.5 pr-3 font-mono-data">${esc(fmtUtc(s.decision_cutoff_ts))}</td><td class="pr-3">${esc(s.proposed_direction || '—')}${s.proposed_strength ? ' · ' + esc(s.proposed_strength) : ''}</td><td class="pr-3">${chip(s.eligibility, s.eligibility === 'ELIGIBLE' ? 'info' : 'neutral')} ${esc(s.direction)}</td><td class="pr-3">${oc}</td><td><button type="button" class="min-h-[40px] underline text-[#00E0FF]" data-dec="${esc(s.signal_id)}">Details</button></td></tr>`; }).join('') + '</tbody></table></div>';
+  h.querySelectorAll('[data-dec]').forEach(b => { b.onclick = () => { loadDecisionDetail(b.dataset.dec, false); renderDecisions(); const c = document.getElementById('decDetailCard'); if(c && c.scrollIntoView) c.scrollIntoView({ behavior: 'smooth', block: 'start' }); }; });
+}
+function renderDecisionDetail(){
+  const card = document.getElementById('decDetailCard'), h = document.getElementById('decDetail');
+  if(!_dec.selected){ card.classList.add('hidden'); return; }
+  card.classList.remove('hidden');
+  const m = tivDecisionModel(_dec.detail[_dec.selected]);
+  if(m.state === 'loading'){ h.textContent = 'Loading…'; return; }
+  if(m.state !== 'ok'){ h.innerHTML = chip('ERROR', 'bad') + ' ' + esc(m.message); return; }
+  const pct = (x) => (x == null || !isFinite(x) ? '—' : (x * 100).toFixed(1) + '%');
+  const body = (st) => {
+    const b = st.body;
+    if(!st.ok) return `<p class="text-[#98A4A8]">${esc(st.missing)}</p>`;
+    if(st.key === 'baseline') return `<p>P(up) <b class="font-mono-data">${pct(b.pUp)}</b> (${esc(b.source)}${b.variant ? ', variant ' + esc(b.variant) : ''})</p>`;
+    if(st.key === 'technical') return `<p>${esc(b.timeframe)} · ${chip(String(b.status).toUpperCase(), b.status === 'ok' ? 'good' : 'warn')} · closed ${esc(fmtUtc(b.latest_close_ts))}</p><p class="font-mono-data text-[#BAC9CD] mt-1">MACD ${esc(tivFmt(b.values.macd, 'signed'))} / ${esc(tivFmt(b.values.macd_signal, 'signed'))} · EMA12 ${esc(tivFmt(b.values.ema12, 'usd'))} · EMA26 ${esc(tivFmt(b.values.ema26, 'usd'))} · ATR ${esc(tivFmt(b.values.atr14, 'usd'))} · RV20 ${esc(tivFmt(b.values.rv20_pct, 'pct2'))} · %B ${esc(b.values.bb_position == null ? '—' : b.values.bb_position)}</p>${b.labels ? `<p class="mt-1">${esc(tivTrendText(b.labels.trend, b.labels.trend_strength))} · ${esc(tivMomentumText(b.labels.momentum))} · ${esc(tivVolText(b.labels.volatility))} volatility · ${esc(tivAgreementText(b.labels.agreement))}</p>` : ''}<p class="text-[11px] text-[#98A4A8]">hash ${esc(String(b.hash || '').slice(0, 16))}</p>`;
+    if(st.key === 'inputs') return `<p>${b.items} items, ${b.excluded} excluded · ${Object.entries(b.byClass || {}).map(([k, n]) => esc(k) + ' ' + n).join(' · ')}</p><p class="text-[11px] text-[#98A4A8]">${esc([b.versions.input, b.versions.prompt, b.versions.schema, b.versions.rule].join(' · '))} · package ${esc(String(b.hash || '').slice(0, 16))}</p>`;
+    if(st.key === 'learning') return `<p>${chip(TIV_SAMPLE_TEXT[b.sample] || 'NO DATA', b.sample === 'usable' ? 'info' : 'neutral')} ${b.overall ? b.overall.n + ' resolved directional decision(s), ' + b.overall.correct + ' correct' : ''}${b.same_trend_and_volatility ? ' · same trend & volatility: ' + b.same_trend_and_volatility.correct + '/' + b.same_trend_and_volatility.n : ''} · ${(b.example_signal_ids || []).length} example(s) supplied</p>`;
+    if(st.key === 'interpretation') { const hz = b.horizon || {}; const ta = b.technical_assessment; return `<p>${esc(hz.direction || b.status)}${hz.strength ? ' · ' + esc(hz.strength) : ''} · uncertainty ${esc(b.uncertainty || '—')}</p><p class="text-[#BAC9CD] mt-1">${esc(hz.rationale || '')}</p>${ta ? `<p class="mt-1">Technical: ${esc(tivTrendText(ta.trend))} · ${esc(tivMomentumText(ta.momentum))} · ${esc(tivVolText(ta.volatility))} · ${esc(ta.evidence_relation)} — ${esc(ta.note)}</p>` : ''}${b.learning_assessment ? `<p class="mt-1">History: ${esc(b.learning_assessment.effect)} — ${esc(b.learning_assessment.note)}</p>` : ''}`; }
+    if(st.key === 'adjustment') return `<p>${esc(b.signal_status)} · applied <b class="font-mono-data">${(b.applied * 100 >= 0 ? '+' : '') + (b.applied * 100).toFixed(1)} pts</b> (cap ±${(b.cap * 100).toFixed(1)} pts) · ${esc(b.reason)} · tick ${esc(fmtUtc(b.prediction_ts))}</p>`;
+    if(st.key === 'final') return `<p>${pct(b.baselinePUp)} → <b class="font-mono-data">${pct(b.finalPUp)}</b> · ${b.noFlip ? 'no direction flip' : 'direction flipped'}</p>`;
+    if(st.key === 'outcome') return `<p>${chip(String(b.evaluation).toUpperCase(), b.evaluation === 'correct' ? 'good' : b.evaluation === 'incorrect' ? 'bad' : 'neutral')} realised ${b.realized_up === 1 ? 'UP' : b.realized_up === 0 ? 'DOWN' : '—'} · resolved ${esc(fmtUtc(b.resolved_ts))} · technical trend ${esc(b.technical_alignment)}${b.final_correct != null ? ' · final V2 ' + (b.final_correct ? 'correct' : 'incorrect') : ''}</p>`;
+    return '';
+  };
+  h.innerHTML = `<p class="text-[#98A4A8] mb-2 font-mono-data break-all">${esc(_dec.selected)}</p><ol class="space-y-2">` + m.steps.map((st, i) => `<li class="rounded-lg border ${st.ok ? 'border-[#3B494C]' : 'border-dashed border-[#3B494C]'} bg-[#0B0E11] p-2.5"><p class="text-xs font-semibold text-[#E6E8EC]">${i + 1} · ${esc(st.title)}</p><div class="mt-1">${body(st)}</div></li>`).join('') + '</ol>';
+}
 
 // ---- Sentiment V2 › V2 Forecast (render; the logic is in the sv2f helpers). GET only; the chart is created once and updated. ----
 var _sv2f = { horizon: 24, range: 'ALL', res: {}, at: {}, seq: 0, chart: null, shown: 50 };

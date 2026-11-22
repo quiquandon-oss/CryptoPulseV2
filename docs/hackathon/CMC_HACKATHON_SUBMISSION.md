@@ -1,6 +1,6 @@
 # CryptoPulse Global Market Intelligence: CoinMarketCap API Hackathon Round 2
 
-**Track:** AI Agents & Automation · **Deadline:** 9 Dec 2026, 23:59 UTC · **Status:** built and verified locally with real CMC data; not deployed to production.
+**Track:** AI Agents & Automation · **Deadline:** Wed 9 Dec 2026, 23:59 UTC (verified on the hackathon page) · **Status:** built and verified locally with real CMC data; not deployed to production.
 
 Repos: `quiquandon-oss/CryptoPulseV2` (dashboard) and `quiquandon-oss/PulseWorkerV2` (Cloudflare Worker), branch `ccr-4e891b14-3jy8u2`.
 Backend design and audit: PulseWorkerV2 `docs/CMC_INTEGRATION_ARCHITECTURE.md` and `docs/CMC_INTEGRATION_AUDIT.md`.
@@ -53,7 +53,6 @@ leakage-safe protocol and owner approval. One resolved window per asset is shown
 | `GET /v1/global-metrics/quotes/historical` | chart (24H/7D/1M/Available (3M)), 7 d change, volatility |
 | `GET /v2/cryptocurrency/quotes/historical` | BTC chart; cross-check of resolved forecast windows |
 | `GET /v3/fear-and-greed/latest`, `GET /v1/altcoin-season-index/latest`, `GET /v3/index/cmc100-latest` | sentiment context |
-| `GET /v2/cryptocurrency/info` | asset metadata (weekly) |
 | `GET /v1/key/info` | credit monitoring (0 credits) |
 
 ## 4. Real API request code and response
@@ -120,6 +119,7 @@ What the Worker serves the dashboard (derived): PulseWorkerV2 `docs/cmc-evidence
 | X post with #BuildwithCMC | Draft §7: **Olivier to post** |
 | DoraHacks entry with the X post URL | **Olivier to submit** |
 | Credentials private | Key only as a Worker secret; never in code, logs, responses, screenshots or video (tests enforce it) |
+| CMC attribution | "Data provided by CoinMarketCap.com" linked to coinmarketcap.com in the header and on every CMC section; non-endorsement statement; no CMC logo (Commercial Terms) |
 | Abuse protection | Public routes (no login, OD-06): Cloudflare rate limiting per IP (30/min) and global (300/min), fail closed if missing; atomic D1 credit reservation (300/day, 9,000/month) is the hard cost guarantee |
 | Licence check | Integrated, derived use with attribution; **public-route exposure to be reviewed by Olivier / counsel** |
 

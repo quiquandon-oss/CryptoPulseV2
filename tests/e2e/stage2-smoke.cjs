@@ -22,7 +22,7 @@ const results = []; const ok = (c, m) => { results.push((c ? 'PASS ' : 'FAIL ') 
   await page.goto(BASE, { waitUntil: 'domcontentloaded' });
   await page.waitForTimeout(4000);
   const labels = await page.$$eval('#areaNavDesktop [data-area]', bs => bs.map(b => b.textContent.trim()));
-  ok(labels.join('|') === 'Portfolio|Sentiment V1|Sentiment V2|Model Comparison|Research|Alerts|Settings', 'desktop nav has the seven areas: ' + labels.join(', '));
+  ok(labels.join('|') === 'Portfolio|Sentiment V1|Sentiment V2|Model Comparison|Market Intelligence|Research|Alerts|Settings', 'desktop nav has the eight areas (Market Intelligence: CMC integration): ' + labels.join(', '));
   ok(!(await page.content()).includes('>Forecasting Lab<'), 'no "Forecasting Lab" label anywhere');
   ok(page.url().endsWith('#portfolio/holdings'), 'default route: Portfolio (' + page.url().split('#')[1] + ')');
   ok(await page.isVisible('#view-portfolio'), 'Portfolio visible on landing');

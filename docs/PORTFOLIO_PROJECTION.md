@@ -81,3 +81,19 @@ Today V1 reads 28 (low third). Its 7-day line shifts the BTC drift by about −1
 
 ## 8. Rollback
 Revert the PR. The copy remains in the browser under its own key and can be deleted with site data. No backend change.
+
+## 7. Market Pulse (top of Portfolio › Holdings, 2026-11-22)
+A compact summary above the portfolio overview. Every figure reuses an existing source; nothing is defaulted.
+
+| Element | Source | Rule |
+|---|---|---|
+| V1 / V2 score | `GET /api/sentiment-v2/comparison?period=all` (newest non-null `v1` / `v2`) | Bearish < 45, Neutral 45–55, Bullish > 55 (V2's `sv2Classify` cuts; V1 convention OD-12). Older than 36 h: marked stale |
+| V1 / V2 24 h projected value | this model, horizon 1 day, median (P50) of each line on the projection copy | Per asset: β to BTC plus residual, quantities × prices, summed; held fiat cash excluded as in the portfolio value; savings interest constant. A stale or missing reading is **not** a projection (unavailable). The documented fallback (too little history) is shown and flagged "= market baseline" |
+| Change | projected − current value of the copy at live prices | absolute and % |
+| Market Bottom | `GET /api/market-pulse/bottom` = V1's own `history.bottom_score` (`calcBottomScore(false)` in V1's app) | V1's stages: ≥ 70 Extreme Capitulation, ≥ 50 High Bottom Probability, ≥ 30 Early Bottom Setup, else No Bottom Signal Detected; ≥ 50 with the 30-day BTC trend below −10 % reads "Early Bottom Setup · price still falling" (V1's rule). Shown as bottom potential, never a confirmed low |
+| AI Proposal | (V1 projection + V2 projection) / 2 | Arithmetic mean, not a third model. Unavailable if either projection is |
+| Coverage | the model's modelled vs fixed assets | "n of m assets modelled (x % of value; … held at today's price)" |
+| USD / EUR | ECB rate (Frankfurter), the portfolio's own rate | Display only; EUR without a rate is not shown. The choice is kept in this browser |
+
+Projections need the projection copy (OD-15) and the whole portfolio (hidden per account). Tests:
+`tests/market-pulse.test.mjs`, `tests/e2e/market-pulse-smoke.cjs` (412 px, 360 px, desktop, degraded states).

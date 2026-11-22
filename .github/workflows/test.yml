@@ -22,7 +22,8 @@ jobs:
       - run: node --test tests/*.test.mjs
 
   browser-smoke:
-    # Mandatory per OPERATIONS.md §8: stage2 (navigation; reads the live public APIs), stage7 portfolio and projection;
+    # Mandatory per OPERATIONS.md §8: stage2 (navigation; Worker APIs from tests/fixtures/stage2-api.json.gz, no production
+    # D1 reads since 2026-11-22), stage7 portfolio and projection;
     # plus comparison and the encrypted backup round-trip (fixtures only).
     runs-on: ubuntu-latest
     timeout-minutes: 15

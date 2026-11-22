@@ -1,7 +1,12 @@
 // Browser smoke test for the nine-area navigation and the global chart standard (OD-08).
-// Read-only: the page only issues GET requests to the API it is pointed at. Not run in CI (needs Chromium + network).
+// Read-only. Worker API answers come from tests/fixtures/stage2-api.json.gz (SMOKE_API=fixtures, the default), so a run
+// reads no production D1; SMOKE_API=record refreshes the fixture, SMOKE_API=live runs against production (see api-fixtures.cjs).
 // Run: node tests/e2e/stage2-smoke.cjs <page-url>   e.g. http://127.0.0.1:8765/index.html or https://quiquandon-oss.github.io/CryptoPulseV2/index.html
 const { chromium, devices } = require('playwright');
+const path = require('path');
+const { attachApiFixtures, saveApiFixtures } = require('./api-fixtures.cjs');
+const FIXTURE = path.join(__dirname, '..', 'fixtures', 'stage2-api.json.gz');
+const apiStates = [];
 const BASE = process.argv[2] || 'http://127.0.0.1:8765/index.html';
 const OUT = process.env.SMOKE_OUT || require('os').tmpdir();
 const results = []; const ok = (c, m) => { results.push((c ? 'PASS ' : 'FAIL ') + m); };
@@ -9,6 +14,7 @@ const results = []; const ok = (c, m) => { results.push((c ? 'PASS ' : 'FAIL ') 
   const browser = await chromium.launch();
   // ---------- desktop ----------
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  apiStates.push(await attachApiFixtures(ctx, FIXTURE));
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', e => errors.push('pageerror: ' + e.message));
@@ -86,6 +92,7 @@ const results = []; const ok = (c, m) => { results.push((c ? 'PASS ' : 'FAIL ') 
   ok(errors.length === 0, 'no page/console errors' + (errors.length ? ': ' + errors.slice(0, 5).join(' || ') : ''));
   // ---------- phone ----------
   const pctx = await browser.newContext({ ...devices['iPhone 13'] });
+  apiStates.push(await attachApiFixtures(pctx, FIXTURE));
   const p = await pctx.newPage();
   const perr = []; p.on('pageerror', e => perr.push(e.message));
   await p.goto(BASE, { waitUntil: 'domcontentloaded' }); await p.waitForTimeout(3500);
@@ -111,6 +118,13 @@ const results = []; const ok = (c, m) => { results.push((c ? 'PASS ' : 'FAIL ') 
   await p.screenshot({ path: OUT + '/m-overview.png' });
   ok(perr.length === 0, 'phone: no page errors' + (perr.length ? ': ' + perr.join(' | ') : ''));
   await browser.close();
+  const mode = apiStates[0].mode;
+  if (mode === 'record') console.log('recorded ' + saveApiFixtures(apiStates, FIXTURE) + ' Worker responses to ' + FIXTURE);
+  if (mode === 'fixtures') {
+    const missing = [...new Set([].concat(...apiStates.map(s => s.missing)))];
+    ok(apiStates.reduce((n, s) => n + s.served, 0) > 0, 'Worker APIs served from the CI fixture (no production D1 reads)');
+    console.log('fixture: ' + apiStates.reduce((n, s) => n + s.served, 0) + ' served, ' + missing.length + ' not recorded' + (missing.length ? ': ' + missing.slice(0, 8).join(' | ') : ''));
+  }
   console.log(results.join('\n'));
   console.log(`\n${results.filter(r => r.startsWith('PASS')).length} passed, ${results.filter(r => r.startsWith('FAIL')).length} failed`);
 })().catch(e => { console.error(e); process.exit(1); });

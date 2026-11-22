@@ -736,7 +736,7 @@ test('navigation (owner restructure 2026-11-21): Portfolio first; Sentiment V1 a
   // The k-NN forecast engine and its Model Challenger use V1 sentiment as input (worker.js runPrediction reads V1 history),
   // so they are under Sentiment V1; Sentiment V2 keeps the V2 score, its evidence/GLM and the price-only models.
   assert.deepEqual(tabs('sentiment-v1'), [['overview', ['sentiment-v1']], ['forecast', ['dashboard']], ['history', ['history', 'lab']], ['trader', ['trader']]]);
-  assert.deepEqual(tabs('sentiment-v2'), [['overview', ['sentiment']], ['v2forecast', ['v2forecast']], ['forecast', ['forecast']], ['evidence', ['glm']]]);
+  assert.deepEqual(tabs('sentiment-v2'), [['overview', ['sentiment']], ['v2forecast', ['v2forecast']], ['forecast', ['forecast']], ['evidence', ['glm']], ['technical', ['technical']], ['decisions', ['decisions']]]);
   assert.ok(!H.AREAS.some((a) => /lab|learning/i.test(a.label)), 'no Lab or Learning area');
   assert.doesNotMatch(SRC, />Forecasting Lab</, 'no Forecasting Lab heading or nav label');
   assert.deepEqual(plain(H.MOBILE_PRIMARY_AREAS), ['portfolio', 'sentiment-v1', 'sentiment-v2', 'comparison']);
@@ -1421,7 +1421,7 @@ test('portfolio value history opens on All (owner exception to the 24H default, 
 
 // ---- Sentiment V2 › V2 Forecast (SV2F-1) ----
 test('sv2f: navigation, container and loader are wired; no POST and no V1 call added', () => {
-  assert.deepEqual(plain(H.AREAS.find((x) => x.key === 'sentiment-v2').tabs.map((t) => t.label)), ['Overview', 'Forecast', 'Price models', 'Evidence']);
+  assert.deepEqual(plain(H.AREAS.find((x) => x.key === 'sentiment-v2').tabs.map((t) => t.label)), ['Overview', 'Forecast', 'Price models', 'Evidence', 'Technical', 'Decisions']);
   assert.ok(/<div id="view-v2forecast" class="hidden">/.test(SRC) && /if \(on\('v2forecast'\)\) \{ loadSv2ForecastIfNeeded\(force\); loadSv2Research\(force\); \}/.test(SRC));
   const block = SRC.slice(SRC.indexOf('// ---- Sentiment V2 › V2 Forecast (render'), SRC.indexOf('// ---- Sentiment V2 tab ----'));
   assert.match(block, /getJson\(WORKER_URL \+ '\/api\/sv2-forecast\?horizon='/);

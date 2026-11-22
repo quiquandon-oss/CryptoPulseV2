@@ -95,3 +95,24 @@ test('routes and wiring: Technical and Decisions tabs under Sentiment V2; GET-on
   assert.match(SRC, /id="tivScope"[^>]*>.*BTC 24 h only/);
   assert.match(SRC, /GLM decisions, their bounded influence and learning exist for BTC 24 h only/);
 });
+
+test('live BTC overlay: 5-minute closes inside the window, live mid appended last, nothing invented', () => {
+  const ctx2 = vm.createContext({});
+  vm.runInContext(SRC.slice(a, b) + '\nthis.api = { flLiveBtcSeries, LIVE_REFRESH_MS, FL_BTC_PERIODS };', ctx2);
+  const L = ctx2.api, M = 60000, t0 = Date.UTC(2026, 10, 22, 0, 0);
+  const candles = [{ t: t0, c: '100' }, { t: t0 + 5 * M, c: '101' }, { t: t0 + 10 * M, c: 'x' }, { t: t0 - 60 * M, c: '99' }];
+  const pts = plain(L.flLiveBtcSeries(candles, 102, t0 + 12 * M, t0, t0 + 20 * M));
+  assert.deepEqual(pts, [{ x: t0 + 5 * M, y: 100 }, { x: t0 + 10 * M, y: 101 }, { x: t0 + 12 * M, y: 102, live: true }]);
+  assert.deepEqual(plain(L.flLiveBtcSeries(null, null, 0, t0, t0 + M)), []);
+  assert.equal(L.LIVE_REFRESH_MS, 30000);
+  assert.deepEqual(plain(L.FL_BTC_PERIODS), [['12H', '12H', 43200000]]);
+});
+
+test('auto-refresh wiring: visibility-aware 30 s tick, Holdings only, never while typing, 12H default on both BTC charts', () => {
+  assert.match(SRC, /setInterval\(\(\) => liveTick\(true\), LIVE_REFRESH_MS\)/);
+  assert.match(SRC, /document\.visibilityState === 'hidden'\) return;/);
+  assert.match(SRC, /pfView\(\) === 'holdings' && !typing\) renderPortfolio\(\)/);
+  assert.match(SRC, /var _pfBtc = \{ period: '12H'/);
+  assert.match(SRC, /var _fl = \{ horizon: 24, period: '12H'/);
+  assert.match(SRC, /interval: '5m'/);
+});

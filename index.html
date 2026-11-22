@@ -625,6 +625,7 @@
       </div>
       <div class="flex items-center gap-3 flex-wrap text-[12px] text-[#BAC9CD] mb-2" aria-hidden="true">
         <span class="flex items-center gap-1.5"><span class="inline-block w-4 h-0.5" style="background:#E1E2E7"></span>BTC actual</span>
+          <span class="flex items-center gap-1.5"><span class="inline-block w-4 h-0.5" style="background:#00E0FF"></span>BTC live <span class="text-[#98A4A8]">(5 min, refreshes)</span></span>
         <span class="flex items-center gap-1.5"><span class="inline-block w-4 border-t-2 border-dashed" style="border-color:#A78BFA"></span>TimesFM 2.5</span>
         <span class="flex items-center gap-1.5"><span class="inline-block w-4 border-t-2 border-dashed" style="border-color:#F472B6"></span>Chronos-2 <span class="text-[#98A4A8]">(bar = q10–q90)</span></span>
         <span class="flex items-center gap-1.5"><span class="inline-block w-2 h-2 rounded-full border" style="border-color:#E1E2E7"></span>origin</span>
@@ -905,10 +906,11 @@
       <section class="rounded-2xl border border-[#3B494C] bg-[#14181C] p-4 sm:p-5 mb-6" aria-labelledby="pfValueTitle"><div class="flex items-center justify-between flex-wrap gap-2 mb-1"><h3 id="pfValueTitle" class="text-sm font-semibold">Value history</h3><div id="pfValuePresets" role="group" aria-label="Time range" class="flex gap-1 bg-[#0B0E11] border border-[#3B494C] rounded-lg p-1"></div></div>
           <p id="pfValueNote" class="text-[12px] text-[#98A4A8] mb-2"></p><div class="relative h-[260px]"><canvas id="pfValueChart" role="img" aria-label="Portfolio value over time, recorded on this device"></canvas></div></section>
       <section class="rounded-2xl border border-[#3B494C] bg-[#14181C] p-4 sm:p-5 mb-6" aria-labelledby="pfBtcTitle">
-        <div class="flex items-center justify-between flex-wrap gap-3 mb-2"><h3 id="pfBtcTitle" class="text-sm font-semibold">BTC: forecast vs actual <span class="text-xs font-normal text-[#98A4A8]">· 24 h, same chart as Sentiment V2 › Price models</span></h3>
+        <div class="flex items-center justify-between flex-wrap gap-3 mb-2"><h3 id="pfBtcTitle" class="text-sm font-semibold">BTC: forecast vs actual <span class="text-xs font-normal text-[#98A4A8]">· 24 h forecasts, live BTC price, same chart as Sentiment V2 › Price models</span></h3>
           <div id="pfBtcPeriods" role="group" aria-label="Period" class="flex gap-1 bg-[#0B0E11] border border-[#3B494C] rounded-lg p-1"></div></div>
         <div class="flex items-center gap-3 flex-wrap text-[12px] text-[#BAC9CD] mb-2" aria-hidden="true">
           <span class="flex items-center gap-1.5"><span class="inline-block w-4 h-0.5" style="background:#E1E2E7"></span>BTC actual</span>
+          <span class="flex items-center gap-1.5"><span class="inline-block w-4 h-0.5" style="background:#00E0FF"></span>BTC live <span class="text-[#98A4A8]">(5 min, refreshes)</span></span>
           <span class="flex items-center gap-1.5"><span class="inline-block w-4 border-t-2 border-dashed" style="border-color:#A78BFA"></span>TimesFM 2.5</span>
           <span class="flex items-center gap-1.5"><span class="inline-block w-4 border-t-2 border-dashed" style="border-color:#F472B6"></span>Chronos-2 <span class="text-[#98A4A8]">(bar = q10–q90)</span></span>
           <span class="flex items-center gap-1.5"><span class="inline-block w-2 h-2 rotate-45" style="background:#FBBF24"></span>actual at target</span></div>
@@ -3655,6 +3657,18 @@ function tivDecisionModel(res){
   ];
   return { state: 'ok', signal: d.signal, run: d.run, steps };
 }
+// ---- Live BTC overlay for the forecast-vs-actual charts (2026-11-22). Hyperliquid 5-minute candles + the live mid price,
+// display only: the stored 3-hourly series stays the record the forecasts are scored against. Pure. ----
+var LIVE_REFRESH_MS = 30000;            // live mid price and Portfolio values, while the page is visible
+var LIVE_CANDLES_REFRESH_MS = 120000;   // 5-minute candles
+var FL_BTC_PERIODS = [['12H', '12H', 12 * 3600000]];   // extra zoom for the BTC forecast-vs-actual charts only
+function flLiveBtcSeries(candles, mid, midTs, fromTs, nowTs){
+  const pts = (Array.isArray(candles) ? candles : []).map((c) => ({ x: Number(c.t) + 5 * 60000, y: Number(c.c) }))
+    .filter((p) => isFinite(p.x) && p.y > 0 && p.x >= fromTs && p.x <= nowTs).sort((a, b) => a.x - b.x);
+  const m = Number(mid);
+  if(m > 0 && isFinite(midTs) && midTs >= fromTs && (!pts.length || midTs > pts[pts.length - 1].x)) pts.push({ x: midTs, y: m, live: true });
+  return pts;
+}
 // ---- END view-model helpers ----
 
 // ---- Shared GET memo: one request per URL per minute, shared by every panel that needs it (several panels read
@@ -4672,6 +4686,7 @@ function loadActiveView(force){
   if (on('sentiment')) loadSentimentV2IfNeeded(force);
   if (on('v2forecast')) { loadSv2ForecastIfNeeded(force); loadSv2Research(force); }
   if (on('forecast') || on('glm')) loadForecastLabIfNeeded(force);
+  if (on('forecast')) liveTick(force);
   if (on('glm')) { loadGlmEvaluation(force); loadGlmRuns(force); }
   if (on('technical')) loadTechnical(force);
   if (on('decisions')) loadDecisions(force);
@@ -5467,13 +5482,14 @@ function pfAppend(tx){
   return [];
 }
 async function pfLoadPrices(force){
-  if(!force && _pf.prices && Date.now() - _pf.pricesAt < 60000) return;
+  if(!force && _pf.prices && Date.now() - _pf.pricesAt < LIVE_REFRESH_MS) return;
   try{ const r = await fetch('https://api.hyperliquid.xyz/info', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type: 'allMids' }) });
     if(!r.ok) throw new Error('HTTP ' + r.status); const j = await r.json(); if(!j || typeof j !== 'object') throw new Error('unexpected response');
     _pf.prices = j; _pf.pricesAt = Date.now(); _pf.pricesErr = null;
   }catch(e){ _pf.pricesErr = e.message; }
+  if(_pf.fxNow && _pf.fxAt && Date.now() - _pf.fxAt < 30 * 60000) return;   // daily reference rate: no need to refetch every 30 s
   try{ const r = await fetch('https://api.frankfurter.dev/v2/rate/EUR/USD'); if(!r.ok) throw new Error('HTTP ' + r.status);
-    const j = await r.json(); if(typeof j.rate !== 'number') throw new Error('unexpected response'); _pf.fxNow = j.rate; _pf.fxDate = j.date || null; _pf.fxErr = null;
+    const j = await r.json(); if(typeof j.rate !== 'number') throw new Error('unexpected response'); _pf.fxNow = j.rate; _pf.fxAt = Date.now(); _pf.fxDate = j.date || null; _pf.fxErr = null;
   }catch(e){ _pf.fxErr = e.message; }
 }
 function pfMoney(v, d = 2){ return v === null || v === undefined || !isFinite(v) ? '—' : (v < 0 ? '−$' : '$') + Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }); }
@@ -5535,7 +5551,7 @@ function pfValueSeries(account, liveValueUsd){
 }
 async function loadPortfolio(force){
   pfLoad(); renderPortfolio();
-  await pfLoadPrices(force);
+  await liveBtcLoad(force);
   if(activeView === 'portfolio') renderPortfolio();
   if(await pfLoadDailyPrices(force) && activeView === 'portfolio') renderPortfolio();
 }
@@ -6300,9 +6316,40 @@ function renderPfProjTiles(accountFiltered){
       <p class="text-[12px] text-[#98A4A8] mt-1">P10–P90 · V2 ${pfMoney(t.v2.p10, 0)}–${pfMoney(t.v2.p90, 0)} · V1 ${pfMoney(t.v1.p10, 0)}–${pfMoney(t.v1.p90, 0)} · Neutral median ${pfMoney(t.neutral, 0)}${t.disagree ? ' · ' + chip('V1/V2 DISAGREE', 'warn') : ''}</p>`);
   }).join('') + `<p class="sm:col-span-2 text-[12px] text-[#98A4A8]">From the projection copy made ${esc(fmtUtc(copy.copied_at))}${stale ? ' · <span class="text-[#FBBF24]">the portfolio changed since: refresh the copy in Projection</span>' : ''} · all held assets included · research stage, not a forecast or advice · <button type="button" class="underline" onclick="goRoute('portfolio/projection')">details</button></p>`;
 }
+// ---- Live BTC price for the forecast-vs-actual charts + Portfolio auto-refresh (2026-11-22). Free public Hyperliquid
+// endpoints only (no Worker, no D1, no AI). Runs only while the page is visible and a view that uses it is on screen. ----
+var _live = { candles: [], candlesAt: 0, mid: null, midTs: 0, busy: false };
+async function liveBtcLoad(force){
+  if(_live.busy) return; _live.busy = true;
+  try{
+    const now = Date.now();
+    // candles every LIVE_CANDLES_REFRESH_MS even on a forced tick (a 5-minute candle cannot change faster); prices on every tick
+    if(!_live.candlesAt || now - _live.candlesAt >= LIVE_CANDLES_REFRESH_MS){
+      try{ const r = await fetch('https://api.hyperliquid.xyz/info', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type: 'candleSnapshot', req: { coin: 'BTC', interval: '5m', startTime: now - 36 * 3600000, endTime: now } }) });
+        const j = r.ok ? await r.json() : null; if(Array.isArray(j)){ _live.candles = j; _live.candlesAt = now; } }catch(_e){ /* keep the last candles */ }
+    }
+    await pfLoadPrices(force);   // allMids: shared with Portfolio, at most once per LIVE_REFRESH_MS
+    const m = _pf.prices && Number(_pf.prices.BTC);
+    if(m > 0 && !_pf.pricesErr){ _live.mid = m; _live.midTs = _pf.pricesAt; }
+  } finally { _live.busy = false; }
+}
+function liveTick(force){
+  if(typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
+  const onPortfolio = activeView === 'portfolio', onLab = _route && _route.views && _route.views.includes('forecast');
+  if(!onPortfolio && !onLab) return;
+  liveBtcLoad(!!force).then(() => {
+    // Holdings only, and never while the person is typing in a field on the page
+    const ae = typeof document !== 'undefined' ? document.activeElement : null;
+    const typing = ae && /^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName);
+    if(activeView === 'portfolio' && pfView() === 'holdings' && !typing) renderPortfolio();
+    if(_route && _route.views && _route.views.includes('forecast') && _fl.data) renderFlMain(Date.now(), _fl.horizon);
+  });
+}
+setInterval(() => liveTick(true), LIVE_REFRESH_MS);
+if(typeof document !== 'undefined') document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible') liveTick(true); });
 // ---- Holdings: copy of the BTC forecast-vs-actual chart (24 h). Reuses the Forecasting Lab data when it is fresh,
 // otherwise loads only what this chart needs (TimesFM 24 h, Chronos-2 ledger, BTC prices). ----
-var _pfBtc = { period: CHART_DEFAULT_PRESET, data: null, at: 0, busy: false };
+var _pfBtc = { period: '12H', data: null, at: 0, busy: false };
 async function pfLoadBtcForecast(force){
   if(_pfBtc.busy) return;
   if(!force && _fl.data && Date.now() - _fl.loadedAt < FL_REFRESH_MS && _fl.loadedAt > _pfBtc.at){ _pfBtc.data = _fl.data; _pfBtc.at = _fl.loadedAt; }
@@ -6314,7 +6361,7 @@ async function pfLoadBtcForecast(force){
   if(activeView === 'portfolio' && pfView() === 'holdings') renderPfBtc();
 }
 function renderPfBtc(){
-  flSeg('pfBtcPeriods', FL_PERIODS.map(p => [p[0], p[1]]), _pfBtc.period, k => { _pfBtc.period = k; renderPfBtc(); });
+  flSeg('pfBtcPeriods', FL_BTC_PERIODS.concat(FL_PERIODS).map(p => [p[0], p[1]]), _pfBtc.period, k => { _pfBtc.period = k; renderPfBtc(); });
   if(!_pfBtc.data){ document.getElementById('pfBtcNote').textContent = 'Loading forecasts and prices…'; pfLoadBtcForecast(false); return; }
   renderFlMain(Date.now(), 24, { data: _pfBtc.data, period: _pfBtc.period, chart: 'pfBtcChart', empty: 'pfBtcEmpty', note: 'pfBtcNote' });
   pfLoadBtcForecast(false);
@@ -6660,7 +6707,7 @@ function renderSettings(){
 var FL_LEDGER_URL = 'https://raw.githubusercontent.com/quiquandon-oss/PulseWorkerV2/refs/heads/research-data/exp008-chronos/exp008_chronos/derived/ledger.json';
 var FL_PEV1_URL = 'https://raw.githubusercontent.com/quiquandon-oss/PulseWorkerV2/main/research/evaluations/2026-11-01-pev1-report.json';
 var FL_PERIODS = CHART_PRESETS.map(p => [p.key, p.label, p.ms]);   // shared 24H / 7D / 1M / All (OD-08)
-var _fl = { horizon: 24, period: CHART_DEFAULT_PRESET, data: null, loadedAt: 0, charts: {}, ledger: { model: '', horizon: '', status: '', population: '', from: null, to: null, text: '' } };
+var _fl = { horizon: 24, period: '12H', data: null, loadedAt: 0, charts: {}, ledger: { model: '', horizon: '', status: '', population: '', from: null, to: null, text: '' } };
 var FL_REFRESH_MS = 5 * 60 * 1000;
 function flChart(id, cfg){
   if(_fl.charts[id]){ _fl.charts[id].destroy(); }
@@ -6695,7 +6742,7 @@ function flSeg(host, items, active, onPick){
 }
 async function loadForecastLabIfNeeded(force){
   flSeg('flHorizons', [[12, '12 h'], [24, '24 h']], _fl.horizon, k => { _fl.horizon = Number(k); renderForecastLab(); });
-  flSeg('flPeriods', FL_PERIODS.map(p => [p[0], p[1]]), _fl.period, k => { _fl.period = k; renderForecastLab(); });
+  flSeg('flPeriods', FL_BTC_PERIODS.concat(FL_PERIODS).map(p => [p[0], p[1]]), _fl.period, k => { _fl.period = k; renderForecastLab(); });
   if(!force && _fl.data && Date.now() - _fl.loadedAt < FL_REFRESH_MS){ renderForecastLab(); return; }
   _fl.loadedAt = Date.now();
   document.getElementById('flStatus').textContent = 'Loading persisted forecasts…';
@@ -6718,7 +6765,7 @@ function renderForecastLab(){
   if(!D) return;
   const now = Date.now(), H = _fl.horizon;
   flSeg('flHorizons', [[12, '12 h'], [24, '24 h']], H, k => { _fl.horizon = Number(k); renderForecastLab(); });
-  flSeg('flPeriods', FL_PERIODS.map(p => [p[0], p[1]]), _fl.period, k => { _fl.period = k; renderForecastLab(); });
+  flSeg('flPeriods', FL_BTC_PERIODS.concat(FL_PERIODS).map(p => [p[0], p[1]]), _fl.period, k => { _fl.period = k; renderForecastLab(); });
   const src = [];
   src.push((D.t12.ok && D.t24.ok) ? `TimesFM: ${D.timesfm.length} post-seal forecasts (D1 experiment_4_timesfm)` : 'TimesFM: could not be loaded');
   src.push(D.led.ok ? `Chronos-2: ${D.chronos.length} forecasts (ledger built ${fmtUtc(D.led.data.generated_ts)})` : 'Chronos-2: ledger not available (' + (D.led.error || 'error') + ')');
@@ -6808,11 +6855,14 @@ function renderFlCards(now){
 // o (optional): { data, period, chart, empty, note } to draw the same chart elsewhere (Portfolio › Holdings copy).
 function renderFlMain(now, H, o = {}){
   const D = o.data || _fl.data, ids = { chart: o.chart || 'flMainChart', empty: o.empty || 'flMainEmpty', note: o.note || 'flMainNote' };
-  const per = FL_PERIODS.find(p => p[0] === (o.period || _fl.period)) || FL_PERIODS[0];
+  const per = FL_BTC_PERIODS.concat(FL_PERIODS).find(p => p[0] === (o.period || _fl.period)) || FL_PERIODS[0];
   const from = Math.max(FL_SEAL_END, per[2] === Infinity ? -Infinity : now - per[2]);
   const prices = D.prices.ok && Array.isArray(D.prices.data.prices) ? D.prices.data.prices.filter(p => p.ts >= from && typeof p.btc_price === 'number') : [];
   const inRange = (r) => r.horizon === H && (r.targetTs >= from || r.originTs >= from);
   const ds = [{ label: 'BTC actual', data: prices.map(p => ({ x: p.ts, y: p.btc_price })), borderColor: '#E1E2E7', backgroundColor: '#E1E2E7', borderWidth: 1.5, pointRadius: 0, tension: 0, spanGaps: false, order: 3 }];
+  const live = flLiveBtcSeries(_live.candles, _live.mid, _live.midTs, from === -Infinity ? now - 36 * 3600000 : from, now);
+  if(live.length) ds.push({ label: 'BTC live', data: live, borderColor: '#00E0FF', backgroundColor: '#00E0FF', borderWidth: 1.25, tension: 0, spanGaps: false, order: 3,
+    pointRadius: c => (c.raw && c.raw.live ? 4 : 0), pointBackgroundColor: '#00E0FF' });
   for(const m of ['timesfm', 'chronos']){
     const rows = (m === 'timesfm' ? D.timesfm : D.chronos).filter(inRange).filter(r => r.forecastPrice !== null && r.targetTs !== null);
     const seg = [];
@@ -6831,17 +6881,21 @@ function renderFlMain(now, H, o = {}){
   for(const r of actual){ const k = r.originTs + ':' + r.horizon; if(seen.has(k)) continue; seen.add(k); act.push({ x: r.targetTs, y: r.actualPrice, r }); }
   ds.push({ label: 'Actual at target', type: 'scatter', data: act, backgroundColor: '#FBBF24', borderColor: '#FBBF24', pointStyle: 'rectRot', pointRadius: 4, order: 1 });
   const empty = document.getElementById(ids.empty);
-  const nF = ds.slice(1, -1).reduce((s, d) => s + d.data.filter(p => p.part === 'origin').length, 0);
-  empty.classList.toggle('hidden', nF > 0 || prices.length > 0); empty.classList.toggle('flex', !(nF > 0 || prices.length > 0));
+  const nF = ds.filter(d => d.label === FL_MODELS.timesfm.label || d.label === FL_MODELS.chronos.label).reduce((s, d) => s + d.data.filter(p => p.part === 'origin').length, 0);
+  empty.classList.toggle('hidden', nF > 0 || prices.length > 0 || live.length > 0); empty.classList.toggle('flex', !(nF > 0 || prices.length > 0 || live.length > 0));
   empty.textContent = 'No price data or forecasts in this period.';
-  document.getElementById(ids.note).textContent = `${H} h forecasts in view: ${nF}. Each dashed line runs from the forecast origin (price fed to the model) to the forecast price at the target time; the diamond is the actual price recorded at the target. ${per[0] === 'all' ? 'ALL starts at the seal end (9 Oct 2026 21:00 UTC).' : ''}`;
+  document.getElementById(ids.note).textContent = `${H} h forecasts in view: ${nF}. Each dashed line runs from the forecast origin (price fed to the model) to the forecast price at the target time; the diamond is the actual price recorded at the target. ${per[0] === 'all' ? 'ALL starts at the seal end (9 Oct 2026 21:00 UTC).' : ''}${_live.midTs ? ` Live BTC (cyan, Hyperliquid 5-minute closes + mid price, display only): ${flUsd(_live.mid)} at ${new Date(_live.midTs).toISOString().slice(11, 19)} UTC, refreshed every ${LIVE_REFRESH_MS / 1000} s while this page is open.` : ''}`;
+  // 12H / 24H: the axis ends 30 min after the latest forecast target in view (at least 1 h ahead), so the recent price
+  // action fills the chart; longer periods keep the full horizon ahead.
+  const targets = ds.flatMap(d => d.data.filter(p => p && p.part === 'forecast').map(p => p.x));
+  const xMax = per[2] <= 24 * 3600000 ? Math.max(now + 3600000, ...targets) + 30 * 60000 : now + H * 3600000;
   flChart(ids.chart, { type: 'line', data: { datasets: ds }, options: { responsive: true, maintainAspectRatio: false, animation: false, parsing: false,
     interaction: { mode: 'nearest', intersect: false },
-    scales: { x: { type: 'time', min: per[2] === Infinity ? undefined : from, max: now + H * 3600000, ticks: { ...FL_TICK, maxRotation: 0, autoSkipPadding: 16, maxTicksLimit: window.innerWidth < 640 ? 4 : 8 }, grid: FL_GRID },
+    scales: { x: { type: 'time', min: per[2] === Infinity ? undefined : from, max: xMax, ticks: { ...FL_TICK, maxRotation: 0, autoSkipPadding: 16, maxTicksLimit: window.innerWidth < 640 ? 4 : 8 }, grid: FL_GRID },
       y: { ticks: { ...FL_TICK, callback: v => '$' + Number(v).toLocaleString('en-US') }, grid: FL_GRID } },
     plugins: { legend: { display: false }, tooltip: { ...FL_TOOLTIP, filter: i => i.raw && i.raw.y !== null,
       callbacks: { title: items => (items.length ? fmtUtc(items[0].parsed.x) : ''),
-        label: i => { const r = i.raw && i.raw.r; if(!r) return i.dataset.label + ': ' + flUsd(i.parsed.y);
+        label: i => { const r = i.raw && i.raw.r; if(!r) return i.dataset.label + (i.raw && i.raw.live ? ' (now)' : '') + ': ' + flUsd(i.parsed.y);
           if(i.dataset.label === 'Actual at target') return `Actual at ${r.horizon} h target: ${flUsd(r.actualPrice)} (${flPp(r.actualRet)})`;
           if(i.dataset.label === 'Chronos-2 q10–q90') return `Chronos-2 q10–q90: ${flUsd(r.q10)}–${flUsd(r.q90)}`;
           return i.raw.part === 'origin' ? `${FL_MODELS[r.model].label} origin ${flUsd(r.p0)} · ${r.horizon} h`

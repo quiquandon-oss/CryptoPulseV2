@@ -851,10 +851,11 @@
           <p class="text-[12px] text-[#BAC9CD] mt-1 leading-relaxed">CoinMarketCap market context next to CryptoPulse's own forecasts. CMC explains the market; it is <b class="text-[#E6E8EC]">not</b> an input to any CryptoPulse prediction, selection, calibration or GLM decision.</p>
         </div>
         <div class="flex gap-2 flex-wrap text-[12px]">
-          <span class="rounded-lg border border-[#3B494C] bg-[#0B0E11] px-2.5 py-1.5">Market data: <b class="text-[#E6E8EC]">CoinMarketCap API</b></span>
+          <span id="gmAttrTop" class="rounded-lg border border-[#3B494C] bg-[#0B0E11] px-2.5 py-1.5 text-[#E6E8EC] font-semibold"><a class="gm-attr underline decoration-[#00E0FF]/60 underline-offset-2 hover:text-[#00E0FF]" href="https://coinmarketcap.com" target="_blank" rel="noopener noreferrer">Data provided by CoinMarketCap.com</a></span>
           <span class="rounded-lg border border-[#3B494C] bg-[#0B0E11] px-2.5 py-1.5">Forecasts &amp; research: <b class="text-[#E6E8EC]">CryptoPulse models</b></span>
         </div>
       </div>
+      <p class="text-[12px] text-[#98A4A8] mt-2">CryptoPulse is an independent personal research project. It is not affiliated with, sponsored by or endorsed by CoinMarketCap. Market data is shown here as derived research indicators, not as a data feed.</p>
       <p id="gmStatus" class="text-[12px] text-[#98A4A8] mt-2" aria-live="polite">Loading…</p>
     </section>
     <div id="gmTiles" class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-4"></div>
@@ -866,10 +867,12 @@
         </div>
         <p id="gmChartNote" class="text-[12px] text-[#98A4A8] mb-2 font-mono-data"></p>
         <div id="gmChartBox" class="relative h-[280px]"><canvas id="gmChart" role="img" aria-label="Total crypto market capitalisation and BTC price over the selected range"></canvas></div>
+        <p class="gm-src text-[11px] text-[#BAC9CD] mt-2"><a class="gm-attr underline decoration-[#00E0FF]/60 underline-offset-2 hover:text-[#00E0FF]" href="https://coinmarketcap.com" target="_blank" rel="noopener noreferrer">Data provided by CoinMarketCap.com</a></p>
       </section>
       <section class="rounded-2xl border border-[#3B494C] bg-[#14181C] p-4" aria-labelledby="gmRegimeTitle">
         <h3 id="gmRegimeTitle" class="text-sm font-semibold mb-2">Market regime</h3>
         <div id="gmRegime"></div>
+        <p class="gm-src text-[11px] text-[#BAC9CD] mt-2"><a class="gm-attr underline decoration-[#00E0FF]/60 underline-offset-2 hover:text-[#00E0FF]" href="https://coinmarketcap.com" target="_blank" rel="noopener noreferrer">Data provided by CoinMarketCap.com</a></p>
       </section>
     </div>
     <div class="grid grid-cols-1 lg:grid-cols-5 gap-4 mb-4">
@@ -879,22 +882,26 @@
           <div id="gmMoversTab" role="group" aria-label="Gainers or losers" class="flex gap-1 bg-[#0B0E11] border border-[#3B494C] rounded-lg p-1"></div>
         </div>
         <div id="gmMovers" class="overflow-x-auto"></div>
+        <p class="gm-src text-[11px] text-[#BAC9CD] mt-2"><a class="gm-attr underline decoration-[#00E0FF]/60 underline-offset-2 hover:text-[#00E0FF]" href="https://coinmarketcap.com" target="_blank" rel="noopener noreferrer">Data provided by CoinMarketCap.com</a></p>
       </section>
       <section class="lg:col-span-3 rounded-2xl border border-[#3B494C] bg-[#14181C] p-4 min-w-0" aria-labelledby="gmPredTitle">
         <h3 id="gmPredTitle" class="text-sm font-semibold">CryptoPulse forecasts vs CMC market context <span class="text-[12px] font-normal text-[#98A4A8]">· 24 h</span></h3>
         <p class="text-[12px] text-[#98A4A8] mt-1 mb-2">Each model keeps its own reading. "Last resolved" compares the latest resolved k-NN forecast with the outcome on CryptoPulse's own price source and with CMC's aggregate price over the <b class="text-[#E6E8EC]">same window</b>. One window per asset says nothing about accuracy.</p>
         <div id="gmPred" class="overflow-x-auto"></div>
+        <p class="gm-src text-[11px] text-[#BAC9CD] mt-2">Forecasts: CryptoPulse models. Market moves: <a class="gm-attr underline decoration-[#00E0FF]/60 underline-offset-2 hover:text-[#00E0FF]" href="https://coinmarketcap.com" target="_blank" rel="noopener noreferrer">Data provided by CoinMarketCap.com</a></p>
       </section>
     </div>
     <section class="rounded-2xl border border-[#3B494C] bg-[#14181C] p-4 mb-4" aria-labelledby="gmDivTitle">
       <h3 id="gmDivTitle" class="text-sm font-semibold mb-2">Asset vs market: cross-market confirmation</h3>
       <div id="gmDiv" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
+      <p class="gm-src text-[11px] text-[#BAC9CD] mt-2"><a class="gm-attr underline decoration-[#00E0FF]/60 underline-offset-2 hover:text-[#00E0FF]" href="https://coinmarketcap.com" target="_blank" rel="noopener noreferrer">Data provided by CoinMarketCap.com</a></p>
     </section>
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">
       <section class="rounded-2xl border border-[#3B494C] bg-[#14181C] p-4 min-w-0" aria-labelledby="gmIndTitle">
         <h3 id="gmIndTitle" class="text-sm font-semibold mb-1">Indicators and how they are computed</h3>
         <p class="text-[12px] text-[#98A4A8] mb-2">Descriptive only. Label bands are a presentation convention (<span id="gmIntelVer" class="font-mono-data"></span>), not validated thresholds.</p>
         <div id="gmInd"></div>
+        <p class="gm-src text-[11px] text-[#BAC9CD] mt-2"><a class="gm-attr underline decoration-[#00E0FF]/60 underline-offset-2 hover:text-[#00E0FF]" href="https://coinmarketcap.com" target="_blank" rel="noopener noreferrer">Data provided by CoinMarketCap.com</a></p>
       </section>
       <section class="rounded-2xl border border-[#3B494C] bg-[#14181C] p-4 min-w-0" aria-labelledby="gmProvTitle">
         <h3 id="gmProvTitle" class="text-sm font-semibold mb-1">Data quality, freshness and API usage</h3>
@@ -3899,7 +3906,7 @@ function renderCmc(){
       <p class="text-[12px] font-mono-data ${t.key === 'fng' ? 'text-[#BAC9CD]' : (t.delta > 0 ? 'text-[#7BE495]' : t.delta < 0 ? 'text-[#FF8A8A]' : 'text-[#BAC9CD]')}">${esc(t.deltaText)}</p></div>`).join('')
     : (m.state === 'loading' ? '<div class="col-span-2 lg:col-span-4 h-[92px] ux-skel"></div>' : '');
   renderCmcRegime(m); renderCmcMovers(m); renderCmcPred(); renderCmcIndicators(m); renderCmcProvenance(m);
-  document.getElementById('gmAttribution').textContent = m.state === 'ok' ? m.attribution + ' CoinMarketCap is a trademark of its owner; CryptoPulse is not affiliated with or endorsed by CoinMarketCap.' : '';
+  document.getElementById('gmAttribution').textContent = m.state === 'ok' ? m.attribution + ' CoinMarketCap is a trademark of its owner.' : '';
 }
 function renderCmcRegime(m){
   const host = document.getElementById('gmRegime');

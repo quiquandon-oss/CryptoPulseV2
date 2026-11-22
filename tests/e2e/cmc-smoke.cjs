@@ -66,6 +66,9 @@ async function mock(ctx, mode, seen){
     ok(await p.locator('#gmProv tr[data-gm-prov]').count() >= 6, 'provenance table lists the datasets');
     ok(/Credits today/.test(await p.textContent('#gmUsage')) && /300/.test(await p.textContent('#gmUsage')), 'usage card shows credits against the ceiling');
     ok(/not for redistribution/.test(await p.textContent('#gmAttribution')), 'attribution and licence note');
+    const attr = await p.$$eval('#view-cmc a.gm-attr', (as) => as.map((a) => ({ t: a.textContent.trim(), h: a.getAttribute('href'), vis: !!(a.offsetWidth || a.offsetHeight) })));
+    ok(attr.length === 7 && attr.every((a) => a.t === 'Data provided by CoinMarketCap.com' && a.h === 'https://coinmarketcap.com' && a.vis), 'attribution "Data provided by CoinMarketCap.com" linked and visible on all 7 CMC sections');
+    ok(/not affiliated with, sponsored by or endorsed by CoinMarketCap/.test(await p.textContent('#view-cmc')), 'non-endorsement statement visible');
     await p.waitForTimeout(400);
     ok(await p.evaluate(() => { const c = document.getElementById('gmChart'); return c && c.width > 0 && !!window.Chart && !!Chart.getChart(c); }), 'chart rendered');
     ok(await p.locator('#gmChartBox .chart-fs-btn').count() === 1, 'full-screen control on the chart');
@@ -94,6 +97,8 @@ async function mock(ctx, mode, seen){
     const fits = await p.evaluate(() => { const g = document.getElementById('gmRange').getBoundingClientRect(); return g.right <= window.innerWidth + 1 && g.left >= -1; });
     ok(fits, `${vp.name}: range buttons (incl. "Available (3M)") stay inside the viewport`);
     ok(await p.locator('[data-gm-tile]').count() === 4 && await p.locator('[data-gm-pred]').count() === 3, `${vp.name}: tiles and forecast rows render`);
+    const top = await p.$eval('#gmAttrTop a', (a) => { const r = a.getBoundingClientRect(); return { y: r.top, h: r.height, w: r.width, fs: parseFloat(getComputedStyle(a).fontSize) }; });
+    ok(top.y >= 0 && top.y < 600 && top.h > 0 && top.fs >= 11, `${vp.name}: prominent attribution in the header, readable without scrolling (y=${Math.round(top.y)}px, ${top.fs}px)`);
     await p.screenshot({ path: path.join(OUT, `cmc-${vp.name}.png`), fullPage: true });
     await ctx.close();
   }

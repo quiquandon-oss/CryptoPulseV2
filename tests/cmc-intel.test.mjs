@@ -135,3 +135,13 @@ test('security and governance: the page never holds a CMC key and reads CMC only
   assert.match(SRC, /WORKER_URL \+ '\/api\/cmc\/market'/);
   assert.match(SRC, /not<\/b> an input to any CryptoPulse prediction/);
 });
+
+test('CMC Commercial Terms attribution: exact wording, hyperlink to coinmarketcap.com, on every CMC section; no logo; non-endorsement stated', () => {
+  const v = SRC.slice(SRC.indexOf('<div id="view-cmc"'), SRC.indexOf('<div id="view-comparison"'));
+  const links = v.match(/<a [^>]*href="https:\/\/coinmarketcap\.com"[^>]*>Data provided by CoinMarketCap\.com<\/a>/g) || [];
+  assert.equal(links.length, 7);
+  assert.ok(links.every((l) => /rel="noopener noreferrer"/.test(l)));
+  for (const id of ['gmAttrTop', 'gmChartBox', 'gmMovers', 'gmPred', 'gmDiv', 'gmInd', 'gmRegime']) assert.ok(v.includes(`id="${id}"`));
+  assert.match(v, /not affiliated with, sponsored by or endorsed by CoinMarketCap/);
+  assert.doesNotMatch(v, /s2\.coinmarketcap\.com\/static\/img\/coinmarketcap|cmc[-_]?logo/i);
+});

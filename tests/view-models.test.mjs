@@ -205,7 +205,9 @@ test('alerts: passing needs no open alert and a recent successful run; unreadabl
 test('page source: one write request, user-entered key only, no embedded secrets', () => {
   // Every POST named: Hyperliquid market-data reads (the API only offers POST) and V1's two Gemini routes (explicit clicks).
   const posts = SRC.match(/method:\s*['"]POST['"]/g) || [];
-  assert.equal(posts.length, 7, 'seven POSTs: Hyperliquid allMids + 4 candleSnapshot reads (read-only market data; one is the portfolio value history, one the Projection tab, OD-15), V1 Narrative and Trader Analysis (clicks). The analyst relay left with Learning & Audit');
+  assert.equal(posts.length, 8, 'eight POSTs: Hyperliquid allMids + 5 candleSnapshot reads (read-only market data; one is the portfolio value history, one the Projection tab, OD-15, one the live 5-minute BTC line on the forecast-vs-actual charts, owner request 2026-11-22), V1 Narrative and Trader Analysis (clicks). The analyst relay left with Learning & Audit');
+  const live = SRC.slice(SRC.indexOf('async function liveBtcLoad('), SRC.indexOf('function liveTick('));
+  assert.match(live, /type: 'candleSnapshot', req: \{ coin: 'BTC', interval: '5m'/, 'the live line reads BTC market data only and sends nothing about holdings');
   // Projection tab (OD-15): its only POST is a Hyperliquid daily-candle read; it sends no holdings anywhere.
   const pj = SRC.slice(SRC.indexOf('async function pjLoad('), SRC.indexOf('function pjModels('));
   assert.equal((pj.match(/method:\s*['"]POST['"]/g) || []).length, 1);
@@ -770,7 +772,9 @@ test('chart standard: 24H / 7D / 1M / All in that order, 24H default', () => {
   assert.match(SRC, /var LAB_RANGES = CHART_PRESETS;/);
   assert.match(SRC, /labChartRangeState\[stateKey\] = CHART_DEFAULT_PRESET;/);
   assert.match(SRC, /var FL_PERIODS = CHART_PRESETS\.map/);
-  assert.match(SRC, /var _fl = \{ horizon: 24, period: CHART_DEFAULT_PRESET,/);
+  // Owner request 2026-11-22: the BTC forecast-vs-actual charts add a 12H zoom and open on it; every other chart keeps 24H.
+  assert.match(SRC, /var _fl = \{ horizon: 24, period: '12H',/);
+  assert.match(SRC, /var FL_BTC_PERIODS = \[\['12H', '12H', 12 \* 3600000\]\];/);
   assert.match(SRC, /var _sv2Period = '24h';/);
   assert.doesNotMatch(SRC, /key: '3M'|'90D'\]|\['90d'/, 'no off-standard presets left');
 });

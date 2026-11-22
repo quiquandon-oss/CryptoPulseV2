@@ -894,15 +894,6 @@
       <div id="pfBackupNote" class="mb-3 text-xs"></div>
       <div id="pfProjKpis" class="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-3 text-xs"></div>
       <ul id="pfIssues" class="space-y-1 text-[12px] mb-3"></ul>
-      <section class="rounded-2xl border border-[#3B494C] bg-[#14181C] p-4 sm:p-5 mb-6" aria-labelledby="pfPosTitle"><h3 id="pfPosTitle" class="text-sm font-semibold mb-2">Holdings</h3>
-        <div id="pfPosCards" class="sm:hidden space-y-3"></div>
-        <div class="overflow-x-auto hidden sm:block"><table class="w-full text-xs"><thead class="text-left text-[#98A4A8]"><tr><th class="py-1 px-2 font-normal ">Asset</th><th class="py-1 px-2 font-normal text-right">Quantity</th><th class="py-1 px-2 font-normal text-right">Price</th><th class="py-1 px-2 font-normal text-right">Value</th><th class="py-1 px-2 font-normal text-right">Avg cost</th><th class="py-1 px-2 font-normal text-right">Invested</th><th class="py-1 px-2 font-normal text-right">Paper P&amp;L</th><th class="py-1 px-2 font-normal text-right">Locked-in P&amp;L</th></tr></thead><tbody id="pfPositions"></tbody></table></div>
-        <p class="text-[12px] text-[#98A4A8] mt-2">Average-cost method. Fees paid in the price currency are part of the cost; a fee paid in the asset reduces the quantity. Internal transfers move quantity and cost between accounts without a buy or a sell. A cost recorded in another currency without an FX rate stays in that currency and is never converted with a guessed rate.</p>
-      </section>
-      <div>
-        <section class="rounded-2xl border border-[#3B494C] bg-[#14181C] p-4 sm:p-5 mb-6" aria-labelledby="pfAllocTitle"><h3 id="pfAllocTitle" class="text-sm font-semibold mb-1">Allocation</h3><p id="pfAllocNote" class="text-[12px] text-[#98A4A8] mb-2"></p>
-          <div class="relative h-[240px]"><canvas id="pfAllocChart" role="img" aria-label="Allocation of priced holdings by market value"></canvas></div></section>
-      </div>
       <section class="rounded-2xl border border-[#3B494C] bg-[#14181C] p-4 sm:p-5 mb-6" aria-labelledby="pfValueTitle"><div class="flex items-center justify-between flex-wrap gap-2 mb-1"><h3 id="pfValueTitle" class="text-sm font-semibold">Value history</h3><div id="pfValuePresets" role="group" aria-label="Time range" class="flex gap-1 bg-[#0B0E11] border border-[#3B494C] rounded-lg p-1"></div></div>
           <p id="pfValueNote" class="text-[12px] text-[#98A4A8] mb-2"></p><div class="relative h-[260px]"><canvas id="pfValueChart" role="img" aria-label="Portfolio value over time, recorded on this device"></canvas></div></section>
       <section class="rounded-2xl border border-[#3B494C] bg-[#14181C] p-4 sm:p-5 mb-6" aria-labelledby="pfBtcTitle">
@@ -918,6 +909,15 @@
         <div class="relative h-[300px] sm:h-[360px]"><canvas id="pfBtcChart" role="img" aria-label="BTC actual price with each TimesFM and Chronos-2 24 hour forecast from its origin to its target, and the actual price at each target"></canvas>
           <p id="pfBtcEmpty" class="hidden absolute inset-0 items-center justify-center text-sm text-[#BAC9CD] text-center px-6"></p></div>
       </section>
+      <section class="rounded-2xl border border-[#3B494C] bg-[#14181C] p-4 sm:p-5 mb-6" aria-labelledby="pfPosTitle"><h3 id="pfPosTitle" class="text-sm font-semibold mb-2">Holdings</h3>
+        <div id="pfPosCards" class="sm:hidden space-y-3"></div>
+        <div class="overflow-x-auto hidden sm:block"><table class="w-full text-xs"><thead class="text-left text-[#98A4A8]"><tr><th class="py-1 px-2 font-normal ">Asset</th><th class="py-1 px-2 font-normal text-right">Quantity</th><th class="py-1 px-2 font-normal text-right">Price</th><th class="py-1 px-2 font-normal text-right">Value</th><th class="py-1 px-2 font-normal text-right">Avg cost</th><th class="py-1 px-2 font-normal text-right">Invested</th><th class="py-1 px-2 font-normal text-right">Paper P&amp;L</th><th class="py-1 px-2 font-normal text-right">Locked-in P&amp;L</th></tr></thead><tbody id="pfPositions"></tbody></table></div>
+        <p class="text-[12px] text-[#98A4A8] mt-2">Average-cost method. Fees paid in the price currency are part of the cost; a fee paid in the asset reduces the quantity. Internal transfers move quantity and cost between accounts without a buy or a sell. A cost recorded in another currency without an FX rate stays in that currency and is never converted with a guessed rate.</p>
+      </section>
+      <div>
+        <section class="rounded-2xl border border-[#3B494C] bg-[#14181C] p-4 sm:p-5 mb-6" aria-labelledby="pfAllocTitle"><h3 id="pfAllocTitle" class="text-sm font-semibold mb-1">Allocation</h3><p id="pfAllocNote" class="text-[12px] text-[#98A4A8] mb-2"></p>
+          <div class="relative h-[240px]"><canvas id="pfAllocChart" role="img" aria-label="Allocation of priced holdings by market value"></canvas></div></section>
+      </div>
     </div>
 
     <div id="pf-transactions" class="hidden">

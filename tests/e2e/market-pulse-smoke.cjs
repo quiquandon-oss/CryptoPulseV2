@@ -6,8 +6,8 @@ const BASE = process.argv[2] || 'http://127.0.0.1:8765/index.html';
 const OUT = process.env.SMOKE_OUT || require('os').tmpdir();
 const res = []; const ok = (c, m) => res.push((c ? 'PASS ' : 'FAIL ') + m);
 const DAY = 86400000, H = 3600000, NOW = Date.now(), seed = (s) => () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
-function candles(coin){ const r = seed(coin.length * 977 + coin.charCodeAt(0)), out = []; let p = { BTC: 70000, ETH: 3000 }[coin] || 10;
-  for(let i = 400; i >= 0; i--){ const t = Math.floor((NOW - i * DAY) / DAY) * DAY; p *= Math.exp(0.03 * (r() - 0.5)); out.push({ t, T: t + DAY - 1, s: coin, i: '1d', o: String(p), c: String(p), h: String(p), l: String(p), v: '1', n: 1 }); }
+function candles(coin, falling){ const r = seed(coin.length * 977 + coin.charCodeAt(0)), out = []; let p = { BTC: 70000, ETH: 3000 }[coin] || 10;
+  for(let i = 400; i >= 0; i--){ const t = Math.floor((NOW - i * DAY) / DAY) * DAY; p *= Math.exp(0.03 * (r() - 0.5)) * (falling && coin === 'BTC' && i > 0 && i <= 30 ? 1.01 : 1); out.push({ t, T: t + DAY - 1, s: coin, i: '1d', o: String(p), c: String(p), h: String(p), l: String(p), v: '1', n: 1 }); }
   return out; }
 function comparison(o){ const r = seed(5), pts = [];
   for(let i = 120; i >= 1; i--){ const ts = NOW - i * DAY - 2 * H - (o.v1AgeH ? 2 * DAY : 0); pts.push({ ts, v1: Math.round(20 + 60 * r()), btc: 70000, v2: i < 10 ? 30 + 40 * r() : null, v1_origin: 'server', btc_ts: ts }); }
@@ -23,9 +23,9 @@ const store = { version: 1, accounts: [{ id: 'a1', name: 'Exchange', kind: 'exch
 async function mock(ctx, o = {}){
   const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'Content-Type', 'Content-Type': 'application/json' };
   await ctx.route('https://api.hyperliquid.xyz/**', (r) => { const b = JSON.parse(r.request().postData() || '{}');
-    if(b.type === 'allMids') return r.fulfill({ status: 200, headers: cors, body: JSON.stringify({ BTC: '70000', ETH: '3000', NEWT: '12' }) });
+    if(b.type === 'allMids') return r.fulfill({ status: 200, headers: cors, body: JSON.stringify({ BTC: o.falling ? '40000' : '70000', ETH: '3000', NEWT: '12' }) });
     if(b.req.coin === 'NEWT') return r.fulfill({ status: 200, headers: cors, body: '[]' });   // no history: held at today's price
-    return r.fulfill({ status: 200, headers: cors, body: JSON.stringify(candles(b.req.coin)) }); });
+    return r.fulfill({ status: 200, headers: cors, body: JSON.stringify(candles(b.req.coin, o.falling)) }); });
   await ctx.route('https://api.frankfurter.dev/**', (r) => o.noFx ? r.fulfill({ status: 503, headers: cors, body: '{}' }) : r.fulfill({ status: 200, headers: cors, body: JSON.stringify({ date: '2026-11-21', rate: 1.1 }) }));
   await ctx.route(/pulseworker-v2[^/]*\.workers\.dev/, (r) => { const u = new URL(r.request().url());
     if(u.pathname === '/api/sentiment-v2/comparison') return r.fulfill({ status: 200, headers: cors, body: JSON.stringify(comparison(o)) });
@@ -113,6 +113,23 @@ async function page(browser, o, ctxOpts, makeCopy = true){
     ok((await p.textContent('[data-mp-avg]')).trim() === '—' && /EUR rate unavailable/.test(await p.innerText('#mpBody')), 'EUR without a rate: not shown, explained');
     ok(p.errs.length === 0, 'degraded: no page errors');
     await p.context().close(); }
+  // ---------- long stage + large system text (owner screenshot 2026-11-22: the stage pill overlapped the title) ----------
+  for(const [label, opts] of [['412 large text', { ...devices['Pixel 7'] }], ['360 large text', { viewport: { width: 360, height: 780 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1 }]]){
+    const p = await page(browser, { falling: true }, opts);
+    await p.addStyleTag({ content: '#mpSection{zoom:1.2}' });   // like a phone's larger text setting await p.waitForTimeout(300);
+    const bt = await p.innerText('[data-mp="bottom"]');
+    ok(/EARLY BOTTOM SETUP · PRICE STILL FALLING/.test(bt), `${label}: V1 falling rule applied (${bt.replace(/\s+/g, ' ').slice(0, 80)})`);
+    const geo = await p.evaluate(() => { const r = (s) => document.querySelector(s).getBoundingClientRect(), card = r('[data-mp="bottom"]');
+      const t = r('[data-mp-btitle]'), sc = r('[data-mp-bottom]'), st = r('[data-mp-stage] > span');
+      const hit = (a, b) => a.left < b.right - 3 && b.left < a.right - 3 && a.top < b.bottom - 3 && b.top < a.bottom - 3;   // line boxes may touch
+      return { overlap: hit(t, st) || hit(sc, st) || hit(t, sc), inside: st.right <= card.right + 1 && st.left >= card.left - 1, dbg: [t, sc, st, card].map((x) => [x.left, x.top, x.right, x.bottom].map(Math.round).join(',')).join(' / ') }; });
+    ok(!geo.overlap && geo.inside, `${label}: title, score and stage do not overlap and stay inside the card ${geo.overlap || !geo.inside ? geo.dbg : ''}`);
+    const over = await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    ok(over <= 1, `${label}: no horizontal overflow (${over}px)`);
+    await p.$eval('[data-mp="bottom"]', (e) => e.scrollIntoView({ block: 'center' })); await p.waitForTimeout(200);
+    await (await p.$('[data-mp="bottom"]')).screenshot({ path: `${OUT}/mp-${label.replace(/ /g, '-')}.png` });
+    await p.context().close();
+  }
   // ---------- desktop ----------
   { const p = await page(browser, {}, { viewport: { width: 1280, height: 900 } });
     ok(await p.isVisible('#mpSection') && num(await p.textContent('[data-mp-avg]')) > 30000, 'desktop: Market Pulse with the AI Proposal');

@@ -5812,7 +5812,8 @@ async function mpLoad(force){
 }
 function mpPill(text, tone, extra = ''){
   const c = { good: ['#4AE176', 'rgba(74,225,118,.12)'], bad: ['#FF8A80', 'rgba(255,92,114,.14)'], warn: ['#FBBF24', 'rgba(251,191,36,.12)'], neutral: ['#BAC9CD', 'rgba(186,201,205,.10)'] }[tone] || ['#BAC9CD', 'transparent'];
-  return `<span class="inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[12px] font-semibold tracking-wide whitespace-nowrap ${extra}" style="color:${c[0]};border-color:${c[0]}66;background:${c[1]}">${text}</span>`;
+  const wrap = /whitespace-normal/.test(extra) ? 'text-left leading-snug' : 'whitespace-nowrap';
+  return `<span class="inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[12px] font-semibold tracking-wide ${wrap} ${extra}" style="color:${c[0]};border-color:${c[0]}66;background:${c[1]}">${text}</span>`;
 }
 function mpChangePill(ch, ccy, fx){
   if(!ch) return mpPill('—', 'neutral');
@@ -5871,10 +5872,10 @@ function renderMarketPulse(accountFiltered){
     ${ccy === 'EUR' && !(fx > 0) ? `<p class="text-[12px] text-[#FBBF24] mb-2">EUR rate unavailable: amounts are not shown rather than left in USD.</p>` : ''}
     <div class="grid grid-cols-2 gap-2">${sentCard('V1', s1, p1, '1')}${sentCard('V2', s2, p2, '2')}</div>
     <div class="${card} p-3 mt-2" data-mp="bottom">
-      <div class="flex items-start justify-between gap-2">
-        <div class="min-w-0"><p class="text-[12px] font-semibold tracking-wide text-[#BAC9CD] uppercase">Market bottom <span class="normal-case font-normal text-[#98A4A8]">· V1</span></p>
-          <p class="leading-none mt-1 whitespace-nowrap"><span class="font-mono-data text-[30px] font-bold" style="color:${bottom.available ? bar : '#98A4A8'}" data-mp-bottom>${bottom.available ? bottom.score : '—'}</span><span class="text-[#98A4A8] text-[13px]"> /100</span></p></div>
-        <div class="text-right" data-mp-stage>${bottom.available ? mpPill(esc(bottom.stage).toUpperCase(), bottom.tone, 'whitespace-normal text-right') : mpPill('UNAVAILABLE', 'neutral')}</div></div>
+      <p class="text-[12px] font-semibold tracking-wide text-[#BAC9CD] uppercase" data-mp-btitle>Market bottom <span class="normal-case font-normal text-[#98A4A8]">· V1</span></p>
+      <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5 mt-1">
+        <p class="leading-none whitespace-nowrap"><span class="font-mono-data text-[30px] font-bold" style="color:${bottom.available ? bar : '#98A4A8'}" data-mp-bottom>${bottom.available ? bottom.score : '—'}</span><span class="text-[#98A4A8] text-[13px]"> /100</span></p>
+        <div class="min-w-0 max-w-full" data-mp-stage>${bottom.available ? mpPill(esc(bottom.stage).toUpperCase(), bottom.tone, 'whitespace-normal max-w-full') : mpPill('UNAVAILABLE', 'neutral')}</div></div>
       <div class="mt-2 h-2 rounded-full bg-[#0B0E11] border border-[#3B494C] overflow-hidden" role="progressbar" aria-label="Bottom potential" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${bottom.available ? bottom.score : ''}"><div class="h-full rounded-full" style="width:${bottom.available ? bottom.score : 0}%;background:${bar}"></div></div>
       ${bottom.available ? muted(`Bottom potential, not a confirmed low${bottom.trendKnown ? '' : ' · 30-day trend unavailable'} · ${bottom.stale ? '<span class="text-[#FBBF24]">stale</span> · ' : ''}logged by V1 ${age(bottom.ts)}`) : muted(esc(bottom.reason))}
     </div>

@@ -3743,10 +3743,15 @@ function flLiveBtcSeries(candles, mid, midTs, fromTs, nowTs){
 var GM_RANGES = CHART_PRESETS.map((p) => (p.key === 'ALL' ? { key: p.key, label: 'Available (3M)', ms: 90 * 86400000 } : p));
 function gmBackendRange(key){ return key === 'ALL' ? '3M' : key; }
 var GM_ASSETS = ['BTC', 'ETH', 'LINK'];
-function gmFreshness(p){
+// The age is recomputed in the browser from fetched_ts and ttl_ms: a response the edge cache kept for up to a minute can
+// never show data as LIVE (or CACHED) past its TTL, whatever label the Worker computed when it built the response.
+function gmFreshness(p, now = Date.now()){
   if(!p) return { label: 'UNAVAILABLE', tone: 'bad' };
   if(p.state === 'unavailable') return { label: 'UNAVAILABLE', tone: 'bad' };
   if(p.state === 'stale') return { label: 'STALE', tone: 'warn' };
+  const age = Number.isFinite(p.fetched_ts) ? now - p.fetched_ts : null;
+  if(age != null && Number.isFinite(p.ttl_ms) && age > p.ttl_ms) return { label: 'STALE', tone: 'warn' };
+  if(p.state === 'live' && p.cache === 'miss' && age != null && age > 120000) return { label: 'CACHED', tone: 'info' };
   if(p.state === 'historical') return { label: 'HISTORICAL', tone: 'neutral' };
   if(p.state === 'reference') return { label: 'REFERENCE', tone: 'neutral' };
   if(p.state === 'live') return p.cache === 'miss' ? { label: 'LIVE', tone: 'good' } : { label: 'CACHED', tone: 'info' };
@@ -3771,7 +3776,7 @@ var GM_STATE_LABELS = { up: 'Up', down: 'Down', flat: 'Flat', broad_advance: 'Br
   outperforming: 'Outperforming', underperforming: 'Underperforming', consistent: 'Consistent', venue_specific_deviation: 'Venue-specific deviation', unavailable: 'Unavailable' };
 function gmLabel(s){ return GM_STATE_LABELS[s] || (s == null ? '—' : String(s)); }
 // Whole /api/cmc/market response -> view model. Never invents a value: a missing number stays null and renders as "—".
-function gmMarketModel(res){
+function gmMarketModel(res, now = Date.now()){
   if(!res) return { state: 'loading' };
   if(!res.ok){
     const d = res.data || {};
@@ -3782,15 +3787,15 @@ function gmMarketModel(res){
   const prov = Array.isArray(d.provenance) ? d.provenance : [];
   const pOf = (k) => prov.find((p) => p.dataset === k) || null;
   const tiles = [
-    { key: 'mcap', label: 'Total market cap', value: o ? gmUsd(o.total_market_cap) : '—', delta: o ? o.total_market_cap_change_24h_pct : null, deltaText: o ? gmPct(o.total_market_cap_change_24h_pct) + ' (24 h)' : '', fresh: gmFreshness(pOf('global_latest')) },
-    { key: 'dom', label: 'BTC dominance', value: o && o.btc_dominance != null ? o.btc_dominance.toFixed(1) + '%' : '—', delta: o ? o.btc_dominance_change_pp : null, deltaText: o ? gmPct(o.btc_dominance_change_pp, 2, ' pp') : '', fresh: gmFreshness(pOf('global_latest')) },
-    { key: 'vol', label: '24 h volume', value: o ? gmUsd(o.total_volume_24h) : '—', delta: o ? o.total_volume_change_24h_pct : null, deltaText: o ? gmPct(o.total_volume_change_24h_pct, 1) + ' vs prior 24 h' : '', fresh: gmFreshness(pOf('global_latest')) },
-    { key: 'fng', label: 'CMC Fear & Greed', value: s.fear_greed && s.fear_greed.value != null ? String(s.fear_greed.value) : '—', gauge: s.fear_greed ? s.fear_greed.value : null, deltaText: s.fear_greed ? (s.fear_greed.classification || '') : '', fresh: gmFreshness(pOf('fear_greed')) },
+    { key: 'mcap', label: 'Total market cap', value: o ? gmUsd(o.total_market_cap) : '—', delta: o ? o.total_market_cap_change_24h_pct : null, deltaText: o ? gmPct(o.total_market_cap_change_24h_pct) + ' (24 h)' : '', fresh: gmFreshness(pOf('global_latest'), now) },
+    { key: 'dom', label: 'BTC dominance', value: o && o.btc_dominance != null ? o.btc_dominance.toFixed(1) + '%' : '—', delta: o ? o.btc_dominance_change_pp : null, deltaText: o ? gmPct(o.btc_dominance_change_pp, 2, ' pp') : '', fresh: gmFreshness(pOf('global_latest'), now) },
+    { key: 'vol', label: '24 h volume', value: o ? gmUsd(o.total_volume_24h) : '—', delta: o ? o.total_volume_change_24h_pct : null, deltaText: o ? gmPct(o.total_volume_change_24h_pct, 1) + ' vs prior 24 h' : '', fresh: gmFreshness(pOf('global_latest'), now) },
+    { key: 'fng', label: 'CMC Fear & Greed', value: s.fear_greed && s.fear_greed.value != null ? String(s.fear_greed.value) : '—', gauge: s.fear_greed ? s.fear_greed.value : null, deltaText: s.fear_greed ? (s.fear_greed.classification || '') : '', fresh: gmFreshness(pOf('fear_greed'), now) },
   ];
   const reg = ind.market_regime || null;
   return { state: 'ok', tiles, overview: o, indicators: ind, sentiment: s, regime: reg, movers: d.top_movers || null, provenance: prov,
     intelVersion: d.versions ? d.versions.intel : null, attribution: d.attribution || '', generated: d.generated_ts,
-    stale: prov.some((p) => p.state === 'stale'), unavailable: prov.filter((p) => p.state === 'unavailable').map((p) => p.dataset) };
+    stale: prov.some((p) => gmFreshness(p, now).label === 'STALE'), unavailable: prov.filter((p) => p.state === 'unavailable').map((p) => p.dataset) };
 }
 // Prediction rows per asset from /api/cmc/assets. A model that has no reading says so (never a default 50 %).
 function gmPredictionRows(res){

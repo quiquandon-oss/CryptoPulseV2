@@ -25,6 +25,21 @@ test('freshness: fetched now = LIVE, stored within TTL = CACHED, history = HISTO
   assert.notEqual(M.gmFreshness({ state: 'stale', cache: 'miss' }).label, 'LIVE');
 });
 
+test('the recorded fixture viewed hours later is STALE (age check), never LIVE', () => {
+  const m = M.gmMarketModel({ ok: true, data: FX.market }, FX.market.generated_ts + 3 * 3600e3);
+  assert.equal(m.tiles[0].fresh.label, 'STALE');
+  assert.equal(m.stale, true);
+});
+
+test('freshness is recomputed from fetched_ts + ttl_ms: an edge-cached copy never stays LIVE past its TTL', () => {
+  const N = 1795370000000;
+  assert.equal(M.gmFreshness({ state: 'live', cache: 'miss', fetched_ts: N - 30e3, ttl_ms: 900e3 }, N).label, 'LIVE');
+  assert.equal(M.gmFreshness({ state: 'live', cache: 'miss', fetched_ts: N - 300e3, ttl_ms: 900e3 }, N).label, 'CACHED');
+  assert.equal(M.gmFreshness({ state: 'live', cache: 'miss', fetched_ts: N - 960e3, ttl_ms: 900e3 }, N).label, 'STALE');
+  assert.equal(M.gmFreshness({ state: 'historical', cache: 'd1', fetched_ts: N - 13 * 3600e3, ttl_ms: 12 * 3600e3 }, N).label, 'STALE');
+  assert.equal(M.gmFreshness({ state: 'live', cache: 'd1' }, N).label, 'CACHED');   // no timestamps: no guess, label as given
+});
+
 test('formatting: compact USD, signed percent and pp; missing values render as a dash, never 0', () => {
   assert.equal(M.gmUsd(2080159810089.76), '$2.08T');
   assert.equal(M.gmUsd(61914263273.21), '$61.9B');
@@ -38,7 +53,7 @@ test('formatting: compact USD, signed percent and pp; missing values render as a
 });
 
 test('market model from the recorded real response: four tiles with freshness, regime, movers, provenance', () => {
-  const m = M.gmMarketModel({ ok: true, data: FX.market });
+  const m = M.gmMarketModel({ ok: true, data: FX.market }, FX.market.generated_ts + 1000);
   assert.equal(m.state, 'ok');
   assert.deepEqual(plain(m.tiles.map((t) => t.key)), ['mcap', 'dom', 'vol', 'fng']);
   assert.equal(m.tiles[0].value, '$2.08T');
@@ -67,7 +82,7 @@ test('market model: a damaged response keeps missing values missing (no invented
   const data = structuredClone(FX.market);
   data.overview = null;
   data.provenance[0] = { ...data.provenance[0], state: 'unavailable', error: 'http_5xx' };
-  const m = M.gmMarketModel({ ok: true, data });
+  const m = M.gmMarketModel({ ok: true, data }, FX.market.generated_ts + 1000);
   assert.equal(m.tiles[0].value, '—');
   assert.equal(m.tiles[0].fresh.label, 'UNAVAILABLE');
   assert.deepEqual(plain(m.unavailable), ['global_latest']);

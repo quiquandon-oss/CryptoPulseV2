@@ -7,6 +7,10 @@ const fs = require('fs'), path = require('path');
 const BASE = process.argv[2] || 'http://127.0.0.1:8765/index.html';
 const OUT = process.env.SMOKE_OUT || require('os').tmpdir();
 const FX = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'fixtures', 'cmc-api-2026-11-22.json'), 'utf8'));
+// The fixture was recorded at a fixed time; the page now checks each dataset's age against its TTL, so shift every timestamp
+// in the recorded responses to "now" (same relative ages as when recorded).
+(function shift(){ const d = Date.now() - FX.market.generated_ts; const walk = (o) => { if(Array.isArray(o)) return o.forEach(walk); if(o && typeof o === 'object') for(const k of Object.keys(o)){ if(/(_ts|^ts)$/.test(k) && typeof o[k] === 'number' && o[k] > 1.7e12) o[k] += d; else walk(o[k]); } };
+  for(const k of Object.keys(FX)) if(k !== '_note') walk(FX[k]); })();
 const res = []; const ok = (c, m) => res.push((c ? 'PASS ' : 'FAIL ') + m);
 const cors = { 'Access-Control-Allow-Origin': '*', 'Content-Type': 'application/json' };
 

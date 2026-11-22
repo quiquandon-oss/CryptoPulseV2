@@ -57,7 +57,7 @@ Tailwind classes use the same hex values. Duplicate accents were merged (25 colo
 
 | Screen | Layout |
 |---|---|
-| Holdings | values → projection tiles → holdings → allocation → value history → BTC chart |
+| Holdings | values → projection tiles → value history → BTC chart (live, 12H) → holdings → allocation (owner request 2026-11-22: charts above the holdings) |
 | Transactions | ledger first; floating **+ Add** button on phones opens the form |
 | Projection | chart → lines (cards on phones) → walk-forward test; copy card folded at the bottom |
 | V1 Overview | the reading as a large number, freshness and age on one line |

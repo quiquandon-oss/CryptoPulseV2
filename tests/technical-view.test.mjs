@@ -116,3 +116,10 @@ test('auto-refresh wiring: visibility-aware 30 s tick, Holdings only, never whil
   assert.match(SRC, /var _fl = \{ horizon: 24, period: '12H'/);
   assert.match(SRC, /interval: '5m'/);
 });
+
+test('Holdings layout (owner request 2026-11-22): value history and BTC forecast chart sit above the holdings table', () => {
+  const h = SRC.slice(SRC.indexOf('id="pf-holdings"'), SRC.indexOf('id="pf-transactions"'));
+  const at = (id) => h.indexOf(`aria-labelledby="${id}"`);
+  assert.ok(at('pfValueTitle') > 0 && at('pfValueTitle') < at('pfBtcTitle') && at('pfBtcTitle') < at('pfPosTitle') && at('pfPosTitle') < at('pfAllocTitle'));
+  assert.ok(h.indexOf('id="pfProjKpis"') < at('pfValueTitle'), 'values and projection tiles stay first');
+});

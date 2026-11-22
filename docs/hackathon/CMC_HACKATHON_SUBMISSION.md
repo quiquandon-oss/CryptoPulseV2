@@ -11,9 +11,10 @@ CryptoPulse is an automated crypto research system: k-NN forecasts, TimesFM 2.5 
 bounded GLM evidence agent, all audited against resolved outcomes. Until now it saw the market through **one trading venue**. The
 CoinMarketCap integration gives it the **whole market**: total cap, BTC dominance, breadth across the top 100, concentration, an aggregated
 cross-venue price and history. A Cloudflare Worker agent fetches CMC under hard credit ceilings, normalises and stores every observation with
-provenance (hash, timestamps, versions), derives eight explainable market indicators and puts them **next to each CryptoPulse forecast**. Its first
-job is checking every resolved forecast against CMC's aggregate price over the same window. CMC explains the market; it does not silently
-change any model.
+provenance (hash, timestamps, versions), derives eight explainable market indicators and puts them **next to CryptoPulse's latest forecasts**.
+For BTC, ETH and LINK it also cross-checks the **latest resolved 24 h k-NN forecast** (one window per asset) against CMC's aggregate price
+over that same window. This is a spot check of whether the outcome was venue noise, not an evaluation of all forecasts and not an accuracy
+measure. CMC explains the market; it does not silently change any model.
 
 ## 2. What CMC made possible (measured 2026-11-22)
 
@@ -49,7 +50,7 @@ leakage-safe protocol and owner approval. One resolved window per asset is shown
 |---|---|
 | `GET /v1/global-metrics/quotes/latest` | market cap, volume, dominance, regime |
 | `GET /v1/cryptocurrency/listings/latest` (top 100) | breadth, movers, BTC/ETH/LINK quotes (no separate quotes call) |
-| `GET /v1/global-metrics/quotes/historical` | chart (24H/7D/1M/All), 7 d change, volatility |
+| `GET /v1/global-metrics/quotes/historical` | chart (24H/7D/1M/Available (3M)), 7 d change, volatility |
 | `GET /v2/cryptocurrency/quotes/historical` | BTC chart; cross-check of resolved forecast windows |
 | `GET /v3/fear-and-greed/latest`, `GET /v1/altcoin-season-index/latest`, `GET /v3/index/cmc100-latest` | sentiment context |
 | `GET /v2/cryptocurrency/info` | asset metadata (weekly) |
@@ -89,22 +90,22 @@ What the Worker serves the dashboard (derived): PulseWorkerV2 `docs/cmc-evidence
 
 ## 6. Demo
 
-- Video (22 s, real data via the real Worker code): `docs/hackathon/cryptopulse-cmc-demo.mp4`
-- Screenshots: `cmc-market-intelligence-desktop.png`, `cmc-market-intelligence-phone.png`, `cmc-degraded-state.png` (Worker down: view degrades, app keeps working)
+- Video (23 s, live data via the real Worker code, re-recorded after the audit remediation): `docs/hackathon/cryptopulse-cmc-demo.mp4`
+- Screenshots: `cmc-market-intelligence-desktop.png` (live), `-tablet.png` and `-phone.png` (recorded real data), `cmc-stale-state.png` (stored data past its TTL is labelled STALE, never LIVE), `cmc-degraded-state.png` (Worker down: the view degrades, the app keeps working)
 - Reproduce: `CMC_API_KEY=… node scripts/cmc-demo-server.mjs` (PulseWorkerV2), serve CryptoPulseV2, route `/api/cmc/*` to it. Or, after the staging deploy, `https://quiquandon-oss.github.io/CryptoPulseV2/?api=staging#market`.
 
 ### 90-second demo script
 
 1. (0–10 s) Market Intelligence tab: "CryptoPulse now sees the whole market, not one exchange." Point at LIVE chips.
 2. (10–25 s) Tiles: market cap, dominance, volume, Fear & Greed.
-3. (25–40 s) Chart 24H → 7D → All; regime card: "rule-based, no confidence figure", and how it is decided.
+3. (25–40 s) Chart 24H → 7D → Available (3M); regime card: "rule-based, no confidence figure", and how it is decided.
 4. (40–60 s) Forecasts vs CMC: k-NN, TimesFM and Chronos side by side; last resolved window, CryptoPulse vs CMC return and gap.
 5. (60–75 s) Asset vs market cards: relative performance and venue spread in bps.
 6. (75–90 s) Data quality: provenance per dataset, credits vs ceilings; stop the Worker and show the degraded state.
 
 ## 7. X post draft (needs Olivier's account; ≤ 280 chars)
 
-> CryptoPulse now sees the whole crypto market, not one exchange. A Cloudflare Worker agent pulls @CoinMarketCap global metrics, breadth and history under hard credit caps, and checks every resolved forecast against CMC's aggregate price. #BuildwithCMC
+> CryptoPulse now sees the whole crypto market, not one exchange. A Cloudflare Worker agent pulls @CoinMarketCap global metrics, breadth and history under strict credit caps, then checks the latest resolved BTC, ETH and LINK forecasts against CMC's aggregate price. #BuildwithCMC
 
 ## 8. DoraHacks submission checklist
 
@@ -118,12 +119,13 @@ What the Worker serves the dashboard (derived): PulseWorkerV2 `docs/cmc-evidence
 | One track | AI Agents & Automation |
 | X post with #BuildwithCMC | Draft §7: **Olivier to post** |
 | DoraHacks entry with the X post URL | **Olivier to submit** |
-| Credentials private | Key only as a Worker secret / proxy; never in code, logs, responses, screenshots or video (tests enforce it) |
+| Credentials private | Key only as a Worker secret; never in code, logs, responses, screenshots or video (tests enforce it) |
+| Abuse protection | Public routes (no login, OD-06): Cloudflare rate limiting per IP (30/min) and global (300/min), fail closed if missing; atomic D1 credit reservation (300/day, 9,000/month) is the hard cost guarantee |
 | Licence check | Integrated, derived use with attribution; **public-route exposure to be reviewed by Olivier / counsel** |
 
 ## 9. Post-competition operating and cost plan
 
-- Zero spend: Basic plan (free) 15,000 credits/month; Worker ceilings 300/day and 9,000/month; no cron, data is fetched only when viewed.
+- Zero spend: Basic plan (free) 15,000 credits/month; Worker ceilings 300/day and 9,000/month enforced by an atomic D1 reservation before every CMC attempt (retries included), so concurrent Worker instances cannot overspend; no cron, data is fetched only when viewed.
 - Expected real use (a few views a day): about 20–100 credits/day.
 - The historical endpoints answered on this Basic key. If CMC withdraws them, those datasets show UNAVAILABLE and the chart, 7 d change and
   volatility degrade; latest data keeps working.

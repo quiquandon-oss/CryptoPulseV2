@@ -3738,8 +3738,9 @@ function flLiveBtcSeries(candles, mid, midTs, fromTs, nowTs){
 // ---- CMC Global Market Intelligence view models (PulseWorkerV2 /api/cmc/*; covered by tests/cmc-intel.test.mjs) ----
 // Freshness label per dataset: what was fetched now is LIVE; a stored copy inside its TTL is CACHED (with its age); history is
 // HISTORICAL; anything past its TTL is STALE; nothing stored is UNAVAILABLE. Stale data is never labelled live.
-// Global chart standard (OD-08): the shared presets; "All" asks the Worker for its longest CMC range (3 months, daily).
-var GM_RANGES = CHART_PRESETS;
+// Shared preset keys (OD-08), but the last one is labelled for what it really shows: the Worker's longest CMC range is 3 months
+// (daily), not all history, so calling it "All" would mislead (audit 2026-11-22).
+var GM_RANGES = CHART_PRESETS.map((p) => (p.key === 'ALL' ? { key: p.key, label: 'Available (3M)', ms: 90 * 86400000 } : p));
 function gmBackendRange(key){ return key === 'ALL' ? '3M' : key; }
 var GM_ASSETS = ['BTC', 'ETH', 'LINK'];
 function gmFreshness(p){

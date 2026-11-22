@@ -16,6 +16,8 @@ async function mock(ctx, mode, seen){
     seen.push(u.pathname + u.search);
     if(!u.pathname.startsWith('/api/cmc/')) return r.fulfill({ status: 404, headers: cors, body: '{"ok":false,"error":"fixture"}' });
     if(mode === 'down') return r.fulfill({ status: 503, headers: cors, body: '{"ok":false,"error":"cmc integration error"}' });
+    if(mode === 'ratelimited') return r.fulfill({ status: 429, headers: { ...cors, 'Retry-After': '60' }, body: '{"ok":false,"error":"rate limit exceeded"}' });
+    if(mode === 'stale' && u.pathname === '/api/cmc/market'){ const m = JSON.parse(JSON.stringify(FX.market)); m.provenance = m.provenance.map((p) => ({ ...p, state: 'stale', cache: 'd1', error: 'http_5xx', age_ms: 3 * 3600e3 })); return r.fulfill({ status: 200, headers: cors, body: JSON.stringify(m) }); }
     if(mode === 'disabled' && u.pathname !== '/api/cmc/status') return r.fulfill({ status: 200, headers: cors, body: JSON.stringify({ ok: false, enabled: false, state: 'disabled', reason: 'switched off (CMC_ENABLED = "0")' }) });
     const k = u.pathname.slice('/api/cmc/'.length);
     if(k === 'history'){ const range = u.searchParams.get('range'); const h = FX['history_' + range] || { ...FX.history_7D, range }; return r.fulfill({ status: 200, headers: cors, body: JSON.stringify(h) }); }
@@ -63,7 +65,7 @@ async function mock(ctx, mode, seen){
     await p.waitForTimeout(400);
     ok(await p.evaluate(() => { const c = document.getElementById('gmChart'); return c && c.width > 0 && !!window.Chart && !!Chart.getChart(c); }), 'chart rendered');
     ok(await p.locator('#gmChartBox .chart-fs-btn').count() === 1, 'full-screen control on the chart');
-    ok(JSON.stringify(await p.$$eval('#gmRange button', (b) => b.map((x) => x.textContent))) === '["24H","7D","1M","All"]', 'chart presets 24H / 7D / 1M / All');
+    ok(JSON.stringify(await p.$$eval('#gmRange button', (b) => b.map((x) => x.textContent))) === '["24H","7D","1M","Available (3M)"]', 'chart presets 24H / 7D / 1M / Available (3M) (no misleading "All")');
     await p.click('#gmRange button[data-v="7D"]'); await p.waitForTimeout(300);
     await p.click('#gmRange button[data-v="ALL"]'); await p.waitForTimeout(300);
     ok(seen.includes('/api/cmc/history?range=7D') && seen.includes('/api/cmc/history?range=3M'), 'range switch requests 7D, then All as 3M');
@@ -74,21 +76,40 @@ async function mock(ctx, mode, seen){
     ok(await p.isVisible('#view-portfolio') || (await p.evaluate(() => location.hash)).includes('portfolio'), 'navigation to Portfolio still works');
     await ctx.close();
   }
-  // 2) phone 360 px: no horizontal overflow, reachable from the More menu
-  {
+  // 2) phone 360 px and tablet 768 px: no horizontal overflow; range buttons fit
+  for (const vp of [{ name: 'phone', width: 360, height: 780 }, { name: 'tablet', width: 768, height: 1024 }]) {
     const seen = [];
-    const ctx = await browser.newContext({ ...devices['Pixel 5'], viewport: { width: 360, height: 780 } });
+    const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, hasTouch: true });
     await mock(ctx, 'ok', seen);
     const p = await ctx.newPage();
     await p.goto(BASE + '#market');
     await p.waitForSelector('[data-gm-tile="mcap"]', { timeout: 15000 });
+    await p.waitForTimeout(400);
     const over = await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-    ok(over <= 1, 'phone 360 px: no horizontal page scroll (overflow ' + over + ' px)');
-    await p.screenshot({ path: path.join(OUT, 'cmc-phone.png'), fullPage: true });
+    ok(over <= 1, `${vp.name} ${vp.width} px: no horizontal page scroll (overflow ${over} px)`);
+    const fits = await p.evaluate(() => { const g = document.getElementById('gmRange').getBoundingClientRect(); return g.right <= window.innerWidth + 1 && g.left >= -1; });
+    ok(fits, `${vp.name}: range buttons (incl. "Available (3M)") stay inside the viewport`);
+    ok(await p.locator('[data-gm-tile]').count() === 4 && await p.locator('[data-gm-pred]').count() === 3, `${vp.name}: tiles and forecast rows render`);
+    await p.screenshot({ path: path.join(OUT, `cmc-${vp.name}.png`), fullPage: true });
+    await ctx.close();
+  }
+  // 2b) stale data: labelled STALE, never LIVE
+  {
+    const seen = [];
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+    await mock(ctx, 'stale', seen);
+    const p = await ctx.newPage();
+    await p.goto(BASE + '#market');
+    await p.waitForSelector('[data-gm-tile="mcap"]', { timeout: 15000 });
+    ok(/SOME DATA STALE/.test(await p.textContent('#gmStatus')), 'stale: header says some data is stale');
+    const tile = await p.textContent('[data-gm-tile="mcap"]');
+    ok(/STALE/.test(tile) && !/LIVE/.test(tile), 'stale: tile labelled STALE, not LIVE');
+    ok(await p.locator('#gmProv tr[data-gm-prov] >> text=STALE').count() >= 6, 'stale: provenance rows labelled STALE with their error');
+    await p.screenshot({ path: path.join(OUT, 'cmc-stale.png') });
     await ctx.close();
   }
   // 3) integration switched off; 4) Worker failing: the view degrades, the app keeps working
-  for (const mode of ['disabled', 'down']) {
+  for (const mode of ['disabled', 'down', 'ratelimited']) {
     const seen = [];
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
     await mock(ctx, mode, seen);
@@ -97,7 +118,7 @@ async function mock(ctx, mode, seen){
     await p.goto(BASE + '#market');
     await p.waitForFunction(() => !/Loading/.test(document.getElementById('gmStatus').textContent), null, { timeout: 15000 });
     const st = await p.textContent('#gmStatus');
-    ok(mode === 'disabled' ? /DISABLED/.test(st) && /unaffected/.test(st) : /UNAVAILABLE/.test(st), `${mode}: status says so (${st.trim().slice(0, 90)})`);
+    ok(mode === 'disabled' ? /DISABLED/.test(st) && /unaffected/.test(st) : mode === 'ratelimited' ? /UNAVAILABLE/.test(st) && /rate limit/.test(st) : /UNAVAILABLE/.test(st), `${mode}: status says so (${st.trim().slice(0, 90)})`);
     ok(await p.locator('[data-gm-tile]').count() === 0, `${mode}: no tiles with invented values`);
     ok(errs.length === 0, `${mode}: no page errors ${errs.join(' | ')}`);
     await p.click('button[data-area="comparison"]');

@@ -99,8 +99,12 @@ test('usage model: Worker ledger and CMC account counters shown side by side, ce
   assert.equal(M.gmUsageModel(null).state, 'error');
 });
 
-test('chart standard reused (OD-08): the Market Intelligence chart uses the shared presets, 24H first', () => {
-  assert.deepEqual(plain(M.GM_RANGES.map((r) => r.label)), ['24H', '7D', '1M', 'All']);
+test('chart ranges: shared preset keys, 24H first; the longest range says what it is (3 months), never "All"', () => {
+  assert.deepEqual(plain(M.GM_RANGES.map((r) => r.key)), ['24H', '7D', '1M', 'ALL']);
+  assert.deepEqual(plain(M.GM_RANGES.map((r) => r.label)), ['24H', '7D', '1M', 'Available (3M)']);
+  assert.ok(!M.GM_RANGES.some((r) => r.label === 'All'));
+  // the shared standard itself is untouched for every other chart
+  assert.deepEqual(plain(M.CHART_PRESETS.map((p) => p.label)), ['24H', '7D', '1M', 'All']);
   assert.match(SRC, /function gmBackendRange\(key\)\{ return key === 'ALL' \? '3M' : key; \}/);
   assert.match(SRC, /enableChartFullscreen\('gmChart'/);
 });

@@ -92,4 +92,6 @@ test('routes and wiring: Technical and Decisions tabs under Sentiment V2; GET-on
   assert.ok(!/method:\s*'POST'/.test(block));
   assert.ok(!/emaSeries|Math\.sqrt|ema\s*=\s*.*\*\s*k/.test(block), 'indicators are computed by the Worker, not the browser');
   assert.equal(H.TIV_GLM_ASSET, 'BTC');
+  assert.match(SRC, /id="tivScope"[^>]*>.*BTC 24 h only/);
+  assert.match(SRC, /GLM decisions, their bounded influence and learning exist for BTC 24 h only/);
 });

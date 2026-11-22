@@ -1,6 +1,6 @@
 # CMC integration: credit usage report (2026-11-22)
 
-> Copy of PulseWorkerV2 `docs/` (branch `ccr-4e891b14-3jy8u2`, commit `eb2c33a`). Raw evidence lives in PulseWorkerV2 `docs/cmc-evidence/staging/`; screenshots are in this folder.
+> Copy of PulseWorkerV2 `docs/` (branch `ccr-4e891b14-3jy8u2`, commit `71e79d6`). Raw evidence lives in PulseWorkerV2 `docs/cmc-evidence/staging/`; screenshots are in this folder.
 
 Plan: CoinMarketCap **Basic** (free): 15,000 credits/month, 50 requests/minute, reset 2026-12-01 (`/v1/key/info`, 0 credits).
 Currency spent: **0**. All figures below are CMC's own account counter (`current_month.credits_used`) unless marked "ledger".
@@ -29,7 +29,12 @@ Currency spent: **0**. All figures below are CMC's own account counter (`current
 
 - `actual` 18 = CMC counter delta 90 → 108. **Exact match.**
 - `unknown` 6 = failed attempts during the simulated outage (the Worker received a non-CMC answer with no credit count). The estimates
-  stay reserved (conservative) although CMC charged nothing; they free up at the daily reset.
+  stay reserved (conservative) although CMC charged nothing. **Correction (closeout, 18:13 UTC):** an earlier version said they "free up
+  at the daily reset". That is wrong: each UTC day has its own row, so the **daily** ceiling starts from zero on 2026-11-23, but the 6
+  remain in `cmc_credit_budget.reserved` for 2026-11-22 and therefore in the **monthly** sum until 2026-12-01. Effect: 6 of the 9,000
+  monthly ceiling, held conservatively. By design nothing releases them, and the ledger is not edited by hand.
+- Closeout check (2026-11-22 18:13:48 UTC, before midnight): ledger still reserved 24 / actual 18 / unknown 6 / attempts 24; CMC counter
+  108 (today 108). No change since 17:52: no CMC spend after the tests.
 - Invariant `reserved = actual + unknown` holds: no reservation was left open.
 
 ## Ceilings and expected steady-state cost

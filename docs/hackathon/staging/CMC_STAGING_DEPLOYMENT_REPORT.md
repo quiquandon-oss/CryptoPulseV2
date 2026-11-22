@@ -1,6 +1,6 @@
 # CMC integration: staging deployment report (2026-11-22)
 
-> Copy of PulseWorkerV2 `docs/` (branch `ccr-4e891b14-3jy8u2`, commit `eb2c33a`). Raw evidence lives in PulseWorkerV2 `docs/cmc-evidence/staging/`; screenshots are in this folder.
+> Copy of PulseWorkerV2 `docs/` (branch `ccr-4e891b14-3jy8u2`, commit `71e79d6`). Raw evidence lives in PulseWorkerV2 `docs/cmc-evidence/staging/`; screenshots are in this folder.
 
 Scope: CoinMarketCap Global Market Intelligence (PulseWorkerV2 PR #202, CryptoPulseV2 PR #73). **Staging only.** Neither PR is
 merged; both remain drafts. Raw evidence: `docs/cmc-evidence/staging/`.

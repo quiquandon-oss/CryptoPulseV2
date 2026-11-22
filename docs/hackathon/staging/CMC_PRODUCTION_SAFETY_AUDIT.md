@@ -1,6 +1,6 @@
 # CMC integration: production safety audit (2026-11-22)
 
-> Copy of PulseWorkerV2 `docs/` (branch `ccr-4e891b14-3jy8u2`, commit `eb2c33a`). Raw evidence lives in PulseWorkerV2 `docs/cmc-evidence/staging/`; screenshots are in this folder.
+> Copy of PulseWorkerV2 `docs/` (branch `ccr-4e891b14-3jy8u2`, commit `71e79d6`). Raw evidence lives in PulseWorkerV2 `docs/cmc-evidence/staging/`; screenshots are in this folder.
 
 Independent re-check of production after all staging work. Every line is a read-only observation (Cloudflare API GET/`SELECT`, public
 HTTP GET). Raw output: `docs/cmc-evidence/staging/baseline-17-23Z-before-staging-deploy.txt`, `baseline-17-33Z.txt`,
@@ -22,6 +22,10 @@ HTTP GET). Raw output: `docs/cmc-evidence/staging/baseline-17-23Z-before-staging
 | Prediction / selection / calibration / GLM / Sentiment V2 code changed by the PRs | — | no file under `glm/`, `sentiment-v2/`, `technical/`, `comparison/` changed; `worker.js` changes = 1 import + 1 route dispatch | **PASS** |
 
 Re-checked again at **18:07:36 UTC**, after the last staging deploy: deployment, version, secret names, D1 fingerprint and the five 404s are identical (`final-state-18-07Z.txt`).
+
+Closeout re-check at **18:13:47 UTC**: identical again: deployment `dfc7a14d…` / version `b92f722a…`, no `CMC_API_KEY` among the production secret names, D1 72 tables / 80 indexes / 6 triggers / 1 view with 0 `cmc*` objects, and all five `/api/cmc/*` routes return 404 (`closeout-18-13Z.txt`).
+
+**Token status at closeout:** the account-wide staging token is still **active** (not revoked). Owner action required.
 
 Notes:
 - The production deployment `dfc7a14d` at 17:14:41 UTC predates this staging work (first staging deploy 17:25:54) and comes from `main`'s

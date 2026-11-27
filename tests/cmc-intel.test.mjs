@@ -137,7 +137,7 @@ test('security and governance: the page never holds a CMC key and reads CMC only
 });
 
 test('CMC Commercial Terms attribution: exact wording, hyperlink to coinmarketcap.com, on every CMC section; no logo; non-endorsement stated', () => {
-  const v = SRC.slice(SRC.indexOf('<div id="view-cmc"'), SRC.indexOf('<div id="view-comparison"'));
+  const v = SRC.slice(SRC.indexOf('<div id="view-cmc"'), SRC.indexOf('<div id="view-sv3"'));   // Sentiment V3 has its own check (tests/sv3.test.mjs)
   const links = v.match(/<a [^>]*href="https:\/\/coinmarketcap\.com"[^>]*>Data provided by CoinMarketCap\.com<\/a>/g) || [];
   assert.equal(links.length, 7);
   assert.ok(links.every((l) => /rel="noopener noreferrer"/.test(l)));

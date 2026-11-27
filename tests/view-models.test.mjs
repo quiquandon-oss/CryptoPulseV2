@@ -734,8 +734,9 @@ test('GLM influence: shadow mode or zero adjustment never changes the headline',
 // ---- Stage 2 frontend foundation: navigation, global chart standard, Comparison (descriptive) ----
 test('navigation (owner restructure 2026-11-21): Portfolio first; Sentiment V1 and V2 apart; Model Comparison; no Learning & Audit', () => {
   assert.deepEqual(plain(H.AREAS.map((a) => a.label)), ['Portfolio', 'Sentiment V1', 'Sentiment V2', 'Model Comparison', 'Market Intelligence', 'Research', 'Alerts', 'Settings']);
-  // CMC hackathon integration: one additive area (More menu on phones), one view; existing areas and tabs unchanged.
-  assert.deepEqual(plain(H.AREAS.find((a) => a.key === 'market').views), ['cmc']);
+  // CMC hackathon integration: one additive area (More menu on phones); since OD-26 two tabs, market context (default) and
+  // Sentiment V3; existing areas and tabs unchanged.
+  assert.deepEqual(plain(H.AREAS.find((a) => a.key === 'market').tabs.map((t) => [t.key, t.views])), [['overview', ['cmc']], ['sentiment-v3', ['sv3']]]);
   const tabs = (k) => plain(H.AREAS.find((a) => a.key === k).tabs.map((t) => [t.key, t.views]));
   // The k-NN forecast engine and its Model Challenger use V1 sentiment as input (worker.js runPrediction reads V1 history),
   // so they are under Sentiment V1; Sentiment V2 keeps the V2 score, its evidence/GLM and the price-only models.

@@ -848,7 +848,7 @@
       <div class="flex items-start justify-between gap-3 flex-wrap">
         <div class="min-w-0">
           <h2 id="gmTitle" class="text-lg font-bold tracking-tight flex items-center gap-2"><span class="material-symbols-outlined text-[#00E0FF]" aria-hidden="true">public</span>Global Market Intelligence</h2>
-          <p class="text-[12px] text-[#BAC9CD] mt-1 leading-relaxed">CoinMarketCap market context next to CryptoPulse's own forecasts. CMC explains the market; it is <b class="text-[#E6E8EC]">not</b> an input to any CryptoPulse prediction, selection, calibration or GLM decision.</p>
+          <p class="text-[12px] text-[#BAC9CD] mt-1 leading-relaxed">CoinMarketCap market context next to CryptoPulse's own forecasts. CMC explains the market; it is <b class="text-[#E6E8EC]">not</b> an input to any CryptoPulse prediction, selection, calibration or GLM decision shown here. Only the separate, research-stage <a href="#market/sentiment-v3" class="underline decoration-[#A855F7]/60 underline-offset-2 hover:text-[#A855F7]">Sentiment V3</a> uses it as a source.</p>
         </div>
         <div class="flex gap-2 flex-wrap text-[12px]">
           <span id="gmAttrTop" class="rounded-lg border border-[#3B494C] bg-[#0B0E11] px-2.5 py-1.5 text-[#E6E8EC] font-semibold"><a class="gm-attr underline decoration-[#00E0FF]/60 underline-offset-2 hover:text-[#00E0FF]" href="https://coinmarketcap.com" target="_blank" rel="noopener noreferrer">Data provided by CoinMarketCap.com</a></span>
@@ -910,6 +910,59 @@
       </section>
     </div>
     <p id="gmAttribution" class="text-[12px] text-[#98A4A8] mb-6"></p>
+  </div>
+
+  <!-- Sentiment V3 (CMC-augmented; owner decision OD-26; PulseWorkerV2 /api/sentiment-v3/*). Research stage: the Sentiment V2 model with
+       CoinMarketCap data as additional point-in-time sources, at the same decisions as V2. Nothing here changes V1, V2 or any forecast. -->
+  <div id="view-sv3" class="hidden">
+    <section class="rounded-2xl border border-[#3B494C] bg-[#14181C] p-4 sm:p-5 mb-4" aria-labelledby="sv3Title">
+      <div class="flex items-start justify-between gap-3 flex-wrap">
+        <div class="min-w-0">
+          <h2 id="sv3Title" class="text-lg font-bold tracking-tight flex items-center gap-2"><span class="material-symbols-outlined text-[#A855F7]" aria-hidden="true">hub</span>Sentiment V3 <span class="text-[12px] font-normal text-[#98A4A8]">· CMC-augmented, research stage</span></h2>
+          <p class="text-[12px] text-[#BAC9CD] mt-1 leading-relaxed">The Sentiment V2 model, run at every V2 decision, with CoinMarketCap market data added as extra sources: market breadth, Fear &amp; Greed, altcoin season, BTC dominance shift and total market cap. Same rules as V2: stale or missing data is excluded, never filled in. V1 and V2 are unchanged.</p>
+        </div>
+        <div class="flex gap-2 flex-wrap text-[12px]">
+          <span class="rounded-lg border border-[#3B494C] bg-[#0B0E11] px-2.5 py-1.5 text-[#E6E8EC] font-semibold"><a class="gm-attr underline decoration-[#00E0FF]/60 underline-offset-2 hover:text-[#00E0FF]" href="https://coinmarketcap.com" target="_blank" rel="noopener noreferrer">Data provided by CoinMarketCap.com</a></span>
+          <span class="rounded-lg border border-[#3B494C] bg-[#0B0E11] px-2.5 py-1.5">Model &amp; forecasts: <b class="text-[#E6E8EC]">CryptoPulse</b></span>
+        </div>
+      </div>
+      <p class="text-[12px] text-[#98A4A8] mt-2">No accuracy improvement is claimed. V3 is compared with V2 prospectively under a protocol fixed before its first result (at least 100 resolved decisions before any conclusion). CryptoPulse is not affiliated with, sponsored by or endorsed by CoinMarketCap.</p>
+      <p id="sv3Status" class="text-[12px] text-[#98A4A8] mt-2" aria-live="polite">Loading…</p>
+    </section>
+    <div id="sv3Tiles" class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-4"></div>
+    <section class="rounded-2xl border border-[#3B494C] bg-[#14181C] p-3 sm:p-4 mb-4" aria-labelledby="sv3ChartTitle">
+      <div class="flex items-center justify-between gap-2 flex-wrap mb-1">
+        <h3 id="sv3ChartTitle" class="text-sm font-semibold">V1, V2 and V3 sentiment vs BTC</h3>
+        <div id="sv3Range" role="group" aria-label="Chart range" class="flex gap-1 bg-[#0B0E11] border border-[#3B494C] rounded-lg p-1"></div>
+      </div>
+      <p id="sv3ChartNote" class="text-[12px] text-[#98A4A8] mb-2 font-mono-data"></p>
+      <div class="relative h-[300px]"><canvas id="sv3Chart" role="img" aria-label="Sentiment V1, V2 and V3 on the left axis and BTC price on the right axis over the selected range"></canvas></div>
+      <p class="text-[11px] text-[#BAC9CD] mt-2">V3 market sources: <a class="gm-attr underline decoration-[#00E0FF]/60 underline-offset-2 hover:text-[#00E0FF]" href="https://coinmarketcap.com" target="_blank" rel="noopener noreferrer">Data provided by CoinMarketCap.com</a>. Sentiment and BTC series: CryptoPulse.</p>
+    </section>
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">
+      <section class="rounded-2xl border border-[#3B494C] bg-[#14181C] p-4 min-w-0" aria-labelledby="sv3FamTitle">
+        <h3 id="sv3FamTitle" class="text-sm font-semibold mb-1">Families: V2 vs V3 <span class="text-[12px] font-normal text-[#98A4A8]">· latest decision, equal weights</span></h3>
+        <div id="sv3Families" class="overflow-x-auto"></div>
+      </section>
+      <section class="rounded-2xl border border-[#3B494C] bg-[#14181C] p-4 min-w-0" aria-labelledby="sv3CmcTitle">
+        <h3 id="sv3CmcTitle" class="text-sm font-semibold mb-1">CoinMarketCap sources at the decision</h3>
+        <p class="text-[12px] text-[#98A4A8] mb-2">Each reading uses only the snapshot fetched at or before the decision. The 0–100 mappings are proposals, not validated thresholds.</p>
+        <div id="sv3Cmc" class="overflow-x-auto"></div>
+        <p class="text-[11px] text-[#BAC9CD] mt-2"><a class="gm-attr underline decoration-[#00E0FF]/60 underline-offset-2 hover:text-[#00E0FF]" href="https://coinmarketcap.com" target="_blank" rel="noopener noreferrer">Data provided by CoinMarketCap.com</a></p>
+      </section>
+    </div>
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">
+      <section class="rounded-2xl border border-[#3B494C] bg-[#14181C] p-4 min-w-0" aria-labelledby="sv3FcTitle">
+        <h3 id="sv3FcTitle" class="text-sm font-semibold mb-1">Prediction: forecast models and GLM on top of V3</h3>
+        <p class="text-[12px] text-[#98A4A8] mb-2">k-NN, TimesFM 2.5 and Chronos-2 readings come from their own measured accuracy (as in V2); the V3 GLM judgement adds at most ±5 points, only when it cites CMC and non-CMC evidence, and never moves the score across 50. Research stage: the V3 line itself excludes all of this.</p>
+        <div id="sv3Forecast"></div>
+      </section>
+      <section class="rounded-2xl border border-[#3B494C] bg-[#14181C] p-4 min-w-0" aria-labelledby="sv3RulesTitle">
+        <h3 id="sv3RulesTitle" class="text-sm font-semibold mb-1">Rules, provenance and budgets</h3>
+        <div id="sv3Rules" class="text-[12px] text-[#BAC9CD]"></div>
+      </section>
+    </div>
+    <p id="sv3Attribution" class="text-[12px] text-[#98A4A8] mb-6"></p>
   </div>
 
   <div id="view-comparison" class="hidden">
@@ -1928,7 +1981,10 @@ var AREAS = [
     { key: 'decisions', label: 'Decisions', views: ['decisions'] }] },
   { key: 'comparison', label: 'Model Comparison', short: 'Compare', icon: 'compare_arrows', views: ['comparison'] },
   // CoinMarketCap Global Market Intelligence (CMC hackathon integration): market context next to the CryptoPulse forecasts, display only.
-  { key: 'market', label: 'Market Intelligence', short: 'Market', icon: 'public', views: ['cmc'] },
+  // Sentiment V3 (OD-26): the V2 model with CMC sources, a second tab of the same area (#market stays the market context).
+  { key: 'market', label: 'Market Intelligence', short: 'Market', icon: 'public', tabs: [
+    { key: 'overview', label: 'Market context', views: ['cmc'] },
+    { key: 'sentiment-v3', label: 'Sentiment V3', views: ['sv3'] }] },
   { key: 'research', label: 'Research', icon: 'science', views: ['experiments'] },
   { key: 'alerts', label: 'Alerts', icon: 'notifications', views: ['alerts'] },
   { key: 'settings', label: 'Settings', icon: 'settings', views: ['settings'] },
@@ -3836,6 +3892,87 @@ function gmGaugeSvg(v){
   return '<svg viewBox="0 0 100 56" width="84" height="48" aria-hidden="true"><path d="M10 50 A40 40 0 0 1 90 50" fill="none" stroke="#3B494C" stroke-width="8" stroke-linecap="round"/>' +
     (ok ? '<path d="M10 50 A40 40 0 0 1 ' + x.toFixed(2) + ' ' + y.toFixed(2) + '" fill="none" stroke="' + col + '" stroke-width="8" stroke-linecap="round"/>' : '') + '</svg>';
 }
+
+// ---- Sentiment V3 (CMC-augmented, OD-26) view models (PulseWorkerV2 /api/sentiment-v3/*; covered by tests/sv3.test.mjs) ----
+// Same rules as Market Intelligence: values pass through as stored (a missing number stays null and renders "—"), freshness is
+// recomputed in the browser, attribution travels with the data, and nothing is labelled current past its age limit.
+var SV3_PERIOD_OF = { '24H': '24h', '7D': '7d', '1M': '30d', 'ALL': 'all' };
+var SV3_STALE_MS = 6 * 3600000;   // the V2 comparison's own staleness rule (SV2_STALE_MS): V3 decides at V2's timestamps
+var SV3_FAMILY_LABELS = { market_sentiment_news: 'Market sentiment & news', derivatives_positioning: 'Derivatives & positioning', institutional_flows_etf: 'Institutional flows / ETFs',
+  onchain_activity: 'On-chain activity', macroeconomic: 'Macroeconomic', cross_asset_equities: 'Cross-asset / equities', market_structure_breadth: 'Market structure & breadth',
+  regulation_geopolitics: 'Regulation & geopolitics', corporate_treasury_catalysts: 'Corporate treasury', market_rotation: 'Market rotation (new)', global_market: 'Global market (new)' };
+var SV3_SOURCE_LABELS = { cmc_breadth_24h: 'Breadth 24 h', cmc_breadth_7d: 'Breadth 7 d', cmc_fear_greed: 'CMC Fear & Greed', cmc_altcoin_season: 'Altcoin Season',
+  cmc_dominance_shift: 'BTC dominance shift', cmc_mcap_24h: 'Total market cap 24 h', cmc_mcap_7d: 'Total market cap 7 d' };
+var SV3_CLASS_LABELS = { strongly_bearish: 'Strongly bearish', bearish: 'Bearish', neutral: 'Neutral', bullish: 'Bullish', strongly_bullish: 'Strongly bullish' };
+function sv3Num(v, dp = 1){ return v == null || !isFinite(v) ? '—' : Number(v).toFixed(dp); }
+// The V3 result is current while its decision is younger than the staleness rule; a reading's state is the one at decision time.
+function sv3ResultFreshness(ts, now = Date.now()){
+  if(!Number.isFinite(ts)) return { label: 'UNAVAILABLE', tone: 'bad' };
+  return now - ts <= SV3_STALE_MS ? { label: 'CURRENT', tone: 'good' } : { label: 'STALE', tone: 'warn' };
+}
+function sv3ReadingFreshness(r){
+  if(!r) return { label: 'MISSING', tone: 'bad' };
+  if(r.state === 'fresh') return { label: 'FRESH', tone: 'good' };
+  if(r.state === 'stale') return { label: 'STALE', tone: 'warn' };
+  if(r.state === 'insufficient') return { label: 'INSUFFICIENT', tone: 'warn' };
+  return { label: 'MISSING', tone: 'bad' };
+}
+// /api/sentiment-v3/latest -> view model.
+function sv3LatestModel(res, now = Date.now()){
+  if(!res) return { state: 'loading' };
+  if(!res.ok) return { state: 'error', message: 'Sentiment V3 unavailable (' + (res.error || 'request failed') + '). The rest of CryptoPulse is unaffected.' };
+  const d = res.data || {}, cfg = d.config || {};
+  if(d.state === 'not_migrated') return { state: 'empty', message: 'Sentiment V3 storage is not installed on this Worker yet (migration 0035).', config: cfg, attribution: d.attribution || null };
+  if(!cfg.enabled && !d.latest) return { state: 'disabled', message: 'Sentiment V3 is switched off on this Worker (SV3_ENABLED). V1 and V2 are unaffected.', config: cfg, attribution: d.attribution || null };
+  const L = d.latest;
+  if(!L) return { state: 'empty', message: 'Sentiment V3 has no result yet. It starts with the next Sentiment V2 decision (no back-filled history).', config: cfg, attribution: d.attribution || null };
+  const fams = (L.family && L.family.families) || {};
+  const v2fams = Object.keys(SV3_FAMILY_LABELS);
+  const families = v2fams.filter((k) => fams[k]).map((k) => {
+    const f = fams[k];
+    const cmc = (f.sources_fresh || []).filter((x) => /^cmc_/.test(x));
+    return { key: k, label: SV3_FAMILY_LABELS[k], v3: f.score ?? null, origin: f.origin || 'v2', fresh: (f.sources_fresh || []).length, cmcFresh: cmc.length,
+      contribution: f.contribution ?? null };
+  });
+  const readings = (L.cmc && L.cmc.readings) || {};
+  const cmc = Object.keys(SV3_SOURCE_LABELS).map((k) => {
+    const r = readings[k] || null;
+    return { key: k, label: SV3_SOURCE_LABELS[k], family: r ? r.family : null, value: r && r.state === 'fresh' ? r.value : null, fresh: sv3ReadingFreshness(r),
+      mapping: r ? r.mapping : null, ageMs: r && Number.isFinite(r.age_ms) ? r.age_ms : null, hash: r && r.payload_hash ? String(r.payload_hash).slice(0, 12) : null, reason: r ? r.reason || null : null };
+  });
+  const fr = L.forecast || {};
+  const src = fr.sources || {};
+  const FC = { model_original: 'k-NN (original)', model_calibrated: 'k-NN (calibrated)', forecast_timesfm: 'TimesFM 2.5', forecast_chronos: 'Chronos-2' };
+  const forecasts = Object.keys(FC).map((k) => { const x = src[k] || null; return { key: k, label: FC[k], state: x ? x.state : 'missing', direction: x ? x.direction || null : null,
+    reading: x && x.state === 'fresh' ? x.reading : null, hitRate: x && x.adjusted_hit_rate != null ? x.adjusted_hit_rate : null, n: x ? x.resolved_n ?? null : null, reason: x ? x.reason || null : null }; });
+  const g = fr.glm || null, ai = L.ai || {};
+  const glm = { state: g ? g.state : 'missing', direction: g ? g.direction || null : null, strength: g ? g.strength || null : null,
+    adjustment: g ? (g.applied_adjustment ?? g.adjustment ?? 0) : 0, clipped: !!(g && g.clipped_no_flip), callStatus: L.ai_status || 'disabled',
+    reason: ai.reason || (g && g.reason) || null, cited: ai.output && Array.isArray(ai.output.cited_ids) ? ai.output.cited_ids.length : null,
+    corroborated: ai.output ? !!ai.output.corroborated : null, neurons: ai.actual_neurons ?? ai.reserved_neurons ?? null };
+  const fresh = cmc.filter((c) => c.fresh.label === 'FRESH').length;
+  const delta = L.sentiment_score != null && L.v2_sentiment_score != null ? Math.round((L.sentiment_score - L.v2_sentiment_score) * 100) / 100 : null;
+  const tiles = [
+    { key: 'v3', label: 'Sentiment V3', value: sv3Num(L.sentiment_score), sub: SV3_CLASS_LABELS[L.sentiment_class] || '—', gauge: L.sentiment_score },
+    { key: 'v2', label: 'Sentiment V2 (same decision)', value: sv3Num(L.v2_sentiment_score), sub: delta == null ? '' : 'V3 − V2: ' + (delta > 0 ? '+' : delta < 0 ? '−' : '') + Math.abs(delta).toFixed(2), delta },
+    { key: 'enh', label: 'V3 + forecasts & GLM', value: sv3Num(L.enhanced_score), sub: 'research stage, not the V3 line' },
+    { key: 'cov', label: 'Confidence · coverage', value: sv3Num(L.confidence, 2), sub: 'coverage ' + (L.evidence_coverage == null ? '—' : Math.round(L.evidence_coverage * 100) + '%') + ' · CMC ' + fresh + '/7 fresh' },
+  ];
+  return { state: 'ok', decisionTs: L.decision_ts, fresh: sv3ResultFreshness(L.decision_ts, now), status: L.status, reason: L.degraded_reason || null,
+    calc: L.calc_version, base: L.base_calc_version, tiles, families, cmc, forecasts, glm, cmcFresh: fresh, regime: L.market_regime || null,
+    marketRegime: L.regime && L.regime.cmc ? L.regime.cmc.state : null, results: d.results || 0, firstTs: d.first_decision_ts || null, config: cfg,
+    provenance: (L.cmc && L.cmc.provenance) || [], governance: d.governance || '', attribution: d.attribution || null };
+}
+// /api/sentiment-v3/comparison -> chart series (stored observations only; gaps stay gaps).
+function sv3ComparisonModel(res, now = Date.now()){
+  if(!res) return { state: 'loading' };
+  if(!res.ok) return { state: 'error', message: 'Comparison unavailable (' + (res.error || 'request failed') + ').' };
+  const pts = Array.isArray(res.data.points) ? res.data.points : [];
+  const ser = (k) => pts.filter((p) => p[k] != null && isFinite(p[k])).map((p) => ({ x: p.ts, y: p[k] }));
+  const v3 = ser('v3'), st = (res.data.series_status && res.data.series_status.v3) || {};
+  return { state: 'ok', v1: ser('v1'), v2: ser('v2'), v3, v3e: ser('v3_enhanced'), btc: ser('btc'), n: pts.length,
+    insufficient: v3.length < 2, v3Last: st.last_ts ?? (v3.length ? v3[v3.length - 1].x : null), fresh: sv3ResultFreshness(st.last_ts ?? null, now) };
+}
 // ---- END view-model helpers ----
 
 // ---- Shared GET memo: one request per URL per minute, shared by every panel that needs it (several panels read
@@ -3998,6 +4135,87 @@ function renderCmcChart(){
   if(_gm.chart){ _gm.chart.data = data; _gm.chart.options = opts; _gm.chart.update(); }
   else _gm.chart = new Chart(document.getElementById('gmChart'), { type: 'line', data, options: opts });
   enableChartFullscreen('gmChart', () => _gm.chart);
+}
+
+// ---- Sentiment V3 (CMC-augmented, OD-26). Reads PulseWorkerV2 /api/sentiment-v3/* only (D1-backed, never a CMC request); no polling:
+// refetched when the tab is entered after SV3_REFRESH_MS, or on the header refresh. ----
+var SV3_REFRESH_MS = 5 * 60 * 1000;
+var _sv3 = { latest: null, at: 0, cmp: {}, cmpAt: {}, range: CHART_DEFAULT_PRESET, chart: null };
+var SV3_ATTR = '<a class="gm-attr underline decoration-[#00E0FF]/60 underline-offset-2 hover:text-[#00E0FF]" href="https://coinmarketcap.com" target="_blank" rel="noopener noreferrer">Data provided by CoinMarketCap.com</a>';
+function loadSv3(force){
+  if(force || !_sv3.latest || Date.now() - _sv3.at > SV3_REFRESH_MS){
+    _sv3.at = Date.now(); _sv3.latest = null;
+    getJson(WORKER_URL + '/api/sentiment-v3/latest').then((r) => { _sv3.latest = r; renderSv3(); });
+  }
+  loadSv3Chart(force);
+  renderSv3();
+}
+function loadSv3Chart(force){
+  const r = _sv3.range;
+  gmSeg(document.getElementById('sv3Range'), CHART_PRESETS, r, (v) => { _sv3.range = v; loadSv3Chart(false); });
+  if(force || !_sv3.cmp[r] || Date.now() - (_sv3.cmpAt[r] || 0) > SV3_REFRESH_MS){
+    _sv3.cmp[r] = null; _sv3.cmpAt[r] = Date.now();
+    getJson(WORKER_URL + '/api/sentiment-v3/comparison?period=' + encodeURIComponent(SV3_PERIOD_OF[r] || '24h')).then((res) => { _sv3.cmp[r] = res; if(_sv3.range === r) renderSv3Chart(); });
+  }
+  renderSv3Chart();
+}
+function renderSv3(){
+  const m = sv3LatestModel(_sv3.latest), st = document.getElementById('sv3Status');
+  if(!st) return;
+  if(m.state === 'loading') st.textContent = 'Loading Sentiment V3…';
+  else if(m.state !== 'ok') st.innerHTML = chip(m.state === 'disabled' ? 'DISABLED' : m.state === 'empty' ? 'NO RESULT YET' : 'UNAVAILABLE', m.state === 'error' ? 'bad' : 'warn') + ' ' + esc(m.message);
+  else st.innerHTML = `${chip(m.fresh.label, m.fresh.tone)} ${chip(m.status, m.status === 'OK' ? 'good' : m.status === 'DEGRADED' ? 'warn' : 'bad')}${m.reason ? ' <span class="text-[#FBBF24]">' + esc(m.reason.replace(/_/g, ' ')) + '</span>' : ''} · decision ${esc(fmtUtc(m.decisionTs))} (${esc(ageStr(m.decisionTs))}) · ${esc(m.calc)} on ${esc(m.base)} · ${esc(m.results)} result${m.results === 1 ? '' : 's'} since ${m.firstTs ? esc(fmtUtc(m.firstTs)) : '—'}`;
+  const tiles = document.getElementById('sv3Tiles');
+  tiles.innerHTML = m.state === 'ok' ? m.tiles.map((t) => `<div class="rounded-xl border border-[#3B494C] bg-[#14181C] p-3 min-w-0" data-sv3-tile="${t.key}">
+      <p class="text-[11px] uppercase tracking-wide text-[#98A4A8]">${esc(t.label)}</p>
+      <div class="flex items-end justify-between gap-2 mt-1"><p class="text-[24px] font-mono-data tabular-nums leading-tight ${t.key === 'v3' ? 'text-[#D8B4FE]' : 'text-[#E6E8EC]'}">${esc(t.value)}</p>${t.key === 'v3' ? gmGaugeSvg(t.gauge) : ''}</div>
+      <p class="text-[12px] font-mono-data ${t.delta > 0 ? 'text-[#7BE495]' : t.delta < 0 ? 'text-[#FF8A8A]' : 'text-[#BAC9CD]'}">${esc(t.sub)}</p></div>`).join('')
+    : (m.state === 'loading' ? '<div class="col-span-2 lg:col-span-4 h-[92px] ux-skel"></div>' : '');
+  const fam = document.getElementById('sv3Families');
+  fam.innerHTML = m.state === 'ok' ? `<table class="w-full text-[12px] min-w-[420px]"><thead><tr class="text-[11px] uppercase text-[#98A4A8]"><th class="text-left py-1">Family</th><th class="text-right">V3 score</th><th class="text-right">Contribution</th><th class="text-left pl-3">Source</th></tr></thead><tbody>` +
+    m.families.map((f) => `<tr class="border-t border-[#3B494C]/60" data-sv3-family="${esc(f.key)}"><td class="py-1">${esc(f.label)}</td><td class="text-right font-mono-data">${esc(sv3Num(f.v3, 2))}</td><td class="text-right font-mono-data">${f.v3 == null ? '—' : esc(gmPct(f.contribution, 2, ''))}</td>
+      <td class="pl-3">${f.v3 == null ? chip('NO FRESH SOURCE', 'neutral') : f.origin === 'cmc' ? chip('CMC', 'info') : f.origin === 'v2+cmc' ? chip('V2 + CMC', 'info') : chip('V2', 'neutral')} <span class="text-[#98A4A8]">${esc(f.fresh)} fresh</span></td></tr>`).join('') + '</tbody></table>' : '';
+  const cmc = document.getElementById('sv3Cmc');
+  cmc.innerHTML = m.state === 'ok' ? `<table class="w-full text-[12px] min-w-[440px]"><thead><tr class="text-[11px] uppercase text-[#98A4A8]"><th class="text-left py-1">Source</th><th class="text-right">Reading</th><th class="text-left pl-3">At decision</th><th class="text-right">Snapshot age</th></tr></thead><tbody>` +
+    m.cmc.map((c) => `<tr class="border-t border-[#3B494C]/60" data-sv3-cmc="${esc(c.key)}" title="${esc(c.mapping || '')}"><td class="py-1">${esc(c.label)}<br><span class="text-[11px] text-[#98A4A8]">${esc(SV3_FAMILY_LABELS[c.family] || '')}</span></td><td class="text-right font-mono-data">${esc(sv3Num(c.value, 1))}</td>
+      <td class="pl-3">${chip(c.fresh.label, c.fresh.tone)}</td><td class="text-right font-mono-data whitespace-nowrap">${c.ageMs == null ? '—' : esc(Math.round(c.ageMs / 60000) + ' min')}${c.hash ? '<br><span class="text-[11px] text-[#98A4A8]">#' + esc(c.hash) + '</span>' : ''}</td></tr>`).join('') + '</tbody></table>' : '';
+  const fc = document.getElementById('sv3Forecast');
+  fc.innerHTML = m.state === 'ok' ? `<table class="w-full text-[12px] mb-2"><tbody>` + m.forecasts.map((f) => `<tr class="border-t border-[#3B494C]/60" data-sv3-fc="${esc(f.key)}"><td class="py-1">${esc(f.label)}</td><td>${f.state === 'fresh' ? gmDirHtml(f.direction) : chip(String(f.state).toUpperCase(), 'neutral')}</td>
+      <td class="text-right font-mono-data">${f.reading == null ? '—' : esc(sv3Num(f.reading, 1))}</td><td class="text-right font-mono-data text-[#98A4A8]">${f.hitRate == null ? '' : esc(Math.round(f.hitRate * 100) + '% adj. · n ' + (f.n ?? 0))}</td></tr>`).join('') + '</tbody></table>' +
+    `<p class="text-[12px]" data-sv3-glm="${esc(m.glm.state)}">V3 GLM: ${chip(String(m.glm.state).replace(/_/g, ' ').toUpperCase(), m.glm.state === 'applied' ? 'good' : 'neutral')}${m.glm.direction ? ' ' + esc(m.glm.direction) + (m.glm.strength ? ' · ' + esc(m.glm.strength) : '') : ''} · adjustment <b class="font-mono-data">${esc(gmPct(m.glm.adjustment, 2, ''))}</b>${m.glm.clipped ? ' (limited: no-flip)' : ''} · call ${esc(m.glm.callStatus)}${m.glm.cited != null ? ' · ' + esc(m.glm.cited) + ' items cited' : ''}${m.glm.neurons != null ? ' · ' + esc(sv3Num(m.glm.neurons, 1)) + ' Neurons' : ''}</p>` +
+    (m.glm.reason ? `<p class="text-[11px] text-[#98A4A8] mt-1">${esc(m.glm.reason)}</p>` : '') : '';
+  const cfg = m.config || {};
+  document.getElementById('sv3Rules').innerHTML = m.state === 'loading' ? '' : `<ul class="list-disc pl-4 space-y-1">
+      <li>Same decisions as Sentiment V2 (${esc(cfg.base_calc_version || 'sv2-1.1.0')}): V1, V2, V3 and BTC share timestamps. No back-filled history.</li>
+      <li>CMC snapshot ≤ 3 h old at the decision (daily history ≤ 36 h), fetched at or before it; otherwise excluded, never imputed as 50.</li>
+      <li>New families: ${esc((cfg.new_families || ['market_rotation', 'global_market']).join(', '))}; all families weighted equally (as V2).</li>
+      <li>Regime: BTC ${esc(m.regime || '—')} (V2 rule) · market ${esc(m.marketRegime ? (GM_REGIME_LABELS[m.marketRegime] || m.marketRegime) : '—')} (CMC rule, reported only).</li>
+      <li>Hourly CMC refresh through the Worker's credit ledger (hard ceilings 300/day, 9,000/month); V3 GLM within ${esc(cfg.glm_daily_neurons ?? 0)} Neurons/day of the shared GLM budget.</li>
+      <li>Confidence measures coverage and agreement, not accuracy. Kill switches: SV3_ENABLED, SV3_GLM_ENABLED, CMC_ENABLED.</li></ul>` +
+    (m.state === 'ok' && m.provenance.length ? `<p class="mt-2 text-[11px] text-[#98A4A8]">Snapshots used: ${m.provenance.map((p) => esc(p.dataset) + ' ' + (p.payload_hash ? '#' + esc(String(p.payload_hash).slice(0, 8)) : '—')).join(' · ')}</p>` : '');
+  document.getElementById('sv3Attribution').innerHTML = (m.attribution ? esc(m.attribution) + ' ' : '') + SV3_ATTR;
+}
+function renderSv3Chart(){
+  const res = _sv3.cmp[_sv3.range], note = document.getElementById('sv3ChartNote');
+  if(!note) return;
+  const m = sv3ComparisonModel(res);
+  if(m.state === 'loading'){ note.textContent = 'Loading…'; return; }
+  if(m.state !== 'ok'){ note.textContent = m.message; if(_sv3.chart){ _sv3.chart.destroy(); _sv3.chart = null; } return; }
+  note.textContent = `${m.v3.length} V3 · ${m.v2.length} V2 · ${m.v1.length} V1 points${m.insufficient ? ' · V3 history still too short for a line (it starts with V3’s first decision)' : ''}${m.v3Last ? ' · last V3 ' + fmtUtc(m.v3Last) + ' (' + m.fresh.label + ')' : ''}`;
+  if(typeof Chart === 'undefined') return;
+  const line = (label, data, color, extra = {}) => ({ label, data, borderColor: color, backgroundColor: color, pointRadius: data.length < 40 ? 2 : 0, borderWidth: 2, spanGaps: false, yAxisID: 'y', ...extra });
+  const data = { datasets: [
+    line('V1 sentiment', m.v1, '#3B82F6'), line('V2 sentiment', m.v2, '#22C55E'), line('V3 sentiment (CMC)', m.v3, '#A855F7', { borderWidth: 2.5 }),
+    line('V3 + forecasts & GLM', m.v3e, '#D8B4FE', { borderDash: [5, 4], borderWidth: 1.5 }),
+    { label: 'BTC price', data: m.btc, borderColor: '#F7931A', backgroundColor: '#F7931A', pointRadius: 0, borderWidth: 1.5, yAxisID: 'y1' }] };
+  const opts = { responsive: true, maintainAspectRatio: false, animation: false, interaction: { mode: 'index', intersect: false },
+    plugins: { legend: { labels: { color: '#BAC9CD', boxWidth: 10 } }, tooltip: { callbacks: { label: (c) => c.dataset.label + ': ' + (c.dataset.yAxisID === 'y1' ? gmUsd(c.parsed.y) : Number(c.parsed.y).toFixed(1)) } } },
+    scales: { x: { type: 'time', ticks: { color: '#98A4A8', maxTicksLimit: 7 }, grid: { color: 'rgba(59,73,76,0.35)' } },
+      y: { position: 'left', min: 0, max: 100, ticks: { color: '#98A4A8' }, grid: { color: 'rgba(59,73,76,0.35)' }, title: { display: true, text: 'Sentiment 0–100', color: '#98A4A8' } },
+      y1: { position: 'right', ticks: { color: '#F7931A', callback: (v) => gmUsd(v) }, grid: { display: false } } } };
+  if(_sv3.chart){ _sv3.chart.data = data; _sv3.chart.options = opts; _sv3.chart.update(); }
+  else _sv3.chart = new Chart(document.getElementById('sv3Chart'), { type: 'line', data, options: opts });
+  enableChartFullscreen('sv3Chart', () => _sv3.chart);
 }
 
 // ---- Dashboard: all forecasts at a glance (BTC, LINK, ETH x 12h, 24h) ----
@@ -4999,6 +5217,7 @@ function loadActiveView(force){
   if (on('sentiment-v1')) loadSentimentV1IfNeeded(force);
   if (on('comparison')) loadComparisonIfNeeded(force);
   if (on('cmc')) loadCmc(force);
+  if (on('sv3')) loadSv3(force);
   if (on('alerts')) { loadSystemStatus(force); loadV1Alerts(force); }
   if (on('settings')) { renderSettings(); loadOpsPanel(force); }
   if (on('portfolio')) loadPortfolio(force);

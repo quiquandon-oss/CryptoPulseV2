@@ -841,6 +841,77 @@
     </section>
   </div>
 
+  <!-- CoinMarketCap Global Market Intelligence (CMC hackathon integration; PulseWorkerV2 /api/cmc/*). Display and research only:
+       nothing here feeds a CryptoPulse prediction, selection, calibration or GLM decision. -->
+  <div id="view-cmc" class="hidden">
+    <section class="rounded-2xl border border-[#3B494C] bg-[#14181C] p-4 sm:p-5 mb-4" aria-labelledby="gmTitle">
+      <div class="flex items-start justify-between gap-3 flex-wrap">
+        <div class="min-w-0">
+          <h2 id="gmTitle" class="text-lg font-bold tracking-tight flex items-center gap-2"><span class="material-symbols-outlined text-[#00E0FF]" aria-hidden="true">public</span>Global Market Intelligence</h2>
+          <p class="text-[12px] text-[#BAC9CD] mt-1 leading-relaxed">CoinMarketCap market context next to CryptoPulse's own forecasts. CMC explains the market; it is <b class="text-[#E6E8EC]">not</b> an input to any CryptoPulse prediction, selection, calibration or GLM decision.</p>
+        </div>
+        <div class="flex gap-2 flex-wrap text-[12px]">
+          <span id="gmAttrTop" class="rounded-lg border border-[#3B494C] bg-[#0B0E11] px-2.5 py-1.5 text-[#E6E8EC] font-semibold"><a class="gm-attr underline decoration-[#00E0FF]/60 underline-offset-2 hover:text-[#00E0FF]" href="https://coinmarketcap.com" target="_blank" rel="noopener noreferrer">Data provided by CoinMarketCap.com</a></span>
+          <span class="rounded-lg border border-[#3B494C] bg-[#0B0E11] px-2.5 py-1.5">Forecasts &amp; research: <b class="text-[#E6E8EC]">CryptoPulse models</b></span>
+        </div>
+      </div>
+      <p class="text-[12px] text-[#98A4A8] mt-2">CryptoPulse is an independent personal research project. It is not affiliated with, sponsored by or endorsed by CoinMarketCap. Market data is shown here as derived research indicators, not as a data feed.</p>
+      <p id="gmStatus" class="text-[12px] text-[#98A4A8] mt-2" aria-live="polite">Loading…</p>
+    </section>
+    <div id="gmTiles" class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-4"></div>
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-4">
+      <section id="gmChartSection" class="lg:col-span-2 rounded-2xl border border-[#3B494C] bg-[#14181C] p-3 sm:p-4" aria-labelledby="gmChartTitle">
+        <div class="flex items-center justify-between gap-2 flex-wrap mb-1">
+          <h3 id="gmChartTitle" class="text-sm font-semibold">Total market cap and BTC price (CMC)</h3>
+          <div id="gmRange" role="group" aria-label="Chart range" class="flex gap-1 bg-[#0B0E11] border border-[#3B494C] rounded-lg p-1"></div>
+        </div>
+        <p id="gmChartNote" class="text-[12px] text-[#98A4A8] mb-2 font-mono-data"></p>
+        <div id="gmChartBox" class="relative h-[280px]"><canvas id="gmChart" role="img" aria-label="Total crypto market capitalisation and BTC price over the selected range"></canvas></div>
+        <p class="gm-src text-[11px] text-[#BAC9CD] mt-2"><a class="gm-attr underline decoration-[#00E0FF]/60 underline-offset-2 hover:text-[#00E0FF]" href="https://coinmarketcap.com" target="_blank" rel="noopener noreferrer">Data provided by CoinMarketCap.com</a></p>
+      </section>
+      <section class="rounded-2xl border border-[#3B494C] bg-[#14181C] p-4" aria-labelledby="gmRegimeTitle">
+        <h3 id="gmRegimeTitle" class="text-sm font-semibold mb-2">Market regime</h3>
+        <div id="gmRegime"></div>
+        <p class="gm-src text-[11px] text-[#BAC9CD] mt-2"><a class="gm-attr underline decoration-[#00E0FF]/60 underline-offset-2 hover:text-[#00E0FF]" href="https://coinmarketcap.com" target="_blank" rel="noopener noreferrer">Data provided by CoinMarketCap.com</a></p>
+      </section>
+    </div>
+    <div class="grid grid-cols-1 lg:grid-cols-5 gap-4 mb-4">
+      <section class="lg:col-span-2 rounded-2xl border border-[#3B494C] bg-[#14181C] p-4 min-w-0" aria-labelledby="gmMoversTitle">
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <h3 id="gmMoversTitle" class="text-sm font-semibold">Top movers <span class="text-[12px] font-normal text-[#98A4A8]">· CMC top 100, 24 h</span></h3>
+          <div id="gmMoversTab" role="group" aria-label="Gainers or losers" class="flex gap-1 bg-[#0B0E11] border border-[#3B494C] rounded-lg p-1"></div>
+        </div>
+        <div id="gmMovers" class="overflow-x-auto"></div>
+        <p class="gm-src text-[11px] text-[#BAC9CD] mt-2"><a class="gm-attr underline decoration-[#00E0FF]/60 underline-offset-2 hover:text-[#00E0FF]" href="https://coinmarketcap.com" target="_blank" rel="noopener noreferrer">Data provided by CoinMarketCap.com</a></p>
+      </section>
+      <section class="lg:col-span-3 rounded-2xl border border-[#3B494C] bg-[#14181C] p-4 min-w-0" aria-labelledby="gmPredTitle">
+        <h3 id="gmPredTitle" class="text-sm font-semibold">CryptoPulse forecasts vs CMC market context <span class="text-[12px] font-normal text-[#98A4A8]">· 24 h</span></h3>
+        <p class="text-[12px] text-[#98A4A8] mt-1 mb-2">Each model keeps its own reading. "Last resolved" compares the latest resolved k-NN forecast with the outcome on CryptoPulse's own price source and with CMC's aggregate price over the <b class="text-[#E6E8EC]">same window</b>. One window per asset says nothing about accuracy.</p>
+        <div id="gmPred" class="overflow-x-auto"></div>
+        <p class="gm-src text-[11px] text-[#BAC9CD] mt-2">Forecasts: CryptoPulse models. Market moves: <a class="gm-attr underline decoration-[#00E0FF]/60 underline-offset-2 hover:text-[#00E0FF]" href="https://coinmarketcap.com" target="_blank" rel="noopener noreferrer">Data provided by CoinMarketCap.com</a></p>
+      </section>
+    </div>
+    <section class="rounded-2xl border border-[#3B494C] bg-[#14181C] p-4 mb-4" aria-labelledby="gmDivTitle">
+      <h3 id="gmDivTitle" class="text-sm font-semibold mb-2">Asset vs market: cross-market confirmation</h3>
+      <div id="gmDiv" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
+      <p class="gm-src text-[11px] text-[#BAC9CD] mt-2"><a class="gm-attr underline decoration-[#00E0FF]/60 underline-offset-2 hover:text-[#00E0FF]" href="https://coinmarketcap.com" target="_blank" rel="noopener noreferrer">Data provided by CoinMarketCap.com</a></p>
+    </section>
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">
+      <section class="rounded-2xl border border-[#3B494C] bg-[#14181C] p-4 min-w-0" aria-labelledby="gmIndTitle">
+        <h3 id="gmIndTitle" class="text-sm font-semibold mb-1">Indicators and how they are computed</h3>
+        <p class="text-[12px] text-[#98A4A8] mb-2">Descriptive only. Label bands are a presentation convention (<span id="gmIntelVer" class="font-mono-data"></span>), not validated thresholds.</p>
+        <div id="gmInd"></div>
+        <p class="gm-src text-[11px] text-[#BAC9CD] mt-2"><a class="gm-attr underline decoration-[#00E0FF]/60 underline-offset-2 hover:text-[#00E0FF]" href="https://coinmarketcap.com" target="_blank" rel="noopener noreferrer">Data provided by CoinMarketCap.com</a></p>
+      </section>
+      <section class="rounded-2xl border border-[#3B494C] bg-[#14181C] p-4 min-w-0" aria-labelledby="gmProvTitle">
+        <h3 id="gmProvTitle" class="text-sm font-semibold mb-1">Data quality, freshness and API usage</h3>
+        <div id="gmUsage" class="mb-2"></div>
+        <div id="gmProv" class="overflow-x-auto"></div>
+      </section>
+    </div>
+    <p id="gmAttribution" class="text-[12px] text-[#98A4A8] mb-6"></p>
+  </div>
+
   <div id="view-comparison" class="hidden">
     <section class="rounded-2xl border border-[#3B494C] bg-[#14181C] p-4 sm:p-5 mb-6" aria-labelledby="cmpTitle">
       <h2 id="cmpTitle" class="text-lg font-bold tracking-tight">Does the forecast engine beat V1 sentiment? <span class="text-xs font-normal text-[#BAC9CD]">· outcome comparison, read-only</span></h2>
@@ -1856,6 +1927,8 @@ var AREAS = [
     { key: 'technical', label: 'Technical', views: ['technical'] },
     { key: 'decisions', label: 'Decisions', views: ['decisions'] }] },
   { key: 'comparison', label: 'Model Comparison', short: 'Compare', icon: 'compare_arrows', views: ['comparison'] },
+  // CoinMarketCap Global Market Intelligence (CMC hackathon integration): market context next to the CryptoPulse forecasts, display only.
+  { key: 'market', label: 'Market Intelligence', short: 'Market', icon: 'public', views: ['cmc'] },
   { key: 'research', label: 'Research', icon: 'science', views: ['experiments'] },
   { key: 'alerts', label: 'Alerts', icon: 'notifications', views: ['alerts'] },
   { key: 'settings', label: 'Settings', icon: 'settings', views: ['settings'] },
@@ -3669,6 +3742,100 @@ function flLiveBtcSeries(candles, mid, midTs, fromTs, nowTs){
   if(m > 0 && isFinite(midTs) && midTs >= fromTs && (!pts.length || midTs > pts[pts.length - 1].x)) pts.push({ x: midTs, y: m, live: true });
   return pts;
 }
+// ---- CMC Global Market Intelligence view models (PulseWorkerV2 /api/cmc/*; covered by tests/cmc-intel.test.mjs) ----
+// Freshness label per dataset: what was fetched now is LIVE; a stored copy inside its TTL is CACHED (with its age); history is
+// HISTORICAL; anything past its TTL is STALE; nothing stored is UNAVAILABLE. Stale data is never labelled live.
+// Shared preset keys (OD-08), but the last one is labelled for what it really shows: the Worker's longest CMC range is 3 months
+// (daily), not all history, so calling it "All" would mislead (audit 2026-11-22).
+var GM_RANGES = CHART_PRESETS.map((p) => (p.key === 'ALL' ? { key: p.key, label: 'Available (3M)', ms: 90 * 86400000 } : p));
+function gmBackendRange(key){ return key === 'ALL' ? '3M' : key; }
+var GM_ASSETS = ['BTC', 'ETH', 'LINK'];
+// The age is recomputed in the browser from fetched_ts and ttl_ms: a response the edge cache kept for up to a minute can
+// never show data as LIVE (or CACHED) past its TTL, whatever label the Worker computed when it built the response.
+function gmFreshness(p, now = Date.now()){
+  if(!p) return { label: 'UNAVAILABLE', tone: 'bad' };
+  if(p.state === 'unavailable') return { label: 'UNAVAILABLE', tone: 'bad' };
+  if(p.state === 'stale') return { label: 'STALE', tone: 'warn' };
+  const age = Number.isFinite(p.fetched_ts) ? now - p.fetched_ts : null;
+  if(age != null && Number.isFinite(p.ttl_ms) && age > p.ttl_ms) return { label: 'STALE', tone: 'warn' };
+  if(p.state === 'live' && p.cache === 'miss' && age != null && age > 120000) return { label: 'CACHED', tone: 'info' };
+  if(p.state === 'historical') return { label: 'HISTORICAL', tone: 'neutral' };
+  if(p.state === 'reference') return { label: 'REFERENCE', tone: 'neutral' };
+  if(p.state === 'live') return p.cache === 'miss' ? { label: 'LIVE', tone: 'good' } : { label: 'CACHED', tone: 'info' };
+  return { label: 'UNKNOWN', tone: 'warn' };
+}
+function gmUsd(v){
+  if(v == null || !isFinite(v)) return '—';
+  const a = Math.abs(v), s = v < 0 ? '-' : '';
+  if(a >= 1e12) return s + '$' + (a / 1e12).toFixed(2) + 'T';
+  if(a >= 1e9) return s + '$' + (a / 1e9).toFixed(1) + 'B';
+  if(a >= 1e6) return s + '$' + (a / 1e6).toFixed(1) + 'M';
+  if(a >= 1000) return s + '$' + a.toLocaleString('en-US', { maximumFractionDigits: 0 });
+  if(a >= 1) return s + '$' + a.toFixed(2);
+  return s + '$' + a.toPrecision(3);
+}
+function gmPct(v, dp = 2, unit = '%'){ if(v == null || !isFinite(v)) return '—'; return (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(dp) + unit; }
+function gmTone(v){ return v == null || !isFinite(v) ? 'neutral' : v > 0 ? 'good' : v < 0 ? 'bad' : 'neutral'; }
+var GM_REGIME_LABELS = { risk_on: 'Risk-on', risk_off: 'Risk-off', neutral_mixed: 'Neutral / mixed', unavailable: 'Unavailable' };
+var GM_STATE_LABELS = { up: 'Up', down: 'Down', flat: 'Flat', broad_advance: 'Broad advance', broad_decline: 'Broad decline', mixed: 'Mixed',
+  rising: 'Rising', falling: 'Falling', stable: 'Stable', btc_led: 'BTC-led', alt_led: 'Altcoin-led', large_caps_lead: 'Large caps lead',
+  broad_market_leads: 'Broader market leads', in_line: 'In line', moving_together: 'Moving together', diverging: 'Diverging',
+  outperforming: 'Outperforming', underperforming: 'Underperforming', consistent: 'Consistent', venue_specific_deviation: 'Venue-specific deviation', unavailable: 'Unavailable' };
+function gmLabel(s){ return GM_STATE_LABELS[s] || (s == null ? '—' : String(s)); }
+// Whole /api/cmc/market response -> view model. Never invents a value: a missing number stays null and renders as "—".
+function gmMarketModel(res, now = Date.now()){
+  if(!res) return { state: 'loading' };
+  if(!res.ok){
+    const d = res.data || {};
+    if(d.state === 'disabled') return { state: 'disabled', message: 'The CoinMarketCap integration is switched off on this Worker (' + (d.reason || 'disabled') + '). The rest of CryptoPulse is unaffected.' };
+    return { state: 'error', message: 'Market intelligence unavailable (' + (res.error || 'request failed') + '). The rest of CryptoPulse is unaffected.' };
+  }
+  const d = res.data, o = d.overview, ind = (d.intelligence && d.intelligence.indicators) || {}, s = (d.intelligence && d.intelligence.sentiment) || {};
+  const prov = Array.isArray(d.provenance) ? d.provenance : [];
+  const pOf = (k) => prov.find((p) => p.dataset === k) || null;
+  const tiles = [
+    { key: 'mcap', label: 'Total market cap', value: o ? gmUsd(o.total_market_cap) : '—', delta: o ? o.total_market_cap_change_24h_pct : null, deltaText: o ? gmPct(o.total_market_cap_change_24h_pct) + ' (24 h)' : '', fresh: gmFreshness(pOf('global_latest'), now) },
+    { key: 'dom', label: 'BTC dominance', value: o && o.btc_dominance != null ? o.btc_dominance.toFixed(1) + '%' : '—', delta: o ? o.btc_dominance_change_pp : null, deltaText: o ? gmPct(o.btc_dominance_change_pp, 2, ' pp') : '', fresh: gmFreshness(pOf('global_latest'), now) },
+    { key: 'vol', label: '24 h volume', value: o ? gmUsd(o.total_volume_24h) : '—', delta: o ? o.total_volume_change_24h_pct : null, deltaText: o ? gmPct(o.total_volume_change_24h_pct, 1) + ' vs prior 24 h' : '', fresh: gmFreshness(pOf('global_latest'), now) },
+    { key: 'fng', label: 'CMC Fear & Greed', value: s.fear_greed && s.fear_greed.value != null ? String(s.fear_greed.value) : '—', gauge: s.fear_greed ? s.fear_greed.value : null, deltaText: s.fear_greed ? (s.fear_greed.classification || '') : '', fresh: gmFreshness(pOf('fear_greed'), now) },
+  ];
+  const reg = ind.market_regime || null;
+  return { state: 'ok', tiles, overview: o, indicators: ind, sentiment: s, regime: reg, movers: d.top_movers || null, provenance: prov,
+    intelVersion: d.versions ? d.versions.intel : null, attribution: d.attribution || '', generated: d.generated_ts,
+    stale: prov.some((p) => gmFreshness(p, now).label === 'STALE'), unavailable: prov.filter((p) => p.state === 'unavailable').map((p) => p.dataset) };
+}
+// Prediction rows per asset from /api/cmc/assets. A model that has no reading says so (never a default 50 %).
+function gmPredictionRows(res){
+  if(!res || !res.ok || !res.data || !Array.isArray(res.data.assets)) return [];
+  return res.data.assets.map((a) => {
+    const pc = a.prediction_context || {}, k = pc.knn || {}, tf = pc.timesfm || {}, ch = pc.chronos || {}, w = a.window_check || {};
+    const lat = k.latest || null;
+    return { symbol: a.symbol, logo: a.logo || null, cmcPct24: a.pct_24h, rel: a.relative_to_market_pp, relState: a.relative_state, divergence: !!a.divergence,
+      knn: lat ? { dir: lat.direction, pUp: lat.p_up, ts: lat.ts } : null, knnNote: k.available ? null : (k.error ? 'unavailable' : 'no forecast'),
+      timesfm: tf.available && tf.latest ? { dir: tf.latest.direction, ret: tf.latest.predicted_return_pct, ts: tf.latest.ts } : null,
+      chronos: ch.available && ch.latest ? { dir: ch.latest.direction, ret: ch.latest.predicted_return_pct, ts: ch.latest.ts } : null,
+      window: w.available ? { predicted: w.predicted_direction, outcome: w.outcome_cryptopulse, cpRet: w.cryptopulse_return_pct, cmcRet: w.cmc_return_pct, gap: w.source_gap_pp, agree: w.sources_agree_on_direction, start: w.window.start_ts, end: w.window.end_ts } : null,
+      venue: a.venue || null, price: a.price, rank: a.rank, observed: a.observed_ts };
+  });
+}
+// /api/cmc/status -> usage card. Credits from the Worker's own ledger and, separately, CMC's account counter (both shown; never mixed).
+function gmUsageModel(res){
+  if(!res || !res.ok || !res.data) return { state: 'error' };
+  const d = res.data, c = d.config || {}, u = d.usage || null, a = d.cmc_account || null;
+  return { state: 'ok', health: d.health, enabled: !!c.enabled, reason: c.reason,
+    today: u ? u.today.credits : null, month: u ? u.month.credits : null, dailyCap: c.daily_credit_cap, monthlyCap: c.monthly_credit_cap,
+    rateLimited: u ? u.month.rate_limited : null, errors: u ? u.month.errors : null,
+    plan: a && a.ok ? a.plan : null, accountLeft: a && a.ok ? a.usage.credits_left_month : null, accountUsed: a && a.ok ? a.usage.credits_used_month : null,
+    cache: d.isolate ? d.isolate.cache : null, usageError: d.usage_error || null };
+}
+// Semicircle gauge 0-100 (Fear & Greed). Returns an SVG string; null value -> empty track only.
+function gmGaugeSvg(v){
+  const ok = v != null && isFinite(v) && v >= 0 && v <= 100;
+  const a = Math.PI * (1 - (ok ? v : 0) / 100), x = 50 + 40 * Math.cos(a), y = 50 - 40 * Math.sin(a);
+  const col = !ok ? '#3B494C' : v < 25 ? '#FF6B6B' : v < 45 ? '#FFB020' : v <= 55 ? '#BAC9CD' : v <= 75 ? '#7BE495' : '#2ECC71';
+  return '<svg viewBox="0 0 100 56" width="84" height="48" aria-hidden="true"><path d="M10 50 A40 40 0 0 1 90 50" fill="none" stroke="#3B494C" stroke-width="8" stroke-linecap="round"/>' +
+    (ok ? '<path d="M10 50 A40 40 0 0 1 ' + x.toFixed(2) + ' ' + y.toFixed(2) + '" fill="none" stroke="' + col + '" stroke-width="8" stroke-linecap="round"/>' : '') + '</svg>';
+}
 // ---- END view-model helpers ----
 
 // ---- Shared GET memo: one request per URL per minute, shared by every panel that needs it (several panels read
@@ -3692,6 +3859,145 @@ async function getJson(url){
     if(!r.ok || (d && d.ok === false)) return { ok: false, error: (d && d.error) || ('HTTP ' + r.status), status: r.status, data: d };
     return { ok: true, data: d };
   }catch(e){ return { ok: false, error: 'request failed' }; }
+}
+
+// ---- CMC Global Market Intelligence (Market Intelligence area). Reads PulseWorkerV2 /api/cmc/* only; no polling: data is
+// refetched when the view is entered after GM_REFRESH_MS, or on the header refresh. The Worker enforces the credit ceilings. ----
+var GM_REFRESH_MS = 5 * 60 * 1000;
+var _gm = { market: null, assets: null, status: null, hist: {}, at: 0, histAt: {}, range: CHART_DEFAULT_PRESET, movers: 'gainers', seq: 0, chart: null };
+function gmSeg(host, list, cur, onPick){
+  host.innerHTML = list.map(x => `<button type="button" data-v="${esc(x.key)}" aria-pressed="${x.key === cur}" class="min-h-[36px] px-2.5 py-1 rounded-md text-xs font-semibold transition-colors ${x.key === cur ? 'bg-[#00E0FF] text-[#0B0E11]' : 'text-[#BAC9CD] hover:text-[#E6E8EC]'}">${esc(x.label)}</button>`).join('');
+  host.querySelectorAll('button').forEach(b => { b.onclick = () => onPick(b.dataset.v); });
+}
+function loadCmc(force){
+  const seq = ++_gm.seq;
+  gmSeg(document.getElementById('gmRange'), GM_RANGES, _gm.range, (v) => { _gm.range = v; loadCmcHistory(false); });
+  gmSeg(document.getElementById('gmMoversTab'), [{ key: 'gainers', label: 'Gainers' }, { key: 'losers', label: 'Losers' }], _gm.movers, (v) => { _gm.movers = v; loadCmc(false); });
+  if(force || !_gm.market || Date.now() - _gm.at > GM_REFRESH_MS){
+    _gm.at = Date.now(); _gm.market = null; _gm.assets = null; _gm.status = null;
+    Promise.all([getJson(WORKER_URL + '/api/cmc/market'), getJson(WORKER_URL + '/api/cmc/assets'), getJson(WORKER_URL + '/api/cmc/status')]).then(([m, a, s]) => {
+      if(seq !== _gm.seq && _gm.market) return;
+      _gm.market = m; _gm.assets = a; _gm.status = s; renderCmc();
+    });
+  }
+  loadCmcHistory(force);
+  renderCmc();
+}
+function loadCmcHistory(force){
+  const r = _gm.range;
+  gmSeg(document.getElementById('gmRange'), GM_RANGES, r, (v) => { _gm.range = v; loadCmcHistory(false); });
+  if(force || !_gm.hist[r] || Date.now() - (_gm.histAt[r] || 0) > GM_REFRESH_MS){
+    _gm.hist[r] = null; _gm.histAt[r] = Date.now();
+    getJson(WORKER_URL + '/api/cmc/history?range=' + encodeURIComponent(gmBackendRange(r))).then(res => { _gm.hist[r] = res; if(_gm.range === r) renderCmcChart(); });
+  }
+  renderCmcChart();
+}
+function gmFreshChip(f){ return chip(f.label, f.tone); }
+function renderCmc(){
+  const m = gmMarketModel(_gm.market);
+  const st = document.getElementById('gmStatus');
+  if(!st) return;
+  if(m.state === 'loading') st.textContent = 'Loading CoinMarketCap market context…';
+  else if(m.state !== 'ok') st.innerHTML = chip(m.state === 'disabled' ? 'DISABLED' : 'UNAVAILABLE', m.state === 'disabled' ? 'warn' : 'bad') + ' ' + esc(m.message);
+  else st.innerHTML = `${chip(m.stale ? 'SOME DATA STALE' : 'CMC CONNECTED', m.stale ? 'warn' : 'good')} Generated ${esc(fmtUtc(m.generated))}${m.unavailable.length ? ' · unavailable: ' + esc(m.unavailable.join(', ')) : ''}`;
+  document.getElementById('gmTiles').innerHTML = m.state === 'ok' ? m.tiles.map(t => `<div class="rounded-xl border border-[#3B494C] bg-[#14181C] p-3 min-w-0" data-gm-tile="${t.key}">
+      <div class="flex items-start justify-between gap-2"><p class="text-[11px] uppercase tracking-wide text-[#98A4A8]">${esc(t.label)}</p>${gmFreshChip(t.fresh)}</div>
+      <div class="flex items-end justify-between gap-2 mt-1"><p class="text-[24px] font-mono-data tabular-nums text-[#E6E8EC] leading-tight">${esc(t.value)}</p>${t.key === 'fng' ? gmGaugeSvg(t.gauge) : ''}</div>
+      <p class="text-[12px] font-mono-data ${t.key === 'fng' ? 'text-[#BAC9CD]' : (t.delta > 0 ? 'text-[#7BE495]' : t.delta < 0 ? 'text-[#FF8A8A]' : 'text-[#BAC9CD]')}">${esc(t.deltaText)}</p></div>`).join('')
+    : (m.state === 'loading' ? '<div class="col-span-2 lg:col-span-4 h-[92px] ux-skel"></div>' : '');
+  renderCmcRegime(m); renderCmcMovers(m); renderCmcPred(); renderCmcIndicators(m); renderCmcProvenance(m);
+  document.getElementById('gmAttribution').textContent = m.state === 'ok' ? m.attribution + ' CoinMarketCap is a trademark of its owner.' : '';
+}
+function renderCmcRegime(m){
+  const host = document.getElementById('gmRegime');
+  if(m.state !== 'ok'){ host.innerHTML = `<p class="text-[12px] text-[#98A4A8]">${m.state === 'loading' ? 'Loading…' : '—'}</p>`; return; }
+  const r = m.regime || {}, i = m.indicators, s = m.sentiment;
+  const tone = r.value === 'risk_on' ? 'good' : r.value === 'risk_off' ? 'bad' : 'warn';
+  const row = (label, val, cls = '') => `<div class="flex items-center justify-between gap-2 py-1.5 border-b border-[#3B494C]/60 last:border-0 text-[13px]"><span class="text-[#BAC9CD]">${esc(label)}</span><span class="font-mono-data text-right ${cls}">${val}</span></div>`;
+  const b = i.market_breadth || {}, v = i.volatility_trend || {}, d = i.btc_dominance || {};
+  host.innerHTML = `<div class="rounded-xl border px-3 py-2 mb-2 flex items-center justify-between gap-2" style="border-color:${tone === 'good' ? '#2ECC71' : tone === 'bad' ? '#FF6B6B' : '#FFB020'}66">
+      <b class="text-[15px]" data-gm-regime="${esc(r.value || '')}">${esc(GM_REGIME_LABELS[r.value] || '—')}</b><span class="text-[11px] text-[#98A4A8]">rule-based · no confidence figure</span></div>
+    ${row('Market trend (24 h)', esc(gmPct(i.global_pulse && i.global_pulse.value)), (i.global_pulse && i.global_pulse.value) > 0 ? 'text-[#7BE495]' : 'text-[#FF8A8A]')}
+    ${row('Market cap, 7 days', esc(gmPct(r.votes && r.votes.change_7d_pct)))}
+    ${row('Breadth (advancers / decliners)', b.n ? `${b.advancers} / ${b.decliners} <span class="text-[#98A4A8]">of ${b.n}</span>` : '—')}
+    ${row('BTC dominance trend', esc(gmLabel(d.state)) + ' · ' + esc(gmLabel(d.leadership)))}
+    ${row('Volatility (7 d vs 30 d)', esc(gmLabel(v.state)) + (v.value != null ? ' · ×' + v.value.toFixed(2) : ''))}
+    ${row('Altcoin Season Index', s.altcoin_season && s.altcoin_season.index != null ? esc(s.altcoin_season.index + ' / 100') : '—')}
+    ${row('CMC100 index', s.cmc100 && s.cmc100.value != null ? esc(s.cmc100.value.toFixed(2) + ' (' + gmPct(s.cmc100.change_24h_pct) + ')') : '—')}
+    <details class="mt-2 text-[12px] text-[#98A4A8]"><summary class="cursor-pointer text-[#BAC9CD]">How the regime is decided</summary><p class="mt-1">${esc(r.formula || '')}</p><p class="mt-1">${esc(r.confidence_note || '')}</p></details>`;
+}
+function renderCmcMovers(m){
+  const host = document.getElementById('gmMovers');
+  if(m.state !== 'ok' || !m.movers){ host.innerHTML = `<p class="text-[12px] text-[#98A4A8]">${m.state === 'loading' ? 'Loading…' : 'Unavailable'}</p>`; return; }
+  const list = m.movers[_gm.movers] || [];
+  host.innerHTML = `<table class="w-full text-[13px]"><thead><tr class="text-[11px] uppercase text-[#98A4A8]"><th class="text-left py-1">#</th><th class="text-left">Asset</th><th class="text-right">Price</th><th class="text-right">24 h</th><th class="text-right hidden sm:table-cell">Mkt cap</th></tr></thead><tbody>` +
+    list.map(x => `<tr class="border-t border-[#3B494C]/60"><td class="py-1.5 text-[#98A4A8] font-mono-data">${esc(x.rank)}</td><td class="font-semibold">${esc(x.symbol)}</td><td class="text-right font-mono-data">${esc(gmUsd(x.price))}</td><td class="text-right font-mono-data ${x.pct_24h > 0 ? 'text-[#7BE495]' : 'text-[#FF8A8A]'}">${esc(gmPct(x.pct_24h))}</td><td class="text-right font-mono-data hidden sm:table-cell">${esc(gmUsd(x.market_cap))}</td></tr>`).join('') +
+    `</tbody></table><p class="text-[11px] text-[#98A4A8] mt-1">${esc(m.movers.note || '')}</p>`;
+}
+function gmDirHtml(d, extra){ if(!d) return '<span class="text-[#98A4A8]">—</span>'; const c = d === 'UP' ? 'text-[#7BE495]' : d === 'DOWN' ? 'text-[#FF8A8A]' : 'text-[#BAC9CD]'; return `<span class="${c} font-semibold">${d === 'UP' ? '↑' : d === 'DOWN' ? '↓' : '→'} ${esc(d)}</span>${extra ? ' <span class="text-[#98A4A8]">' + esc(extra) + '</span>' : ''}`; }
+function renderCmcPred(){
+  const host = document.getElementById('gmPred'), dv = document.getElementById('gmDiv');
+  if(!_gm.assets){ host.innerHTML = '<p class="text-[12px] text-[#98A4A8]">Loading…</p>'; dv.innerHTML = ''; return; }
+  const rows = gmPredictionRows(_gm.assets);
+  if(!rows.length){ host.innerHTML = `<p class="text-[12px] text-[#98A4A8]">Unavailable${_gm.assets.error ? ' (' + esc(_gm.assets.error) + ')' : ''}.</p>`; dv.innerHTML = ''; return; }
+  host.innerHTML = `<table class="w-full text-[13px] min-w-[560px]"><thead><tr class="text-[11px] uppercase text-[#98A4A8]"><th class="text-left py-1">Asset</th><th class="text-left">k-NN (latest)</th><th class="text-left">TimesFM</th><th class="text-left">Chronos-2</th><th class="text-right whitespace-nowrap">CMC 24 h</th><th class="text-left pl-3">Last resolved window</th></tr></thead><tbody>` +
+    rows.map(r => `<tr class="border-t border-[#3B494C]/60 align-top" data-gm-pred="${esc(r.symbol)}"><td class="py-1.5 font-semibold">${esc(r.symbol)}</td>
+      <td class="whitespace-nowrap pr-2">${r.knn ? gmDirHtml(r.knn.dir, 'p ' + (r.knn.pUp * 100).toFixed(0) + '%') : '<span class="text-[#98A4A8]">' + esc(r.knnNote) + '</span>'}</td>
+      <td>${r.timesfm ? gmDirHtml(r.timesfm.dir, gmPct(r.timesfm.ret)) + '<br><span class="text-[11px] text-[#98A4A8]">' + esc(ageStr(r.timesfm.ts)) + '</span>' : '<span class="text-[#98A4A8]">none</span>'}</td>
+      <td>${r.chronos ? gmDirHtml(r.chronos.dir, gmPct(r.chronos.ret)) : '<span class="text-[#98A4A8]">' + (r.symbol === 'BTC' ? 'unavailable' : 'BTC only') + '</span>'}</td>
+      <td class="text-right font-mono-data ${r.cmcPct24 > 0 ? 'text-[#7BE495]' : r.cmcPct24 < 0 ? 'text-[#FF8A8A]' : ''}">${esc(gmPct(r.cmcPct24))}</td>
+      <td class="pl-3">${r.window ? `${gmDirHtml(r.window.predicted)} → ${chip(r.window.outcome ? r.window.outcome.toUpperCase() : 'N/A', r.window.outcome === 'hit' ? 'good' : r.window.outcome === 'miss' ? 'bad' : 'neutral')}<br><span class="text-[11px] text-[#98A4A8] font-mono-data">CryptoPulse ${esc(gmPct(r.window.cpRet))} · CMC ${esc(gmPct(r.window.cmcRet))} · gap ${esc(gmPct(r.window.gap, 2, ' pp'))}</span>` : '<span class="text-[#98A4A8]">none</span>'}</td></tr>`).join('') + '</tbody></table>';
+  dv.innerHTML = rows.map(r => {
+    const v = r.venue || {};
+    const tone = r.divergence ? 'bad' : r.relState === 'in_line' ? 'neutral' : r.relState === 'outperforming' ? 'good' : 'warn';
+    return `<div class="rounded-xl border border-[#3B494C] bg-[#0B0E11] p-3 min-w-0" data-gm-div="${esc(r.symbol)}">
+      <div class="flex items-center justify-between gap-2"><b>${esc(r.symbol)}</b>${chip(r.divergence ? 'DIVERGENCE' : gmLabel(r.relState).toUpperCase(), tone)}</div>
+      <p class="text-[13px] mt-1">${esc(r.symbol)} ${esc(gmPct(r.cmcPct24))} vs market ${esc(gmPct(_gm.assets.data.market ? _gm.assets.data.market.total_market_cap_change_24h_pct : null))}: <b class="font-mono-data">${esc(gmPct(r.rel, 2, ' pp'))}</b></p>
+      <p class="text-[12px] text-[#98A4A8] mt-1">CMC aggregate ${esc(gmUsd(r.price))} · Hyperliquid ${esc(gmUsd(v.price))} · spread ${v.spread_bps != null ? esc(gmPct(v.spread_bps, 1, ' bps')) : '—'} (${esc(gmLabel(v.state))})</p>
+      <p class="text-[11px] text-[#98A4A8] mt-1">CMC rank #${esc(r.rank)} · observed ${esc(fmtUtc(r.observed))}</p></div>`;
+  }).join('');
+}
+function renderCmcIndicators(m){
+  const host = document.getElementById('gmInd');
+  document.getElementById('gmIntelVer').textContent = m.intelVersion || '';
+  if(m.state !== 'ok'){ host.innerHTML = ''; return; }
+  host.innerHTML = Object.values(m.indicators).map(x => `<details class="border-b border-[#3B494C]/60 py-1.5 text-[13px]"><summary class="cursor-pointer flex items-center justify-between gap-2"><span>${esc(x.label)}</span><span class="font-mono-data">${esc(x.value == null ? '—' : typeof x.value === 'number' ? String(x.value) : gmLabel(x.value))}${x.state ? ' · ' + esc(gmLabel(x.state)) : ''}</span></summary>
+    <p class="text-[12px] text-[#98A4A8] mt-1"><b class="text-[#BAC9CD]">Formula:</b> ${esc(x.formula)}</p><p class="text-[12px] text-[#98A4A8]"><b class="text-[#BAC9CD]">Source:</b> ${esc(x.source || '')} · observed ${esc(fmtUtc(x.observed_ts))}</p></details>`).join('');
+}
+function renderCmcProvenance(m){
+  const u = gmUsageModel(_gm.status), host = document.getElementById('gmUsage');
+  host.innerHTML = u.state !== 'ok' ? '<p class="text-[12px] text-[#98A4A8]">Usage unavailable.</p>' :
+    `<div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[12px]">
+      <div class="rounded-lg border border-[#3B494C] p-2"><p class="text-[#98A4A8]">Credits today</p><p class="font-mono-data text-[15px]">${esc(u.today ?? '—')} / ${esc(u.dailyCap)}</p></div>
+      <div class="rounded-lg border border-[#3B494C] p-2"><p class="text-[#98A4A8]">Credits this month</p><p class="font-mono-data text-[15px]">${esc(u.month ?? '—')} / ${esc(u.monthlyCap)}</p></div>
+      <div class="rounded-lg border border-[#3B494C] p-2"><p class="text-[#98A4A8]">CMC plan left (month)</p><p class="font-mono-data text-[15px]">${esc(u.accountLeft ?? '—')}${u.plan ? ' / ' + esc(u.plan.credit_limit_monthly) : ''}</p></div>
+      <div class="rounded-lg border border-[#3B494C] p-2"><p class="text-[#98A4A8]">429s / errors (month)</p><p class="font-mono-data text-[15px]">${esc(u.rateLimited ?? '—')} / ${esc(u.errors ?? '—')}</p></div></div>
+     <p class="text-[11px] text-[#98A4A8] mt-1">Integration ${esc(u.health)}${u.usageError ? ' · ' + esc(u.usageError) : ''} · hard ceilings enforced by the Worker before every CMC request${u.plan ? ' · plan rate limit ' + esc(u.plan.rate_limit_minute) + '/min' : ''}.</p>`;
+  const ph = document.getElementById('gmProv');
+  const prov = (m.state === 'ok' ? m.provenance : []).concat(_gm.assets && _gm.assets.ok ? _gm.assets.data.provenance.filter(p => !['global_latest', 'listings_top100'].includes(p.dataset)) : []);
+  ph.innerHTML = prov.length ? `<table class="w-full text-[12px] min-w-[460px]"><thead><tr class="text-[11px] uppercase text-[#98A4A8]"><th class="text-left py-1">Dataset</th><th class="text-left">State</th><th class="text-right">Age</th><th class="text-right">Credits</th><th class="text-left pl-2">Endpoint</th></tr></thead><tbody>` +
+    prov.map(p => `<tr class="border-t border-[#3B494C]/60" data-gm-prov="${esc(p.dataset)}"><td class="py-1 font-mono-data">${esc(p.dataset)}</td><td>${gmFreshChip(gmFreshness(p))}${p.error ? ' <span class="text-[#FF8A8A]">' + esc(p.error) + '</span>' : ''}</td><td class="text-right font-mono-data whitespace-nowrap">${p.fetched_ts ? esc(ageStr(p.fetched_ts)) : '—'}</td><td class="text-right font-mono-data">${esc(p.credits ?? 0)}</td><td class="pl-2 font-mono-data text-[#98A4A8]">${esc(p.endpoint || '')}</td></tr>`).join('') + '</tbody></table>' : '';
+}
+function renderCmcChart(){
+  const res = _gm.hist[_gm.range], note = document.getElementById('gmChartNote');
+  if(!note) return;
+  if(!res){ note.textContent = 'Loading…'; return; }
+  if(!res.ok){ note.textContent = 'History unavailable (' + (res.error || 'request failed') + ').'; if(_gm.chart){ _gm.chart.destroy(); _gm.chart = null; } return; }
+  const d = res.data, mc = d.total_market_cap || [], bp = d.btc_price || [];
+  const f = gmFreshness((d.provenance || [])[0]);
+  note.textContent = `${mc.length} points · interval ${d.interval} · ${f.label}${mc.length ? ' · last ' + fmtUtc(mc[mc.length - 1].ts) : ''}`;
+  if(typeof Chart === 'undefined') return;
+  const data = { datasets: [
+    { label: 'Total market cap (CMC)', data: mc.map(p => ({ x: p.ts, y: p.total_market_cap })), borderColor: '#3B82F6', backgroundColor: 'rgba(59,130,246,0.12)', fill: true, pointRadius: 0, borderWidth: 2, yAxisID: 'y' },
+    { label: 'BTC price (CMC)', data: bp.map(p => ({ x: p.ts, y: p.price })), borderColor: '#F7931A', pointRadius: 0, borderWidth: 2, yAxisID: 'y1' }] };
+  const opts = { responsive: true, maintainAspectRatio: false, animation: false, interaction: { mode: 'index', intersect: false },
+    plugins: { legend: { labels: { color: '#BAC9CD', boxWidth: 10 } }, tooltip: { callbacks: { label: (c) => c.dataset.label + ': ' + gmUsd(c.parsed.y) } } },
+    scales: { x: { type: 'time', ticks: { color: '#98A4A8', maxTicksLimit: 7 }, grid: { color: 'rgba(59,73,76,0.35)' } },
+      y: { position: 'left', ticks: { color: '#98A4A8', callback: (v) => gmUsd(v) }, grid: { color: 'rgba(59,73,76,0.35)' } },
+      y1: { position: 'right', ticks: { color: '#F7931A', callback: (v) => gmUsd(v) }, grid: { display: false } } } };
+  if(_gm.chart){ _gm.chart.data = data; _gm.chart.options = opts; _gm.chart.update(); }
+  else _gm.chart = new Chart(document.getElementById('gmChart'), { type: 'line', data, options: opts });
+  enableChartFullscreen('gmChart', () => _gm.chart);
 }
 
 // ---- Dashboard: all forecasts at a glance (BTC, LINK, ETH x 12h, 24h) ----
@@ -4692,6 +4998,7 @@ function loadActiveView(force){
   if (on('decisions')) loadDecisions(force);
   if (on('sentiment-v1')) loadSentimentV1IfNeeded(force);
   if (on('comparison')) loadComparisonIfNeeded(force);
+  if (on('cmc')) loadCmc(force);
   if (on('alerts')) { loadSystemStatus(force); loadV1Alerts(force); }
   if (on('settings')) { renderSettings(); loadOpsPanel(force); }
   if (on('portfolio')) loadPortfolio(force);

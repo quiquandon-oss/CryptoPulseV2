@@ -1,8 +1,8 @@
 # CryptoPulse Global Market Intelligence: CoinMarketCap API Hackathon Round 2
 
-**Track:** AI Agents & Automation · **Deadline:** Wed 9 Dec 2026, 23:59 UTC (verified on the hackathon page) · **Status:** built and verified locally with real CMC data; not deployed to production.
+**Track:** AI Agents & Automation · **Deadline:** Wed 9 Dec 2026, 23:59 UTC (verified on the hackathon page) · **Status:** live in production since 2026-11-27 (Worker `pulseworker-v2`, PulseWorkerV2 #202/#207/#208; dashboard: https://quiquandon-oss.github.io/CryptoPulseV2/#market). Production smoke 39/39 PASS; ledger 19 credits = CMC counter delta 19.
 
-Repos: `quiquandon-oss/CryptoPulseV2` (dashboard) and `quiquandon-oss/PulseWorkerV2` (Cloudflare Worker), branch `ccr-4e891b14-3jy8u2`.
+Repos: `quiquandon-oss/CryptoPulseV2` (dashboard) and `quiquandon-oss/PulseWorkerV2` (Cloudflare Worker), both on `main`.
 Backend design and audit: PulseWorkerV2 `docs/CMC_INTEGRATION_ARCHITECTURE.md` and `docs/CMC_INTEGRATION_AUDIT.md`.
 
 ## 1. One-paragraph description
@@ -38,7 +38,7 @@ measure. CMC explains the market; it does not silently change any model.
 | Overlap | Asset prices (Hyperliquid), Fear & Greed (V1 sub-score) | Same quantities, aggregated across venues; kept side by side, never merged |
 | Missing in CMC (this plan) | — | gainers/losers endpoint (403/1006), funding/OI, DEX networks list (500 twice) |
 | Freshness | Hyperliquid real time | global ~1–5 min; listings ~1 min; F&G hourly; CMC100 5 min |
-| Cost | free | 15,000 credits/month; cold page = 17 credits, warm = 0; ceilings 300/day, 9,000/month |
+| Cost | free | Basic 15,000 credits/month (Startup tier now on the key: 450,000); cold page = 17–19 credits, warm = 0; Worker ceilings 300/day, 9,000/month |
 | Operational overhead | — | 1 module, 1 migration (2 tables), 1 secret, no cron, no new paid service |
 
 **Not claimed:** no improvement in predictive accuracy. CMC is not a model input; a feature experiment would need a separate, pre-registered,
@@ -80,7 +80,7 @@ What the Worker serves the dashboard (derived): PulseWorkerV2 `docs/cmc-evidence
 
 ## 5. Limitations found
 
-- The key reports **Basic** limits (15,000 credits, 50/min). The Startup upgrade promised at registration is **not active**.
+- Built and validated on **Basic** limits (15,000 credits, 50/min). Since 2026-11-24 the key reports the hackathon **Startup** tier (450,000 credits/month, 600/min); the Worker's own ceilings (300/day, 9,000/month) were deliberately left unchanged.
 - `trending/gainers-losers` is not in the plan (403, code 1006). Movers are computed from the top-100 listing instead.
 - `/v4/dex/networks/list` returned HTTP 500 twice. DEX data was not needed for BTC/ETH/LINK context.
 - Symbol lookups are ambiguous (`symbol=BTC` returns 14 assets), so ids are used everywhere.
@@ -91,7 +91,7 @@ What the Worker serves the dashboard (derived): PulseWorkerV2 `docs/cmc-evidence
 
 - Video (23 s, live data via the real Worker code, re-recorded after the audit remediation): `docs/hackathon/cryptopulse-cmc-demo.mp4`
 - Screenshots: `cmc-market-intelligence-desktop.png` (live), `-tablet.png` and `-phone.png` (recorded real data), `cmc-stale-state.png` (stored data past its TTL is labelled STALE, never LIVE), `cmc-degraded-state.png` (Worker down: the view degrades, the app keeps working)
-- Reproduce: `CMC_API_KEY=… node scripts/cmc-demo-server.mjs` (PulseWorkerV2), serve CryptoPulseV2, route `/api/cmc/*` to it. Or, after the staging deploy, `https://quiquandon-oss.github.io/CryptoPulseV2/?api=staging#market`.
+- Live: https://quiquandon-oss.github.io/CryptoPulseV2/#market (production Worker). Local reproduction: `CMC_API_KEY=… node scripts/cmc-demo-server.mjs` (PulseWorkerV2), serve CryptoPulseV2, route `/api/cmc/*` to it.
 
 ### 90-second demo script
 
@@ -111,7 +111,7 @@ What the Worker serves the dashboard (derived): PulseWorkerV2 `docs/cmc-evidence
 | Item | Status |
 |---|---|
 | Public GitHub repository | Both repos exist; **confirm both are public** (Olivier) |
-| Working demo / recording | Video and screenshots in `docs/hackathon/`; live staging link after the owner staging steps |
+| Working demo / recording | Live: https://quiquandon-oss.github.io/CryptoPulseV2/#market · video and screenshots in `docs/hackathon/` |
 | Explicit endpoint list | §3 |
 | Visible request code and real response | §4 |
 | What CMC made possible / limitations | §2, §5 |
@@ -130,4 +130,4 @@ What the Worker serves the dashboard (derived): PulseWorkerV2 `docs/cmc-evidence
 - The historical endpoints answered on this Basic key. If CMC withdraws them, those datasets show UNAVAILABLE and the chart, 7 d change and
   volatility degrade; latest data keeps working.
 - Kill switch: `CMC_ENABLED = "0"` or delete the secret. Rollback of tables: `.ai/rollback/0034_cmc_market_intelligence.down.sql`.
-- Production enablement only by a new owner decision, after the licence review.
+- Enabled in production by owner decision (2026-11-23/27). Public-route exposure under the licence remains an item for Olivier / counsel.

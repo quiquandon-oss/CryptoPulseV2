@@ -16,6 +16,7 @@ async function mock(ctx, mode){
   await ctx.route(/pulseworker-v2[^/]*\.workers\.dev/, (r) => {
     const u = new URL(r.request().url());
     if(!u.pathname.startsWith('/api/sentiment-v3/')) return r.fulfill({ status: 404, headers: cors, body: '{"ok":false,"error":"fixture"}' });
+    if(mode === 'notdeployed') return r.fulfill({ status: 404, headers: cors, body: '{"error":"Not found"}' });
     if(mode === 'down') return r.fulfill({ status: 503, headers: cors, body: '{"ok":false,"error":"rate limiter not configured"}' });
     if(mode === 'empty' && u.pathname.endsWith('/latest')) return r.fulfill({ status: 200, headers: cors, body: JSON.stringify({ ...FX.latest, state: 'no_results_yet', results: 0, latest: null }) });
     if(u.pathname.endsWith('/latest')) return r.fulfill({ status: 200, headers: cors, body: JSON.stringify(FX.latest) });
@@ -71,7 +72,7 @@ async function mock(ctx, mode){
     await p.screenshot({ path: path.join(OUT, 'sv3-phone.png'), fullPage: true });
     await ctx.close();
   }
-  for (const mode of ['down', 'empty']) {
+  for (const mode of ['down', 'empty', 'notdeployed']) {
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
     await mock(ctx, mode);
     const p = await ctx.newPage();
@@ -79,7 +80,7 @@ async function mock(ctx, mode){
     await p.goto(BASE + '#market/sentiment-v3');
     await p.waitForFunction(() => !/Loading/.test(document.getElementById('sv3Status').textContent), null, { timeout: 15000 });
     const st = await p.textContent('#sv3Status');
-    ok(mode === 'down' ? /UNAVAILABLE/.test(st) && /unaffected/.test(st) : /NO RESULT YET/.test(st), `${mode}: honest state "${st.trim().slice(0, 90)}"`);
+    ok(mode === 'down' ? /UNAVAILABLE/.test(st) && /unaffected/.test(st) : mode === 'notdeployed' ? /NOT DEPLOYED YET/.test(st) && !/not_found/.test(st) : /NO RESULT YET/.test(st), `${mode}: honest state "${st.trim().slice(0, 90)}"`);
     ok(errs.length === 0, `${mode}: no page errors`);
     await ctx.close();
   }

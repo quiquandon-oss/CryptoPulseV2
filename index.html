@@ -3897,6 +3897,7 @@ function gmGaugeSvg(v){
 // Same rules as Market Intelligence: values pass through as stored (a missing number stays null and renders "—"), freshness is
 // recomputed in the browser, attribution travels with the data, and nothing is labelled current past its age limit.
 var SV3_PERIOD_OF = { '24H': '24h', '7D': '7d', '1M': '30d', 'ALL': 'all' };
+var SV3_NOT_DEPLOYED = 'Sentiment V3 is not live on this Worker yet: its production deploy is awaiting approval (PulseWorkerV2 #213). The rest of CryptoPulse is unaffected.';
 var SV3_STALE_MS = 6 * 3600000;   // the V2 comparison's own staleness rule (SV2_STALE_MS): V3 decides at V2's timestamps
 var SV3_FAMILY_LABELS = { market_sentiment_news: 'Market sentiment & news', derivatives_positioning: 'Derivatives & positioning', institutional_flows_etf: 'Institutional flows / ETFs',
   onchain_activity: 'On-chain activity', macroeconomic: 'Macroeconomic', cross_asset_equities: 'Cross-asset / equities', market_structure_breadth: 'Market structure & breadth',
@@ -3920,6 +3921,7 @@ function sv3ReadingFreshness(r){
 // /api/sentiment-v3/latest -> view model.
 function sv3LatestModel(res, now = Date.now()){
   if(!res) return { state: 'loading' };
+  if(!res.ok && (res.status === 404 || res.error === 'not_found')) return { state: 'not_deployed', message: SV3_NOT_DEPLOYED };
   if(!res.ok) return { state: 'error', message: 'Sentiment V3 unavailable (' + (res.error || 'request failed') + '). The rest of CryptoPulse is unaffected.' };
   const d = res.data || {}, cfg = d.config || {};
   if(d.state === 'not_migrated') return { state: 'empty', message: 'Sentiment V3 storage is not installed on this Worker yet (migration 0035).', config: cfg, attribution: d.attribution || null };
@@ -3966,6 +3968,7 @@ function sv3LatestModel(res, now = Date.now()){
 // /api/sentiment-v3/comparison -> chart series (stored observations only; gaps stay gaps).
 function sv3ComparisonModel(res, now = Date.now()){
   if(!res) return { state: 'loading' };
+  if(!res.ok && (res.status === 404 || res.error === 'not_found')) return { state: 'not_deployed', message: 'Not live yet: the Sentiment V3 backend is awaiting its production deploy.' };
   if(!res.ok) return { state: 'error', message: 'Comparison unavailable (' + (res.error || 'request failed') + ').' };
   const pts = Array.isArray(res.data.points) ? res.data.points : [];
   const ser = (k) => pts.filter((p) => p[k] != null && isFinite(p[k])).map((p) => ({ x: p.ts, y: p[k] }));
@@ -4163,7 +4166,7 @@ function renderSv3(){
   const m = sv3LatestModel(_sv3.latest), st = document.getElementById('sv3Status');
   if(!st) return;
   if(m.state === 'loading') st.textContent = 'Loading Sentiment V3…';
-  else if(m.state !== 'ok') st.innerHTML = chip(m.state === 'disabled' ? 'DISABLED' : m.state === 'empty' ? 'NO RESULT YET' : 'UNAVAILABLE', m.state === 'error' ? 'bad' : 'warn') + ' ' + esc(m.message);
+  else if(m.state !== 'ok') st.innerHTML = chip(m.state === 'disabled' ? 'DISABLED' : m.state === 'empty' ? 'NO RESULT YET' : m.state === 'not_deployed' ? 'NOT DEPLOYED YET' : 'UNAVAILABLE', m.state === 'error' ? 'bad' : 'warn') + ' ' + esc(m.message);
   else st.innerHTML = `${chip(m.fresh.label, m.fresh.tone)} ${chip(m.status, m.status === 'OK' ? 'good' : m.status === 'DEGRADED' ? 'warn' : 'bad')}${m.reason ? ' <span class="text-[#FBBF24]">' + esc(m.reason.replace(/_/g, ' ')) + '</span>' : ''} · decision ${esc(fmtUtc(m.decisionTs))} (${esc(ageStr(m.decisionTs))}) · ${esc(m.calc)} on ${esc(m.base)} · ${esc(m.results)} result${m.results === 1 ? '' : 's'} since ${m.firstTs ? esc(fmtUtc(m.firstTs)) : '—'}`;
   const tiles = document.getElementById('sv3Tiles');
   tiles.innerHTML = m.state === 'ok' ? m.tiles.map((t) => `<div class="rounded-xl border border-[#3B494C] bg-[#14181C] p-3 min-w-0" data-sv3-tile="${t.key}">

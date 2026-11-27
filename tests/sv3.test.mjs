@@ -52,6 +52,11 @@ test('a missing number stays "—"; a stale CMC reading shows no value', () => {
 test('states: loading, error, not migrated, disabled, no result yet', () => {
   assert.equal(M.sv3LatestModel(null).state, 'loading');
   assert.equal(M.sv3LatestModel({ ok: false, error: 'http 503' }).state, 'error');
+  // the production Worker answers 404 until the V3 backend is deployed: said plainly, not as an error code
+  const nd = M.sv3LatestModel({ ok: false, error: 'not_found' });
+  assert.equal(nd.state, 'not_deployed');
+  assert.match(nd.message, /awaiting approval/);
+  assert.equal(M.sv3ComparisonModel({ ok: false, error: 'not_found' }).state, 'not_deployed');
   assert.equal(M.sv3LatestModel({ ok: true, data: { state: 'not_migrated', config: {} } }).state, 'empty');
   assert.equal(M.sv3LatestModel({ ok: true, data: { state: 'no_results_yet', config: { enabled: false }, latest: null } }).state, 'disabled');
   const e = M.sv3LatestModel({ ok: true, data: { state: 'no_results_yet', config: { enabled: true }, latest: null } });

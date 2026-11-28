@@ -8,7 +8,7 @@ import vm from 'node:vm';
 const SRC = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const a = SRC.indexOf('// ---- BEGIN view-model helpers'), b = SRC.indexOf('// ---- END view-model helpers ----');
 const ctx = vm.createContext({});
-vm.runInContext(SRC.slice(a, b) + '\nthis.api = { sv3LatestModel, sv3ComparisonModel, sv3ResultFreshness, sv3ReadingFreshness, SV3_PERIOD_OF, CHART_PRESETS };', ctx);
+vm.runInContext(SRC.slice(a, b) + '\nthis.api = { sv3LatestForecast, sv3LatestModel, sv3ComparisonModel, sv3ResultFreshness, sv3ReadingFreshness, SV3_PERIOD_OF, CHART_PRESETS };', ctx);
 const M = ctx.api;
 const FX = JSON.parse(readFileSync(new URL('./fixtures/sv3-api-synthetic.json', import.meta.url), 'utf8'));
 const NOW = FX.generated_ts;
@@ -84,4 +84,20 @@ test('page: Sentiment V3 tab, attribution on the view, no direct CoinMarketCap c
   assert.doesNotMatch(SRC, /X-CMC_PRO_API_KEY/);
   assert.match(SRC, /\{ key: 'sentiment-v3', label: 'Sentiment V3', views: \['sv3'\] \}/);
   assert.match(SRC, /WORKER_URL \+ '\/api\/sentiment-v3\/latest'/);
+});
+
+test('BTC direction tiles: latest 24 h BTC forecast issued in the last 36 h, else none (never an invented direction)', () => {
+  const N = 1795800000000, H = 3600e3;
+  const rows = [
+    { coin: 'BTC', horizon: 24, issuedTs: N - 30 * H, originTs: N - 30 * H, targetTs: N - 6 * H, p0: 90000, forecastPrice: 89000, predRet: -1.11, direction: 'DOWN' },
+    { coin: 'BTC', horizon: 24, issuedTs: N - 2 * H, originTs: N - 2 * H, targetTs: N + 22 * H, p0: 90000, forecastPrice: 91000, predRet: 1.11, direction: 'UP' },
+    { coin: 'BTC', horizon: 12, issuedTs: N - H, originTs: N - H, targetTs: N + 11 * H, p0: 90000, forecastPrice: 80000, predRet: -11, direction: 'DOWN' },
+    { coin: 'ETH', horizon: 24, issuedTs: N - H, originTs: N - H, targetTs: N + 23 * H, p0: 3000, forecastPrice: 2000, predRet: -33, direction: 'DOWN' },
+  ];
+  const f = M.sv3LatestForecast(rows, N);
+  assert.equal(f.dir, 'UP'); assert.equal(f.target, 91000); assert.equal(f.live, true);
+  assert.equal(M.sv3LatestForecast(rows.slice(0, 1), N).live, false);                // resolved, still within 36 h
+  assert.equal(M.sv3LatestForecast(rows.slice(0, 1), N + 10 * H), null);            // older than 36 h
+  assert.equal(M.sv3LatestForecast([{ coin: 'BTC', horizon: 24, issuedTs: N, p0: 100, forecastPrice: 99, predRet: null, direction: null }], N).dir, 'DOWN');
+  assert.equal(M.sv3LatestForecast([], N), null);
 });

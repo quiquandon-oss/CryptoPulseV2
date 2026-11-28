@@ -120,6 +120,9 @@
     table.ux-cardtable tbody td:first-child { font-weight: 600; font-size: 14px; justify-content: flex-start; text-align: left; }
     table.ux-cardtable tbody td:first-child::before, table.ux-cardtable tbody td[colspan]::before, table.ux-cardtable tbody td[data-label=""]::before { display: none; }
     table.ux-cardtable tbody td[colspan] { display: block; text-align: left; }
+    /* a desktop min-width (min-w-[560px] etc.) must not survive card mode, or values are pushed off-screen (2026-11-28) */
+    table.ux-cardtable { min-width: 0 !important; }
+    table.ux-cardtable tbody td > .ux-cv { display: block; min-width: 0; text-align: right; overflow-wrap: anywhere; }
   }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }
 </style>
@@ -936,8 +939,23 @@
         <div id="sv3Range" role="group" aria-label="Chart range" class="flex gap-1 bg-[#0B0E11] border border-[#3B494C] rounded-lg p-1"></div>
       </div>
       <p id="sv3ChartNote" class="text-[12px] text-[#98A4A8] mb-2 font-mono-data"></p>
-      <div class="relative h-[300px]"><canvas id="sv3Chart" role="img" aria-label="Sentiment V1, V2 and V3 on the left axis and BTC price on the right axis over the selected range"></canvas></div>
+      <div class="relative h-[260px] sm:h-[300px]"><canvas id="sv3Chart" role="img" aria-label="Sentiment V1, V2 and V3 on the left axis and BTC price on the right axis over the selected range"></canvas></div>
       <p class="text-[11px] text-[#BAC9CD] mt-2">V3 market sources: <a class="gm-attr underline decoration-[#00E0FF]/60 underline-offset-2 hover:text-[#00E0FF]" href="https://coinmarketcap.com" target="_blank" rel="noopener noreferrer">Data provided by CoinMarketCap.com</a>. Sentiment and BTC series: CryptoPulse.</p>
+    </section>
+    <section class="rounded-2xl border border-[#3B494C] bg-[#14181C] p-3 sm:p-4 mb-4" aria-labelledby="sv3BtcTitle">
+      <div class="flex items-center justify-between flex-wrap gap-2 mb-2"><h3 id="sv3BtcTitle" class="text-sm font-semibold">BTC: TimesFM &amp; Chronos-2 direction vs actual <span class="text-xs font-normal text-[#98A4A8]">· 24 h forecasts, same chart as Portfolio › Holdings</span></h3>
+        <div id="sv3BtcPeriods" role="group" aria-label="Period" class="flex gap-1 bg-[#0B0E11] border border-[#3B494C] rounded-lg p-1"></div></div>
+      <div id="sv3BtcDir" class="grid grid-cols-2 gap-2 mb-2"></div>
+      <div class="flex items-center gap-x-3 gap-y-1 flex-wrap text-[12px] text-[#BAC9CD] mb-2" aria-hidden="true">
+        <span class="flex items-center gap-1.5"><span class="inline-block w-4 h-0.5" style="background:#E1E2E7"></span>BTC actual</span>
+        <span class="flex items-center gap-1.5"><span class="inline-block w-4 h-0.5" style="background:#00E0FF"></span>BTC live</span>
+        <span class="flex items-center gap-1.5"><span class="inline-block w-4 border-t-2 border-dashed" style="border-color:#A78BFA"></span>TimesFM 2.5</span>
+        <span class="flex items-center gap-1.5"><span class="inline-block w-4 border-t-2 border-dashed" style="border-color:#F472B6"></span>Chronos-2 <span class="text-[#98A4A8]">(bar q10–q90)</span></span>
+        <span class="flex items-center gap-1.5"><span class="inline-block w-2 h-2 rotate-45" style="background:#FBBF24"></span>actual at target</span></div>
+      <p id="sv3BtcNote" class="text-[12px] text-[#98A4A8] mb-2"></p>
+      <div class="relative h-[260px] sm:h-[340px]"><canvas id="sv3BtcChart" role="img" aria-label="BTC actual price with each TimesFM 2.5 and Chronos-2 24 hour forecast from its origin to its target, and the actual price at each target"></canvas>
+        <p id="sv3BtcEmpty" class="hidden absolute inset-0 items-center justify-center text-sm text-[#BAC9CD] text-center px-6"></p></div>
+      <p class="text-[11px] text-[#98A4A8] mt-2">Price models: CryptoPulse (TimesFM 2.5 and Chronos-2 GitHub workflows). BTC price: Hyperliquid. Not CMC data. In V3 these models enter only the research-stage "V3 + forecasts &amp; GLM" score, through their measured accuracy.</p>
     </section>
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">
       <section class="rounded-2xl border border-[#3B494C] bg-[#14181C] p-4 min-w-0" aria-labelledby="sv3FamTitle">
@@ -3918,6 +3936,18 @@ function sv3ReadingFreshness(r){
   if(r.state === 'insufficient') return { label: 'INSUFFICIENT', tone: 'warn' };
   return { label: 'MISSING', tone: 'bad' };
 }
+// Latest BTC 24 h forecast of one price model (TimesFM / Chronos rows from flTimesfmRows / flChronosRows) for the V3 direction tiles.
+// Only a forecast issued in the last 36 h (FL_STALE_MS) counts; otherwise null ("no forecast"), never an invented direction.
+function sv3LatestForecast(rows, now = Date.now()){
+  const ok = (rows || []).filter((r) => r && (r.coin || 'BTC') === 'BTC' && Number(r.horizon) === 24 && Number.isFinite(r.issuedTs ?? r.originTs));
+  if(!ok.length) return null;
+  const f = ok.reduce((a, r) => ((r.issuedTs ?? r.originTs) > (a.issuedTs ?? a.originTs) ? r : a));
+  const issued = f.issuedTs ?? f.originTs;
+  if(now - issued > FL_STALE_MS) return null;
+  const ret = Number.isFinite(f.predRet) ? f.predRet : (Number.isFinite(f.forecastPrice) && f.p0 ? (f.forecastPrice / f.p0 - 1) * 100 : null);
+  const dir = f.direction === 'UP' || f.direction === 'DOWN' ? f.direction : ret == null ? null : ret > 0 ? 'UP' : ret < 0 ? 'DOWN' : 'FLAT';
+  return { dir, ret, target: f.forecastPrice ?? null, targetTs: f.targetTs ?? null, issuedTs: issued, live: Number.isFinite(f.targetTs) && f.targetTs > now, id: f.id || null };
+}
 // /api/sentiment-v3/latest -> view model.
 function sv3LatestModel(res, now = Date.now()){
   if(!res) return { state: 'loading' };
@@ -4145,6 +4175,22 @@ function renderCmcChart(){
 var SV3_REFRESH_MS = 5 * 60 * 1000;
 var _sv3 = { latest: null, at: 0, cmp: {}, cmpAt: {}, range: CHART_DEFAULT_PRESET, chart: null };
 var SV3_ATTR = '<a class="gm-attr underline decoration-[#00E0FF]/60 underline-offset-2 hover:text-[#00E0FF]" href="https://coinmarketcap.com" target="_blank" rel="noopener noreferrer">Data provided by CoinMarketCap.com</a>';
+// BTC TimesFM / Chronos-2 forecast vs actual: the Portfolio › Holdings chart (renderFlMain), on the same shared data (_pfBtc).
+var _sv3Btc = { period: '12H' };
+function renderSv3Btc(){
+  if(!document.getElementById('sv3BtcChart')) return;
+  flSeg('sv3BtcPeriods', FL_BTC_PERIODS.concat(FL_PERIODS).map(p => [p[0], p[1]]), _sv3Btc.period, k => { _sv3Btc.period = k; renderSv3Btc(); });
+  const dir = document.getElementById('sv3BtcDir');
+  if(!_pfBtc.data){ document.getElementById('sv3BtcNote').textContent = 'Loading forecasts and prices…'; dir.innerHTML = ''; pfLoadBtcForecast(false); return; }
+  const now = Date.now();
+  dir.innerHTML = [['TimesFM 2.5', sv3LatestForecast(_pfBtc.data.timesfm, now)], ['Chronos-2', sv3LatestForecast(_pfBtc.data.chronos, now)]].map(([name, f]) =>
+    `<div class="rounded-lg border border-[#3B494C] bg-[#0B0E11] p-2.5 min-w-0" data-sv3-btcdir="${esc(name)}"><p class="text-[11px] uppercase tracking-wide text-[#98A4A8]">${esc(name)} · BTC 24 h</p>` +
+    (f ? `<p class="mt-1 text-[15px] ${f.dir === 'UP' ? 'text-[#7BE495]' : f.dir === 'DOWN' ? 'text-[#FF8A8A]' : 'text-[#BAC9CD]'} font-semibold">${f.dir === 'UP' ? '▲ UP' : f.dir === 'DOWN' ? '▼ DOWN' : '→ FLAT'} <span class="font-mono-data text-[13px]">${esc(gmPct(f.ret))}</span></p>
+      <p class="text-[11px] text-[#98A4A8] font-mono-data">to ${esc(gmUsd(f.target))} · ${f.live ? 'target ' + esc(fmtUtc(f.targetTs).slice(5, 16)) : 'resolved'} · issued ${esc(ageStr(f.issuedTs))}</p>`
+      : '<p class="mt-1 text-[13px] text-[#98A4A8]">No forecast in the last 36 h</p>') + '</div>').join('');
+  renderFlMain(now, 24, { data: _pfBtc.data, period: _sv3Btc.period, chart: 'sv3BtcChart', empty: 'sv3BtcEmpty', note: 'sv3BtcNote' });
+  pfLoadBtcForecast(false);
+}
 function loadSv3(force){
   if(force || !_sv3.latest || Date.now() - _sv3.at > SV3_REFRESH_MS){
     _sv3.at = Date.now(); _sv3.latest = null;
@@ -4152,6 +4198,7 @@ function loadSv3(force){
   }
   loadSv3Chart(force);
   renderSv3();
+  if(force) pfLoadBtcForecast(true); else renderSv3Btc();
 }
 function loadSv3Chart(force){
   const r = _sv3.range;
@@ -4212,9 +4259,9 @@ function renderSv3Chart(){
     line('V3 + forecasts & GLM', m.v3e, '#D8B4FE', { borderDash: [5, 4], borderWidth: 1.5 }),
     { label: 'BTC price', data: m.btc, borderColor: '#F7931A', backgroundColor: '#F7931A', pointRadius: 0, borderWidth: 1.5, yAxisID: 'y1' }] };
   const opts = { responsive: true, maintainAspectRatio: false, animation: false, interaction: { mode: 'index', intersect: false },
-    plugins: { legend: { labels: { color: '#BAC9CD', boxWidth: 10 } }, tooltip: { callbacks: { label: (c) => c.dataset.label + ': ' + (c.dataset.yAxisID === 'y1' ? gmUsd(c.parsed.y) : Number(c.parsed.y).toFixed(1)) } } },
-    scales: { x: { type: 'time', ticks: { color: '#98A4A8', maxTicksLimit: 7 }, grid: { color: 'rgba(59,73,76,0.35)' } },
-      y: { position: 'left', min: 0, max: 100, ticks: { color: '#98A4A8' }, grid: { color: 'rgba(59,73,76,0.35)' }, title: { display: true, text: 'Sentiment 0–100', color: '#98A4A8' } },
+    plugins: { legend: { labels: { color: '#BAC9CD', boxWidth: 10, boxHeight: 10, padding: window.innerWidth < 640 ? 6 : 10, font: { size: window.innerWidth < 640 ? 10 : 12 } } }, tooltip: { callbacks: { label: (c) => c.dataset.label + ': ' + (c.dataset.yAxisID === 'y1' ? gmUsd(c.parsed.y) : Number(c.parsed.y).toFixed(1)) } } },
+    scales: { x: { type: 'time', ticks: { color: '#98A4A8', maxTicksLimit: window.innerWidth < 640 ? 4 : 7, maxRotation: 0 }, grid: { color: 'rgba(59,73,76,0.35)' } },
+      y: { position: 'left', min: 0, max: 100, ticks: { color: '#98A4A8' }, grid: { color: 'rgba(59,73,76,0.35)' }, title: { display: window.innerWidth >= 640, text: 'Sentiment 0–100', color: '#98A4A8' } },
       y1: { position: 'right', ticks: { color: '#F7931A', callback: (v) => gmUsd(v) }, grid: { display: false } } } };
   if(_sv3.chart){ _sv3.chart.data = data; _sv3.chart.options = opts; _sv3.chart.update(); }
   else _sv3.chart = new Chart(document.getElementById('sv3Chart'), { type: 'line', data, options: opts });
@@ -6888,6 +6935,7 @@ async function pfLoadBtcForecast(force){
   _pfBtc.data = { t24, led, prices, timesfm: flTimesfmRows(t24).sort((a, b) => a.originTs - b.originTs), chronos: flChronosRows(led) };
   _pfBtc.at = Date.now(); _pfBtc.busy = false;
   if(activeView === 'portfolio' && pfView() === 'holdings') renderPfBtc();
+  if(_route.views.includes('sv3')) renderSv3Btc();
 }
 function renderPfBtc(){
   flSeg('pfBtcPeriods', FL_BTC_PERIODS.concat(FL_PERIODS).map(p => [p[0], p[1]]), _pfBtc.period, k => { _pfBtc.period = k; renderPfBtc(); });
@@ -8593,7 +8641,14 @@ function uxCardTable(t){
   }
   const hr = t.tHead && t.tHead.rows.length ? t.tHead.rows[t.tHead.rows.length - 1] : null; if(!hr) return;
   const labels = [...hr.cells].map((c) => c.textContent.trim().replace(/\s+/g, ' '));
-  for(const r of uxRowsOf(t)) [...r.cells].forEach((c, i) => { if(!c.hasAttribute('data-label')) c.setAttribute('data-label', labels[i] || ''); });
+  for(const r of uxRowsOf(t)) [...r.cells].forEach((c, i) => {
+    if(!c.hasAttribute('data-label')) c.setAttribute('data-label', labels[i] || '');
+    // A value made of several nodes (arrow + text, chip + note, <br>) becomes ONE right-hand block, so the flex card row
+    // does not scatter its parts (2026-11-28 phone review). Nodes are moved, not re-created: listeners are kept.
+    if(i > 0 && c.childNodes.length > 1 && !(c.children.length === 1 && c.firstElementChild.classList.contains('ux-cv'))){
+      const w = document.createElement('span'); w.className = 'ux-cv'; while(c.firstChild) w.appendChild(c.firstChild); c.appendChild(w);
+    }
+  });
 }
 function uxSkeletons(view){
   for(const el of view.querySelectorAll('[role=status], p, div')){

@@ -45,6 +45,8 @@ async function mock(ctx, mode){
     ok(/V3 − V2/.test(await p.textContent('[data-sv3-tile="v2"]')), 'V2 tile shows the V3 − V2 difference');
     ok(await p.locator('[data-sv3-cmc]').count() === 7, 'seven CMC sources listed');
     ok(/CMC/.test(await p.textContent('[data-sv3-family="market_structure_breadth"]')), 'breadth family filled by CMC');
+    await p.waitForSelector('[data-sv3-btcdir]', { timeout: 10000 });
+    ok(await p.locator('[data-sv3-btcdir]').count() === 2 && await p.isVisible('#sv3BtcChart'), 'BTC TimesFM / Chronos-2 direction section present (Portfolio chart)');
     ok(await p.locator('[data-sv3-fc]').count() === 4, 'four forecast-family rows (k-NN x2, TimesFM, Chronos)');
     ok((await p.getAttribute('[data-sv3-glm]', 'data-sv3-glm')) === 'applied', 'V3 GLM state shown');
     await p.waitForFunction(() => /V3 ·/.test(document.getElementById('sv3ChartNote').textContent), null, { timeout: 10000 });
@@ -69,6 +71,10 @@ async function mock(ctx, mode){
     await p.waitForSelector('[data-sv3-tile="v3"]', { timeout: 15000 });
     const over = await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     ok(over <= 1, 'phone: no horizontal page scroll (' + over + ' px)');
+    await p.waitForTimeout(800);
+    const clipped = await p.evaluate(() => [...document.querySelectorAll('#view-sv3 td')].filter((e) => e.offsetParent && e.getBoundingClientRect().right > innerWidth + 1).length);
+    ok(clipped === 0, 'phone: no table value pushed off-screen (' + clipped + ' cells)');
+    ok(await p.locator('[data-sv3-btcdir]').count() === 2, 'phone: BTC TimesFM and Chronos-2 direction tiles shown');
     await p.screenshot({ path: path.join(OUT, 'sv3-phone.png'), fullPage: true });
     await ctx.close();
   }

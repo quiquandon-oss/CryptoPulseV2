@@ -1,61 +1,85 @@
 # CryptoPulse Global Market Intelligence: CoinMarketCap API Hackathon Round 2
 
-**Track:** AI Agents & Automation · **Deadline:** Wed 9 Dec 2026, 23:59 UTC (verified on the hackathon page) · **Status:** live in production since 2026-11-27 (Worker `pulseworker-v2`, PulseWorkerV2 #202/#207/#208; dashboard: https://quiquandon-oss.github.io/CryptoPulseV2/#market). Production smoke 39/39 PASS; ledger 19 credits = CMC counter delta 19.
+**Track:** AI Agents & Automation · **Deadline:** Wed 9 Dec 2026, 23:59 UTC (verified on the hackathon page) · **Status:** CMC Market Intelligence and the CMC-augmented Sentiment V3 are live in production. Dashboard: https://quiquandon-oss.github.io/CryptoPulseV2/#market. Production CMC smoke: 39/39 PASS (2026-11-27); the Worker credit ledger reconciled exactly with the CMC account counter for that release test (19 reserved = 19 actual; account counter +19).
 
 Repos: `quiquandon-oss/CryptoPulseV2` (dashboard) and `quiquandon-oss/PulseWorkerV2` (Cloudflare Worker), both on `main`.
-Backend design and audit: PulseWorkerV2 `docs/CMC_INTEGRATION_ARCHITECTURE.md` and `docs/CMC_INTEGRATION_AUDIT.md`.
+Backend design and audit: PulseWorkerV2 `docs/CMC_INTEGRATION_ARCHITECTURE.md`, `docs/CMC_INTEGRATION_AUDIT.md` and `docs/SENTIMENT_V3_CMC.md`.
 
 ## 1. One-paragraph description
 
-CryptoPulse is an automated crypto research system: k-NN forecasts, TimesFM 2.5 and Chronos-2 price models, a sentiment engine and a
-bounded GLM evidence agent, all audited against resolved outcomes. Until now it saw the market through **one trading venue**. The
-CoinMarketCap integration gives it the **whole market**: total cap, BTC dominance, breadth across the top 100, concentration, an aggregated
-cross-venue price and history. A Cloudflare Worker agent fetches CMC under hard credit ceilings, normalises and stores every observation with
-provenance (hash, timestamps, versions), derives eight explainable market indicators and puts them **next to CryptoPulse's latest forecasts**.
-For BTC, ETH and LINK it also cross-checks the **latest resolved 24 h k-NN forecast** (one window per asset) against CMC's aggregate price
-over that same window. This is a spot check of whether the outcome was venue noise, not an evaluation of all forecasts and not an accuracy
-measure. CMC explains the market; it does not silently change any model.
+CryptoPulse is an automated crypto research system combining k-NN predictions, TimesFM 2.5 and Chronos-2 price forecasts, independent sentiment engines, and bounded GLM evidence analysis, with outcomes and provenance retained for evaluation. CoinMarketCap adds the whole-market view that a single trading venue cannot provide: global market capitalisation and volume, BTC dominance, breadth across the top 100, concentration, cross-market price history and crowd indicators. A Cloudflare Worker fetches and normalises CMC data under atomic credit ceilings, stores timestamped, hashed snapshots, and derives explainable market indicators for the dashboard. Those same point-in-time CMC observations now also power **Sentiment V3**, a separate research-stage extension of Sentiment V2. V3 compares the existing V2 sentiment families with additional CMC market breadth, Fear & Greed, Altcoin Season, BTC dominance shift and total-market-cap movement; it also displays the k-NN, TimesFM and Chronos forecast family and a separately bounded V3-only GLM judgement. V1 and V2 remain unchanged, and V3 does not feed production predictions, selection or calibration.
 
-## 2. What CMC made possible (measured 2026-11-22)
+## 2. What CMC made possible
 
 | Question | Before (existing providers) | With CMC |
 |---|---|---|
-| Is the whole market up or down? | Not available (V1 has a normalised 0–100 "global" score only) | Total cap $2.08T, +0.84 % 24 h; −4.87 % over 7 days (daily history) |
-| Is BTC leading or are alts? | Not available | Dominance 58.85 %, +0.08 pp; leadership "mixed" (BTC +0.91 % vs alt median +0.64 %) |
-| How broad is the move? | Not available | 55 of 87 non-stablecoin top-100 assets up (63 %), median +0.64 % |
-| Is the market concentrated? | Not available | Top 10 = 91.7 % of total cap |
-| Is volatility rising? | Per-asset only | Market-cap realised vol 7 d / 30 d = ×1.10 (stable) |
-| Is our price venue-specific? | One venue (Hyperliquid) | BTC $60,794.72 CMC vs $60,822.50 Hyperliquid: **+4.6 bps**; ETH +6.4 bps; LINK +5.5 bps |
-| Was the last resolved forecast's outcome venue noise? | Not checkable | BTC window: CryptoPulse +3.53 %, CMC +3.49 % (**gap 0.05 pp**); ETH gap 0.00 pp; LINK gap 0.19 pp; same direction in all three |
-| Crowd mood | V1 Fear & Greed sub-score (0–100, normalised) | CMC Fear & Greed 8 "Extreme fear", Altcoin Season 49/100, CMC100 118.27 |
+| Is the whole market up or down? | Not available as raw, timestamped global metrics (V1 has a normalised 0–100 "global" score only) | Total market cap, volume and 24 h / historical market-cap movement |
+| Is BTC leading or are alts? | Not available as global dominance and cross-market comparison | BTC/ETH dominance and dominance change; relative BTC vs alt-market leadership |
+| How broad is the move? | No top-100 cross-market breadth measure | Advancers/decliners across the CMC top 100, excluding stablecoins |
+| Is the market concentrated? | Not available | Top-10 share of total market capitalisation |
+| Is volatility rising? | Per-asset volatility only | Market-cap realised-volatility trend (7 d vs 30 d) |
+| Is our price venue-specific? | One venue (Hyperliquid) | CMC aggregated quotes and history alongside the existing venue, with spread and provenance |
+| What is crowd / market-rotation context? | V1's own normalised sub-scores | CMC Fear & Greed, Altcoin Season and CMC100 |
+| Can global market data be tested as a sentiment input? | No CMC-derived model input | Sentiment V3 adds seven point-in-time CMC readings to the existing V2 source/family structure, without changing V1 or V2 |
 
 ### Existing provider vs CMC comparison
 
-| Dimension | Existing CryptoPulse providers | CMC (Basic plan) |
+| Dimension | Existing CryptoPulse providers | CMC |
 |---|---|---|
-| Coverage | BTC, ETH, LINK (+ portfolio assets) from Hyperliquid; research OI/funding/DVOL/USDT | ~8,000 active assets, global metrics, top-100 listing in one call |
-| New indicators | — | total cap, dominance, breadth, large-vs-broad, concentration, co-movement, market volatility, regime, aggregate price, F&G, Altcoin Season, CMC100 |
-| Overlap | Asset prices (Hyperliquid), Fear & Greed (V1 sub-score) | Same quantities, aggregated across venues; kept side by side, never merged |
-| Missing in CMC (this plan) | — | gainers/losers endpoint (403/1006), funding/OI, DEX networks list (500 twice) |
-| Freshness | Hyperliquid real time | global ~1–5 min; listings ~1 min; F&G hourly; CMC100 5 min |
-| Cost | free | Basic 15,000 credits/month (Startup tier now on the key: 450,000); cold page = 17–19 credits, warm = 0; Worker ceilings 300/day, 9,000/month |
-| Operational overhead | — | 1 module, 1 migration (2 tables), 1 secret, no cron, no new paid service |
+| Coverage | BTC, ETH and LINK from Hyperliquid; research OI/funding/DVOL/USDT; sentiment and evidence sources | Global market metrics, top-100 listing, global history and crowd/rotation indices |
+| New indicators | Per-asset technicals, sentiment and prediction outputs | Total cap, dominance, breadth, large-vs-broad, concentration, co-movement, market volatility, descriptive regime, aggregate prices, F&G, Altcoin Season, CMC100 |
+| Overlap | Asset prices and some sentiment concepts | Aggregated cross-market equivalents; kept separately with source and timestamp |
+| Missing in CMC (this integration) | — | Dedicated gainers/losers endpoint unavailable on the plan; funding/OI and DEX network data not used |
+| Freshness | Hyperliquid near real time; source-specific sentiment freshness | Latest global/listing data refreshed on bounded TTLs; F&G and Altcoin Season on slower TTLs; history separately bounded |
+| Cost controls | Existing free providers and model workflows | Startup-tier account entitlement, but CryptoPulse's own atomic limits remain 300 credits/day and 9,000/month |
+| Operational design | Existing prediction and sentiment services | CMC client + normalisation + snapshots + rate limiting; additive migrations 0034 (CMC snapshots/ledger) and 0035 (V3 results); scheduled refresh uses existing cron capacity; no new paid service |
 
-**Not claimed:** no improvement in predictive accuracy. CMC is not a model input; a feature experiment would need a separate, pre-registered,
-leakage-safe protocol and owner approval. One resolved window per asset is shown as an audit check, not as evidence.
+**What is and is not claimed:** CMC has made global market structure observable and has enabled a pre-registered experiment on whether those observations add value to sentiment. We do **not** claim that CMC or V3 has improved predictive accuracy. The dashboard's current V3 readings are live research outputs, not proof of skill. The prospective comparison requires at least 100 aligned decisions with resolved 24 h outcomes before any conclusion, and at least 30 per regime before a regime-level claim.
 
-## 3. CMC API endpoints used
+## 3. Sentiment V3 — CMC-augmented research model (live)
+
+V3 is the existing Sentiment V2 calculation run at the same stored decision timestamps, with additional CMC sources. It is not a replacement or rewrite of V2.
+
+- **Version:** `sv3-cmc-0.1`; V3-only GLM judgement: `sv3-glm-0.1`.
+- **Scope:** BTC 24 h decisions in the current implementation.
+- **Inputs added from CMC:** top-100 breadth (24 h and 7 d), Fear & Greed, Altcoin Season, BTC-dominance shift, total market-cap movement (24 h and 7 d).
+- **Point-in-time rule:** each CMC snapshot must have been fetched at or before the V2 decision timestamp. A later snapshot is rejected; stale, missing or insufficient sources are excluded and never imputed.
+- **Scoring:** V2's family/composite rules are reused. CMC introduces two additional families, `market_rotation` and `global_market`. CMC regime, concentration, co-movement and volatility indicators are retained as context, not silently treated as validated predictors.
+- **Forecast research:** k-NN, TimesFM 2.5 and Chronos-2 remain individually visible and are combined using the existing V2 forecast-family research rules. Missing forecasts remain missing.
+- **V3 GLM:** a separate, strictly validated GLM judgement can adjust only the research-stage `enhanced_score`, by at most ±5 points, only when it cites both CMC and non-CMC evidence, for a bounded six-hour window, and never across 50. It does not modify the V3 baseline sentiment score or V2's GLM path.
+- **Isolation:** V3 writes only to `sentiment_v3_results` (migration 0035) and reads CMC snapshots; V1 and V2 records and production prediction/selection/calibration paths remain unchanged. V3 runs in the separate scheduled invocation, not in the hourly V2 chain or prediction tick.
+
+### Live production observation (2026-11-28, 08:35 UTC)
+
+The read-only production endpoint `GET /api/sentiment-v3/latest` returned `ok: true`, state `ok`, and **8 stored V3 results**. The latest stored decision was 2026-11-28 04:00 UTC:
+
+| Field | Latest observed value |
+|---|---:|
+| V3 baseline sentiment | 50.75 (neutral) |
+| Matched V2 sentiment | 48.02 |
+| Evidence coverage | 0.676 |
+| Fresh CMC source readings | 7 |
+| Forecast research enhanced score | 44.97 |
+| V3 GLM research adjustment | −5 points (DOWN / strong; corroborated) |
+
+The latest record also showed fresh k-NN, TimesFM 2.5 and Chronos-2 readings. This is a single live research observation, not an accuracy result. No claim is made from the difference between 50.75 and 48.02.
+
+The pre-registered evaluation starts with the first production V3 result. It is prospective only: no retrospective parameter tuning during the window. Minimum sample: **100 aligned V2/V3 decisions with resolved 24 h outcomes** before a conclusion; **30 per regime** before a regime-level claim. Until then, V3 is labelled research-stage and no improvement claim is permitted.
+
+## 4. CMC API endpoints used
 
 | Endpoint | Use |
 |---|---|
-| `GET /v1/global-metrics/quotes/latest` | market cap, volume, dominance, regime |
-| `GET /v1/cryptocurrency/listings/latest` (top 100) | breadth, movers, BTC/ETH/LINK quotes (no separate quotes call) |
-| `GET /v1/global-metrics/quotes/historical` | chart (24H/7D/1M/Available (3M)), 7 d change, volatility |
-| `GET /v2/cryptocurrency/quotes/historical` | BTC chart; cross-check of resolved forecast windows |
-| `GET /v3/fear-and-greed/latest`, `GET /v1/altcoin-season-index/latest`, `GET /v3/index/cmc100-latest` | sentiment context |
-| `GET /v1/key/info` | credit monitoring (0 credits) |
+| `GET /v1/global-metrics/quotes/latest` | market cap, volume, dominance and global context |
+| `GET /v1/cryptocurrency/listings/latest` (top 100) | breadth, movers and BTC/ETH/LINK quotes |
+| `GET /v1/global-metrics/quotes/historical` | market-cap chart, 7 d movement and volatility context |
+| `GET /v2/cryptocurrency/quotes/historical` | BTC history and resolved-window cross-check |
+| `GET /v3/fear-and-greed/latest` | Fear & Greed source |
+| `GET /v1/altcoin-season-index/latest` | Altcoin Season source |
+| `GET /v3/index/cmc100-latest` | CMC100 context |
+| `GET /v1/key/info` | account credit monitoring (0 credits) |
 
-## 4. Real API request code and response
+## 5. Real API request code and response
 
 Request (PulseWorkerV2 `cmc/client.js`; the key comes from the Worker secret and only ever travels in this header):
 
@@ -76,58 +100,64 @@ Response excerpt (real, 2026-11-22T14:30:47Z, trimmed; full trimmed copy: PulseW
                                 "total_market_cap_yesterday_percentage_change": 0.48843454 } } } }
 ```
 
-What the Worker serves the dashboard (derived): PulseWorkerV2 `docs/cmc-evidence/live-run-2026-11-22-*.json`.
+The Worker serves normalised/derived data rather than the raw CMC response envelope. Sentiment V3 records the CMC snapshot hash, fetch timestamp and age for each reading.
 
-## 5. Limitations found
+## 6. Limitations and safeguards
 
-- Built and validated on **Basic** limits (15,000 credits, 50/min). Since 2026-11-24 the key reports the hackathon **Startup** tier (450,000 credits/month, 600/min); the Worker's own ceilings (300/day, 9,000/month) were deliberately left unchanged.
-- `trending/gainers-losers` is not in the plan (403, code 1006). Movers are computed from the top-100 listing instead.
-- `/v4/dex/networks/list` returned HTTP 500 twice. DEX data was not needed for BTC/ETH/LINK context.
-- Symbol lookups are ambiguous (`symbol=BTC` returns 14 assets), so ids are used everywhere.
-- `total_volume_24h_yesterday_percentage_change` read **−60 %** on a Sunday. It is shown as CMC reports it, with its source.
-- The licence permits integrated use, not redistribution: responses are derived subsets with attribution, and no CMC logo is used.
+- The account key currently reports the hackathon **Startup** tier (450,000 credits/month, 600 requests/min). CryptoPulse deliberately enforces much lower internal ceilings: 300 credits/day and 9,000/month. No plan upgrade or additional spend is required for this design.
+- `trending/gainers-losers` is not available on the plan; movers are computed from the top-100 listing.
+- `/v4/dex/networks/list` returned HTTP 500 during discovery and is not used.
+- Symbol lookups can be ambiguous, so stable CMC ids are used.
+- CMC mappings into the 0–100 V3 scale are hypotheses fixed before the first result, not validated thresholds.
+- V3 currently covers BTC 24 h only. It does not claim ETH/LINK V3 coverage.
+- The V3 GLM judgement is distinct from V2's GLM influence. It has its own 400-Neuron/day sub-cap within the shared 5,000-Neuron/day GLM ceiling.
+- The licence supports integrated use, not standalone redistribution: CMC data is displayed as derived indicators with attribution; no CMC logo is used. Public route exposure remains a licensing/access-control consideration for owner review.
 
-## 6. Demo
+## 7. Demo
 
-- Video (23 s, live data via the real Worker code, re-recorded after the audit remediation): `docs/hackathon/cryptopulse-cmc-demo.mp4`
-- Screenshots: `cmc-market-intelligence-desktop.png` (live), `-tablet.png` and `-phone.png` (recorded real data), `cmc-stale-state.png` (stored data past its TTL is labelled STALE, never LIVE), `cmc-degraded-state.png` (Worker down: the view degrades, the app keeps working)
-- Live: https://quiquandon-oss.github.io/CryptoPulseV2/#market (production Worker). Local reproduction: `CMC_API_KEY=… node scripts/cmc-demo-server.mjs` (PulseWorkerV2), serve CryptoPulseV2, route `/api/cmc/*` to it.
+- **Live dashboard:** https://quiquandon-oss.github.io/CryptoPulseV2/#market
+- Open **Market Intelligence** for the whole-market CMC view, then the **Sentiment V3** section/sub-tab for the V2 vs V3 comparison, CMC sources at the decision, forecast family and V3-only GLM research result.
+- Backend evidence: PulseWorkerV2 `docs/SENTIMENT_V3_CMC.md`, `docs/CMC_PRODUCTION_RELEASE_REPORT.md`.
+- Read-only live endpoints:
+  - `/api/cmc/status`
+  - `/api/cmc/market`
+  - `/api/sentiment-v3/latest`
+  - `/api/sentiment-v3/comparison?period=all`
 
 ### 90-second demo script
 
-1. (0–10 s) Market Intelligence tab: "CryptoPulse now sees the whole market, not one exchange." Point at LIVE chips.
-2. (10–25 s) Tiles: market cap, dominance, volume, Fear & Greed.
-3. (25–40 s) Chart 24H → 7D → Available (3M); regime card: "rule-based, no confidence figure", and how it is decided.
-4. (40–60 s) Forecasts vs CMC: k-NN, TimesFM and Chronos side by side; last resolved window, CryptoPulse vs CMC return and gap.
-5. (60–75 s) Asset vs market cards: relative performance and venue spread in bps.
-6. (75–90 s) Data quality: provenance per dataset, credits vs ceilings; stop the Worker and show the degraded state.
+1. (0–15 s) Market Intelligence: "CryptoPulse now sees the whole market, not just one exchange." Show global market cap, dominance, breadth and Fear & Greed.
+2. (15–30 s) Explain the CMC provenance, freshness labels, attribution and credit ceilings.
+3. (30–55 s) Open Sentiment V3: show the V2 baseline and V3 score at the same decision timestamp, then the seven CMC readings and their snapshot ages.
+4. (55–75 s) Show k-NN, TimesFM and Chronos as separate forecast-family readings; explain that disagreement and missing data remain visible.
+5. (75–90 s) Show the V3-only GLM research adjustment and the prospective evaluation gate. State clearly: eight stored results are an operational start, not evidence of improved accuracy.
 
-## 7. X post draft (needs Olivier's account; ≤ 280 chars)
+## 8. X post draft (≤ 280 characters; owner posts from their account)
 
-> CryptoPulse now sees the whole crypto market, not one exchange. A Cloudflare Worker agent pulls @CoinMarketCap global metrics, breadth and history under strict credit caps, then checks the latest resolved BTC, ETH and LINK forecasts against CMC's aggregate price. #BuildwithCMC
+> CryptoPulse now sees the whole crypto market with @CoinMarketCap—and tests whether that context adds value to sentiment. Sentiment V3 combines point-in-time CMC breadth, dominance and market mood with existing evidence and forecasts. Research only; no accuracy claims yet. #BuildwithCMC
 
-## 8. DoraHacks submission checklist
+## 9. DoraHacks submission checklist
 
 | Item | Status |
 |---|---|
-| Public GitHub repository | Both repos exist; **confirm both are public** (Olivier) |
-| Working demo / recording | Live: https://quiquandon-oss.github.io/CryptoPulseV2/#market · video and screenshots in `docs/hackathon/` |
-| Explicit endpoint list | §3 |
-| Visible request code and real response | §4 |
-| What CMC made possible / limitations | §2, §5 |
+| Public GitHub repositories | Both repositories are identified; owner should confirm their public visibility in DoraHacks |
+| Working demo / recording | Live dashboard: https://quiquandon-oss.github.io/CryptoPulseV2/#market; update the demo recording to include Sentiment V3 |
+| Explicit CMC endpoint list | §4 |
+| Visible request code and real response | §5 |
+| What CMC made possible / limitations | §2 and §6 |
+| Sentiment V3 and point-in-time CMC use | §3 |
 | One track | AI Agents & Automation |
-| X post with #BuildwithCMC | Draft §7: **Olivier to post** |
-| DoraHacks entry with the X post URL | **Olivier to submit** |
-| Credentials private | Key only as a Worker secret; never in code, logs, responses, screenshots or video (tests enforce it) |
-| CMC attribution | "Data provided by CoinMarketCap.com" linked to coinmarketcap.com in the header and on every CMC section; non-endorsement statement; no CMC logo (Commercial Terms) |
-| Abuse protection | Public routes (no login, OD-06): Cloudflare rate limiting per IP (30/min) and global (300/min), fail closed if missing; atomic D1 credit reservation (300/day, 9,000/month) is the hard cost guarantee |
-| Licence check | Integrated, derived use with attribution; **public-route exposure to be reviewed by Olivier / counsel** |
+| X post with #BuildwithCMC | Updated draft §8; owner to post |
+| DoraHacks entry with X post URL | Owner to submit/update |
+| Credentials private | CMC key is a Worker secret; never include it in code, logs, responses, screenshots or video |
+| CMC attribution | "Data provided by CoinMarketCap.com" linked to coinmarketcap.com; non-endorsement statement; no CMC logo |
+| Abuse and cost protection | Per-IP and global Cloudflare rate limits; atomic D1 reservation and internal daily/monthly credit ceilings |
+| Licence review | Integrated derived use with attribution; public-route exposure remains for owner/legal review |
 
-## 9. Post-competition operating and cost plan
+## 10. Post-competition operating and cost plan
 
-- Zero spend: Basic plan (free) 15,000 credits/month; Worker ceilings 300/day and 9,000/month enforced by an atomic D1 reservation before every CMC attempt (retries included), so concurrent Worker instances cannot overspend; no cron, data is fetched only when viewed.
-- Expected real use (a few views a day): about 20–100 credits/day.
-- The historical endpoints answered on this Basic key. If CMC withdraws them, those datasets show UNAVAILABLE and the chart, 7 d change and
-  volatility degrade; latest data keeps working.
-- Kill switch: `CMC_ENABLED = "0"` or delete the secret. Rollback of tables: `.ai/rollback/0034_cmc_market_intelligence.down.sql`.
-- Enabled in production by owner decision (2026-11-23/27). Public-route exposure under the licence remains an item for Olivier / counsel.
+- Zero additional spend: the account's Startup entitlement is not treated as permission to increase usage. Internal CMC ceilings remain 300 credits/day and 9,000/month, enforced by atomic D1 reservation before every attempt, including retries.
+- V3 refreshes the six required CMC datasets through the existing cached/ledger-controlled client in the scheduled V3 cycle. The design estimate is approximately 80–120 credits/day; actual usage must be monitored against the Worker ledger.
+- On 2026-11-28 at 08:35 UTC, the live Worker ledger showed 28 credits reserved and 28 actual for the day, zero unknown, errors or rate limits. This is a point-in-time operational observation, not a daily forecast.
+- Warm cache reads cost no additional upstream credits. If CMC data is unavailable or stale, V3 marks the affected source accordingly and excludes it rather than imputing a value.
+- Kill switches: `CMC_ENABLED = "0"` stops CMC; `SV3_ENABLED = "0"` stops V3 and its CMC refresh; `SV3_GLM_ENABLED = "0"` stops only V3 GLM. Rollback migration: `.ai/rollback/0035_sentiment_v3_results.down.sql` (after disabling V3).

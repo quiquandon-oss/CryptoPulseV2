@@ -51,14 +51,14 @@ const results = []; const ok = (c, m) => { results.push((c ? 'PASS ' : 'FAIL ') 
   ok(await page.$('#areaNavDesktop [data-area="learning"]') === null && await page.$('#view-learningblock') === null, 'Learning & Audit is not a frontend destination any more');
   // Sentiment V2 tabs
   await page.click('#areaNavDesktop [data-area="sentiment-v2"]'); await page.waitForTimeout(2500);
-  ok((await page.$$eval('#areaTabs [role="tab"]', bs => bs.map(b => b.textContent.trim()).join('|'))) === 'Overview|Forecast|Price models|Evidence', 'Sentiment V2 tabs Overview|V2 Forecast|Price models|Evidence / GLM');
+  ok((await page.$$eval('#areaTabs [role="tab"]', bs => bs.map(b => b.textContent.trim()).join('|'))) === 'Overview|Forecast|Price models|Evidence|Technical|Decisions', 'Sentiment V2 tabs Overview|Forecast|Price models|Evidence|Technical|Decisions');
   ok((await page.$eval('#sv2Periods [aria-pressed="true"]', b => b.textContent.trim())) === '24H', 'SV2 chart default 24H');
   ok((await page.$$eval('#sv2Periods button', bs => bs.map(b => b.textContent.trim()).join('|'))) === '24H|7D|1M|All', 'SV2 presets 24H|7D|1M|All');
   ok(await page.$('#sv2Chart ~ .chart-fs-btn, #sv2Chart + .chart-fs-btn') !== null, 'SV2 chart has a full-screen control');
   await page.click('#areaTabs [data-route="sentiment-v2/forecast"]'); await page.waitForTimeout(6000);
   ok(page.url().endsWith('#sentiment-v2/forecast') && await page.isVisible('#view-forecast'), 'Forecast tab inside Sentiment V2');
-  ok((await page.$eval('#flPeriods [aria-pressed="true"]', b => b.textContent.trim())) === '24H', 'Forecast default 24H');
-  ok((await page.$$eval('#flPeriods button', bs => bs.map(b => b.textContent.trim()).join('|'))) === '24H|7D|1M|All', 'Forecast presets 24H|7D|1M|All');
+  ok((await page.$eval('#flPeriods [aria-pressed="true"]', b => b.textContent.trim())) === '12H', 'Forecast default 12H (BTC forecast chart)');
+  ok((await page.$$eval('#flPeriods button', bs => bs.map(b => b.textContent.trim()).join('|'))) === '12H|24H|7D|1M|All', 'Forecast presets 12H|24H|7D|1M|All');
   const fsBtns = await page.$$eval('#view-forecast .chart-fs-btn', bs => bs.length);
   ok(fsBtns >= 5, 'Forecast charts have full-screen controls: ' + fsBtns);
   await page.screenshot({ path: OUT + '/d-forecast.png' });

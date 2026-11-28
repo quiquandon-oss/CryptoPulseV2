@@ -40,6 +40,7 @@ async function mock(ctx, mode, seen){
   {
     const seen = [];
     const ctx = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
+    await ctx.addInitScript(() => { try{ localStorage.setItem('cpv2_mkt_mode', 'detailed'); }catch(e){} });   // these checks cover the expert sections; the beginner view has its own smoke
     ctx.on('request', (q) => { if(/coinmarketcap\.com/.test(q.url())) cmcDirect.push(q.url()); });
     await mock(ctx, 'ok', seen);
     const p = await ctx.newPage();
@@ -87,6 +88,7 @@ async function mock(ctx, mode, seen){
   for (const vp of [{ name: 'phone', width: 360, height: 780 }, { name: 'tablet', width: 768, height: 1024 }]) {
     const seen = [];
     const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, hasTouch: true });
+    await ctx.addInitScript(() => { try{ localStorage.setItem('cpv2_mkt_mode', 'detailed'); }catch(e){} });   // these checks cover the expert sections; the beginner view has its own smoke
     await mock(ctx, 'ok', seen);
     const p = await ctx.newPage();
     await p.goto(BASE + '#market');
@@ -106,6 +108,7 @@ async function mock(ctx, mode, seen){
   {
     const seen = [];
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+    await ctx.addInitScript(() => { try{ localStorage.setItem('cpv2_mkt_mode', 'detailed'); }catch(e){} });   // these checks cover the expert sections; the beginner view has its own smoke
     await mock(ctx, 'stale', seen);
     const p = await ctx.newPage();
     await p.goto(BASE + '#market');
@@ -121,6 +124,7 @@ async function mock(ctx, mode, seen){
   for (const mode of ['disabled', 'down', 'ratelimited']) {
     const seen = [];
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+    await ctx.addInitScript(() => { try{ localStorage.setItem('cpv2_mkt_mode', 'detailed'); }catch(e){} });   // these checks cover the expert sections; the beginner view has its own smoke
     await mock(ctx, mode, seen);
     const p = await ctx.newPage();
     const errs = []; p.on('pageerror', (e) => errs.push(e.message));

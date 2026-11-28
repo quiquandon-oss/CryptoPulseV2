@@ -125,6 +125,10 @@
     table.ux-cardtable tbody td > .ux-cv { display: block; min-width: 0; text-align: right; overflow-wrap: anywhere; }
   }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }
+  /* Beginner view (Market Intelligence and Sentiment V3): Simple shows the plain-English layer, Detailed the expert sections */
+  #view-cmc.mode-simple > .mk-detail, #view-sv3.mode-simple > .mk-detail { display: none !important; }
+  #view-cmc.mode-detailed > .mk-simple, #view-sv3.mode-detailed > .mk-simple { display: none !important; }
+  .bg-info > summary { list-style: none; } .bg-info > summary::-webkit-details-marker { display: none; }
 </style>
 </head>
 <body class="bg-[#0B0E11] text-[#E6E8EC] min-h-screen pb-24 md:pb-8">
@@ -847,6 +851,8 @@
   <!-- CoinMarketCap Global Market Intelligence (CMC hackathon integration; PulseWorkerV2 /api/cmc/*). Display and research only:
        nothing here feeds a CryptoPulse prediction, selection, calibration or GLM decision. -->
   <div id="view-cmc" class="hidden">
+    <div id="gmModeBar" class="mk-bar mb-3"></div>
+    <div id="gmSimple" class="mk-simple"></div>
     <section class="rounded-2xl border border-[#3B494C] bg-[#14181C] p-4 sm:p-5 mb-4" aria-labelledby="gmTitle">
       <div class="flex items-start justify-between gap-3 flex-wrap">
         <div class="min-w-0">
@@ -918,6 +924,8 @@
   <!-- Sentiment V3 (CMC-augmented; owner decision OD-26; PulseWorkerV2 /api/sentiment-v3/*). Research stage: the Sentiment V2 model with
        CoinMarketCap data as additional point-in-time sources, at the same decisions as V2. Nothing here changes V1, V2 or any forecast. -->
   <div id="view-sv3" class="hidden">
+    <div id="sv3ModeBar" class="mk-bar mb-3"></div>
+    <div id="sv3Simple" class="mk-simple"></div>
     <section class="rounded-2xl border border-[#3B494C] bg-[#14181C] p-4 sm:p-5 mb-4" aria-labelledby="sv3Title">
       <div class="flex items-start justify-between gap-3 flex-wrap">
         <div class="min-w-0">
@@ -4006,6 +4014,115 @@ function sv3ComparisonModel(res, now = Date.now()){
   return { state: 'ok', v1: ser('v1'), v2: ser('v2'), v3, v3e: ser('v3_enhanced'), btc: ser('btc'), n: pts.length,
     insufficient: v3.length < 2, v3Last: st.last_ts ?? (v3.length ? v3[v3.length - 1].x : null), fresh: sv3ResultFreshness(st.last_ts ?? null, now) };
 }
+// ---- Beginner view of Market Intelligence and Sentiment V3 (OD-27, 2026-11-28): pure view models for the plain-English layer.
+// Same data as the detailed view (no new request, nothing invented): a missing number stays null and is shown as unavailable.
+var BG_COLORS = ['#FF6B6B', '#FFB020', '#BAC9CD', '#7BE495', '#2ECC71'];
+var BG_MOOD = ['Extreme fear', 'Fear', 'Neutral', 'Greed', 'Extreme greed'];
+var BG_SENT = ['Strongly bearish', 'Bearish', 'Neutral', 'Bullish', 'Strongly bullish'];
+var BG_FACE = ['😱', '😟', '😐', '🙂', '🤩'];
+var BG_MOOD_TEXT = ['Investors are very nervous. Prices may look cheap, but they can still fall further.',
+  'Investors are cautious and selling more than usual.', 'Investors are undecided: no strong fear and no strong excitement.',
+  'Investors are optimistic and buying. Prices may already be high.', 'Investors are euphoric. This is when the risk of a sharp pullback is highest.'];
+var BG_REGIME = { risk_off: { i: 0, label: 'Cautious', text: 'Most market signals are negative: investors are moving away from risk.' },
+  neutral_mixed: { i: 1, label: 'Mixed', text: 'Market signals point in different directions, so there is no clear trend.' },
+  risk_on: { i: 2, label: 'Confident', text: 'Most market signals are positive: investors are taking on more risk.' } };
+function bgNum(v){ return v == null || !isFinite(v) ? null : Number(v); }
+// 0-100 score -> one of five zones (the same cuts as Sentiment V2: 25 / 45 / 55 / 75).
+function bgZone(v){
+  v = bgNum(v); if(v === null) return null;
+  const i = v < 25 ? 0 : v < 45 ? 1 : v <= 55 ? 2 : v <= 75 ? 3 : 4;
+  return { i, color: BG_COLORS[i], mood: BG_MOOD[i], sent: BG_SENT[i], face: BG_FACE[i] };
+}
+// Line geometry for a small inline SVG. series: [{ key, color, points: [{x, y}] }]; shared scales; y padded so a flat line stays visible.
+function bgLines(series, w = 320, h = 120, pad = 6, yBounds = null){
+  const okPt = (p) => p && typeof p.x === 'number' && isFinite(p.x) && typeof p.y === 'number' && isFinite(p.y);   // a null is a gap, never 0
+  const all = [].concat(...(series || []).map((s) => (s.points || []).filter(okPt)));
+  if(all.length < 2) return null;
+  const xs = all.map((p) => p.x), ys = all.map((p) => p.y);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs);
+  let y0 = yBounds ? yBounds[0] : Math.min(...ys), y1 = yBounds ? yBounds[1] : Math.max(...ys);
+  if(!yBounds){ const span = Math.max(y1 - y0, 4); const mid = (y0 + y1) / 2; y0 = mid - span * 0.6; y1 = mid + span * 0.6; }
+  const sx = (x) => pad + (x1 === x0 ? 0.5 : (x - x0) / (x1 - x0)) * (w - 2 * pad), sy = (y) => h - pad - (y - y0) / (y1 - y0) * (h - 2 * pad);
+  return { w, h, x0, x1, y0, y1, sx, sy, lines: series.map((s) => {
+    const pts = (s.points || []).filter(okPt).sort((a, b) => a.x - b.x);
+    return { key: s.key, color: s.color, n: pts.length, last: pts.length ? pts[pts.length - 1].y : null,
+      d: pts.map((p, i) => (i ? 'L' : 'M') + sx(p.x).toFixed(1) + ' ' + sy(p.y).toFixed(1)).join(' '),
+      area: pts.length > 1 ? pts.map((p, i) => (i ? 'L' : 'M') + sx(p.x).toFixed(1) + ' ' + sy(p.y).toFixed(1)).join(' ') + ` L${sx(pts[pts.length - 1].x).toFixed(1)} ${h} L${sx(pts[0].x).toFixed(1)} ${h} Z` : '',
+      dots: pts.length < 40 ? pts.map((p) => ({ x: +sx(p.x).toFixed(1), y: +sy(p.y).toFixed(1) })) : [] }; }) };
+}
+// Do the AI forecasts agree? One BTC row of /api/cmc/assets (gmPredictionRows) -> models, verdict and the market's own move.
+function bgAgreement(row){
+  if(!row) return { state: 'unavailable', models: [], verdict: 'No forecast is available right now.' };
+  const models = [
+    row.knn ? { key: 'knn', label: 'k-NN', dir: row.knn.dir, extra: row.knn.pUp != null ? 'chance up ' + Math.round(row.knn.pUp * 100) + '%' : '' } : { key: 'knn', label: 'k-NN', dir: null, extra: 'no forecast' },
+    row.timesfm ? { key: 'timesfm', label: 'TimesFM', dir: row.timesfm.dir, extra: row.timesfm.ret != null ? gmPct(row.timesfm.ret) : '' } : { key: 'timesfm', label: 'TimesFM', dir: null, extra: 'no forecast' },
+    row.chronos ? { key: 'chronos', label: 'Chronos-2', dir: row.chronos.dir, extra: row.chronos.ret != null ? gmPct(row.chronos.ret) : '' } : { key: 'chronos', label: 'Chronos-2', dir: null, extra: 'no forecast' }];
+  const dirs = models.map((m) => m.dir).filter((d) => d === 'UP' || d === 'DOWN');
+  const up = dirs.filter((d) => d === 'UP').length, down = dirs.length - up;
+  const mkt = bgNum(row.cmcPct24);
+  const mktTxt = mkt === null ? '' : ` Bitcoin is ${Math.abs(mkt) < 0.05 ? 'flat' : (mkt > 0 ? 'up ' : 'down ') + Math.abs(mkt).toFixed(2) + '%'} over the last 24 hours.`;
+  let verdict, tone;
+  if(!dirs.length){ verdict = 'No forecast is available right now.'; tone = 'neutral'; }
+  else if(down === 0){ verdict = dirs.length === 1 ? 'The one available AI model points UP.' : `All ${dirs.length} AI models point UP.`; tone = 'good'; }
+  else if(up === 0){ verdict = dirs.length === 1 ? 'The one available AI model points DOWN.' : `All ${dirs.length} AI models point DOWN.`; tone = 'bad'; }
+  else { verdict = `${up} model${up === 1 ? '' : 's'} point up and ${down} point${down === 1 ? 's' : ''} down: they disagree, so treat the outlook as uncertain.`; tone = 'warn'; }
+  return { state: 'ok', models, up, down, n: dirs.length, tone, verdict: verdict + mktTxt };
+}
+// Market Intelligence: whole-page beginner model from gmMarketModel (m), gmPredictionRows (rows) and the history response data.
+function gmSimpleModel(m, rows, hist, movers){
+  if(!m || m.state !== 'ok') return { state: m ? m.state : 'loading', message: (m && m.message) || null };
+  const o = m.overview || {}, s = m.sentiment || {}, ind = m.indicators || {}, reg = m.regime || {};
+  const fg = s.fear_greed && s.fear_greed.value != null ? bgNum(s.fear_greed.value) : null, zone = bgZone(fg);
+  const regime = BG_REGIME[reg.value] || null;
+  const b = ind.market_breadth || {};
+  const chg7 = reg.votes ? bgNum(reg.votes.change_7d_pct) : null;
+  const spark = hist && Array.isArray(hist.total_market_cap) ? bgLines([{ key: 'mcap', color: '#3B82F6', points: hist.total_market_cap.map((p) => ({ x: p.ts, y: p.total_market_cap })) }], 120, 36, 2) : null;
+  const dom = bgNum(o.btc_dominance), eth = bgNum(o.eth_dominance);
+  const volChg = bgNum(o.total_volume_change_24h_pct), vol = bgNum(o.total_volume_24h);
+  const prior = vol !== null && volChg !== null && volChg > -100 ? vol / (1 + volChg / 100) : null;
+  const alt = s.altcoin_season && s.altcoin_season.index != null ? bgNum(s.altcoin_season.index) : null;
+  const list = movers || m.movers || {};
+  const bars = (arr) => { const a = (arr || []).slice(0, 5); const mx = Math.max(1, ...a.map((x) => Math.abs(x.pct_24h || 0))); return a.map((x) => ({ symbol: x.symbol, name: x.name, rank: x.rank, price: x.price, pct: bgNum(x.pct_24h), width: Math.round(Math.abs(x.pct_24h || 0) / mx * 100) })); };
+  return { state: 'ok',
+    mood: { value: fg, zone, label: zone ? (s.fear_greed && s.fear_greed.classification) || zone.mood : null, text: zone ? BG_MOOD_TEXT[zone.i] : 'The Fear & Greed index is not available right now.' },
+    trend: { regime, change24: bgNum(o.total_market_cap_change_24h_pct), change7: chg7 },
+    cap: { value: gmUsd(o.total_market_cap), change: bgNum(o.total_market_cap_change_24h_pct), spark },
+    dominance: { btc: dom, eth, others: dom !== null && eth !== null ? Math.max(0, 100 - dom - eth) : null, change: bgNum(o.btc_dominance_change_pp) },
+    volume: { today: vol, prior, change: volChg, todayText: gmUsd(vol), priorText: prior === null ? '—' : gmUsd(prior),
+      read: volChg === null ? '' : volChg > 10 ? 'More trading than the day before: more interest in the market.' : volChg < -10 ? 'Quieter than the day before: less interest right now.' : 'About the same activity as the day before.' },
+    breadth: { adv: b.n ? b.advancers : null, dec: b.n ? b.decliners : null, n: b.n || null, advShare: b.n ? b.advancers / b.n : null },
+    altseason: { index: alt, read: alt === null ? '' : alt >= 75 ? 'Altcoin season: most altcoins are beating Bitcoin.' : alt <= 25 ? 'Bitcoin season: Bitcoin is beating most altcoins.' : 'In between: neither Bitcoin nor the altcoins clearly lead.' },
+    movers: { gainers: bars(list.gainers), losers: bars(list.losers) },
+    agree: bgAgreement((rows || []).find((r) => r.symbol === 'BTC') || null) };
+}
+// Sentiment V3: beginner model from the latest result (res = /api/sentiment-v3/latest response) and the comparison model (cmp).
+function sv3SimpleModel(res, cmp, now = Date.now()){
+  const m = sv3LatestModel(res, now);
+  if(m.state !== 'ok') return { state: m.state, message: m.message || null };
+  const L = res.data.latest;
+  const v3 = bgNum(L.sentiment_score), v2 = bgNum(L.v2_sentiment_score), enh = bgNum(L.enhanced_score);
+  const c = cmp && cmp.state === 'ok' ? cmp : null;
+  const last = (arr) => (arr && arr.length ? arr[arr.length - 1] : null);
+  const v1pt = c ? last(c.v1) : null, v1 = v1pt ? bgNum(v1pt.y) : null;
+  const markers = [{ key: 'v1', label: 'V1', value: v1, color: '#3B82F6' }, { key: 'v2', label: 'V2', value: v2, color: '#22C55E' },
+    { key: 'v3', label: 'V3', value: v3, color: '#A855F7' }].filter((x) => x.value !== null);
+  const delta = v3 !== null && v2 !== null ? Math.round((v3 - v2) * 100) / 100 : null;
+  const zone = bgZone(v3);
+  const parts = [];
+  if(delta !== null) parts.push(Math.abs(delta) < 1 ? 'about the same as V2' : `${delta > 0 ? 'higher' : 'lower'} than V2 by ${Math.abs(delta).toFixed(1)} points`);
+  if(v1 !== null && v3 !== null) parts.push(Math.abs(v1 - v3) < 3 ? 'close to V1' : `${v1 < v3 ? 'V1 is more bearish' : 'V1 is more bullish'} (${Math.round(v1)})`);
+  const fams = m.families.filter((f) => f.v3 !== null).map((f) => ({ key: f.key, label: f.label, v3: f.v3, diff: Math.round((f.v3 - 50) * 100) / 100, cmc: /cmc/.test(f.origin), zone: bgZone(f.v3) }))
+    .sort((a, b) => Math.abs(b.diff) - Math.abs(a.diff));
+  const series = c ? [{ key: 'v1', color: '#3B82F6', points: c.v1.map((p) => ({ x: p.x, y: p.y })) }, { key: 'v2', color: '#22C55E', points: c.v2.map((p) => ({ x: p.x, y: p.y })) },
+    { key: 'v3', color: '#A855F7', points: c.v3.map((p) => ({ x: p.x, y: p.y })) }] : null;
+  return { state: 'ok', v1, v2, v3, enhanced: enh, zone, markers, delta, fresh: m.fresh, status: m.status,
+    headline: zone ? `Sentiment V3 reads ${zone.sent.toLowerCase()} (${Math.round(v3)} out of 100)` : 'Sentiment V3 has no score for this decision',
+    compare: parts.length ? 'That is ' + parts.join(', ') + '.' : '',
+    cmcMove: delta === null ? '' : Math.abs(delta) < 0.5 ? 'Adding CoinMarketCap data barely changed the score.' : `Adding CoinMarketCap data moved the score ${delta > 0 ? 'up' : 'down'} by ${Math.abs(delta).toFixed(1)} points.`,
+    confidence: bgNum(L.confidence), coverage: bgNum(L.evidence_coverage),
+    cmcDots: m.cmc.map((x) => ({ label: x.label, fresh: x.fresh.label === 'FRESH' })), cmcFresh: m.cmcFresh,
+    families: fams, forecasts: m.forecasts, glm: m.glm, chart: series ? bgLines(series, 320, 130, 6) : null, chartN: c ? { v1: c.v1.length, v2: c.v2.length, v3: c.v3.length } : null };
+}
 // ---- END view-model helpers ----
 
 // ---- Shared GET memo: one request per URL per minute, shared by every panel that needs it (several panels read
@@ -4040,6 +4157,7 @@ function gmSeg(host, list, cur, onPick){
   host.querySelectorAll('button').forEach(b => { b.onclick = () => onPick(b.dataset.v); });
 }
 function loadCmc(force){
+  applyMktMode();
   const seq = ++_gm.seq;
   gmSeg(document.getElementById('gmRange'), GM_RANGES, _gm.range, (v) => { _gm.range = v; loadCmcHistory(false); });
   gmSeg(document.getElementById('gmMoversTab'), [{ key: 'gainers', label: 'Gainers' }, { key: 'losers', label: 'Losers' }], _gm.movers, (v) => { _gm.movers = v; loadCmc(false); });
@@ -4077,6 +4195,7 @@ function renderCmc(){
     : (m.state === 'loading' ? '<div class="col-span-2 lg:col-span-4 h-[92px] ux-skel"></div>' : '');
   renderCmcRegime(m); renderCmcMovers(m); renderCmcPred(); renderCmcIndicators(m); renderCmcProvenance(m);
   document.getElementById('gmAttribution').textContent = m.state === 'ok' ? m.attribution + ' CoinMarketCap is a trademark of its owner.' : '';
+  if(mktMode() === 'simple') renderGmSimple();
 }
 function renderCmcRegime(m){
   const host = document.getElementById('gmRegime');
@@ -4150,6 +4269,7 @@ function renderCmcProvenance(m){
 }
 function renderCmcChart(){
   const res = _gm.hist[_gm.range], note = document.getElementById('gmChartNote');
+  if(mktMode() === 'simple') renderGmSimple();
   if(!note) return;
   if(!res){ note.textContent = 'Loading…'; return; }
   if(!res.ok){ note.textContent = 'History unavailable (' + (res.error || 'request failed') + ').'; if(_gm.chart){ _gm.chart.destroy(); _gm.chart = null; } return; }
@@ -4192,6 +4312,7 @@ function renderSv3Btc(){
   pfLoadBtcForecast(false);
 }
 function loadSv3(force){
+  applyMktMode();
   if(force || !_sv3.latest || Date.now() - _sv3.at > SV3_REFRESH_MS){
     _sv3.at = Date.now(); _sv3.latest = null;
     getJson(WORKER_URL + '/api/sentiment-v3/latest').then((r) => { _sv3.latest = r; renderSv3(); });
@@ -4244,9 +4365,11 @@ function renderSv3(){
       <li>Confidence measures coverage and agreement, not accuracy. Kill switches: SV3_ENABLED, SV3_GLM_ENABLED, CMC_ENABLED.</li></ul>` +
     (m.state === 'ok' && m.provenance.length ? `<p class="mt-2 text-[11px] text-[#98A4A8]">Snapshots used: ${m.provenance.map((p) => esc(p.dataset) + ' ' + (p.payload_hash ? '#' + esc(String(p.payload_hash).slice(0, 8)) : '—')).join(' · ')}</p>` : '');
   document.getElementById('sv3Attribution').innerHTML = (m.attribution ? esc(m.attribution) + ' ' : '') + SV3_ATTR;
+  if(mktMode() === 'simple') renderSv3Simple();
 }
 function renderSv3Chart(){
   const res = _sv3.cmp[_sv3.range], note = document.getElementById('sv3ChartNote');
+  if(mktMode() === 'simple') renderSv3Simple();
   if(!note) return;
   const m = sv3ComparisonModel(res);
   if(m.state === 'loading'){ note.textContent = 'Loading…'; return; }
@@ -6766,6 +6889,215 @@ function pjEvidenceText(l){
   if(l.key === 'neutral') return 'baseline';
   if(!l.cond || l.state !== 'ok') return pjStateText(l);
   return `${l.cond.neffBand} independent windows in this third · weight ${Math.round(l.cond.weight * 100)}%`;
+}
+// ---- Beginner view (OD-27): renderers. The page opens in Simple mode (plain English, graphs, comparisons); Detailed shows the expert
+// sections that were always there. The choice is a per-browser convenience (localStorage), never a server setting. ----
+var BG_MODE_KEY = 'cpv2_mkt_mode';
+function mktMode(){ let v = null; try{ v = localStorage.getItem(BG_MODE_KEY); }catch(_e){ v = null; } return v === 'detailed' ? 'detailed' : 'simple'; }
+function setMktMode(v){ try{ localStorage.setItem(BG_MODE_KEY, v === 'detailed' ? 'detailed' : 'simple'); }catch(_e){ /* convenience only */ } applyMktMode(); }
+function applyMktMode(){
+  const mode = mktMode();
+  for(const [viewId, barId] of [['view-cmc', 'gmModeBar'], ['view-sv3', 'sv3ModeBar']]){
+    const view = document.getElementById(viewId); if(!view) continue;
+    for(const el of view.children) if(!el.classList.contains('mk-simple') && !el.classList.contains('mk-bar')) el.classList.add('mk-detail');
+    view.classList.toggle('mode-simple', mode === 'simple'); view.classList.toggle('mode-detailed', mode === 'detailed');
+    const bar = document.getElementById(barId);
+    if(bar) bar.innerHTML = `<div class="flex items-center justify-between gap-2"><div role="group" aria-label="View mode" class="inline-flex rounded-xl border border-[#3B494C] bg-[#0B0E11] p-1">
+      ${[['simple', 'Simple', 'auto_awesome'], ['detailed', 'Detailed', 'table_chart']].map(([k, l, ic]) => `<button type="button" data-mkt-mode="${k}" aria-pressed="${mode === k}" class="min-h-[40px] px-3.5 rounded-lg text-[13px] font-semibold inline-flex items-center gap-1.5 ${mode === k ? 'bg-[#00E0FF] text-[#0B0E11]' : 'text-[#BAC9CD]'}" onclick="setMktMode('${k}')"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">${ic}</span>${l}</button>`).join('')}</div>
+      <span class="text-[12px] text-[#98A4A8] text-right">${mode === 'simple' ? 'Plain English, no jargon' : 'Full data and formulas'}</span></div>`;
+  }
+  if(mode === 'simple'){ renderGmSimple(); renderSv3Simple(); }
+}
+var BG_CARD = 'rounded-2xl border border-[#3B494C] bg-[#14181C] p-4';
+function bgInfo(text){
+  return `<details class="bg-info mt-2 text-[12px]"><summary class="cursor-pointer inline-flex items-center gap-1 text-[#00E0FF] min-h-[32px]"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">help</span>What does this mean?</summary><div class="mt-1 leading-relaxed text-[#BAC9CD]">${esc(text)}</div></details>`;
+}
+function bgSign(v, dp = 2, unit = '%'){ return v == null || !isFinite(v) ? '—' : (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(dp) + unit; }
+function bgPill(v, dp = 2, unit = '%'){
+  if(v == null || !isFinite(v)) return '<span class="text-[#98A4A8]">—</span>';
+  const up = v > 0, flat = v === 0, c = flat ? '#BAC9CD' : up ? '#2ECC71' : '#FF6B6B';
+  return `<span class="inline-flex items-center gap-0.5 rounded-md px-1.5 py-0.5 text-[12px] font-semibold font-mono-data" style="color:${c};background:${c}22">${flat ? '' : up ? '▲' : '▼'} ${esc(Math.abs(v).toFixed(dp) + unit)}</span>`;
+}
+function bgArc(cx, cy, r, v0, v1){
+  const a = (v) => Math.PI * (1 - v / 100), p = (v) => [cx + r * Math.cos(a(v)), cy - r * Math.sin(a(v))];
+  const [x0, y0] = p(v0), [x1, y1] = p(v1);
+  return `M${x0.toFixed(1)} ${y0.toFixed(1)} A${r} ${r} 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`;
+}
+// Large five-zone gauge with a marker at the value. Empty track when there is no value.
+function bgGaugeBig(value, label){
+  const z = bgZone(value), bounds = [0, 25, 45, 55, 75, 100];
+  const arcs = BG_COLORS.map((c, i) => `<path d="${bgArc(110, 104, 84, bounds[i] + (i ? 0.6 : 0), bounds[i + 1] - (i < 4 ? 0.6 : 0))}" fill="none" stroke="${c}" stroke-width="16" opacity="${z ? (z.i === i ? 1 : 0.38) : 0.25}"/>`).join('');
+  const mk = z ? (() => { const a = Math.PI * (1 - Math.max(0, Math.min(100, value)) / 100); return `<circle cx="${(110 + 84 * Math.cos(a)).toFixed(1)}" cy="${(104 - 84 * Math.sin(a)).toFixed(1)}" r="11" fill="#0B0E11" stroke="#E6E8EC" stroke-width="3"/>`; })() : '';
+  return `<svg viewBox="0 0 220 132" class="w-full max-w-[300px] mx-auto block" role="img" aria-label="${esc(label)}">${arcs}${mk}
+    <text x="110" y="92" text-anchor="middle" font-size="40" font-weight="700" fill="${z ? z.color : '#98A4A8'}" font-family="ui-monospace,monospace">${value == null ? '—' : Math.round(value)}</text>
+    ${z ? '' : '<text x="110" y="116" text-anchor="middle" font-size="13" fill="#BAC9CD">not available</text>'}
+    <text x="22" y="128" font-size="10" fill="#98A4A8">0</text><text x="198" y="128" font-size="10" fill="#98A4A8" text-anchor="end">100</text></svg>`;
+}
+// Horizontal 0-100 ruler with coloured zones and one labelled pin per score; pins alternate above and below so close scores stay readable.
+function bgRuler(markers, zoneNames){
+  const zones = [25, 20, 10, 20, 25].map((w, i) => `<div style="width:${w}%;background:${BG_COLORS[i]};opacity:.85"></div>`).join('');
+  // Collision-free label tiers: above 1, below 1, above 2, below 2. A label is about 74 px wide on a ~320 px ruler (23 %).
+  const W = 23, tiers = [{ side: 'above', n: 1 }, { side: 'below', n: 1 }, { side: 'above', n: 2 }, { side: 'below', n: 2 }].map((t) => ({ ...t, right: -Infinity }));
+  const sorted = markers.slice().sort((a, b) => a.value - b.value);
+  const placed = sorted.map((m) => { const x = Math.max(0, Math.min(100, m.value)), left = x < 9 ? x : x > 91 ? x - W : x - W / 2;
+    const t = tiers.find((t) => left >= t.right + 1) || tiers[tiers.length - 1]; t.right = left + W; return { m, x, t }; });
+  const upN = Math.max(0, ...placed.filter((p) => p.t.side === 'above').map((p) => p.t.n)), dnN = Math.max(0, ...placed.filter((p) => p.t.side === 'below').map((p) => p.t.n));
+  const pins = placed.map(({ m, x, t }) => { const tx = x < 9 ? '0%' : x > 91 ? '-100%' : '-50%', off = 22 + (t.n - 1) * 28;
+    return `<div class="absolute" style="left:${x}%;top:-5px;height:22px;width:4px;margin-left:-2px;background:${m.color};border-radius:2px;box-shadow:0 0 0 2px #14181C" data-bg-pin="${esc(m.key)}"></div>
+      <div class="absolute whitespace-nowrap rounded-md px-1.5 py-0.5 text-[12px] font-bold font-mono-data" data-bg-tier="${t.side}${t.n}" style="left:${x}%;transform:translateX(${tx});${t.side === 'above' ? 'bottom' : 'top'}:${off}px;background:${m.color};color:#0B0E11">${esc(m.label)} ${Math.round(m.value)}</div>`; }).join('');
+  const capTop = dnN ? 22 + dnN * 28 + 2 : 24;
+  return `<div class="relative mx-1" style="margin-top:${upN ? 22 + upN * 28 + 6 : 28}px;margin-bottom:${capTop + 26}px" role="img" aria-label="${esc(markers.map((m) => m.label + ' ' + Math.round(m.value)).join(', '))}"><div class="flex h-3 rounded-full overflow-hidden">${zones}</div>${pins}
+    <div class="absolute left-0 right-0 flex justify-between text-[11px] text-[#98A4A8]" style="top:${capTop}px"><span>${esc(zoneNames[0])}</span><span>${esc(zoneNames[2])}</span><span>${esc(zoneNames[4])}</span></div></div>`;
+}
+function bgRing(frac, color, label, sub){
+  const f = frac == null ? 0 : Math.max(0, Math.min(1, frac)), r = 30, c = 2 * Math.PI * r;
+  return `<div class="flex items-center gap-3 min-w-0"><svg viewBox="0 0 76 76" class="w-[68px] h-[68px] shrink-0" role="img" aria-label="${esc(label)} ${frac == null ? 'not available' : Math.round(f * 100) + ' percent'}"><circle cx="38" cy="38" r="${r}" fill="none" stroke="#3B494C" stroke-width="9"/>
+    <circle cx="38" cy="38" r="${r}" fill="none" stroke="${color}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${(c * f).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 38 38)"/>
+    <text x="38" y="43" text-anchor="middle" font-size="16" font-weight="700" fill="#E6E8EC" font-family="ui-monospace,monospace">${frac == null ? '—' : Math.round(f * 100) + '%'}</text></svg>
+    <div class="min-w-0"><div class="text-[14px] font-semibold">${esc(label)}</div><div class="text-[12px] text-[#98A4A8] leading-snug">${esc(sub)}</div></div></div>`;
+}
+function bgTime(ts){ return new Date(ts).toISOString().slice(5, 10).replace('-', '/') + ' ' + new Date(ts).toISOString().slice(11, 16); }
+// Inline SVG line chart from bgLines geometry. opts.bands: draw the five sentiment zones behind the lines.
+function bgLineSvg(g, opts = {}){
+  if(!g) return '';
+  const ticks = [g.y0, (g.y0 + g.y1) / 2, g.y1].map((v) => ({ v, y: g.sy(v) }));
+  const bands = opts.bands ? [0, 25, 45, 55, 75].map((lo, i) => { const hi = [25, 45, 55, 75, 100][i], a = Math.max(lo, g.y0), b = Math.min(hi, g.y1); return b > a ? `<rect x="0" y="${g.sy(b).toFixed(1)}" width="${g.w}" height="${(g.sy(a) - g.sy(b)).toFixed(1)}" fill="${BG_COLORS[i]}" opacity=".10"/>` : ''; }).join('') : '';
+  const grid = ticks.map((t) => `<line x1="0" x2="${g.w}" y1="${t.y.toFixed(1)}" y2="${t.y.toFixed(1)}" stroke="#3B494C" stroke-width=".6" stroke-dasharray="3 3"/><text x="2" y="${(t.y - 2).toFixed(1)}" font-size="8" fill="#98A4A8">${esc(opts.fmt ? opts.fmt(t.v) : Math.round(t.v))}</text>`).join('');
+  const lines = g.lines.map((l) => l.n < 1 ? '' : `${l.area && opts.fill === l.key ? `<path d="${l.area}" fill="${l.color}" opacity=".13"/>` : ''}<path d="${l.d}" fill="none" stroke="${l.color}" stroke-width="${l.key === opts.bold ? 2.6 : 1.8}" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>${l.n === 1 || (l.dots.length && l.dots.length < 6) ? l.dots.map((d) => `<circle cx="${d.x}" cy="${d.y}" r="3" fill="${l.color}"/>`).join('') : ''}`).join('');
+  return `<svg viewBox="0 0 ${g.w} ${g.h}" class="w-full block" preserveAspectRatio="none" role="img" aria-label="${esc(opts.label || 'chart')}" style="height:${opts.height || 150}px">${bands}${grid}${lines}</svg>`;
+}
+function bgLegend(items){ return `<div class="flex flex-wrap gap-x-4 gap-y-1 mt-2 text-[12px]">${items.map((i) => `<span class="inline-flex items-center gap-1.5"><span class="inline-block w-3 h-1 rounded" style="background:${i.color}"></span><span class="text-[#BAC9CD]">${esc(i.label)}</span>${i.value ? `<b class="font-mono-data" style="color:${i.color}">${esc(i.value)}</b>` : ''}</span>`).join('')}</div>`; }
+function bgBar(frac, color, h = 8){ return `<div class="rounded-full bg-[#0B0E11] border border-[#3B494C] overflow-hidden" style="height:${h + 2}px"><div class="h-full rounded-full" style="width:${Math.round(Math.max(0, Math.min(1, frac || 0)) * 100)}%;background:${color}"></div></div>`; }
+function bgState(model, what){
+  if(model.state === 'loading') return `<div class="${BG_CARD}"><div class="h-[120px] ux-skel" aria-hidden="true"></div><div class="text-[13px] text-[#98A4A8] mt-2" role="status">Loading ${esc(what)}…</div></div>`;
+  return `<div class="${BG_CARD}" role="status"><div class="text-[15px] font-semibold">${esc(what)} is not available right now</div><div class="text-[13px] text-[#BAC9CD] mt-1">${esc(model.message || 'Please try again in a moment.')}</div><div class="text-[12px] text-[#98A4A8] mt-1">The rest of CryptoPulse is not affected. Switch to Detailed for the technical status.</div></div>`;
+}
+var BG_ATTR = '<div class="text-[12px] text-[#98A4A8] leading-relaxed mt-3">Data provided by <a class="gm-attr underline decoration-[#00E0FF]/60 underline-offset-2 text-[#E6E8EC]" href="https://coinmarketcap.com" target="_blank" rel="noopener noreferrer">CoinMarketCap.com</a>. Forecasts and sentiment scores: CryptoPulse models. CryptoPulse is an independent project, not affiliated with CoinMarketCap. Educational information, not financial advice.</div>';
+
+function renderGmSimple(){
+  const host = document.getElementById('gmSimple'); if(!host) return;
+  const m = gmMarketModel(_gm.market), rows = gmPredictionRows(_gm.assets);
+  const hres = _gm.hist[_gm.range], hist = hres && hres.ok ? hres.data : null;
+  const S = gmSimpleModel(m, rows, hist, m.movers);
+  if(S.state !== 'ok'){ host.innerHTML = `<h2 class="text-[18px] font-bold mb-2 flex items-center gap-2"><span class="material-symbols-outlined text-[#00E0FF]" aria-hidden="true">public</span>Crypto market today</h2>` + bgState(S, 'The market overview') + BG_ATTR; return; }
+  const z = S.mood.zone, reg = S.trend.regime, ag = S.agree;
+  const tone = { good: '#2ECC71', bad: '#FF6B6B', warn: '#FFB020', neutral: '#BAC9CD' };
+  // chart: Bitcoin vs the whole market, both indexed to 100 at the start of the range
+  let cmp = '';
+  if(hist && hist.total_market_cap && hist.btc_price && hist.total_market_cap.length > 1 && hist.btc_price.length > 1){
+    const idx = (arr, key) => { const a = arr.filter((p) => p[key] > 0); const b = a.length ? a[0][key] : null; return b ? a.map((p) => ({ x: p.ts, y: p[key] / b * 100 })) : []; };
+    const mk = idx(hist.total_market_cap, 'total_market_cap'), bt = idx(hist.btc_price, 'price');
+    const g = bgLines([{ key: 'mkt', color: '#3B82F6', points: mk }, { key: 'btc', color: '#F7931A', points: bt }], 320, 130, 6);
+    const end = (a) => a.length ? a[a.length - 1].y - 100 : null;
+    cmp = `<div class="${BG_CARD}" data-bg="cmp"><div class="flex items-center justify-between gap-2 flex-wrap"><h3 class="text-[16px] font-bold">Bitcoin vs the whole market</h3><div id="gmSimpleRange" role="group" aria-label="Chart range" class="flex gap-1 bg-[#0B0E11] border border-[#3B494C] rounded-lg p-1"></div></div>
+      <div class="text-[12px] text-[#98A4A8] mt-1">Both lines start at 100. The line that ends higher grew faster.</div>
+      <div class="mt-2">${g ? bgLineSvg(g, { label: 'Bitcoin and total crypto market value, indexed to 100 at the start of the range', fmt: (v) => v.toFixed(1), bold: 'btc', height: 150 }) : ''}</div>
+      ${g ? `<div class="flex justify-between text-[11px] text-[#98A4A8] mt-1"><span>${esc(bgTime(g.x0))}</span><span>${esc(bgTime(g.x1))} UTC</span></div>` : ''}
+      ${bgLegend([{ color: '#3B82F6', label: 'Whole market', value: bgSign(end(mk), 2) }, { color: '#F7931A', label: 'Bitcoin', value: bgSign(end(bt), 2) }])}
+      ${bgInfo('Market value (market cap) is the price of every coin multiplied by how many exist. Comparing Bitcoin with the whole market shows whether money is flowing into Bitcoin or into other coins.')}</div>`;
+  } else cmp = `<div class="${BG_CARD}" data-bg="cmp"><div class="flex items-center justify-between gap-2 flex-wrap"><h3 class="text-[16px] font-bold">Bitcoin vs the whole market</h3><div id="gmSimpleRange" role="group" aria-label="Chart range" class="flex gap-1 bg-[#0B0E11] border border-[#3B494C] rounded-lg p-1"></div></div><div class="text-[13px] text-[#98A4A8] mt-2" role="status">${hres && !hres.ok ? 'The price history is not available right now.' : 'Loading the price history…'}</div></div>`;
+  const dom = S.dominance, vol = S.volume, br = S.breadth, alt = S.altseason;
+  const sp = S.cap.spark;
+  const mv = S.movers[_gm.movers] || [];
+  host.innerHTML = `
+    <h2 class="text-[18px] font-bold mb-1 flex items-center gap-2"><span class="material-symbols-outlined text-[#00E0FF]" aria-hidden="true">public</span>Crypto market today</h2>
+    <div class="text-[13px] text-[#BAC9CD] mb-3">${esc(m.stale ? 'Some data is slightly old. ' : '')}Updated ${esc(fmtUtc(m.generated))}. Everything below is explained in plain English.</div>
+    <div class="${BG_CARD} text-center" data-bg="mood">
+      <div class="text-[13px] font-semibold text-[#BAC9CD] uppercase tracking-wide">How are investors feeling?</div>
+      ${bgGaugeBig(S.mood.value, S.mood.label || (z ? z.mood : ''))}
+      <div class="text-[28px] leading-none mt-1" aria-hidden="true">${z ? z.face : ''}</div>
+      <div class="text-[15px] font-semibold mt-1" style="color:${z ? z.color : '#BAC9CD'}" data-bg-mood="${z ? z.i : ''}">${esc(S.mood.label || 'No reading')}</div>
+      <div class="text-[14px] text-[#E6E8EC] mt-1 leading-snug">${esc(S.mood.text)}</div>
+      <div class="flex justify-center items-center gap-2 flex-wrap mt-2 text-[12px]">${S.trend.change24 != null ? `<span class="text-[#98A4A8]">Market value, 24 h</span>${bgPill(S.trend.change24)}` : ''}${S.trend.change7 != null ? `<span class="text-[#98A4A8]">7 days</span>${bgPill(S.trend.change7)}` : ''}</div>
+      ${bgInfo('The Fear & Greed index (0 to 100) measures the mood of crypto investors. Low means fear, high means greed. It describes feelings today; it is not a prediction of where prices go.')}</div>
+    <div class="${BG_CARD} mt-3" data-bg="trend"><div class="text-[13px] font-semibold text-[#BAC9CD] uppercase tracking-wide">Which way is the market leaning?</div>
+      ${reg ? `<div class="flex h-3 rounded-full overflow-hidden mt-3"><div style="width:33.4%;background:#FF6B6B;opacity:.85"></div><div style="width:33.3%;background:#BAC9CD;opacity:.85"></div><div style="width:33.3%;background:#2ECC71;opacity:.85"></div></div>
+      <div class="relative h-4"><span class="absolute text-[14px] leading-none" style="top:1px;left:${reg.i * 33.3 + 16.65}%;transform:translateX(-50%)" aria-hidden="true">▲</span></div>
+      <div class="flex justify-between text-[11px] text-[#98A4A8]"><span>Cautious</span><span>Mixed</span><span>Confident</span></div>
+      <div class="text-[15px] font-semibold mt-2" data-bg-regime="${esc(reg.label)}">${esc(reg.label)}</div><div class="text-[13px] text-[#BAC9CD] leading-snug">${esc(reg.text)}</div>` : '<div class="text-[13px] text-[#98A4A8] mt-2">No market reading right now.</div>'}
+      ${bgInfo('We combine three simple signals: the market value over 24 hours, over 7 days, and how many coins are rising. This is a description of today, not a forecast.')}</div>
+    <div class="mt-3">${cmp}</div>
+    <div class="grid grid-cols-2 gap-3 mt-3" data-bg="tiles">
+      <div class="${BG_CARD} !p-3 min-w-0" data-bg-tile="cap"><div class="text-[12px] text-[#98A4A8]">Total crypto value</div><div class="text-[22px] font-bold font-mono-data leading-tight mt-0.5">${esc(S.cap.value)}</div>${bgPill(S.cap.change)}${sp && sp.lines[0].n > 1 ? `<svg viewBox="0 0 120 36" class="w-full h-9 mt-2" preserveAspectRatio="none" aria-hidden="true"><path d="${sp.lines[0].area}" fill="#3B82F6" opacity=".15"/><path d="${sp.lines[0].d}" fill="none" stroke="#3B82F6" stroke-width="1.8" vector-effect="non-scaling-stroke"/></svg>` : ''}
+        ${bgInfo('Market cap: the combined value of all cryptocurrencies. A rising line means more money in crypto.')}</div>
+      <div class="${BG_CARD} !p-3 min-w-0" data-bg-tile="dom"><div class="text-[12px] text-[#98A4A8]">Bitcoin's share</div>
+        ${dom.btc == null ? '<div class="text-[22px] font-bold">—</div>' : `<div class="flex items-center gap-2 mt-0.5"><svg viewBox="0 0 42 42" class="w-[52px] h-[52px] shrink-0" role="img" aria-label="Bitcoin ${dom.btc.toFixed(1)} percent, Ether ${dom.eth == null ? 'n/a' : dom.eth.toFixed(1)} percent"><circle cx="21" cy="21" r="15.9" fill="none" stroke="#3B494C" stroke-width="7"/>
+          <circle cx="21" cy="21" r="15.9" fill="none" stroke="#F7931A" stroke-width="7" stroke-dasharray="${dom.btc.toFixed(1)} ${(100 - dom.btc).toFixed(1)}" transform="rotate(-90 21 21)"/>${dom.eth == null ? '' : `<circle cx="21" cy="21" r="15.9" fill="none" stroke="#627EEA" stroke-width="7" stroke-dasharray="${dom.eth.toFixed(1)} ${(100 - dom.eth).toFixed(1)}" stroke-dashoffset="${(-dom.btc).toFixed(1)}" transform="rotate(-90 21 21)"/>`}</svg>
+          <div class="min-w-0"><div class="text-[22px] font-bold font-mono-data leading-tight">${dom.btc.toFixed(0)}%</div>${dom.change == null ? '' : bgPill(dom.change, 2, ' pts')}</div></div>
+        <div class="text-[12px] text-[#BAC9CD] mt-1 leading-snug">Out of every $100 in crypto, about $${dom.btc.toFixed(0)} is Bitcoin${dom.eth == null ? '' : ' and $' + dom.eth.toFixed(0) + ' is Ether'}.</div>`}
+        ${bgInfo('Bitcoin dominance is the share of Bitcoin in the whole crypto market. When it rises, money is moving into Bitcoin; when it falls, other coins are catching up.')}</div>
+      <div class="${BG_CARD} !p-3 min-w-0" data-bg-tile="vol"><div class="text-[12px] text-[#98A4A8]">Trading activity</div><div class="text-[22px] font-bold font-mono-data leading-tight mt-0.5">${esc(vol.todayText)}</div>${bgPill(vol.change, 1)}
+        ${vol.prior == null ? '' : `<div class="mt-2 text-[11px] text-[#98A4A8]">Last 24 h</div>${bgBar(vol.today / Math.max(vol.today, vol.prior), '#00E0FF')}<div class="mt-1 text-[11px] text-[#98A4A8]">Day before (${esc(vol.priorText)})</div>${bgBar(vol.prior / Math.max(vol.today, vol.prior), '#3B494C')}`}
+        <div class="text-[12px] text-[#BAC9CD] mt-1 leading-snug">${esc(vol.read)}</div>${bgInfo('Volume is how much was bought and sold in 24 hours. High volume means lots of interest and easier trading.')}</div>
+      <div class="${BG_CARD} !p-3 min-w-0" data-bg-tile="breadth"><div class="text-[12px] text-[#98A4A8]">How many coins are up?</div>
+        ${br.n ? `<div class="text-[22px] font-bold font-mono-data leading-tight mt-0.5">${br.adv}<span class="text-[14px] text-[#98A4A8]"> of ${br.n}</span></div><div class="flex h-3 rounded-full overflow-hidden mt-2" role="img" aria-label="${br.adv} coins up, ${br.dec} coins down"><div style="width:${(br.advShare * 100).toFixed(1)}%;background:#2ECC71"></div><div style="width:${((1 - br.advShare) * 100).toFixed(1)}%;background:#FF6B6B"></div></div>
+        <div class="flex justify-between text-[12px] mt-1"><span style="color:#7BE495">▲ ${br.adv} up</span><span style="color:#FF8A8A">▼ ${br.dec} down</span></div>` : '<div class="text-[22px] font-bold">—</div>'}
+        ${bgInfo('We look at the 100 biggest coins (without stablecoins). If most are green, the whole market is moving up together.')}</div>
+    </div>
+    ${alt.index == null ? '' : `<div class="${BG_CARD} mt-3" data-bg="alt"><div class="flex items-center justify-between gap-2"><div class="text-[13px] font-semibold text-[#BAC9CD] uppercase tracking-wide">Bitcoin season or altcoin season?</div><b class="font-mono-data shrink-0">${alt.index}/100</b></div>
+      <div class="mt-3 h-3 rounded-full overflow-hidden flex"><div style="width:25%;background:#F7931A"></div><div style="width:50%;background:#3B494C"></div><div style="width:25%;background:#A855F7"></div></div><div class="relative h-4"><span class="absolute text-[14px] leading-none" style="top:1px;left:${Math.max(0, Math.min(100, alt.index))}%;transform:translateX(-50%)" aria-hidden="true">▲</span></div>
+      <div class="flex justify-between text-[11px] text-[#98A4A8]"><span>Bitcoin leads</span><span>In between</span><span>Altcoins lead</span></div><div class="text-[13px] text-[#BAC9CD] mt-1">${esc(alt.read)}</div>${bgInfo('Altcoins are all cryptocurrencies except Bitcoin. The index compares how the 100 biggest coins did against Bitcoin over 90 days.')}</div>`}
+    <div class="${BG_CARD} mt-3" data-bg="movers"><div class="flex items-center justify-between gap-2"><h3 class="text-[16px] font-bold">Biggest moves today</h3><div id="gmSimpleMovers" role="group" aria-label="Gainers or losers" class="flex gap-1 bg-[#0B0E11] border border-[#3B494C] rounded-lg p-1"></div></div>
+      <div class="mt-2 space-y-2">${mv.length ? mv.map((x) => `<div class="grid grid-cols-[28px_1fr_auto] items-center gap-2" data-bg-mover="${esc(x.symbol)}"><span class="inline-flex w-7 h-7 rounded-full items-center justify-center text-[11px] font-bold bg-[#0B0E11] border border-[#3B494C]" aria-hidden="true">${esc(String(x.symbol).slice(0, 2))}</span>
+        <div class="min-w-0"><div class="flex items-baseline gap-1.5"><b class="text-[14px]">${esc(x.symbol)}</b><span class="text-[11px] text-[#98A4A8] truncate">#${esc(x.rank)} · ${esc(gmUsd(x.price))}</span></div><div class="h-2 rounded-full bg-[#0B0E11] mt-1 overflow-hidden"><div class="h-full rounded-full" style="width:${Math.max(4, x.width)}%;background:${x.pct > 0 ? '#2ECC71' : '#FF6B6B'}"></div></div></div>${bgPill(x.pct)}</div>`).join('') : '<div class="text-[13px] text-[#98A4A8]">No data right now.</div>'}</div>
+      ${bgInfo('These are the biggest price changes in the last 24 hours among the 100 largest coins. Small coins can move a lot, which also means more risk.')}</div>
+    <div class="${BG_CARD} mt-3" data-bg="agree"><h3 class="text-[16px] font-bold">Do CryptoPulse's AI forecasts agree?</h3><div class="text-[12px] text-[#98A4A8]">Bitcoin, next 24 hours. Three different models, each on its own.</div>
+      <div class="grid grid-cols-3 gap-2 mt-3">${ag.models.map((x) => { const c = x.dir === 'UP' ? '#2ECC71' : x.dir === 'DOWN' ? '#FF6B6B' : '#98A4A8'; return `<div class="rounded-xl border p-2 text-center min-w-0" style="border-color:${c}66;background:${c}14" data-bg-model="${esc(x.key)}"><div class="text-[11px] text-[#BAC9CD]">${esc(x.label)}</div><div class="text-[22px] font-bold leading-tight" style="color:${c}" aria-label="${esc(x.dir || 'no forecast')}">${x.dir === 'UP' ? '▲' : x.dir === 'DOWN' ? '▼' : '–'}</div><div class="text-[12px] font-semibold" style="color:${c}">${esc(x.dir || 'none')}</div><div class="text-[11px] text-[#98A4A8] truncate">${esc(x.extra)}</div></div>`; }).join('')}</div>
+      <div class="rounded-xl mt-3 p-3 text-[14px] leading-snug" style="background:${tone[ag.tone || 'neutral']}18;border:1px solid ${tone[ag.tone || 'neutral']}55" data-bg-verdict="${esc(ag.tone || '')}">${esc(ag.verdict)}</div>
+      ${bgInfo('Each model reads recent price history and says whether Bitcoin is more likely to end the next 24 hours higher (UP) or lower (DOWN). When models agree the picture is clearer; when they disagree, be careful. Forecasts can be wrong and are not financial advice.')}</div>
+    <div class="${BG_CARD} mt-3" data-bg="guide"><h3 class="text-[16px] font-bold flex items-center gap-2"><span class="material-symbols-outlined text-[#00E0FF]" aria-hidden="true">school</span>New to crypto? Quick guide</h3>
+      <div class="mt-2 divide-y divide-[#3B494C]/60 text-[13px]">${[['What is a cryptocurrency?', 'Digital money that runs on a network of computers, not on a bank. Bitcoin is the first and the biggest.'],
+        ['What is market cap?', 'The price of one coin multiplied by how many coins exist. It tells you how big a coin is, not how much it costs.'],
+        ['Why does the mood matter?', 'Fear can push prices down and greed can push them up too far. Many investors watch the mood to avoid buying in a panic or in euphoria.'],
+        ['Are the forecasts advice?', 'No. They are research models. They can be wrong, so never invest money you cannot afford to lose.']].map(([q, a]) => `<details class="py-2 bg-info"><summary class="cursor-pointer font-semibold min-h-[32px] flex items-center justify-between gap-2">${esc(q)}<span class="material-symbols-outlined text-[18px] text-[#98A4A8]" aria-hidden="true">expand_more</span></summary><div class="mt-1 text-[#BAC9CD] leading-relaxed">${esc(a)}</div></details>`).join('')}</div></div>
+    ${BG_ATTR}`;
+  gmSeg(document.getElementById('gmSimpleRange'), GM_RANGES, _gm.range, (v) => { _gm.range = v; loadCmcHistory(false); });
+  gmSeg(document.getElementById('gmSimpleMovers'), [{ key: 'gainers', label: 'Gainers' }, { key: 'losers', label: 'Losers' }], _gm.movers, (v) => { _gm.movers = v; renderGmSimple(); renderCmcMovers(gmMarketModel(_gm.market)); });
+}
+
+function renderSv3Simple(){
+  const host = document.getElementById('sv3Simple'); if(!host) return;
+  const cmpRes = _sv3.cmp[_sv3.range], cm = sv3ComparisonModel(cmpRes);
+  const S = sv3SimpleModel(_sv3.latest, cmpRes ? cm : null);
+  if(S.state !== 'ok'){ host.innerHTML = `<h2 class="text-[18px] font-bold mb-2 flex items-center gap-2"><span class="material-symbols-outlined text-[#A855F7]" aria-hidden="true">hub</span>Sentiment V3</h2>` + bgState(S, 'Sentiment V3') + BG_ATTR; return; }
+  const z = S.zone, fresh = S.fresh;
+  const fam = S.families, top = fam.slice(0, 6), rest = fam.slice(6);
+  const famRow = (f) => { const w = Math.min(50, Math.abs(f.diff)), up = f.diff >= 0, c = f.zone ? f.zone.color : '#BAC9CD';
+    return `<div class="grid grid-cols-[1fr_auto] gap-x-2 items-center py-1.5" data-bg-family="${esc(f.key)}"><div class="min-w-0"><div class="flex items-center gap-1.5 text-[13px]"><span class="truncate">${esc(f.label)}</span>${f.cmc ? '<span class="shrink-0 rounded px-1 text-[10px] font-bold bg-[#00E0FF22] text-[#00E0FF]">+CMC</span>' : ''}</div>
+      <div class="relative h-2.5 mt-1 rounded-full bg-[#0B0E11] border border-[#3B494C]"><div class="absolute top-0 bottom-0 w-px bg-[#98A4A8]" style="left:50%"></div><div class="absolute top-0 bottom-0 rounded-full" style="${up ? 'left:50%' : 'right:50%'};width:${w}%;background:${c}"></div></div></div><b class="text-[13px] font-mono-data text-right w-10" style="color:${c}">${f.v3.toFixed(0)}</b></div>`; };
+  const chart = S.chart ? `${bgLineSvg(S.chart, { bands: true, label: 'Sentiment V1, V2 and V3 over the selected range', bold: 'v3', height: 160 })}
+    <div class="flex justify-between text-[11px] text-[#98A4A8] mt-1"><span>${esc(bgTime(S.chart.x0))}</span><span>${esc(bgTime(S.chart.x1))} UTC</span></div>
+    ${bgLegend([{ color: '#3B82F6', label: 'V1', value: S.v1 != null ? String(Math.round(S.v1)) : '' }, { color: '#22C55E', label: 'V2', value: S.v2 != null ? String(Math.round(S.v2)) : '' }, { color: '#A855F7', label: 'V3', value: S.v3 != null ? String(Math.round(S.v3)) : '' }])}`
+    : `<div class="text-[13px] text-[#98A4A8] mt-2" role="status">${cmpRes ? 'The history is too short for a chart yet. V3 starts at its first decision.' : 'Loading the history…'}</div>`;
+  const FC_SHORT = { model_original: 'k-NN', model_calibrated: 'k-NN tuned', forecast_timesfm: 'TimesFM', forecast_chronos: 'Chronos-2' };
+  const fcRow = (f) => { const c = f.direction === 'UP' ? '#2ECC71' : f.direction === 'DOWN' ? '#FF6B6B' : '#98A4A8'; return `<div class="rounded-xl border p-2 text-center min-w-0" style="border-color:${c}66;background:${c}14" data-bg-fc="${esc(f.key)}"><div class="text-[11px] text-[#BAC9CD] leading-tight">${esc(FC_SHORT[f.key] || f.label)}</div><div class="text-[20px] font-bold leading-tight" style="color:${c}" aria-label="${esc(f.direction || 'no forecast')}">${f.direction === 'UP' ? '▲' : f.direction === 'DOWN' ? '▼' : '–'}</div><div class="text-[11px] font-semibold" style="color:${c}">${esc(f.direction || (f.state === 'missing' ? 'none' : String(f.state).replace(/_/g, ' ')))}</div></div>`; };
+  const g = S.glm;
+  host.innerHTML = `
+    <h2 class="text-[18px] font-bold mb-1 flex items-center gap-2"><span class="material-symbols-outlined text-[#A855F7]" aria-hidden="true">hub</span>Sentiment V3 explained</h2>
+    <div class="text-[13px] text-[#BAC9CD] mb-3">Sentiment is a score from 0 (very bearish: expecting prices to fall) to 100 (very bullish: expecting prices to rise). Latest decision ${esc(fmtUtc(_sv3.latest.data.latest.decision_ts))} ${chip(fresh.label, fresh.tone)}</div>
+    <div class="${BG_CARD}" data-bg="v3hero">
+      <div class="text-[13px] font-semibold text-[#BAC9CD] uppercase tracking-wide">Where does V3 stand?</div>
+      <div class="text-[20px] font-bold leading-tight mt-1" style="color:${z ? z.color : '#E6E8EC'}" data-bg-v3="${z ? z.i : ''}">${z ? z.face + ' ' : ''}${esc(S.headline)}</div>
+      ${S.compare ? `<div class="text-[14px] text-[#BAC9CD] mt-1 leading-snug">${esc(S.compare)}</div>` : ''}
+      ${S.markers.length ? bgRuler(S.markers, BG_SENT) : ''}
+      <div class="rounded-xl p-3 text-[13px] leading-snug" style="background:#A855F714;border:1px solid #A855F755" data-bg-cmcmove><b>What did CoinMarketCap data change?</b> ${esc(S.cmcMove || 'No V2 score to compare with for this decision.')}</div>
+      ${bgInfo('V1 is our original sentiment score. V2 adds more data sources. V3 is V2 plus CoinMarketCap market data. They read the same moment, so you can compare them side by side. We do not claim V3 is more accurate: that is being tested over time.')}</div>
+    <div class="${BG_CARD} mt-3" data-bg="v3chart"><div class="flex items-center justify-between gap-2 flex-wrap"><h3 class="text-[16px] font-bold">V1, V2 and V3 over time</h3><div id="sv3SimpleRange" role="group" aria-label="Chart range" class="flex gap-1 bg-[#0B0E11] border border-[#3B494C] rounded-lg p-1"></div></div>
+      <div class="text-[12px] text-[#98A4A8] mt-1">Coloured bands show the mood: red = bearish, grey = neutral, green = bullish.</div><div class="mt-2">${chart}</div>
+      ${bgInfo('When the three lines move together, the data sources agree. When they split apart, the extra data is changing the picture.')}</div>
+    <div class="${BG_CARD} mt-3" data-bg="quality"><h3 class="text-[16px] font-bold">How much can you trust this reading?</h3>
+      <div class="grid grid-cols-1 gap-3 mt-3">${bgRing(S.confidence, '#A855F7', 'Confidence', 'How many sources are available and agree. It is not the chance of being right.')}${bgRing(S.coverage, '#00E0FF', 'Data coverage', 'The share of our data sources that had fresh data.')}</div>
+      <div class="mt-3"><div class="text-[13px] font-semibold">CoinMarketCap sources: ${S.cmcFresh} of ${S.cmcDots.length} fresh</div><div class="flex gap-1.5 mt-1.5" role="img" aria-label="${S.cmcFresh} of ${S.cmcDots.length} CoinMarketCap sources are fresh">${S.cmcDots.map((d) => `<span class="h-3 flex-1 rounded-full" title="${esc(d.label)}" style="background:${d.fresh ? '#2ECC71' : '#3B494C'}"></span>`).join('')}</div></div>
+      ${bgInfo('Green bars are data sources that are up to date. If a source is old or missing we leave it out instead of guessing.')}</div>
+    <div class="${BG_CARD} mt-3" data-bg="families"><h3 class="text-[16px] font-bold">What is pushing sentiment up or down?</h3><div class="text-[12px] text-[#98A4A8]">Each bar is one topic. Bars to the right are bullish, to the left bearish. The middle line is neutral (50).</div>
+      <div class="mt-2 divide-y divide-[#3B494C]/40">${top.map(famRow).join('')}</div>${rest.length ? `<details class="mt-1 bg-info"><summary class="cursor-pointer text-[13px] text-[#00E0FF] min-h-[36px] flex items-center">Show ${rest.length} more topics</summary><div class="divide-y divide-[#3B494C]/40">${rest.map(famRow).join('')}</div></details>` : ''}
+      ${bgInfo('We group our data into topics such as news, derivatives, institutional flows and the wider market. "+CMC" marks topics where CoinMarketCap data was added.')}</div>
+    <div class="${BG_CARD} mt-3" data-bg="fc"><h3 class="text-[16px] font-bold">What do the price forecast models say?</h3><div class="text-[12px] text-[#98A4A8]">Next 24 hours for Bitcoin. They only look at price history.</div>
+      <div class="grid grid-cols-4 gap-2 mt-3">${S.forecasts.map(fcRow).join('')}</div>
+      <div class="text-[13px] text-[#BAC9CD] mt-2 leading-snug" data-bg-glm="${esc(g.state)}">AI judge (GLM): ${g.state === 'applied' ? 'moved the score by ' + esc((g.adjustment > 0 ? '+' : '') + Number(g.adjustment).toFixed(1)) + ' points.' : 'no adjustment this time. It only steps in when its evidence is strong, and never by more than a few points.'}</div>
+      ${bgInfo('k-NN, TimesFM and Chronos-2 are statistical models that read past prices. The AI judge reads news and data and can nudge the score slightly. All of this is research, not advice.')}</div>
+    ${BG_ATTR}`;
+  gmSeg(document.getElementById('sv3SimpleRange'), CHART_PRESETS, _sv3.range, (v) => { _sv3.range = v; loadSv3Chart(false); });
 }
 // ---- Market Pulse (top of Portfolio › Holdings, 2026-11-22). V1 and V2: score, class, gauge and their own 24 h projected
 // portfolio value (pj-0.1 1-day median on the projection copy); V1's Market Bottom; AI Proposal = mean of the two. ----

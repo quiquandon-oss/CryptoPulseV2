@@ -116,6 +116,7 @@ The Worker serves normalised/derived data rather than the raw CMC response envel
 ## 7. Demo
 
 - **Live dashboard:** https://quiquandon-oss.github.io/CryptoPulseV2/#market
+- **Sentiment V3 screenshots (live production data, 2026-11-28, decision 04:00 UTC):** `docs/hackathon/sv3-production-desktop.png`, `docs/hackathon/sv3-production-phone.png` (direct link: https://quiquandon-oss.github.io/CryptoPulseV2/#market/sentiment-v3)
 - Open **Market Intelligence** for the whole-market CMC view, then the **Sentiment V3** section/sub-tab for the V2 vs V3 comparison, CMC sources at the decision, forecast family and V3-only GLM research result.
 - Backend evidence: PulseWorkerV2 `docs/SENTIMENT_V3_CMC.md`, `docs/CMC_PRODUCTION_RELEASE_REPORT.md`.
 - Read-only live endpoints:

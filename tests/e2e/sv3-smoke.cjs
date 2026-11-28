@@ -30,6 +30,7 @@ async function mock(ctx, mode){
   const cmcDirect = [];
   {
     const ctx = await browser.newContext({ viewport: { width: 1440, height: 1100 }, deviceScaleFactor: Number(process.env.SMOKE_DPR || 1) });
+    await ctx.addInitScript(() => { try{ localStorage.setItem('cpv2_mkt_mode', 'detailed'); }catch(e){} });   // these checks cover the expert sections; the beginner view has its own smoke
     ctx.on('request', (q) => { if(/coinmarketcap\.com/.test(q.url())) cmcDirect.push(q.url()); });
     await mock(ctx, 'ok');
     const p = await ctx.newPage();
@@ -65,6 +66,7 @@ async function mock(ctx, mode){
   }
   {
     const ctx = await browser.newContext({ ...devices['Pixel 7'] });
+    await ctx.addInitScript(() => { try{ localStorage.setItem('cpv2_mkt_mode', 'detailed'); }catch(e){} });   // these checks cover the expert sections; the beginner view has its own smoke
     await mock(ctx, 'ok');
     const p = await ctx.newPage();
     await p.goto(BASE + '#market/sentiment-v3');
@@ -80,6 +82,7 @@ async function mock(ctx, mode){
   }
   for (const mode of ['down', 'empty', 'notdeployed']) {
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+    await ctx.addInitScript(() => { try{ localStorage.setItem('cpv2_mkt_mode', 'detailed'); }catch(e){} });   // these checks cover the expert sections; the beginner view has its own smoke
     await mock(ctx, mode);
     const p = await ctx.newPage();
     const errs = []; p.on('pageerror', (e) => errs.push(e.message));

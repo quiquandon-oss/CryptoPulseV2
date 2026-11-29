@@ -30,6 +30,12 @@ no polling, no write and no backend change. A missing number is shown as unavail
 | How much can you trust it? | Confidence and data-coverage rings, seven CMC source dots (fresh = green) | V3 latest |
 | What pushes sentiment up or down? | One bar per topic centred on neutral (50); topics where CMC data was added are marked "+CMC" | V3 families |
 | Forecast models | Arrows per model; the AI judge (GLM) in one sentence | V3 forecast |
+| BTC: TimesFM & Chronos-2 vs actual (kept from Detailed) | The same chart as Portfolio › Holdings: BTC actual and live price, each 24 h forecast from its start to its target, the Chronos-2 q10–q90 range and the actual price at the target; direction tiles per model, with the age of the last forecast when none is recent | `/research/timesfm-recent`, Chronos-2 ledger, Hyperliquid |
+
+**Simple never removes a chart (owner, 2026-11-29).** Simple hides the expert tables and formulas only. A chart section marked
+`mk-keep` stays in both modes; the BTC TimesFM / Chronos-2 chart is the first. Its legend is built from what is drawn: each series
+with its count in the selected period, or "(none)" dimmed, and it sits under the chart. In full screen every chart now fills the
+screen down to the bottom with its time axis and legend visible; notes and side tiles step aside while it is open.
 
 Every card has a collapsed "What does this mean?" explanation. Zone cuts are the Sentiment V2 cuts (25 / 45 / 55 / 75). Labels and the
 mood sentences are a presentation convention, not a validated threshold, and no claim is made that V3 is more accurate than V2.

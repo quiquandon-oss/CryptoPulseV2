@@ -87,6 +87,19 @@ const wideEls = (p, sel) => p.evaluate((s) => [...document.querySelectorAll(s + 
     ok((await overflow(p)) <= 1 && (await wideEls(p, '#sv3Simple')) === 0, `${label}: Sentiment V3 has no horizontal overflow`);
     await p.click('#sv3SimpleRange button[data-v="7D"]'); await p.waitForTimeout(800);
     ok((await p.$eval('#sv3SimpleRange button[data-v="7D"]', (b) => b.getAttribute('aria-pressed'))) === 'true', `${label}: V3 chart range 7D`);
+    // The BTC TimesFM / Chronos-2 chart is kept in Simple (owner: "easy" never removes a graph), with a legend built from what is drawn.
+    await p.waitForSelector('#sv3BtcLegend [data-fl-legend]', { timeout: 15000 });
+    ok(await p.isVisible('#sv3BtcSection') && await p.isVisible('#sv3BtcChart') && (await p.$$eval('[data-sv3-btcdir]', (x) => x.length)) === 2, `${label}: Simple keeps the BTC TimesFM / Chronos-2 chart and direction tiles`);
+    const lg = await p.$$eval('#sv3BtcLegend [data-fl-legend]', (x) => x.map((e) => ({ k: e.dataset.flLegend, n: e.dataset.n, t: e.textContent })));
+    ok(lg.map((x) => x.k).join('|') === 'actual|live|timesfm|chronos|band|target|marks|marks2' && lg.slice(0, 6).every((x) => x.n !== '' && (Number(x.n) > 0 ? /\(\d+\)/.test(x.t) : /\(none\)/.test(x.t))), `${label}: BTC chart legend lists every series with its count or "(none)"`);
+    ok(await p.evaluate(() => { const c = document.getElementById('sv3BtcLegend').getBoundingClientRect(), b = document.getElementById('sv3BtcChart').getBoundingClientRect(); return c.top >= b.bottom - 1; }), `${label}: legend sits under the chart`);
+    await p.click('#sv3BtcChartFsBtn'); await p.waitForTimeout(500);
+    const fs = await p.evaluate(() => { const s = document.getElementById('sv3BtcSection'), c = document.getElementById('sv3BtcChart').getBoundingClientRect(), l = document.getElementById('sv3BtcLegend').getBoundingClientRect();
+      return { fixed: getComputedStyle(s).position === 'fixed', bottom: c.bottom, h: c.height, legendBottom: l.bottom, vh: innerHeight, scroll: s.scrollHeight - s.clientHeight }; });
+    ok(fs.fixed && fs.h >= 240 && fs.legendBottom <= fs.vh + 1 && fs.vh - fs.legendBottom < 80, `${label}: full screen: the chart fills to the bottom of the screen, axis and legend visible (chart ${Math.round(fs.h)} px, legend ends ${Math.round(fs.legendBottom)} of ${fs.vh}, section overflow ${fs.scroll} px)`);
+    await p.screenshot({ path: `${OUT}/bg-sv3-btc-fs-${label}.png` });
+    await p.click('#sv3BtcChartFsBtn'); await p.waitForTimeout(300);
+    ok(!(await p.evaluate(() => getComputedStyle(document.getElementById('sv3BtcSection')).position === 'fixed')), `${label}: full screen closes`);
     await p.screenshot({ path: `${OUT}/bg-sv3-${label}.png`, fullPage: true });
     await p.click('#sv3ModeBar button[data-mkt-mode="detailed"]'); await p.waitForTimeout(400);
     ok(!(await p.isVisible('#sv3Simple')) && await p.isVisible('#sv3Tiles') && await p.isVisible('#sv3Chart'), `${label}: Detailed shows the expert Sentiment V3 sections`);

@@ -8,7 +8,7 @@ import vm from 'node:vm';
 const SRC = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const a = SRC.indexOf('// ---- BEGIN view-model helpers'), b = SRC.indexOf('// ---- END view-model helpers ----');
 const ctx = vm.createContext({});
-vm.runInContext(SRC.slice(a, b) + '\nthis.api = { sv3LatestForecast, sv3LatestModel, sv3ComparisonModel, sv3ResultFreshness, sv3ReadingFreshness, SV3_PERIOD_OF, CHART_PRESETS };', ctx);
+vm.runInContext(SRC.slice(a, b) + '\nthis.api = { sv3LatestForecast, sv3LastIssued, sv3LatestModel, sv3ComparisonModel, sv3ResultFreshness, sv3ReadingFreshness, SV3_PERIOD_OF, CHART_PRESETS };', ctx);
 const M = ctx.api;
 const FX = JSON.parse(readFileSync(new URL('./fixtures/sv3-api-synthetic.json', import.meta.url), 'utf8'));
 const NOW = FX.generated_ts;
@@ -100,4 +100,16 @@ test('BTC direction tiles: latest 24 h BTC forecast issued in the last 36 h, els
   assert.equal(M.sv3LatestForecast(rows.slice(0, 1), N + 10 * H), null);            // older than 36 h
   assert.equal(M.sv3LatestForecast([{ coin: 'BTC', horizon: 24, issuedTs: N, p0: 100, forecastPrice: 99, predRet: null, direction: null }], N).dir, 'DOWN');
   assert.equal(M.sv3LatestForecast([], N), null);
+});
+
+test('sv3LastIssued: the newest BTC 24 h issue time however old (says how stale an empty direction tile is)', () => {
+  const N = 1795800000000, H = 3600e3;
+  const rows = [
+    { coin: 'BTC', horizon: 24, issuedTs: N - 60 * H, originTs: N - 61 * H },
+    { coin: 'BTC', horizon: 24, originTs: N - 40 * H },                                  // no issue time: origin is used
+    { coin: 'BTC', horizon: 12, issuedTs: N - H }, { coin: 'ETH', horizon: 24, issuedTs: N - H },
+  ];
+  assert.equal(M.sv3LastIssued(rows), N - 40 * H);
+  assert.equal(M.sv3LatestForecast(rows, N), null);                                   // the tile itself still shows no direction
+  assert.equal(M.sv3LastIssued([]), null); assert.equal(M.sv3LastIssued(null), null);
 });

@@ -1871,6 +1871,18 @@ var GLM_REASON_TEXT = {
   candidate_not_applied: 'candidate: never applied', applied: 'applied within the cap', applied_no_flip_capped: 'applied, stopped at 50% (GLM never reverses the model call)', asset_out_of_scope: 'asset not in GLM scope', no_signal: 'no signal',
 };
 function glmReasonText(code){ return GLM_REASON_TEXT[code] || String(code || ''); }
+// The GLM's own words for one V2 decision (/api/glm/signals `why`, copied from the validated run output; display only),
+// plus, when a proposal did not become a signal, the rule that blocked it. `summary` is the one line shown on the list.
+function glmWhyModel(sig){
+  const w = sig && sig.why && typeof sig.why === 'object' ? sig.why : null;
+  const rationale = w && w.rationale ? String(w.rationale) : null;
+  const limitations = w && Array.isArray(w.limitations) ? w.limitations.map(String).filter(Boolean) : [];
+  const proposed = sig && (sig.proposed_direction === 'UP' || sig.proposed_direction === 'DOWN') ? sig.proposed_direction : null;
+  const blocked = proposed && sig.direction === 'NO_SIGNAL' ? (Array.isArray(sig.reasons) ? sig.reasons : []).map(glmReasonText).filter(Boolean) : [];
+  const summary = rationale || (limitations.length ? 'No direction: ' + limitations.slice(0, 2).map((l) => l.replace(/[.;\s]+$/, '')).join('; ') : null);
+  return { available: !!(rationale || limitations.length), rationale, limitations, uncertainty: w && w.uncertainty ? String(w.uncertainty) : null,
+    technical: w && w.technical ? String(w.technical) : null, blocked, summary };
+}
 function glmStatusModel(res){
   if(!res || !res.ok || !res.data) return { state: 'unavailable', tone: 'bad', label: 'UNAVAILABLE', note: 'GLM status could not be loaded. Nothing is shown in its place.', blockers: [] };
   const d = res.data, f = d.flags || {};
@@ -1884,6 +1896,14 @@ function glmStatusModel(res){
       items: flNum(run.n_items), excluded: flNum(run.n_excluded), bytes: flNum(run.package_bytes), model: run.model || null } : null,
     counts: d.counts || {}, versions: d.versions || {}, thresholds: d.adjustment && d.adjustment.thresholds ? d.adjustment.thresholds : 'provisional',
   };
+}
+function glmWhyHtml(w){
+  if(!w.available) return '<p class="mt-2 text-[12px] text-[#98A4A8]" data-glm-why="none">The model left no explanation for this run.</p>';
+  return `<div class="mt-2 rounded-lg border border-[#3B494C] p-2" data-glm-why="ok"><p class="text-[12px] font-semibold text-[#E6E8EC]">Why (the model's own words)</p>` +
+    (w.rationale ? `<p class="text-[13px] text-[#E6E8EC] mt-1">${esc(w.rationale)}</p>` : '') +
+    (w.limitations.length ? `<p class="text-[12px] text-[#98A4A8] mt-1">${w.rationale ? 'Limits it noted' : 'Why no direction'}${w.uncertainty ? ' · uncertainty ' + esc(w.uncertainty) : ''}:</p><ul class="list-disc pl-4 text-[12px] text-[#BAC9CD]">${w.limitations.map((l) => `<li>${esc(l)}</li>`).join('')}</ul>` : '') +
+    (w.technical ? `<p class="text-[12px] text-[#98A4A8] mt-1">Technical: ${esc(w.technical)}</p>` : '') +
+    (w.blocked.length ? `<p class="text-[12px] text-[#FBBF24] mt-1">Proposal not applied: ${esc(w.blocked.join('; '))}</p>` : '') + '</div>';
 }
 function glmSignalModel(sig, now){
   if(!sig) return { state: 'none', direction: 'NO_SIGNAL', tone: 'neutral', label: 'NO SIGNAL', reasons: ['no signal recorded yet'] };
@@ -3949,6 +3969,15 @@ function sv3LastIssued(rows){
   return ts.length ? Math.max(...ts) : null;
 }
 // /api/sentiment-v3/latest -> view model.
+// A V3 GLM citable id -> a readable label: family:<key>, cmc:<source>@<hash>, forecast:<key>, event:<id>.
+function sv3IdLabel(id, fc){
+  const s = String(id || ''), i = s.indexOf(':'), kind = s.slice(0, i), key = s.slice(i + 1).split('@')[0];
+  if(kind === 'family') return SV3_FAMILY_LABELS[key] || key.replace(/_/g, ' ');
+  if(kind === 'cmc') { const l = SV3_SOURCE_LABELS[key] || key.replace(/^cmc_/, '').replace(/_/g, ' '); return /^CMC\b/.test(l) ? l : 'CMC ' + l; }
+  if(kind === 'forecast') return (fc && fc[key]) || key.replace(/_/g, ' ');
+  if(kind === 'event') return 'news event';
+  return s;
+}
 function sv3LatestModel(res, now = Date.now()){
   if(!res) return { state: 'loading' };
   if(!res.ok && (res.status === 404 || res.error === 'not_found')) return { state: 'not_deployed', message: SV3_NOT_DEPLOYED };
@@ -3981,7 +4010,11 @@ function sv3LatestModel(res, now = Date.now()){
   const glm = { state: g ? g.state : 'missing', direction: g ? g.direction || null : null, strength: g ? g.strength || null : null,
     adjustment: g ? (g.applied_adjustment ?? g.adjustment ?? 0) : 0, clipped: !!(g && g.clipped_no_flip), callStatus: L.ai_status || 'disabled',
     reason: ai.reason || (g && g.reason) || null, cited: ai.output && Array.isArray(ai.output.cited_ids) ? ai.output.cited_ids.length : null,
-    corroborated: ai.output ? !!ai.output.corroborated : null, neurons: ai.actual_neurons ?? ai.reserved_neurons ?? null };
+    corroborated: ai.output ? !!ai.output.corroborated : null, neurons: ai.actual_neurons ?? ai.reserved_neurons ?? null,
+    rationale: ai.output && typeof ai.output.rationale === 'string' && ai.output.rationale ? ai.output.rationale : null,
+    citedLabels: ai.output && Array.isArray(ai.output.cited_ids) ? [...new Set(ai.output.cited_ids.map((id) => sv3IdLabel(id, FC)))] : [],
+    against: ai.output && Array.isArray(ai.output.contradictions) ? [...new Set(ai.output.contradictions.flatMap((c) => (c && Array.isArray(c.ids) ? c.ids : []))
+      .filter((id) => !(ai.output.cited_ids || []).includes(id)).map((id) => sv3IdLabel(id, FC)))] : [] };
   const fresh = cmc.filter((c) => c.fresh.label === 'FRESH').length;
   const delta = L.sentiment_score != null && L.v2_sentiment_score != null ? Math.round((L.sentiment_score - L.v2_sentiment_score) * 100) / 100 : null;
   const tiles = [
@@ -4323,6 +4356,14 @@ function loadSv3Chart(force){
   }
   renderSv3Chart();
 }
+function sv3WhyHtml(g){
+  if(!g || (!g.rationale && !g.citedLabels.length)) return '';
+  const dir = g.direction === 'UP' || g.direction === 'DOWN' ? g.direction : null;
+  return `<div class="mt-2 rounded-lg border border-[#3B494C] p-2 text-[12px]" data-sv3-why>` +
+    (g.rationale ? `<p class="text-[13px] text-[#E6E8EC]">${esc(g.rationale)}</p>` : '<p class="text-[#98A4A8]">No written rationale (runs before sv3-glm-0.2 return only the cited items).</p>') +
+    (g.citedLabels.length ? `<p class="mt-1"><span class="text-[#98A4A8]">${dir ? 'For ' + esc(dir) : 'Relied on'}:</span> ${esc(g.citedLabels.join(' · '))}</p>` : '') +
+    (g.against.length ? `<p class="mt-1"><span class="text-[#98A4A8]">Against:</span> ${esc(g.against.join(' · '))}</p>` : '') + '</div>';
+}
 function renderSv3(){
   const m = sv3LatestModel(_sv3.latest), st = document.getElementById('sv3Status');
   if(!st) return;
@@ -4347,7 +4388,7 @@ function renderSv3(){
   fc.innerHTML = m.state === 'ok' ? `<table class="w-full text-[12px] mb-2"><tbody>` + m.forecasts.map((f) => `<tr class="border-t border-[#3B494C]/60" data-sv3-fc="${esc(f.key)}"><td class="py-1">${esc(f.label)}</td><td>${f.state === 'fresh' ? gmDirHtml(f.direction) : chip(String(f.state).toUpperCase(), 'neutral')}</td>
       <td class="text-right font-mono-data">${f.reading == null ? '—' : esc(sv3Num(f.reading, 1))}</td><td class="text-right font-mono-data text-[#98A4A8]">${f.hitRate == null ? '' : esc(Math.round(f.hitRate * 100) + '% adj. · n ' + (f.n ?? 0))}</td></tr>`).join('') + '</tbody></table>' +
     `<p class="text-[12px]" data-sv3-glm="${esc(m.glm.state)}">V3 GLM: ${chip(String(m.glm.state).replace(/_/g, ' ').toUpperCase(), m.glm.state === 'applied' ? 'good' : 'neutral')}${m.glm.direction ? ' ' + esc(m.glm.direction) + (m.glm.strength ? ' · ' + esc(m.glm.strength) : '') : ''} · adjustment <b class="font-mono-data">${esc(gmPct(m.glm.adjustment, 2, ''))}</b>${m.glm.clipped ? ' (limited: no-flip)' : ''} · call ${esc(m.glm.callStatus)}${m.glm.cited != null ? ' · ' + esc(m.glm.cited) + ' items cited' : ''}${m.glm.neurons != null ? ' · ' + esc(sv3Num(m.glm.neurons, 1)) + ' Neurons' : ''}</p>` +
-    (m.glm.reason ? `<p class="text-[11px] text-[#98A4A8] mt-1">${esc(m.glm.reason)}</p>` : '') : '';
+    (m.glm.reason ? `<p class="text-[11px] text-[#98A4A8] mt-1">${esc(m.glm.reason)}</p>` : '') + sv3WhyHtml(m.glm) : '';
   const cfg = m.config || {};
   document.getElementById('sv3Rules').innerHTML = m.state === 'loading' ? '' : `<ul class="list-disc pl-4 space-y-1">
       <li>Same decisions as Sentiment V2 (${esc(cfg.base_calc_version || 'sv2-1.1.0')}): V1, V2, V3 and BTC share timestamps. No back-filled history.</li>
@@ -5559,10 +5600,12 @@ function renderDecisions(){
   const unres = new Set(L.state === 'ok' ? (L.unresolved.decisions || []).map(d => d.signal_id) : []);
   const rows = (_dec.signals.data.signals || []);
   if(!rows.length){ h.textContent = 'No GLM decision recorded yet.'; return; }
-  h.innerHTML = `<div class="overflow-x-auto"><table class="w-full text-left text-xs"><thead class="text-[#98A4A8]"><tr><th class="py-1.5 pr-3">Decision cutoff</th><th class="pr-3">GLM proposal</th><th class="pr-3">Signal</th><th class="pr-3">Outcome</th><th></th></tr></thead><tbody>` +
-    rows.map(s => { const o = outs[s.signal_id];
+  h.innerHTML = `<div class="overflow-x-auto"><table class="w-full text-left text-xs"><thead class="text-[#98A4A8]"><tr><th class="py-1.5 pr-3">Decision cutoff</th><th class="pr-3">GLM proposal</th><th class="pr-3">Signal</th><th class="pr-3">Outcome</th><th class="pr-3">Why</th><th></th></tr></thead><tbody>` +
+    rows.map(s => { const o = outs[s.signal_id], w = glmWhyModel(s);
+      const why = (w.summary ? `<span class="text-[#BAC9CD]">${esc(w.summary)}</span>` : '<span class="text-[#98A4A8]">no explanation recorded</span>') +
+        (w.blocked.length ? `<br><span class="text-[#FBBF24]">Not applied: ${esc(w.blocked.join('; '))}</span>` : '');
       const oc = o ? chip(o.evalText.toUpperCase(), o.tone) : unres.has(s.signal_id) ? chip('PENDING', 'neutral') : s.proposed_direction ? chip('PENDING', 'neutral') : '<span class="text-[#98A4A8]">no proposal</span>';
-      return `<tr class="border-t border-[#3B494C]/60 ${s.signal_id === _dec.selected ? 'bg-[#00E0FF]/5' : ''}"><td class="py-1.5 pr-3 font-mono-data">${esc(fmtUtc(s.decision_cutoff_ts))}</td><td class="pr-3">${esc(s.proposed_direction || '—')}${s.proposed_strength ? ' · ' + esc(s.proposed_strength) : ''}</td><td class="pr-3">${chip(s.eligibility, s.eligibility === 'ELIGIBLE' ? 'info' : 'neutral')} ${esc(s.direction)}</td><td class="pr-3">${oc}</td><td><button type="button" class="min-h-[40px] underline text-[#00E0FF]" data-dec="${esc(s.signal_id)}">Details</button></td></tr>`; }).join('') + '</tbody></table></div>';
+      return `<tr class="border-t border-[#3B494C]/60 ${s.signal_id === _dec.selected ? 'bg-[#00E0FF]/5' : ''}"><td class="py-1.5 pr-3 font-mono-data">${esc(fmtUtc(s.decision_cutoff_ts))}</td><td class="pr-3">${esc(s.proposed_direction || '—')}${s.proposed_strength ? ' · ' + esc(s.proposed_strength) : ''}</td><td class="pr-3">${chip(s.eligibility, s.eligibility === 'ELIGIBLE' ? 'info' : 'neutral')} ${esc(s.direction)}</td><td class="pr-3">${oc}</td><td class="pr-3 min-w-[220px] max-w-[420px] whitespace-normal" data-dec-why>${why}</td><td><button type="button" class="min-h-[40px] underline text-[#00E0FF]" data-dec="${esc(s.signal_id)}">Details</button></td></tr>`; }).join('') + '</tbody></table></div>';
   h.querySelectorAll('[data-dec]').forEach(b => { b.onclick = () => { loadDecisionDetail(b.dataset.dec, false); renderDecisions(); const c = document.getElementById('decDetailCard'); if(c && c.scrollIntoView) c.scrollIntoView({ behavior: 'smooth', block: 'start' }); }; });
 }
 function renderDecisionDetail(){
@@ -7714,6 +7757,7 @@ function renderGlmPanel(now){
      ${line('Supporting families', esc(sm.supportingFamilies.join(', ') || '—'))}${line('Contradicting families', esc(sm.contradictingFamilies.join(', ') || '—'))}
      ${line('Live model forecast', sm.modelsLive ? 'yes' : 'no')}${line('Would apply (reference cap)', sm.wouldApply ? (sm.wouldApply > 0 ? '+' : '') + (sm.wouldApply * 100).toFixed(2) + ' pp' : '0')}</dl>
      <ul class="list-disc pl-4 mt-1 text-[#BAC9CD]">${(sm.reasons || []).map(r => `<li>${esc(r)}</li>`).join('')}</ul>
+     ${glmWhyHtml(glmWhyModel(sigs && sigs[0]))}
      <p class="text-[12px] text-[#98A4A8] mt-1">An interpretation of the evidence, not a forecast. NO SIGNAL means no directional view, never bearish or bullish.</p>`;
   // 3. V2 production
   const rows = glmAdjustmentRows(G.adj);

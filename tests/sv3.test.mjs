@@ -8,7 +8,7 @@ import vm from 'node:vm';
 const SRC = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const a = SRC.indexOf('// ---- BEGIN view-model helpers'), b = SRC.indexOf('// ---- END view-model helpers ----');
 const ctx = vm.createContext({});
-vm.runInContext(SRC.slice(a, b) + '\nthis.api = { sv3LatestForecast, sv3LastIssued, sv3LatestModel, sv3ComparisonModel, sv3ResultFreshness, sv3ReadingFreshness, SV3_PERIOD_OF, CHART_PRESETS };', ctx);
+vm.runInContext(SRC.slice(a, b) + '\nthis.api = { sv3IdLabel, sv3LatestForecast, sv3LastIssued, sv3LatestModel, sv3ComparisonModel, sv3ResultFreshness, sv3ReadingFreshness, SV3_PERIOD_OF, CHART_PRESETS };', ctx);
 const M = ctx.api;
 const FX = JSON.parse(readFileSync(new URL('./fixtures/sv3-api-synthetic.json', import.meta.url), 'utf8'));
 const NOW = FX.generated_ts;
@@ -112,4 +112,17 @@ test('sv3LastIssued: the newest BTC 24 h issue time however old (says how stale 
   assert.equal(M.sv3LastIssued(rows), N - 40 * H);
   assert.equal(M.sv3LatestForecast(rows, N), null);                                   // the tile itself still shows no direction
   assert.equal(M.sv3LastIssued([]), null); assert.equal(M.sv3LastIssued(null), null);
+});
+
+test('V3 GLM why: rationale, readable cited items and the items against (not cited)', () => {
+  const d = JSON.parse(JSON.stringify(FX.latest));
+  d.latest.ai = { ...(d.latest.ai || {}), output: { direction: 'DOWN', strength: 'weak', rationale: 'Breadth and fear point down.',
+    cited_ids: ['family:global_market', 'cmc:cmc_fear_greed@abc', 'event:ev_1'],
+    contradictions: [{ ids: ['family:global_market', 'family:market_rotation', 'forecast:model_original'] }], corroborated: true } };
+  const g = M.sv3LatestModel({ ok: true, data: d }, NOW).glm;
+  assert.equal(g.rationale, 'Breadth and fear point down.');
+  assert.equal(g.citedLabels.length, 3);
+  assert.ok(g.citedLabels.includes('news event'));
+  assert.ok(!g.citedLabels.some((l) => /^CMC CMC/.test(l)));
+  assert.deepEqual([...g.against], [M.sv3IdLabel('family:market_rotation'), 'k-NN (original)']);
 });

@@ -1,9 +1,26 @@
 # CryptoPulse Global Market Intelligence: CoinMarketCap API Hackathon Round 2
 
-**Track:** AI Agents & Automation · **Deadline:** Wed 9 Dec 2026, 23:59 UTC (verified on the hackathon page) · **Status:** CMC Market Intelligence and the CMC-augmented Sentiment V3 are live in production. Dashboard: https://quiquandon-oss.github.io/CryptoPulseV2/#market. Production CMC smoke: 39/39 PASS (2026-11-27); the Worker credit ledger reconciled exactly with the CMC account counter for that release test (19 reserved = 19 actual; account counter +19).
+**Track:** AI Agents & Automation · **Deadline:** Wed 9 Dec 2026, 23:59 UTC (verified on the hackathon page) · **DoraHacks:** build `dorahacks.io/build/51639` (draft, not yet submitted to Round 2) · **Updated:** 2026-11-29 · **Status:** CMC Market Intelligence and the CMC-augmented Sentiment V3 are live in production. Dashboard: https://quiquandon-oss.github.io/CryptoPulseV2/#market. Production CMC smoke: 39/39 PASS (2026-11-27); the Worker credit ledger reconciled exactly with the CMC account counter for that release test (19 reserved = 19 actual; account counter +19).
 
 Repos: `quiquandon-oss/CryptoPulseV2` (dashboard) and `quiquandon-oss/PulseWorkerV2` (Cloudflare Worker), both on `main`.
 Backend design and audit: PulseWorkerV2 `docs/CMC_INTEGRATION_ARCHITECTURE.md`, `docs/CMC_INTEGRATION_AUDIT.md` and `docs/SENTIMENT_V3_CMC.md`.
+
+## 0. What is new for this hackathon, and what existed before
+
+CryptoPulse existed before Round 2 (repository started 2026-08-01; it was **not** submitted to Round 1). **Everything that uses
+CoinMarketCap was built during Round 2**, which opened on 18 Nov 2026: the first CMC commits are 22 Nov 2026
+(PulseWorkerV2 `d6f2331`, CryptoPulseV2 `8da01d8`). Nothing below the line "new" used CMC before that date.
+
+| New, built for Round 2 (22–29 Nov 2026) | Where |
+|---|---|
+| Isolated CMC client: atomic credit reservation, fail-closed ledger, rate limits, strict host allowlist, data minimisation, D1 snapshots (migration 0034) | PulseWorkerV2 PRs #202, #207, #208, #212 |
+| Market Intelligence tab: global market cap, dominance, top-100 breadth, concentration, volatility, regime, Fear & Greed, Altcoin Season, CMC100, aggregated quotes, attribution | CryptoPulseV2 PRs #73, #79 |
+| **Sentiment V3**: the V2 model run at the same decisions with seven point-in-time CMC sources, two new families, bounded V3-only GLM (migration 0035) | PulseWorkerV2 PRs #213, #215; CryptoPulseV2 PRs #75, #76 |
+| Beginner view (Simple / Detailed) of Market Intelligence and Sentiment V3; BTC TimesFM / Chronos-2 forecast-vs-actual chart kept in Simple, data-driven legend | CryptoPulseV2 PRs #80, #81 |
+
+| Existed before (not part of this entry, only used as context) |
+|---|
+| Sentiment V1 and V2, the k-NN prediction engine, TimesFM 2.5 and Chronos-2 research forecasts, the V2 GLM evidence layer, Portfolio, Hyperliquid prices |
 
 ## 1. One-paragraph description
 
@@ -49,20 +66,25 @@ V3 is the existing Sentiment V2 calculation run at the same stored decision time
 - **V3 GLM:** a separate, strictly validated GLM judgement can adjust only the research-stage `enhanced_score`, by at most ±5 points, only when it cites both CMC and non-CMC evidence, for a bounded six-hour window, and never across 50. It does not modify the V3 baseline sentiment score or V2's GLM path.
 - **Isolation:** V3 writes only to `sentiment_v3_results` (migration 0035) and reads CMC snapshots; V1 and V2 records and production prediction/selection/calibration paths remain unchanged. V3 runs in the separate scheduled invocation, not in the hourly V2 chain or prediction tick.
 
-### Live production observation (2026-11-28, 08:35 UTC)
+### Live production observation (2026-11-29, decision 07:00 UTC)
 
-The read-only production endpoint `GET /api/sentiment-v3/latest` returned `ok: true`, state `ok`, and **8 stored V3 results**. The latest stored decision was 2026-11-28 04:00 UTC:
+The read-only production endpoint `GET /api/sentiment-v3/latest` returned state `ok` with **27 stored V3 results** since the
+first production decision (2026-11-27 19:00 UTC). Latest decision:
 
 | Field | Latest observed value |
 |---|---:|
-| V3 baseline sentiment | 50.75 (neutral) |
-| Matched V2 sentiment | 48.02 |
-| Evidence coverage | 0.676 |
-| Fresh CMC source readings | 7 |
-| Forecast research enhanced score | 44.97 |
-| V3 GLM research adjustment | −5 points (DOWN / strong; corroborated) |
+| V3 baseline sentiment | 49.86 (neutral) |
+| Matched V2 sentiment | 52 |
+| Evidence coverage | 0.595 |
+| CMC source readings | 7 of 7 fresh: breadth 24 h 17.2, breadth 7 d 65.5, Fear & Greed 9, Altcoin Season 61, dominance shift 48.73, market cap 24 h 44.77, 7 d 59.36 |
+| Forecast research enhanced score | 47.94 |
+| V3 GLM research adjustment | −1.67 points (DOWN / weak), applied |
 
-The latest record also showed fresh k-NN, TimesFM 2.5 and Chronos-2 readings. This is a single live research observation, not an accuracy result. No claim is made from the difference between 50.75 and 48.02.
+At that decision TimesFM 2.5 and Chronos-2 were shown as **missing** (their daily GitHub runs had not fired since 27 Nov; they
+were re-run on 29 Nov 07:45 UTC and are fresh again from the next decision). Missing inputs stay missing, never filled. These
+are live research observations, not accuracy results; no claim is made from the V2/V3 difference.
+
+Previous observation (2026-11-28, decision 04:00 UTC): 8 results, V3 50.75 vs V2 48.02, GLM −5 (DOWN / strong).
 
 The pre-registered evaluation starts with the first production V3 result. It is prospective only: no retrospective parameter tuning during the window. Minimum sample: **100 aligned V2/V3 decisions with resolved 24 h outcomes** before a conclusion; **30 per regime** before a regime-level claim. Until then, V3 is labelled research-stage and no improvement claim is permitted.
 
@@ -102,12 +124,17 @@ Response excerpt (real, 2026-11-22T14:30:47Z, trimmed; full trimmed copy: PulseW
 
 The Worker serves normalised/derived data rather than the raw CMC response envelope. Sentiment V3 records the CMC snapshot hash, fetch timestamp and age for each reading.
 
-## 6. Limitations and safeguards
+## 6. Where the API got in the way, limitations and safeguards
+
+Where the API got in the way:
+- Symbols are ambiguous ("BTC" matched several assets and one historical request was refused), so every request uses stable CMC ids.
+- Intraday history (5-minute and hourly) is limited to the last month on the plan; daily history goes back years. Intraday
+  research windows are therefore built forward from the live snapshots rather than backfilled.
+- `trending/gainers-losers` is not on the plan (movers are computed from the top-100 listing); `/v4/dex/networks/list` returned HTTP 500.
+
+Limitations and safeguards:
 
 - The account key currently reports the hackathon **Startup** tier (450,000 credits/month, 600 requests/min). CryptoPulse deliberately enforces much lower internal ceilings: 300 credits/day and 9,000/month. No plan upgrade or additional spend is required for this design.
-- `trending/gainers-losers` is not available on the plan; movers are computed from the top-100 listing.
-- `/v4/dex/networks/list` returned HTTP 500 during discovery and is not used.
-- Symbol lookups can be ambiguous, so stable CMC ids are used.
 - CMC mappings into the 0–100 V3 scale are hypotheses fixed before the first result, not validated thresholds.
 - V3 currently covers BTC 24 h only. It does not claim ETH/LINK V3 coverage.
 - The V3 GLM judgement is distinct from V2's GLM influence. It has its own 400-Neuron/day sub-cap within the shared 5,000-Neuron/day GLM ceiling.
@@ -118,6 +145,9 @@ The Worker serves normalised/derived data rather than the raw CMC response envel
 - **Live dashboard:** https://quiquandon-oss.github.io/CryptoPulseV2/#market
 - **Sentiment V3 screenshots (live production data, 2026-11-28, decision 04:00 UTC):** `docs/hackathon/sv3-production-desktop.png`, `docs/hackathon/sv3-production-phone.png` (direct link: https://quiquandon-oss.github.io/CryptoPulseV2/#market/sentiment-v3)
 - Open **Market Intelligence** for the whole-market CMC view, then the **Sentiment V3** section/sub-tab for the V2 vs V3 comparison, CMC sources at the decision, forecast family and V3-only GLM research result.
+- Both tabs open in **Simple** mode (plain English, gauges, comparison charts, "What does this mean?" on every card) for
+  newcomers; **Detailed** shows every table, formula and provenance field. Sentiment V3 keeps the BTC TimesFM / Chronos-2
+  forecast-vs-actual chart in both modes, with a legend that counts what is drawn and a full-screen view.
 - Backend evidence: PulseWorkerV2 `docs/SENTIMENT_V3_CMC.md`, `docs/CMC_PRODUCTION_RELEASE_REPORT.md`.
 - Read-only live endpoints:
   - `/api/cmc/status`
@@ -141,7 +171,9 @@ The Worker serves normalised/derived data rather than the raw CMC response envel
 
 | Item | Status |
 |---|---|
-| Public GitHub repositories | Both repositories are identified; owner should confirm their public visibility in DoraHacks |
+| DoraHacks build linked to Round 2 | Build 51639 exists as a draft but is **not** submitted to the hackathon: owner clicks "Submit Build" on the Round 2 page |
+| Build fields to update | Tags (only "AI" today), description (use §0–§1), track, demo video, X post URL, website, endpoints (§4), API proof (§5), "made possible / got in the way" (§2, §6) |
+| Public GitHub repositories | Both repositories are public; add both links to the build (only CryptoPulseV2 is listed today) |
 | Working demo / recording | Live dashboard: https://quiquandon-oss.github.io/CryptoPulseV2/#market; update the demo recording to include Sentiment V3 |
 | Explicit CMC endpoint list | §4 |
 | Visible request code and real response | §5 |

@@ -205,7 +205,10 @@ test('alerts: passing needs no open alert and a recent successful run; unreadabl
 test('page source: one write request, user-entered key only, no embedded secrets', () => {
   // Every POST named: Hyperliquid market-data reads (the API only offers POST) and V1's two Gemini routes (explicit clicks).
   const posts = SRC.match(/method:\s*['"]POST['"]/g) || [];
-  assert.equal(posts.length, 8, 'eight POSTs: Hyperliquid allMids + 5 candleSnapshot reads (read-only market data; one is the portfolio value history, one the Projection tab, OD-15, one the live 5-minute BTC line on the forecast-vs-actual charts, owner request 2026-11-22), V1 Narrative and Trader Analysis (clicks). The analyst relay left with Learning & Audit');
+  assert.equal(posts.length, 9, 'nine POSTs: Hyperliquid allMids + 6 candleSnapshot reads (read-only market data; one is the portfolio value history, one the Projection tab, OD-15, one the live 5-minute BTC line on the forecast-vs-actual charts, owner request 2026-11-22, one the BTC 1 h line of the V2 Challenger screen, QUI-14), V1 Narrative and Trader Analysis (clicks). The analyst relay left with Learning & Audit');
+  const q11 = SRC.slice(SRC.indexOf('function loadQui11('), SRC.indexOf('function q11GaugeSvg('));
+  assert.equal((q11.match(/method:\s*['"]POST['"]/g) || []).length, 1, 'V2 Challenger: one POST, a BTC 1 h candle read');
+  assert.match(q11, /type: 'candleSnapshot', req: \{ coin: 'BTC', interval: '1h'/);
   const live = SRC.slice(SRC.indexOf('async function liveBtcLoad('), SRC.indexOf('function liveTick('));
   assert.match(live, /type: 'candleSnapshot', req: \{ coin: 'BTC', interval: '5m'/, 'the live line reads BTC market data only and sends nothing about holdings');
   // Projection tab (OD-15): its only POST is a Hyperliquid daily-candle read; it sends no holdings anywhere.
@@ -741,7 +744,7 @@ test('navigation (owner restructure 2026-11-21): Portfolio first; Sentiment V1 a
   // The k-NN forecast engine and its Model Challenger use V1 sentiment as input (worker.js runPrediction reads V1 history),
   // so they are under Sentiment V1; Sentiment V2 keeps the V2 score, its evidence/GLM and the price-only models.
   assert.deepEqual(tabs('sentiment-v1'), [['overview', ['sentiment-v1']], ['forecast', ['dashboard']], ['history', ['history', 'lab']], ['trader', ['trader']]]);
-  assert.deepEqual(tabs('sentiment-v2'), [['overview', ['sentiment']], ['v2forecast', ['v2forecast']], ['forecast', ['forecast']], ['evidence', ['glm']], ['technical', ['technical']], ['decisions', ['decisions']]]);
+  assert.deepEqual(tabs('sentiment-v2'), [['overview', ['sentiment']], ['v2forecast', ['v2forecast']], ['forecast', ['forecast']], ['evidence', ['glm']], ['technical', ['technical']], ['decisions', ['decisions']], ['challenger', ['qui11']]]);
   assert.ok(!H.AREAS.some((a) => /lab|learning/i.test(a.label)), 'no Lab or Learning area');
   assert.doesNotMatch(SRC, />Forecasting Lab</, 'no Forecasting Lab heading or nav label');
   assert.deepEqual(plain(H.MOBILE_PRIMARY_AREAS), ['portfolio', 'sentiment-v1', 'sentiment-v2', 'comparison']);
@@ -1428,7 +1431,7 @@ test('portfolio value history opens on All (owner exception to the 24H default, 
 
 // ---- Sentiment V2 › V2 Forecast (SV2F-1) ----
 test('sv2f: navigation, container and loader are wired; no POST and no V1 call added', () => {
-  assert.deepEqual(plain(H.AREAS.find((x) => x.key === 'sentiment-v2').tabs.map((t) => t.label)), ['Overview', 'Forecast', 'Price models', 'Evidence', 'Technical', 'Decisions']);
+  assert.deepEqual(plain(H.AREAS.find((x) => x.key === 'sentiment-v2').tabs.map((t) => t.label)), ['Overview', 'Forecast', 'Price models', 'Evidence', 'Technical', 'Decisions', 'V2 Challenger']);
   assert.ok(/<div id="view-v2forecast" class="hidden">/.test(SRC) && /if \(on\('v2forecast'\)\) \{ loadSv2ForecastIfNeeded\(force\); loadSv2Research\(force\); \}/.test(SRC));
   const block = SRC.slice(SRC.indexOf('// ---- Sentiment V2 › V2 Forecast (render'), SRC.indexOf('// ---- Sentiment V2 tab ----'));
   assert.match(block, /getJson\(WORKER_URL \+ '\/api\/sv2-forecast\?horizon='/);

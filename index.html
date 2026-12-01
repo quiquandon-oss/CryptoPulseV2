@@ -4171,18 +4171,29 @@ function sv3SimpleModel(res, cmp, now = Date.now()){
 // integrity. Position labels are neutral (S4 of the accepted mockup corrections): never buy/sell colours or a single "signal".
 function q11Utc(ts){ if(ts == null || !Number.isFinite(Number(ts))) return '—'; const d = new Date(Number(ts)); return d.toISOString().slice(0, 16).replace('T', ' ') + ' UTC'; }
 var Q11_BADGE = { not_started: 'Pre-registered test — not started', running: 'Pre-registered test — running',
-  ended: 'Pre-registered test — ended, reading pending', ended_a12: 'Pre-registered test — ended (calculation changed)' };
+  ended: 'Pre-registered test — ended, reading pending', ended_a12: 'Pre-registered test — ended (calculation changed)',
+  awaiting_gate: 'Pre-registered test — awaiting start record', gate_invalid: 'Pre-registered test — start record invalid' };
 var Q11_RULES = [{ key: 'S1', name: 'Follow' }, { key: 'S2', name: 'Fade' }, { key: 'S3', name: 'Buy fear' }, { key: 'S5', name: 'SV2 k-NN' }];
 function q11Model(res, now){
   if(!res || !res.ok || !res.data || res.data.ok === false)
     return { state: 'unavailable', message: 'The challenger status is not available yet. Nothing is shown rather than made-up numbers.' };
-  const d = res.data, c = d.counts || {}, cur = d.current || null;
+  const d = res.data, c = d.counts || {};
+  // Fail closed (QUI-11 §12 gate): after T0, a missing, unknown or invalid start record blocks the run view, whatever
+  // d.state and d.current say (older or mixed backend responses included). No window, score or position is shown.
+  // Started if EITHER the viewer's clock is at/after T0 OR the backend says it is not 'not_started' (stale pre-T0
+  // responses and a slow viewer clock both still fail closed). A missing T0 counts as started.
+  const t0n = Number(d.t0);
+  const started = !Number.isFinite(t0n) || Number(now) >= t0n || d.state !== 'not_started';
+  const gateOk = !!(d.gate && d.gate.status === 'valid');
+  const blocked = started && !gateOk;
+  const st = blocked ? (d.gate && d.gate.status === 'invalid' ? 'gate_invalid' : 'awaiting_gate') : d.state;
+  const cur = blocked ? null : (d.current || null);
   const total = c.scheduled_total || 60, elapsed = c.scheduled_elapsed || 0;
   const score = cur && cur.input && typeof cur.input.score === 'number' ? cur.input.score : null;
   const ab = c.abstentions || {};
   const short = (x) => (x ? String(x).slice(0, 12) : '—');
   return {
-    state: d.state, badge: Q11_BADGE[d.state] || 'Pre-registered test', integration: d.integration || 'Not integrated — monitored only',
+    state: st, badge: Q11_BADGE[st] || 'Pre-registered test', integration: d.integration || 'Not integrated — monitored only',
     banner: d.banner || 'Pre-registered challenger test — research only, not trading advice. It does not change the current V2 forecast.',
     tiles: [{ label: 'Horizon', value: '12 h', sub: '2 windows / day' }, { label: 'Duration', value: (d.days || 30) + ' days', sub: 'T0 ' + q11Utc(d.t0) },
       { label: 'Target', value: total + ' windows', sub: 'usable floor 50' }, { label: 'Mode', value: 'Challenger (V2)', sub: 'research only' }],
@@ -4198,8 +4209,10 @@ function q11Model(res, now){
     pending: c.pending || 0,
     integrity: { versionOk: !!(d.version_check && d.version_check.ok), version: d.version_check ? d.version_check.expected : 'sv2-1.1.0',
       sha: short(d.preregistration_sha256), commit: short(d.pinned_commit), protocol: d.protocol || 'QUI-11' },
-    scores: (Array.isArray(d.score_series) ? d.score_series : []).filter((x) => typeof x.score === 'number'),
+    scores: blocked ? [] : (Array.isArray(d.score_series) ? d.score_series : []).filter((x) => typeof x.score === 'number'),
     t0: d.t0, a12End: d.a12_end || null, generated: d.generated_ts || now,
+    gate: gateOk ? { ok: true, text: 'Start record: owner GO ' + short(d.gate.go_comment_id).slice(0, 8) + ' · §12 PASS ' + short(d.gate.checkpoint_comment_id).slice(0, 8) }
+      : blocked ? { ok: false, text: 'Start record ' + (d.gate ? (d.gate.status || 'unknown') + (d.gate.reason ? ': ' + d.gate.reason : '') : 'not reported by the backend') + ' — no position is shown' } : null,
   };
 }
 // Origins (00:00 / 12:00 UTC) between from and to, for the 12 h window boundaries on the chart.
@@ -5543,7 +5556,7 @@ function renderQui11(){
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-2">${m.positions.map(pos).join('')}</div>
     </div>
     <div class="mt-4 rounded-xl border border-[#3B494C] bg-[#0B0E11] p-3 grid grid-cols-2 lg:grid-cols-4 gap-3">${m.counts.map(cnt).join('')}</div>
-    <div class="mt-3 text-[11px] text-[#98A4A8] leading-relaxed">${m.integrity.versionOk ? chip('VERSION OK', 'neutral') : chip('VERSION CHANGED', 'bad')} Sentiment V2 ${esc(m.integrity.version)} · protocol ${esc(m.integrity.protocol)} · frozen text ${esc(m.integrity.sha)}… · pinned commit ${esc(m.integrity.commit)}… · ${m.pending} window(s) pending.
+    <div class="mt-3 text-[11px] text-[#98A4A8] leading-relaxed">${m.integrity.versionOk ? chip('VERSION OK', 'neutral') : chip('VERSION CHANGED', 'bad')}${m.gate ? ' ' + chip(m.gate.ok ? 'START RECORDED' : 'START NOT RECORDED', m.gate.ok ? 'neutral' : 'bad') + ' ' + esc(m.gate.text) + ' ·' : ''} Sentiment V2 ${esc(m.integrity.version)} · protocol ${esc(m.integrity.protocol)} · frozen text ${esc(m.integrity.sha)}… · pinned commit ${esc(m.integrity.commit)}… · ${m.pending} window(s) pending.
       Results (labels, P&amp;L against the baselines) are shown only after the reading at day 30 to 32. V2 impact: candidate for V2 only if validated.</div>`;
 }
 // Loads the data of whatever is on screen; force refetches (header refresh button).

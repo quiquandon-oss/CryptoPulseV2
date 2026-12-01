@@ -4177,13 +4177,20 @@ var Q11_RULES = [{ key: 'S1', name: 'Follow' }, { key: 'S2', name: 'Fade' }, { k
 function q11Model(res, now){
   if(!res || !res.ok || !res.data || res.data.ok === false)
     return { state: 'unavailable', message: 'The challenger status is not available yet. Nothing is shown rather than made-up numbers.' };
-  const d = res.data, c = d.counts || {}, cur = d.current || null;
+  const d = res.data, c = d.counts || {};
+  // Fail closed (QUI-11 §12 gate): after T0, a missing, unknown or invalid start record blocks the run view, whatever
+  // d.state and d.current say (older or mixed backend responses included). No window, score or position is shown.
+  const started = d.state !== 'not_started' && !(Number.isFinite(Number(d.t0)) && Number(d.generated_ts || now) < Number(d.t0));
+  const gateOk = !!(d.gate && d.gate.status === 'valid');
+  const blocked = started && !gateOk;
+  const st = blocked ? (d.gate && d.gate.status === 'invalid' ? 'gate_invalid' : 'awaiting_gate') : d.state;
+  const cur = blocked ? null : (d.current || null);
   const total = c.scheduled_total || 60, elapsed = c.scheduled_elapsed || 0;
   const score = cur && cur.input && typeof cur.input.score === 'number' ? cur.input.score : null;
   const ab = c.abstentions || {};
   const short = (x) => (x ? String(x).slice(0, 12) : '—');
   return {
-    state: d.state, badge: Q11_BADGE[d.state] || 'Pre-registered test', integration: d.integration || 'Not integrated — monitored only',
+    state: st, badge: Q11_BADGE[st] || 'Pre-registered test', integration: d.integration || 'Not integrated — monitored only',
     banner: d.banner || 'Pre-registered challenger test — research only, not trading advice. It does not change the current V2 forecast.',
     tiles: [{ label: 'Horizon', value: '12 h', sub: '2 windows / day' }, { label: 'Duration', value: (d.days || 30) + ' days', sub: 'T0 ' + q11Utc(d.t0) },
       { label: 'Target', value: total + ' windows', sub: 'usable floor 50' }, { label: 'Mode', value: 'Challenger (V2)', sub: 'research only' }],
@@ -4201,8 +4208,8 @@ function q11Model(res, now){
       sha: short(d.preregistration_sha256), commit: short(d.pinned_commit), protocol: d.protocol || 'QUI-11' },
     scores: (Array.isArray(d.score_series) ? d.score_series : []).filter((x) => typeof x.score === 'number'),
     t0: d.t0, a12End: d.a12_end || null, generated: d.generated_ts || now,
-    gate: d.gate && d.gate.status === 'valid' ? { ok: true, text: 'Start record: owner GO ' + short(d.gate.go_comment_id).slice(0, 8) + ' · §12 PASS ' + short(d.gate.checkpoint_comment_id).slice(0, 8) }
-      : d.gate ? { ok: false, text: 'Start record ' + d.gate.status + (d.gate.reason ? ': ' + d.gate.reason : '') + ' — no position is shown' } : null,
+    gate: gateOk ? { ok: true, text: 'Start record: owner GO ' + short(d.gate.go_comment_id).slice(0, 8) + ' · §12 PASS ' + short(d.gate.checkpoint_comment_id).slice(0, 8) }
+      : blocked ? { ok: false, text: 'Start record ' + (d.gate ? (d.gate.status || 'unknown') + (d.gate.reason ? ': ' + d.gate.reason : '') : 'not reported by the backend') + ' — no position is shown' } : null,
   };
 }
 // Origins (00:00 / 12:00 UTC) between from and to, for the 12 h window boundaries on the chart.

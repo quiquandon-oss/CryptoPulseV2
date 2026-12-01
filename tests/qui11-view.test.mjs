@@ -12,8 +12,9 @@ const M = ctx.api;
 const plain = (x) => JSON.parse(JSON.stringify(x));
 
 const T0 = Date.UTC(2026, 11, 1), H = 3600e3;
+const VALID_GATE = { status: 'valid', reason: null, go_comment_id: '737410c9-f2dd-4d9c-a4df-228f9036bd32', checkpoint_comment_id: 'e20e0b24-07aa-4ec5-8565-7654abda30a0' };
 const status = (over = {}) => ({ ok: true, data: {
-  ok: true, state: 'running', day: 4, days: 30, t0: T0, generated_ts: T0 + 3 * 24 * H + 5 * H,
+  ok: true, state: 'running', gate: VALID_GATE, day: 4, days: 30, t0: T0, generated_ts: T0 + 3 * 24 * H + 5 * H,
   banner: 'Pre-registered challenger test — research only, not trading advice. It does not change the current V2 forecast.',
   integration: 'Not integrated — monitored only', protocol: 'QUI-11 v1.5 (frozen 2026-11-30)',
   preregistration_sha256: '42932e940f5b0064a2225e677f70f9fa51f07993aca7f71dfb6a7913b88cc699', pinned_commit: '86fdf6a02c1a70b3f61a4c20bd63522cbabdcc4b',
@@ -22,6 +23,7 @@ const status = (over = {}) => ({ ok: true, data: {
     positions: { S1: 'SHORT', S2: 'LONG', S3: 'LONG', S5: 'FLAT' } },
   counts: { scheduled_total: 60, scheduled_elapsed: 7, pending: 1, compromised: 1, M: 5, abstentions: { S1: 0, S2: 0, S3: 0, S5: 2 } },
   score_series: [{ decision_ts: T0 - H, score: 40 }, { decision_ts: T0 + H, score: null }], ...over } });
+
 
 test('running: badge, static integration text, banner, four rules with neutral labels', () => {
   const m = M.q11Model(status(), T0);
@@ -80,5 +82,31 @@ test('§12 start gate: recorded, awaiting and invalid states', () => {
   assert.deepEqual(plain(wait.positions.map((p) => p.label)), ['—', '—', '—', '—']);
   const bad = M.q11Model(status({ state: 'gate_invalid', current: null, gate: { status: 'invalid', reason: 'a §12 condition is not PASS' } }), T0);
   assert.equal(bad.badge, 'Pre-registered test — start record invalid'); assert.match(bad.gate.text, /invalid: a §12 condition is not PASS/);
-  assert.equal(M.q11Model(status(), T0).gate, null);                     // older backend without the field: no line
+});
+
+const VALID = { status: 'valid', reason: null, go_comment_id: '737410c9-f2dd-4d9c-a4df-228f9036bd32', checkpoint_comment_id: 'e20e0b24-07aa-4ec5-8565-7654abda30a0' };
+const hidden = (m) => { assert.equal(m.window, null); assert.equal(m.gauge.score, null);
+  assert.deepEqual(plain(m.positions.map((p) => p.label)), ['—', '—', '—', '—']); };
+
+test('fail closed: state=running + no gate field (older backend) + populated current shows no position', () => {
+  const m = M.q11Model(status({ gate: undefined }), T0);               // state running, populated current, no gate field
+  assert.equal(m.state, 'awaiting_gate'); assert.equal(m.badge, 'Pre-registered test — awaiting start record');
+  assert.equal(m.gate.ok, false); assert.match(m.gate.text, /not reported by the backend/); hidden(m);
+});
+
+test('fail closed: state=running + invalid gate + populated current shows no position', () => {
+  const m = M.q11Model(status({ gate: { status: 'invalid', reason: 'a §12 condition is not PASS' } }), T0);
+  assert.equal(m.state, 'gate_invalid'); hidden(m);
+});
+
+test('fail closed: state=running + unknown gate status + populated current shows no position', () => {
+  const m = M.q11Model(status({ gate: { status: 'weird' } }), T0);
+  assert.equal(m.state, 'awaiting_gate'); hidden(m);
+});
+
+test('valid gate: running with positions; before T0: not_started with no gate line', () => {
+  const m = M.q11Model(status({ gate: VALID }), T0);
+  assert.equal(m.state, 'running'); assert.deepEqual(plain(m.positions.map((p) => p.label)), ['SHORT', 'LONG', 'LONG', 'FLAT']);
+  const pre = M.q11Model(status({ state: 'not_started', current: null, generated_ts: T0 - H, gate: undefined }), T0);
+  assert.equal(pre.state, 'not_started'); assert.equal(pre.gate, null);
 });

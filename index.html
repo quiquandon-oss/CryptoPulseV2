@@ -4209,7 +4209,7 @@ function q11Model(res, now){
     pending: c.pending || 0,
     integrity: { versionOk: !!(d.version_check && d.version_check.ok), version: d.version_check ? d.version_check.expected : 'sv2-1.1.0',
       sha: short(d.preregistration_sha256), commit: short(d.pinned_commit), protocol: d.protocol || 'QUI-11' },
-    scores: (Array.isArray(d.score_series) ? d.score_series : []).filter((x) => typeof x.score === 'number'),
+    scores: blocked ? [] : (Array.isArray(d.score_series) ? d.score_series : []).filter((x) => typeof x.score === 'number'),
     t0: d.t0, a12End: d.a12_end || null, generated: d.generated_ts || now,
     gate: gateOk ? { ok: true, text: 'Start record: owner GO ' + short(d.gate.go_comment_id).slice(0, 8) + ' · §12 PASS ' + short(d.gate.checkpoint_comment_id).slice(0, 8) }
       : blocked ? { ok: false, text: 'Start record ' + (d.gate ? (d.gate.status || 'unknown') + (d.gate.reason ? ': ' + d.gate.reason : '') : 'not reported by the backend') + ' — no position is shown' } : null,

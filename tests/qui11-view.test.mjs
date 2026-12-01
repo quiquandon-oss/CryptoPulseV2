@@ -85,7 +85,7 @@ test('§12 start gate: recorded, awaiting and invalid states', () => {
 });
 
 const VALID = { status: 'valid', reason: null, go_comment_id: '737410c9-f2dd-4d9c-a4df-228f9036bd32', checkpoint_comment_id: 'e20e0b24-07aa-4ec5-8565-7654abda30a0' };
-const hidden = (m) => { assert.equal(m.window, null); assert.equal(m.gauge.score, null);
+const hidden = (m) => { assert.equal(m.window, null); assert.equal(m.gauge.score, null); assert.equal(m.scores.length, 0);
   assert.deepEqual(plain(m.positions.map((p) => p.label)), ['—', '—', '—', '—']); };
 
 test('fail closed: state=running + no gate field (older backend) + populated current shows no position', () => {
@@ -126,4 +126,13 @@ test('fail closed: stale pre-T0 generated_ts, viewer clock after T0, populated c
 test('fail closed: viewer clock before T0 but backend says running and no gate', () => {
   const m = M.q11Model(status({ gate: undefined }), T0 - H);
   assert.equal(m.state, 'awaiting_gate'); hidden(m);
+});
+
+test('fail closed: no Sentiment V2 score point reaches the chart for a missing, unknown or invalid gate', () => {
+  const series = [{ decision_ts: T0 + H, score: 41 }, { decision_ts: T0 + 2 * H, score: 42 }];
+  for (const gate of [undefined, { status: 'weird' }, { status: 'invalid', reason: 'x' }]) {
+    const m = M.q11Model(status({ gate, score_series: series }), T0 + 3 * H);
+    assert.equal(m.scores.length, 0); hidden(m);
+  }
+  assert.equal(M.q11Model(status({ score_series: series }), T0 + 3 * H).scores.length, 2);   // valid gate: shown
 });

@@ -107,6 +107,23 @@ test('fail closed: state=running + unknown gate status + populated current shows
 test('valid gate: running with positions; before T0: not_started with no gate line', () => {
   const m = M.q11Model(status({ gate: VALID }), T0);
   assert.equal(m.state, 'running'); assert.deepEqual(plain(m.positions.map((p) => p.label)), ['SHORT', 'LONG', 'LONG', 'FLAT']);
-  const pre = M.q11Model(status({ state: 'not_started', current: null, generated_ts: T0 - H, gate: undefined }), T0);
+  const pre = M.q11Model(status({ state: 'not_started', current: null, generated_ts: T0 - H, gate: undefined }), T0 - H);
   assert.equal(pre.state, 'not_started'); assert.equal(pre.gate, null);
+});
+
+test('fail closed: not_started + missing gate + populated current at/after T0 (viewer clock) shows no position', () => {
+  const m = M.q11Model(status({ state: 'not_started', gate: undefined }), T0 + H);
+  assert.equal(m.state, 'awaiting_gate'); hidden(m);
+});
+
+test('fail closed: stale pre-T0 generated_ts, viewer clock after T0, populated current, no gate', () => {
+  const m = M.q11Model(status({ state: 'not_started', generated_ts: T0 - H, gate: undefined }), T0 + 5 * H);
+  assert.equal(m.state, 'awaiting_gate'); hidden(m);
+  const inv = M.q11Model(status({ state: 'not_started', generated_ts: T0 - H, gate: { status: 'invalid', reason: 'x' } }), T0 + 5 * H);
+  assert.equal(inv.state, 'gate_invalid'); hidden(inv);
+});
+
+test('fail closed: viewer clock before T0 but backend says running and no gate', () => {
+  const m = M.q11Model(status({ gate: undefined }), T0 - H);
+  assert.equal(m.state, 'awaiting_gate'); hidden(m);
 });

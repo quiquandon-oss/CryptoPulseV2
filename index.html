@@ -4180,7 +4180,10 @@ function q11Model(res, now){
   const d = res.data, c = d.counts || {};
   // Fail closed (QUI-11 §12 gate): after T0, a missing, unknown or invalid start record blocks the run view, whatever
   // d.state and d.current say (older or mixed backend responses included). No window, score or position is shown.
-  const started = d.state !== 'not_started' && !(Number.isFinite(Number(d.t0)) && Number(d.generated_ts || now) < Number(d.t0));
+  // Started if EITHER the viewer's clock is at/after T0 OR the backend says it is not 'not_started' (stale pre-T0
+  // responses and a slow viewer clock both still fail closed). A missing T0 counts as started.
+  const t0n = Number(d.t0);
+  const started = !Number.isFinite(t0n) || Number(now) >= t0n || d.state !== 'not_started';
   const gateOk = !!(d.gate && d.gate.status === 'valid');
   const blocked = started && !gateOk;
   const st = blocked ? (d.gate && d.gate.status === 'invalid' ? 'gate_invalid' : 'awaiting_gate') : d.state;

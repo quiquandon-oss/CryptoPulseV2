@@ -4171,7 +4171,8 @@ function sv3SimpleModel(res, cmp, now = Date.now()){
 // integrity. Position labels are neutral (S4 of the accepted mockup corrections): never buy/sell colours or a single "signal".
 function q11Utc(ts){ if(ts == null || !Number.isFinite(Number(ts))) return '—'; const d = new Date(Number(ts)); return d.toISOString().slice(0, 16).replace('T', ' ') + ' UTC'; }
 var Q11_BADGE = { not_started: 'Pre-registered test — not started', running: 'Pre-registered test — running',
-  ended: 'Pre-registered test — ended, reading pending', ended_a12: 'Pre-registered test — ended (calculation changed)' };
+  ended: 'Pre-registered test — ended, reading pending', ended_a12: 'Pre-registered test — ended (calculation changed)',
+  awaiting_gate: 'Pre-registered test — awaiting start record', gate_invalid: 'Pre-registered test — start record invalid' };
 var Q11_RULES = [{ key: 'S1', name: 'Follow' }, { key: 'S2', name: 'Fade' }, { key: 'S3', name: 'Buy fear' }, { key: 'S5', name: 'SV2 k-NN' }];
 function q11Model(res, now){
   if(!res || !res.ok || !res.data || res.data.ok === false)
@@ -4200,6 +4201,8 @@ function q11Model(res, now){
       sha: short(d.preregistration_sha256), commit: short(d.pinned_commit), protocol: d.protocol || 'QUI-11' },
     scores: (Array.isArray(d.score_series) ? d.score_series : []).filter((x) => typeof x.score === 'number'),
     t0: d.t0, a12End: d.a12_end || null, generated: d.generated_ts || now,
+    gate: d.gate && d.gate.status === 'valid' ? { ok: true, text: 'Start record: owner GO ' + short(d.gate.go_comment_id).slice(0, 8) + ' · §12 PASS ' + short(d.gate.checkpoint_comment_id).slice(0, 8) }
+      : d.gate ? { ok: false, text: 'Start record ' + d.gate.status + (d.gate.reason ? ': ' + d.gate.reason : '') + ' — no position is shown' } : null,
   };
 }
 // Origins (00:00 / 12:00 UTC) between from and to, for the 12 h window boundaries on the chart.
@@ -5543,7 +5546,7 @@ function renderQui11(){
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-2">${m.positions.map(pos).join('')}</div>
     </div>
     <div class="mt-4 rounded-xl border border-[#3B494C] bg-[#0B0E11] p-3 grid grid-cols-2 lg:grid-cols-4 gap-3">${m.counts.map(cnt).join('')}</div>
-    <div class="mt-3 text-[11px] text-[#98A4A8] leading-relaxed">${m.integrity.versionOk ? chip('VERSION OK', 'neutral') : chip('VERSION CHANGED', 'bad')} Sentiment V2 ${esc(m.integrity.version)} · protocol ${esc(m.integrity.protocol)} · frozen text ${esc(m.integrity.sha)}… · pinned commit ${esc(m.integrity.commit)}… · ${m.pending} window(s) pending.
+    <div class="mt-3 text-[11px] text-[#98A4A8] leading-relaxed">${m.integrity.versionOk ? chip('VERSION OK', 'neutral') : chip('VERSION CHANGED', 'bad')}${m.gate ? ' ' + chip(m.gate.ok ? 'START RECORDED' : 'START NOT RECORDED', m.gate.ok ? 'neutral' : 'bad') + ' ' + esc(m.gate.text) + ' ·' : ''} Sentiment V2 ${esc(m.integrity.version)} · protocol ${esc(m.integrity.protocol)} · frozen text ${esc(m.integrity.sha)}… · pinned commit ${esc(m.integrity.commit)}… · ${m.pending} window(s) pending.
       Results (labels, P&amp;L against the baselines) are shown only after the reading at day 30 to 32. V2 impact: candidate for V2 only if validated.</div>`;
 }
 // Loads the data of whatever is on screen; force refetches (header refresh button).

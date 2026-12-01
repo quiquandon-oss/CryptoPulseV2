@@ -70,3 +70,15 @@ test('the tab sits under Sentiment V2 only (no new top-level area)', () => {
   assert.match(SRC, /<div id="view-qui11" class="hidden">/);
   assert.match(SRC, /if \(on\('qui11'\)\) loadQui11\(force\);/);
 });
+
+test('§12 start gate: recorded, awaiting and invalid states', () => {
+  const ok = M.q11Model(status({ gate: { status: 'valid', reason: null, go_comment_id: '737410c9-f2dd-4d9c-a4df-228f9036bd32',
+    checkpoint_comment_id: 'e20e0b24-07aa-4ec5-8565-7654abda30a0' } }), T0);
+  assert.equal(ok.gate.ok, true); assert.match(ok.gate.text, /owner GO 737410c9 · §12 PASS e20e0b24/);
+  const wait = M.q11Model(status({ state: 'awaiting_gate', current: null, gate: { status: 'missing', reason: 'no §12/GO gate record' } }), T0);
+  assert.equal(wait.badge, 'Pre-registered test — awaiting start record'); assert.equal(wait.gate.ok, false);
+  assert.deepEqual(plain(wait.positions.map((p) => p.label)), ['—', '—', '—', '—']);
+  const bad = M.q11Model(status({ state: 'gate_invalid', current: null, gate: { status: 'invalid', reason: 'a §12 condition is not PASS' } }), T0);
+  assert.equal(bad.badge, 'Pre-registered test — start record invalid'); assert.match(bad.gate.text, /invalid: a §12 condition is not PASS/);
+  assert.equal(M.q11Model(status(), T0).gate, null);                     // older backend without the field: no line
+});

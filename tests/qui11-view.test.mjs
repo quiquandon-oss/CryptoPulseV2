@@ -67,7 +67,7 @@ test('12 h boundaries from T0', () => {
 
 test('the tab sits under Sentiment V2 only (no new top-level area)', () => {
   const area = SRC.slice(SRC.indexOf("{ key: 'sentiment-v2'"), SRC.indexOf("{ key: 'comparison'"));
-  assert.match(area, /\{ key: 'challenger', label: 'V2 Challenger', views: \['qui11'\] \}/);
+  assert.match(area, /\{ key: 'challenger', label: 'V2 Challenger', group: 'Validation', views: \['qui11'\] \}/);
   assert.equal((SRC.match(/key: 'challenger'/g) || []).length, 1);
   assert.match(SRC, /<div id="view-qui11" class="hidden">/);
   assert.match(SRC, /if \(on\('qui11'\)\) loadQui11\(force\);/);

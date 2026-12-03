@@ -306,8 +306,9 @@ test('page source: Sentiment V2 tab, colours, axes and route', () => {
   assert.ok(/'V1 sentiment', 'v1', '#3B82F6'/.test(SRC), 'V1 blue');
   assert.ok(/'V2 sentiment', 'v2', '#22C55E'/.test(SRC), 'V2 green');
   assert.ok(/'BTC price', 'btc', '#F59E0B'/.test(SRC), 'BTC orange');
-  assert.ok(/ys: \{ position: 'left', min: 0, max: 100/.test(SRC), 'sentiment left axis 0-100');
-  assert.ok(/yp: \{ position: 'right'/.test(SRC), 'BTC right axis');
+  assert.ok(/ys: \{ position: 'left', stack: 'sv2', stackWeight: 1, offset: true, min: 0, max: 100/.test(SRC), 'sentiment panel 0-100 (QUI-12 PR-2)');
+  assert.ok(/yp: \{ position: 'left', stack: 'sv2', stackWeight: 1/.test(SRC), 'BTC in its own aligned panel, not a right-hand overlay axis (QUI-12 PR-2)');
+  assert.ok(!/position: 'right'/.test(SRC.slice(SRC.indexOf('function renderSentimentV2('), SRC.indexOf('enableChartFullscreen(\'sv2Chart\''))), 'no dual-axis overlay');
   assert.ok(/apiFetch|getJson\(WORKER_URL \+ '\/api\/sentiment-v2\/comparison\?period='/.test(SRC), 'read through the GET memo');
 });
 
@@ -403,12 +404,13 @@ test('page source: evidence panel is collapsed below the graph and loads only wh
   assert.ok(/if\(!res \|\| !res\.ok \|\| !res\.data\)\{ host\.innerHTML = '<p class="text-\[#BAC9CD\]">V2 data is unavailable right now/.test(SRC), 'a failed load is not shown as "no V2 result yet"');
 });
 
-test('sentiment v2 chart: straight trend lines, a marker on every reading, no line across missing values', () => {
+test('sentiment v2 chart: straight trend lines, a marker on every V1/V2 reading, no line across missing values', () => {
   for (const n of [5, 60, 61, 500]) {
     const st = plain(H.sv2SeriesStyle(n));
     assert.equal(st.tension, 0, 'no curve smoothing that could overshoot a reading');
     assert.equal(st.spanGaps, false, 'missing values are gaps, never bridged');
-    for (const k of ['v1Radius', 'v2Radius', 'btcRadius']) assert.ok(st[k] > 0, k + ' keeps a visible marker at n=' + n);
+    for (const k of ['v1Radius', 'v2Radius']) assert.ok(st[k] > 0, k + ' keeps a visible marker at n=' + n + ' (it encodes source/method)');
+    assert.equal(st.btcRadius, 0, 'BTC: no per-point marker (QUI-12 PR-2 selective markers)');
   }
   assert.ok(/tension: st\.tension, spanGaps: st\.spanGaps/.test(SRC), 'the chart uses the tested style');
   assert.ok(!/tension: 0\.2, spanGaps: false/.test(SRC), 'the old smoothed style is gone');
@@ -1584,6 +1586,25 @@ test('glmWhyModel: rationale, no-conclusion limitations and the rule that blocke
   const none = H.glmWhyModel({ direction: 'NO_SIGNAL' });
   assert.equal(none.available, false);
   assert.equal(none.summary, null);
+});
+
+// ---- QUI-12 PR-2: Sentiment V2 Overview (display only) ----
+test('qui12 pr2: compact reading row, forecast link without data, no new request', () => {
+  const hero = SRC.slice(SRC.indexOf('function renderSv2Hero('), SRC.indexOf('function renderSentimentV2('));
+  assert.ok(!/text-2xl|rounded-lg border/.test(hero), 'no large tiles');
+  assert.match(hero, /'Sentiment V2', '#22C55E', v2v/); assert.match(hero, /'Sentiment V1', '#3B82F6'/);
+  assert.match(SRC, /<a id="sv2ForecastLink" href="#sentiment-v2\/v2forecast"/);
+  const view = SRC.slice(SRC.indexOf('<div id="view-sentiment"'), SRC.indexOf('<div id="view-forecast"'));
+  assert.ok(!/sv2-forecast|sv2fNow/.test(view), 'the Overview shows no forecast value');
+  assert.equal((SRC.match(/\/api\/sv2-forecast\?horizon=/g) || []).length, 1, 'still one sv2-forecast call site (the Forecast tab)');
+});
+
+test('qui12 pr2: chart strokes and markers; hollow/filled encoding kept', () => {
+  assert.deepEqual(plain(H.sv2SeriesStyle(10)), { tension: 0, spanGaps: false, v1Radius: 2, v2Radius: 2, btcRadius: 0 });
+  assert.deepEqual(plain(H.sv2SeriesStyle(61)), { tension: 0, spanGaps: false, v1Radius: 1.5, v2Radius: 2, btcRadius: 0 });
+  assert.match(SRC, /ds\('V1 sentiment', 'v1', '#3B82F6', 'ys', st\.v1Radius, 1\.5\), ds\('V2 sentiment', 'v2', '#22C55E', 'ys', st\.v2Radius, 1\.75\), ds\('BTC price', 'btc', '#F59E0B', 'yp', st\.btcRadius, 1\.75\)/);
+  assert.match(SRC, /pointBackgroundColor = rows\.map\(r => r\.v2Version === 'sv2-1\.0\.0' \? 'rgba\(0,0,0,0\)'/);
+  assert.match(SRC, /pointBackgroundColor = rows\.map\(r => r\.v1Origin === 'server' \? 'rgba\(0,0,0,0\)'/);
 });
 
 // ---- QUI-12 PR-1: Sentiment V2 tab groups (display only) ----

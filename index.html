@@ -575,21 +575,25 @@
   <!-- Sentiment V2: one graph comparing V1 sentiment, V2 sentiment and BTC price at the same timestamps
        (data: PulseWorkerV2 /api/sentiment-v2/comparison; spec docs/SENTIMENT_V2_BUILD_SPEC.md §7). -->
   <div id="view-sentiment" class="hidden">
-    <div id="sv2Hero" class="grid grid-cols-2 gap-2 mb-3 text-xs" role="status"></div>
+    <div class="flex items-baseline justify-between flex-wrap gap-x-4 gap-y-1 mb-3">
+      <p id="sv2Hero" class="flex items-baseline flex-wrap gap-x-4 gap-y-1 text-[12px] text-[#BAC9CD]" role="status"></p>
+      <a id="sv2ForecastLink" href="#sentiment-v2/v2forecast" class="text-[12px] text-[#BAC9CD] underline decoration-[#3B494C] underline-offset-2 hover:text-[#00E0FF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00E0FF] rounded">V2 sentiment forecast → Forecasts › Forecast</a>
+    </div>
     <section id="sv2Card" aria-labelledby="sv2Title" class="rounded-2xl border border-[#3B494C] bg-[#14181C] p-4 sm:p-5 mb-6">
       <div class="flex items-center justify-between flex-wrap gap-3 mb-3">
         <h2 id="sv2Title" class="text-lg font-bold tracking-tight">Sentiment V1 vs V2 vs BTC</h2>
         <div id="sv2Periods" role="group" aria-label="Period" class="flex gap-1 bg-[#0B0E11] border border-[#3B494C] rounded-lg p-1"></div>
       </div>
       <div class="flex items-center gap-4 flex-wrap text-[12px] text-[#BAC9CD] mb-2" aria-hidden="true">
-        <span class="flex items-center gap-1.5"><span class="inline-block w-4 h-0.5" style="background:#3B82F6"></span>V1 sentiment <span class="text-[#98A4A8]">(hollow = hourly server reading)</span></span>
+        <span class="flex items-center gap-1.5"><span class="inline-block w-4 h-0.5" style="background:#F59E0B"></span>BTC price <span class="text-[#98A4A8]">(top panel)</span></span>
         <span class="flex items-center gap-1.5"><span class="inline-block w-4 h-0.5" style="background:#22C55E"></span>V2 sentiment <span class="text-[#98A4A8]">(hollow = earlier method)</span></span>
-        <span class="flex items-center gap-1.5"><span class="inline-block w-4 h-0.5" style="background:#F59E0B"></span>BTC price</span>
+        <span class="flex items-center gap-1.5"><span class="inline-block w-4" style="height:1.5px;background:#3B82F6"></span>V1 sentiment <span class="text-[#98A4A8]">(hollow = hourly server reading)</span></span>
+        <span class="text-[#98A4A8]">Bottom panel: sentiment 0–100</span>
       </div>
       <p id="sv2Status" class="text-[12px] text-[#BAC9CD] mb-2" aria-live="polite">Loading…</p>
       <ul id="sv2Notices" class="space-y-1 mb-3 text-[12px]"></ul>
-      <div class="relative h-[300px] sm:h-[380px]">
-        <canvas id="sv2Chart" role="img" aria-label="Line chart of V1 sentiment, V2 sentiment (0 to 100, left axis) and BTC price (USD, right axis) over the selected period"></canvas>
+      <div class="relative h-[340px] sm:h-[420px]">
+        <canvas id="sv2Chart" role="img" aria-label="Two aligned line charts on one time axis: BTC price in US dollars (top panel), and V1 and V2 sentiment from 0 to 100 (bottom panel), over the selected period"></canvas>
         <p id="sv2Empty" class="hidden absolute inset-0 items-center justify-center text-sm text-[#BAC9CD] text-center px-6"></p>
       </div>
     </section>
@@ -1540,7 +1544,8 @@ var SV2_LINE_BREAK_MAX_WINDOW_MS = 24 * 3600000;
 // segments across gaps longer than breakMs or across missing values are not drawn (see sv2LineBreakMs, spanGaps).
 function sv2SeriesStyle(nRows){
   const dense = nRows > 60;
-  return { tension: 0, spanGaps: false, v1Radius: dense ? 1.5 : 2.5, v2Radius: 3, btcRadius: dense ? 1.5 : 2.5 };
+  // QUI-12 PR-2: smaller markers (2 px; 1.5 px when dense). Every reading keeps a marker, so the hollow/filled encoding stays.
+  return { tension: 0, spanGaps: false, v1Radius: dense ? 1.5 : 2, v2Radius: 2, btcRadius: dense ? 1.5 : 2 };
 }
 function sv2LineBreakMs(rows, windowMs){
   const gaps = [];
@@ -5948,8 +5953,8 @@ function renderSv2Hero(res, m){
   const d = res && res.ok && res.data ? res.data : null, L = d && d.v2_latest ? d.v2_latest : null;
   const v1 = (m.rows || []).filter((r) => typeof r.v1 === 'number').slice(-1)[0] || null;
   const age = (ts) => { if(!ts) return ''; const h = Math.round((Date.now() - ts) / 3600000); return h < 1 ? 'just now' : h < 48 ? h + ' h ago' : Math.round(h / 24) + ' days ago'; };
-  const tile = (label, color, v, sub) => `<div class="rounded-lg border border-[#3B494C] bg-[#0B0E11] p-3"><p class="text-[11px] uppercase tracking-wide text-[#98A4A8]"><span style="color:${color}">●</span> ${label}</p>
-    <p class="font-mono-data text-2xl font-semibold text-[#E6E8EC] mt-1">${v === null || v === undefined ? '—' : Number(v).toFixed(v % 1 ? 1 : 0)}<span class="text-xs text-[#98A4A8]"> /100</span></p><p class="text-[12px] text-[#BAC9CD] mt-0.5">${sub}</p></div>`;
+  // QUI-12 PR-2: one compact text row (was two large tiles). Same fields: score /100, class, age.
+  const tile = (label, color, v, sub) => `<span class="inline-flex items-baseline flex-wrap gap-x-1.5"><span class="whitespace-nowrap"><span aria-hidden="true" style="color:${color}">●</span> <span class="text-[#98A4A8]">${label}</span> <span class="font-mono-data text-base font-semibold text-[#E6E8EC]">${v === null || v === undefined ? '—' : Number(v).toFixed(v % 1 ? 1 : 0)}</span><span class="text-[#98A4A8]">/100</span></span> <span>· ${sub}</span></span>`;
   const v2v = L && typeof L.sentiment_score === 'number' ? L.sentiment_score : null;
   const cls = L && L.sentiment_class ? String(L.sentiment_class).replace(/^./, (c) => c.toUpperCase()) : '';
   host.innerHTML = tile('Sentiment V2', '#22C55E', v2v, esc([cls, L ? age(L.decision_ts) : 'no reading yet'].filter(Boolean).join(' · '))) +
@@ -5967,10 +5972,11 @@ function renderSentimentV2(res){
   empty.textContent = m.state === 'empty' ? 'No observations in this period.' : m.state === 'error' ? 'The comparison could not be loaded. Try again with the refresh button.' : '';
   const rows = m.rows, breakMs = m.breakMs, st = sv2SeriesStyle(rows.length);
   // A segment between two drawn points further apart than breakMs is not drawn (data, indices and tooltips unchanged).
-  const ds = (label, key, color, axis, radius) => ({ label, data: rows.map(r => ({ x: r.ts, y: r[key] })), borderColor: color, backgroundColor: color,
-    yAxisID: axis, borderWidth: 2, pointRadius: radius, pointHoverRadius: 5, tension: st.tension, spanGaps: st.spanGaps,
+  // QUI-12 PR-2 strokes: V2 and BTC are the primary series of their panels (2 px); V1 is the reference series (1.5 px).
+  const ds = (label, key, color, axis, radius, width) => ({ label, data: rows.map(r => ({ x: r.ts, y: r[key] })), borderColor: color, backgroundColor: color,
+    yAxisID: axis, borderWidth: width, pointRadius: radius, pointHoverRadius: 5, tension: st.tension, spanGaps: st.spanGaps,
     segment: { borderColor: c => (c.p1.parsed.x - c.p0.parsed.x > breakMs ? 'transparent' : undefined) } });
-  const datasets = [ds('V1 sentiment', 'v1', '#3B82F6', 'ys', st.v1Radius), ds('V2 sentiment', 'v2', '#22C55E', 'ys', st.v2Radius), ds('BTC price', 'btc', '#F59E0B', 'yp', st.btcRadius)];
+  const datasets = [ds('V1 sentiment', 'v1', '#3B82F6', 'ys', st.v1Radius, 1.5), ds('V2 sentiment', 'v2', '#22C55E', 'ys', st.v2Radius, 2), ds('BTC price', 'btc', '#F59E0B', 'yp', st.btcRadius, 2)];
   // V2: draw across the V1-only points between two V2 readings (spanGaps), still broken across its own long gaps.
   const v2Break = m.v2BreakMs || breakMs;
   datasets[1].spanGaps = true;
@@ -5987,9 +5993,11 @@ function renderSentimentV2(res){
     type: 'line', data: { datasets },
     options: { responsive: true, maintainAspectRatio: false, animation: false, interaction: { mode: 'index', intersect: false },
       scales: {
-        x: { type: 'time', time: { displayFormats: window.innerWidth < 640 ? { minute: 'HH:mm', hour: 'HH:mm', day: 'MMM d' } : { minute: 'MMM d HH:mm', hour: 'MMM d HH:mm', day: 'MMM d' } }, ticks: { ...tick, maxRotation: 0, autoSkipPadding: 16, maxTicksLimit: window.innerWidth < 640 ? 4 : 8 }, grid: { color: 'rgba(59,73,76,0.4)' } },
-        ys: { position: 'left', min: 0, max: 100, title: { display: true, text: 'Sentiment', color: '#BAC9CD', font: { size: 10 } }, ticks: tick, grid: { color: 'rgba(59,73,76,0.4)' } },
-        yp: { position: 'right', title: { display: true, text: 'BTC (USD)', color: '#BAC9CD', font: { size: 10 } }, ticks: { ...tick, callback: v => '$' + Number(v).toLocaleString() }, grid: { drawOnChartArea: false } },
+        x: { type: 'time', time: { displayFormats: window.innerWidth < 640 ? { minute: 'HH:mm', hour: 'HH:mm', day: 'MMM d' } : { minute: 'MMM d HH:mm', hour: 'MMM d HH:mm', day: 'MMM d' } }, ticks: { ...tick, maxRotation: 0, autoSkipPadding: 16, maxTicksLimit: window.innerWidth < 640 ? 4 : 8 }, grid: { display: false } },
+        // QUI-12 PR-2: two aligned panels on one time axis (stacked scales), not a dual-axis overlay. BTC on top, sentiment
+        // below; each panel has its own y scale. Same canvas, so the tooltip, full-screen control and period selector are unchanged.
+        ys: { position: 'left', stack: 'sv2', stackWeight: 1, offset: true, min: 0, max: 100, title: { display: window.innerWidth >= 640, text: 'Sentiment', color: '#BAC9CD', font: { size: 10 } }, ticks: { ...tick, maxTicksLimit: 5 }, grid: { color: 'rgba(59,73,76,0.35)' }, border: { color: '#3B494C' } },
+        yp: { position: 'left', stack: 'sv2', stackWeight: 1, offset: true, title: { display: window.innerWidth >= 640, text: 'BTC (USD)', color: '#BAC9CD', font: { size: 10 } }, ticks: { ...tick, maxTicksLimit: 5, callback: v => '$' + Number(v).toLocaleString() }, grid: { color: 'rgba(59,73,76,0.35)' }, border: { color: '#3B494C' } },
       },
       plugins: { legend: { display: false },
         tooltip: { backgroundColor: '#191C1F', borderColor: '#3B494C', borderWidth: 1, titleColor: '#E1E2E7', bodyColor: '#BAC9CD', bodyFont: { family: 'monospace' }, padding: 10, displayColors: false,

@@ -66,6 +66,7 @@
   .ux-rows-btn { margin-top: .5rem; padding: .3rem .7rem; border: 1px solid #3B494C; border-radius: .5rem; font-size: 12px; font-weight: 600; color: #00E0FF; }
   #areaTabs { scrollbar-width: none; scroll-behavior: smooth; }
   #areaTabs::-webkit-scrollbar { display: none; }
+  #areaTabs .area-tab-group, #areaTabs .area-tab-sep { flex: 0 0 auto; }
   #areaTabs.ux-fade-r { -webkit-mask-image: linear-gradient(to right, #000 82%, transparent); mask-image: linear-gradient(to right, #000 82%, transparent); }
   #areaTabs.ux-fade-l.ux-fade-r { -webkit-mask-image: linear-gradient(to right, transparent, #000 12%, #000 82%, transparent); mask-image: linear-gradient(to right, transparent, #000 12%, #000 82%, transparent); }
   #areaTabs.ux-fade-l:not(.ux-fade-r) { -webkit-mask-image: linear-gradient(to right, transparent, #000 12%); mask-image: linear-gradient(to right, transparent, #000 12%); }
@@ -2021,15 +2022,17 @@ var AREAS = [
     { key: 'trader', label: 'Trader', views: ['trader'] }] },
   // Sentiment V2: the V2 sentiment score and its evidence, the GLM evidence layer, and the price-only forecast models
   // (TimesFM, Chronos) that feed GLM.
+  // QUI-12 PR-1: the seven tabs are shown in four groups (Overview, Forecasts, Analysis, Validation). Display order and
+  // group labels only: the route keys, the views and the default tab (overview, the first) do not change.
   { key: 'sentiment-v2', label: 'Sentiment V2', short: 'V2', icon: 'insights', tabs: [
-    { key: 'overview', label: 'Overview', views: ['sentiment'] },
-    { key: 'v2forecast', label: 'Forecast', views: ['v2forecast'] },
-    { key: 'forecast', label: 'Price models', views: ['forecast'] },
-    { key: 'evidence', label: 'Evidence', views: ['glm'] },
-    { key: 'technical', label: 'Technical', views: ['technical'] },
-    { key: 'decisions', label: 'Decisions', views: ['decisions'] },
+    { key: 'overview', label: 'Overview', group: 'Overview', views: ['sentiment'] },
+    { key: 'v2forecast', label: 'Forecast', group: 'Forecasts', views: ['v2forecast'] },
+    { key: 'forecast', label: 'Price models', group: 'Forecasts', views: ['forecast'] },
+    { key: 'technical', label: 'Technical', group: 'Analysis', views: ['technical'] },
+    { key: 'decisions', label: 'Decisions', group: 'Analysis', views: ['decisions'] },
+    { key: 'evidence', label: 'Evidence', group: 'Validation', views: ['glm'] },
     // QUI-11 / QUI-14: pre-registered challenger test, read-only (frozen protocol v1.5)
-    { key: 'challenger', label: 'V2 Challenger', views: ['qui11'] }] },
+    { key: 'challenger', label: 'V2 Challenger', group: 'Validation', views: ['qui11'] }] },
   { key: 'comparison', label: 'Model Comparison', short: 'Compare', icon: 'compare_arrows', views: ['comparison'] },
   // CoinMarketCap Global Market Intelligence (CMC hackathon integration): market context next to the CryptoPulse forecasts, display only.
   // Sentiment V3 (OD-26): the V2 model with CMC sources, a second tab of the same area (#market stays the market context).
@@ -5465,7 +5468,7 @@ function renderNav(){
   const tabs = document.getElementById('areaTabs');
   tabs.classList.toggle('hidden', !area.tabs);
   tabs.setAttribute('aria-label', area.label + ' sections');
-  tabs.innerHTML = area.tabs ? area.tabs.map(t => `<button type="button" role="tab" data-route="${area.key}/${t.key}" aria-selected="${t.key === r.tab}" class="px-3 py-1 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${t.key === r.tab ? 'bg-[#00E0FF] text-[#0B0E11]' : 'text-[#BAC9CD] hover:text-[#E6E8EC]'}">${esc(t.label)}</button>`).join('') : '';
+  tabs.innerHTML = area.tabs ? areaTabsHtml(area, r.tab) : '';
   document.querySelectorAll('#areaNavDesktop [data-area], #areaNavMobile [data-area], #moreSheet [data-area]').forEach(b => { b.onclick = () => goRoute(b.dataset.area); });
   tabs.querySelectorAll('[data-route]').forEach(b => { b.onclick = () => goRoute(b.dataset.route); });
   document.getElementById('moreBtn').onclick = (ev) => { ev.stopPropagation(); setMoreSheet(sheet.classList.contains('hidden')); };
@@ -5478,6 +5481,29 @@ function renderNav(){
   loadActiveView(false);
   // Chart.js cannot size a canvas while its view is hidden: resize once the Overview is visible again.
   requestAnimationFrame(() => { if (activeView === 'dashboard' && chartInstance) chartInstance.resize(); });
+}
+// Section tabs of an area. Tabs with a `group` field (Sentiment V2, QUI-12 PR-1) get a visual group label and a thin
+// separator between groups. The labels are aria-hidden (a tablist may own only tabs); each tab's accessible name
+// carries its group instead, e.g. "Forecasts: Price models". A one-tab group named like its tab shows no label.
+function areaTabsHtml(area, activeTab){
+  const activeGroup = (area.tabs.find((t) => t.key === activeTab) || {}).group;
+  const grouped = area.tabs.some((t) => t.group);
+  // Hover tint and focus ring: grouped areas only, so the other areas render exactly as before.
+  const extra = grouped ? ' focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00E0FF] focus-visible:ring-offset-2 focus-visible:ring-offset-[#14181C]' : '';
+  let prevGroup = null;
+  return area.tabs.map((t) => {
+    const on = t.key === activeTab;
+    let pre = '';
+    if (t.group && t.group !== prevGroup) {
+      const members = area.tabs.filter((x) => x.group === t.group);
+      if (prevGroup !== null) pre += '<span aria-hidden="true" class="area-tab-sep w-px self-stretch my-1 mx-1 bg-[#3B494C]"></span>';
+      if (!(members.length === 1 && members[0].label === t.group))
+        pre += `<span aria-hidden="true" class="area-tab-group self-center pl-1 pr-0.5 text-[10px] font-semibold uppercase tracking-wider whitespace-nowrap ${t.group === activeGroup ? 'text-[#E6E8EC]' : 'text-[#8F9EA2]'}">${esc(t.group)}</span>`;
+      prevGroup = t.group;
+    }
+    const name = t.group && t.group !== t.label ? ` aria-label="${esc(t.group + ': ' + t.label)}"` : '';
+    return pre + `<button type="button" role="tab" data-route="${area.key}/${t.key}" aria-selected="${on}"${name} class="px-3 py-1 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap${extra} ${on ? 'bg-[#00E0FF] text-[#0B0E11]' : 'text-[#BAC9CD] hover:text-[#E6E8EC]' + (grouped ? ' hover:bg-white/5' : '')}">${esc(t.label)}</button>`;
+  }).join('');
 }
 // ---- QUI-11 V2 Challenger: loader and renderer (read-only; one status GET + public BTC 1 h candles) ----
 var Q11_REFRESH_MS = 5 * 60 * 1000;

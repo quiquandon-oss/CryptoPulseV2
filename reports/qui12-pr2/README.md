@@ -28,3 +28,32 @@ Checks (Playwright, after):
 | 1280 @ 200% | 9–178 | 178–346 | 0 | 76–551 | yes | 5 | 3 |
 
 Markers (selective): V1 and V2 keep a marker on every reading, because each one encodes its source or method (hollow V1 = hourly server reading, hollow V2 = earlier method `sv2-1.0.0`). BTC points encode nothing, so BTC has no per-point marker (radius 0). A point appears on hover.
+
+Strokes (shared chart spec, QUI-12 `ea4ea270`): primary series V2 and BTC 1.75 px, secondary series V1 1.5 px. The `after-*` images were taken again at these values (commit `8d018b7`). `after-1440-tooltip.png` and `after-390-tooltip.png` show the tooltip.
+
+## Integrated test run: #86 + #87 combined (local, fixtures only)
+
+`main` @ `fa80436` + #86 @ `67a5a99` + #87 @ `8d018b7`. The only merge conflict was in `tests/view-models.test.mjs` (both PRs append tests at the end); both blocks are kept.
+
+- Unit: `node --test tests/*.test.mjs`: 227 pass, 0 fail.
+- Browser smoke (counts from the log, not the job status):
+
+| Script | PASS | FAIL |
+| -- | -- | -- |
+| stage2-smoke | 58 | 0 |
+| stage7-portfolio-smoke | 32 | 0 (first run: 27 / 5, see note) |
+| projection-smoke | 24 | 0 |
+| holdings-cards-smoke | 17 | 0 |
+| ops-panel-smoke | 74 | 0 |
+| market-pulse-smoke | 53 | 0 |
+| comparison-smoke | 167 | 0 |
+| backup-smoke | 6 | 0 |
+| cmc-smoke | 49 | 0 |
+| sv3-smoke | 26 | 0 |
+| beginner-view-smoke | 82 | 0 |
+| sv2-forecast-smoke (not in CI) | 112 | 0 |
+| stage3-smoke (not in CI) | 21 | 0 |
+| stage8-alerts-smoke (not in CI) | 16 | 0 |
+| trader-smoke (not in CI) | 24 | 0 |
+
+Note: stage7-portfolio-smoke failed 5 FX/portfolio checks on its first run, then passed 32/32 on four later runs on this tree and on `main`. These checks are outside QUI-12 (portfolio FX). The failure is intermittent and is recorded, not hidden.

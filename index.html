@@ -5977,7 +5977,7 @@ function renderSentimentV2(res){
   const ds = (label, key, color, axis, radius, width) => ({ label, data: rows.map(r => ({ x: r.ts, y: r[key] })), borderColor: color, backgroundColor: color,
     yAxisID: axis, borderWidth: width, pointRadius: radius, pointHoverRadius: 5, tension: st.tension, spanGaps: st.spanGaps,
     segment: { borderColor: c => (c.p1.parsed.x - c.p0.parsed.x > breakMs ? 'transparent' : undefined) } });
-  const datasets = [ds('V1 sentiment', 'v1', '#3B82F6', 'ys', st.v1Radius, 1.5), ds('V2 sentiment', 'v2', '#22C55E', 'ys', st.v2Radius, 2), ds('BTC price', 'btc', '#F59E0B', 'yp', st.btcRadius, 2)];
+  const datasets = [ds('V1 sentiment', 'v1', '#3B82F6', 'ys', st.v1Radius, 1.5), ds('V2 sentiment', 'v2', '#22C55E', 'ys', st.v2Radius, 1.75), ds('BTC price', 'btc', '#F59E0B', 'yp', st.btcRadius, 1.75)];
   // V2: draw across the V1-only points between two V2 readings (spanGaps), still broken across its own long gaps.
   const v2Break = m.v2BreakMs || breakMs;
   datasets[1].spanGaps = true;

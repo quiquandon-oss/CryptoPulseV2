@@ -1544,8 +1544,9 @@ var SV2_LINE_BREAK_MAX_WINDOW_MS = 24 * 3600000;
 // segments across gaps longer than breakMs or across missing values are not drawn (see sv2LineBreakMs, spanGaps).
 function sv2SeriesStyle(nRows){
   const dense = nRows > 60;
-  // QUI-12 PR-2: smaller markers (2 px; 1.5 px when dense). Every reading keeps a marker, so the hollow/filled encoding stays.
-  return { tension: 0, spanGaps: false, v1Radius: dense ? 1.5 : 2, v2Radius: 2, btcRadius: dense ? 1.5 : 2 };
+  // QUI-12 PR-2 (selective markers): every V1 and V2 reading keeps a marker, because each one encodes its source or method
+  // (hollow V1 = hourly server reading, hollow V2 = earlier method). BTC points encode nothing: no marker (hover shows one).
+  return { tension: 0, spanGaps: false, v1Radius: dense ? 1.5 : 2, v2Radius: 2, btcRadius: 0 };
 }
 function sv2LineBreakMs(rows, windowMs){
   const gaps = [];

@@ -16,3 +16,15 @@ Checks (Playwright, after):
 - The full-screen control opens and closes.
 - The tooltip shows in both panels, with the same lines as before (V1, V2, BTC).
 - The forecast link opens `#sentiment-v2/v2forecast`.
+
+## Panel geometry (measured from the rendered Chart.js scales, CSS px inside the canvas)
+
+| Viewport | BTC panel (top–bottom) | Sentiment panel (top–bottom) | Overlap | Shared x range | Same x for the same reading | BTC ticks | Sentiment ticks |
+| -- | -- | -- | -- | -- | -- | -- | -- |
+| 1440 | 9–178 | 178–346 | 0 | 76–935 | yes | $54,000…$62,000 (5) | 0, 50, 100 |
+| 390 | 9–138 | 138–266 | 0 | 56–317 | yes | $54,000, $58,000, $62,000 | 0, 50, 100 |
+| 320 | 9–138 | 138–266 | 0 | 56–247 | yes | $54,000, $58,000, $62,000 | 0, 50, 100 |
+| 1440 @ 200% | 9–178 | 178–346 | 0 | 76–631 | yes | 5 | 3 |
+| 1280 @ 200% | 9–178 | 178–346 | 0 | 76–551 | yes | 5 | 3 |
+
+Markers (selective): V1 and V2 keep a marker on every reading, because each one encodes its source or method (hollow V1 = hourly server reading, hollow V2 = earlier method `sv2-1.0.0`). BTC points encode nothing, so BTC has no per-point marker (radius 0). A point appears on hover.

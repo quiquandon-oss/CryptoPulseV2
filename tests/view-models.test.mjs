@@ -404,12 +404,13 @@ test('page source: evidence panel is collapsed below the graph and loads only wh
   assert.ok(/if\(!res \|\| !res\.ok \|\| !res\.data\)\{ host\.innerHTML = '<p class="text-\[#BAC9CD\]">V2 data is unavailable right now/.test(SRC), 'a failed load is not shown as "no V2 result yet"');
 });
 
-test('sentiment v2 chart: straight trend lines, a marker on every reading, no line across missing values', () => {
+test('sentiment v2 chart: straight trend lines, a marker on every V1/V2 reading, no line across missing values', () => {
   for (const n of [5, 60, 61, 500]) {
     const st = plain(H.sv2SeriesStyle(n));
     assert.equal(st.tension, 0, 'no curve smoothing that could overshoot a reading');
     assert.equal(st.spanGaps, false, 'missing values are gaps, never bridged');
-    for (const k of ['v1Radius', 'v2Radius', 'btcRadius']) assert.ok(st[k] > 0, k + ' keeps a visible marker at n=' + n);
+    for (const k of ['v1Radius', 'v2Radius']) assert.ok(st[k] > 0, k + ' keeps a visible marker at n=' + n + ' (it encodes source/method)');
+    assert.equal(st.btcRadius, 0, 'BTC: no per-point marker (QUI-12 PR-2 selective markers)');
   }
   assert.ok(/tension: st\.tension, spanGaps: st\.spanGaps/.test(SRC), 'the chart uses the tested style');
   assert.ok(!/tension: 0\.2, spanGaps: false/.test(SRC), 'the old smoothed style is gone');
@@ -1599,8 +1600,8 @@ test('qui12 pr2: compact reading row, forecast link without data, no new request
 });
 
 test('qui12 pr2: chart strokes and markers; hollow/filled encoding kept', () => {
-  assert.deepEqual(plain(H.sv2SeriesStyle(10)), { tension: 0, spanGaps: false, v1Radius: 2, v2Radius: 2, btcRadius: 2 });
-  assert.deepEqual(plain(H.sv2SeriesStyle(61)), { tension: 0, spanGaps: false, v1Radius: 1.5, v2Radius: 2, btcRadius: 1.5 });
+  assert.deepEqual(plain(H.sv2SeriesStyle(10)), { tension: 0, spanGaps: false, v1Radius: 2, v2Radius: 2, btcRadius: 0 });
+  assert.deepEqual(plain(H.sv2SeriesStyle(61)), { tension: 0, spanGaps: false, v1Radius: 1.5, v2Radius: 2, btcRadius: 0 });
   assert.match(SRC, /ds\('V1 sentiment', 'v1', '#3B82F6', 'ys', st\.v1Radius, 1\.5\), ds\('V2 sentiment', 'v2', '#22C55E', 'ys', st\.v2Radius, 2\), ds\('BTC price', 'btc', '#F59E0B', 'yp', st\.btcRadius, 2\)/);
   assert.match(SRC, /pointBackgroundColor = rows\.map\(r => r\.v2Version === 'sv2-1\.0\.0' \? 'rgba\(0,0,0,0\)'/);
   assert.match(SRC, /pointBackgroundColor = rows\.map\(r => r\.v1Origin === 'server' \? 'rgba\(0,0,0,0\)'/);

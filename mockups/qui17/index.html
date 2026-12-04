@@ -1,278 +1,269 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="paper">
+<html lang="en" data-style="aurora">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>CryptoPulse V2 — QUI-17 design mockup ("Ledger")</title>
+<title>CryptoPulse V2 — QUI-17 design mockups</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3.0.0/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
 <script src="snapshot.js"></script>
 <style>
-/* QUI-17 "Ledger" direction: an editorial research journal. Paper and ink, hairline rules instead of cards,
-   serif numerals for the answer, mono for data. The TimesFM / Chronos-2 chart sits in its own dark
-   instrument panel with the original colours, strokes and markers, so it stays the same graph. */
-:root{
-  --paper:#F3EFE6; --paper-2:#EAE4D7; --ink:#16130F; --ink-2:#4A443B; --ink-3:#6B6458; --rule:rgba(22,19,15,.16);
-  --up:#1D6B45; --down:#A3321F; --flat:#6B6458; --accent:#1C4ED8; --warn:#8A5A00; --warn-bg:#F5E6C4;
-  --panel:#0B0E11; --panel-rule:#2A3036;
-  --serif:'Fraunces', Georgia, 'Times New Roman', serif; --sans:'Inter', system-ui, sans-serif; --mono:'IBM Plex Mono', ui-monospace, monospace;
-}
-[data-theme="ink"]{
-  --paper:#121110; --paper-2:#1B1A18; --ink:#EFEAE0; --ink-2:#C9C1B3; --ink-3:#A39B8D; --rule:rgba(239,234,224,.16);
-  --up:#5CC98E; --down:#F08A74; --flat:#A39B8D; --accent:#8AB4FF; --warn:#F3C463; --warn-bg:#2C2414;
-}
+/* QUI-17 mockups. One page, three styles (?style=aurora|bento|pro). Same content, same preserved
+   TimesFM / Chronos-2 chart (renderFlMain config) in every style. */
+:root{--display:'Space Grotesk',Inter,system-ui,sans-serif;--sans:Inter,system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace}
+
+/* A. AURORA: dark, deep-space gradient, frosted glass cards, gradient accents. */
+[data-style="aurora"]{--bg:#070814;--bg-fx:radial-gradient(900px 500px at 10% -10%,rgba(124,58,237,.45),transparent 60%),radial-gradient(700px 500px at 110% 10%,rgba(14,165,233,.35),transparent 60%),radial-gradient(600px 400px at 50% 110%,rgba(16,185,129,.18),transparent 60%);
+  --card:rgba(255,255,255,.06);--card-2:rgba(255,255,255,.04);--border:rgba(255,255,255,.12);--blur:blur(18px);
+  --t1:#F5F7FF;--t2:#C4C9E0;--t3:#9399B8;--up:#34D399;--down:#FB7185;--flat:#A5B4FC;
+  --accent:#A78BFA;--grad:linear-gradient(135deg,#A78BFA 0%,#60A5FA 50%,#34D399 100%);--radius:22px;--shadow:0 10px 40px rgba(0,0,0,.35);
+  --warn:#FCD34D;--warn-bg:rgba(252,211,77,.10);--nav:rgba(20,22,40,.72);--chip:rgba(255,255,255,.08)}
+/* B. BENTO: light, soft neutral, bento grid of rounded tiles, bold colour tiles. */
+[data-style="bento"]{--bg:#EEF0F4;--bg-fx:none;--card:#FFFFFF;--card-2:#F5F6F9;--border:rgba(15,23,42,.06);--blur:none;
+  --t1:#0B1220;--t2:#3A4357;--t3:#5D667A;--up:#0E9F6E;--down:#E0364F;--flat:#64748B;
+  --accent:#4F46E5;--grad:linear-gradient(135deg,#4F46E5,#7C3AED);--radius:26px;--shadow:0 1px 2px rgba(15,23,42,.05),0 8px 24px rgba(15,23,42,.06);
+  --warn:#9A6200;--warn-bg:#FFF4DB;--nav:rgba(255,255,255,.86);--chip:#EEF0F4}
+/* C. PRO: near-black, crisp 1 px borders, violet-indigo accent, compact and precise (pro tools look). */
+[data-style="pro"]{--bg:#09090B;--bg-fx:radial-gradient(800px 300px at 50% -120px,rgba(99,102,241,.22),transparent 70%);
+  --card:#111114;--card-2:#17171B;--border:#26262C;--blur:none;
+  --t1:#FAFAFA;--t2:#C9C9D1;--t3:#9B9BA6;--up:#22C55E;--down:#F43F5E;--flat:#A1A1AA;
+  --accent:#818CF8;--grad:linear-gradient(90deg,#818CF8,#C084FC);--radius:12px;--shadow:none;
+  --warn:#FBBF24;--warn-bg:rgba(251,191,36,.08);--nav:rgba(9,9,11,.9);--chip:#1C1C21}
+
 *{box-sizing:border-box}
-html,body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--t1);font:15px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
+body{background-image:var(--bg-fx);background-attachment:fixed}
 .num{font-family:var(--mono);font-variant-numeric:tabular-nums}
-.wrap{max-width:720px;margin:0 auto;padding:0 20px 104px}
-header.mast{display:flex;align-items:baseline;justify-content:space-between;padding:18px 0 10px;border-bottom:2px solid var(--ink)}
-.brand{font-family:var(--serif);font-size:22px;font-weight:600;letter-spacing:-.01em}
-.brand small{font-family:var(--sans);font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);margin-left:6px}
-.theme{min-height:44px;min-width:44px;border:1px solid var(--rule);background:transparent;color:var(--ink-2);border-radius:999px;font:500 12px var(--sans);padding:0 14px}
-.dateline{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--rule);font-size:12px;color:var(--ink-3)}
-.dateline b{color:var(--ink-2);font-weight:600}
-.fresh::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--up);margin-right:6px;vertical-align:1px}
-.kicker{font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);margin:28px 0 6px}
-.kicker .no{font-family:var(--mono);color:var(--ink);margin-right:8px}
-h2{font-family:var(--serif);font-weight:600;font-size:24px;line-height:1.2;margin:0 0 8px;letter-spacing:-.01em}
-p{margin:6px 0}
-.muted{color:var(--ink-3);font-size:13px}
-section{border-bottom:1px solid var(--rule);padding-bottom:22px}
-/* Hero */
-.q{font-family:var(--serif);font-size:19px;color:var(--ink-2);margin:22px 0 2px}
-.big{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap}
-.big .pct{font-family:var(--serif);font-size:88px;line-height:.95;font-weight:400;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
-.big .pct sup{font-size:40px;vertical-align:top;position:relative;top:10px;margin-left:2px}
-.call{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:14px;border:1.5px solid currentColor;border-radius:999px;padding:4px 12px;margin-bottom:12px}
-.call.up{color:var(--up)} .call.down{color:var(--down)} .call.flat{color:var(--flat)}
-.sub{font-size:13px;color:var(--ink-2)}
-/* Chain: baseline -> GLM -> final */
-.chain{margin-top:14px}
-.step{display:grid;grid-template-columns:104px 1fr 70px;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--rule)}
-.step .lbl{font-size:13px;font-weight:600}
-.step .lbl span{display:block;font-weight:400;font-size:12px;color:var(--ink-3);line-height:1.3}
-.step .val{text-align:right;font-size:15px}
-.scale{position:relative;height:22px}
-.scale .track{position:absolute;left:0;right:0;top:10px;height:2px;background:var(--rule)}
-.scale .mid{position:absolute;left:50%;top:3px;width:1px;height:16px;background:var(--ink-3)}
-.scale .dot{position:absolute;top:4px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--ink)}
-.scale .dot.hollow{background:var(--paper);border:2px solid var(--ink)}
-.scale .arrow{position:absolute;top:10px;height:2px;background:var(--accent)}
-.scale .tick{position:absolute;top:-2px;font-size:10px;color:var(--ink-3);transform:translateX(-50%)}
-.why{margin-top:8px;padding:10px 12px;background:var(--paper-2);font-size:13px;color:var(--ink-2);border-left:3px solid var(--ink-3)}
-.caution{margin-top:12px;padding:10px 12px;background:var(--warn-bg);color:var(--warn);font-size:13px;border-left:3px solid var(--warn)}
-/* Ticks ribbon */
-.ribbon{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin-top:10px}
-.rk{text-align:center;font-size:11px;color:var(--ink-3)}
-.rk .col{position:relative;height:84px;border-left:1px solid var(--rule);margin:0 auto 4px;width:1px}
-.rk .col i{position:absolute;left:-5px;width:10px;height:10px;border-radius:50%}
-.rk .col i.b{border:1.5px solid var(--ink-3);background:var(--paper)}
-.rk .col i.f{background:var(--ink)}
-.rk .col::after{content:"";position:absolute;left:-8px;width:16px;top:50%;border-top:1px dashed var(--rule)}
-/* Facts grid */
-.facts{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--rule)}
-.fact{padding:12px 12px 12px 0;border-bottom:1px solid var(--rule)}
-.fact:nth-child(odd){border-right:1px solid var(--rule)} .fact:nth-child(even){padding-left:12px}
-.fact .k{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
-.fact .v{font-family:var(--serif);font-size:20px;margin:2px 0}
-.fact .b{font-size:12px;color:var(--ink-3);line-height:1.35}
-/* Instrument panel: the preserved chart */
-.panel{background:var(--panel);color:#E6E8EC;margin:14px -20px 0;padding:14px 12px 12px;border-top:1px solid var(--panel-rule);border-bottom:1px solid var(--panel-rule)}
-.panel h3{margin:0 4px 8px;font:600 13px var(--sans);color:#E6E8EC}
-.panel h3 span{font-weight:400;color:#98A4A8}
-.seg{display:inline-flex;gap:2px;background:#14181C;border:1px solid rgba(186,201,205,.12);border-radius:8px;padding:2px;margin:0 4px 8px}
-.seg button{min-height:36px;min-width:48px;border:0;border-radius:6px;background:transparent;color:#BAC9CD;font:600 12px var(--sans)}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px 112px}
+header{display:flex;align-items:center;justify-content:space-between;padding:16px 2px 12px}
+.logo{display:flex;align-items:center;gap:10px;font:700 18px var(--display);letter-spacing:-.02em}
+.logo i{width:30px;height:30px;border-radius:10px;background:var(--grad);display:inline-block;box-shadow:0 4px 14px rgba(124,58,237,.35)}
+[data-style="pro"] .logo i{border-radius:7px;width:24px;height:24px;box-shadow:none}
+.pill{display:inline-flex;align-items:center;gap:6px;font:600 12px var(--sans);color:var(--t2);background:var(--chip);border:1px solid var(--border);border-radius:999px;padding:6px 11px}
+.pill .dot{width:7px;height:7px;border-radius:50%;background:var(--up);box-shadow:0 0 0 3px color-mix(in srgb,var(--up) 25%,transparent)}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);margin-top:12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.grid .card{margin-top:0}
+.span2{grid-column:1 / -1}
+.eyebrow{font:600 11px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--t3);margin:0 0 8px}
+h2{font:700 22px/1.2 var(--display);letter-spacing:-.02em;margin:0 0 6px}
+p{margin:4px 0}.muted{color:var(--t3);font-size:13px}.t2{color:var(--t2)}
+/* Hero with gauge */
+.hero{text-align:center;padding:22px 18px 18px;position:relative;overflow:hidden}
+[data-style="bento"] .hero{background:linear-gradient(160deg,#FFFFFF 0%,#F2F0FF 100%)}
+.hero .q{font:600 15px var(--sans);color:var(--t2);margin:0}
+.gauge{width:100%;max-width:320px;margin:6px auto -6px;display:block}
+.hero .val{font:700 64px/1 var(--display);letter-spacing:-.04em;margin-top:-62px}
+.hero .val small{font-size:28px;color:var(--t2);margin-left:2px}
+.call{display:inline-flex;align-items:center;gap:6px;margin-top:10px;font:700 13px var(--sans);padding:6px 14px;border-radius:999px}
+.call.up{color:var(--up);background:color-mix(in srgb,var(--up) 15%,transparent)}
+.call.down{color:var(--down);background:color-mix(in srgb,var(--down) 15%,transparent)}
+.call.flat{color:var(--flat);background:color-mix(in srgb,var(--flat) 15%,transparent)}
+.meta{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin-top:12px;font-size:12px;color:var(--t3)}
+.meta b{color:var(--t1);font-weight:600}
+.caution{display:flex;gap:10px;align-items:flex-start;background:var(--warn-bg);color:var(--warn);border:1px solid color-mix(in srgb,var(--warn) 30%,transparent);border-radius:calc(var(--radius) - 8px);padding:10px 12px;font-size:13px;margin-top:12px;text-align:left}
+/* Chain */
+.chain{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;align-items:stretch;gap:6px}
+.node{background:var(--card-2);border:1px solid var(--border);border-radius:calc(var(--radius) - 8px);padding:10px 8px;text-align:center}
+.node .k{font-size:11px;color:var(--t3);font-weight:600}
+.node .v{font:700 20px var(--display);letter-spacing:-.02em;margin-top:2px}
+.node .s{font-size:11px;color:var(--t3);line-height:1.3;margin-top:2px}
+.node.final{background:var(--grad);border:0;color:#fff}
+.node.final .k,.node.final .s{color:rgba(255,255,255,.85)}
+[data-style="pro"] .node.final{background:var(--card-2);border:1px solid var(--accent);color:var(--t1)}
+[data-style="pro"] .node.final .k,[data-style="pro"] .node.final .s{color:var(--t2)}
+.arrow{align-self:center;color:var(--t3);font-size:14px}
+.why{margin-top:12px;font-size:13px;color:var(--t2)}
+.why b{color:var(--t1)}
+/* Chips + bars */
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{font:600 12px var(--sans);padding:6px 10px;border-radius:10px;background:var(--chip);border:1px solid var(--border);color:var(--t2)}
+.chip.down{color:var(--down)}.chip.up{color:var(--up)}.chip.warn{color:var(--warn)}
+.spark{display:flex;align-items:flex-end;gap:6px;height:86px;margin-top:10px;position:relative}
+.spark::before{content:"";position:absolute;left:0;right:0;top:50%;border-top:1px dashed var(--border)}
+.spark .b{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;position:relative}
+.spark .b span{width:100%;max-width:22px;border-radius:6px 6px 3px 3px;background:color-mix(in srgb,var(--accent) 70%,transparent)}
+.spark .b span.dn{background:color-mix(in srgb,var(--down) 70%,transparent)}
+.spark .b em{position:absolute;bottom:-18px;font-style:normal;font-size:10px;color:var(--t3)}
+.spark .b i{position:absolute;width:10px;height:2px;background:var(--t1);left:50%;margin-left:-5px}
+/* Stat tiles */
+.stat .k{font-size:12px;color:var(--t3);font-weight:600}
+.stat .v{font:700 22px var(--display);letter-spacing:-.02em;margin:4px 0 2px}
+.stat .s{font-size:12px;color:var(--t3);line-height:1.35}
+/* Chart panel (preserved) */
+.panel{background:#0B0E11;border:1px solid #23292F;border-radius:var(--radius);padding:14px 10px 12px;margin-top:12px;color:#E6E8EC}
+.panel h3{margin:2px 6px 10px;font:600 13px Inter,sans-serif}
+.panel h3 span{color:#98A4A8;font-weight:400}
+.seg{display:inline-flex;gap:2px;background:#14181C;border:1px solid rgba(186,201,205,.12);border-radius:10px;padding:2px;margin:0 6px 8px}
+.seg button{min-height:36px;min-width:50px;border:0;border-radius:8px;background:transparent;color:#BAC9CD;font:600 12px Inter,sans-serif}
 .seg button[aria-pressed="true"]{background:#00E0FF;color:#0B0E11}
-.legend{display:flex;flex-wrap:wrap;gap:4px 12px;margin:8px 4px 0;font-size:11px;color:#BAC9CD}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;margin:8px 6px 0;font-size:11px;color:#BAC9CD}
 .legend i{display:inline-block;width:14px;height:0;border-top:2px dashed;margin-right:5px;vertical-align:3px}
-.legend i.solid{border-top-style:solid} .legend i.dia{width:8px;height:8px;border:0;transform:rotate(45deg);vertical-align:0}
-.calls{display:grid;grid-template-columns:1fr 1fr;gap:0;margin-top:12px;border-top:1px solid var(--rule)}
-.calls>div{padding:10px 10px 10px 0;border-bottom:1px solid var(--rule)}
-.calls>div+div{padding-left:12px;border-left:1px solid var(--rule)}
-/* Audit */
-.goal{position:relative;height:44px;margin:16px 0 4px}
-.goal .bar{position:absolute;left:0;right:0;top:18px;height:8px;background:var(--paper-2)}
-.goal .ci{position:absolute;top:18px;height:8px;background:var(--ink-3);opacity:.35}
-.goal .pt{position:absolute;top:12px;width:4px;height:20px;margin-left:-2px;background:var(--ink)}
-.goal .mk{position:absolute;top:0;font-size:11px;color:var(--ink-3);transform:translateX(-50%);white-space:nowrap}
-.goal .ln{position:absolute;top:14px;width:1px;height:16px;background:var(--ink-3)}
-.goal .ln.target{background:var(--up);width:2px}
-table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
-th{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:600;text-align:right;padding:6px 4px;border-bottom:1.5px solid var(--ink)}
+.legend i.solid{border-top-style:solid}.legend i.dia{width:8px;height:8px;border:0;transform:rotate(45deg);vertical-align:0}
+/* Progress */
+.prog{position:relative;height:14px;border-radius:999px;background:var(--card-2);border:1px solid var(--border);margin:30px 0 8px;overflow:visible}
+.prog .fill{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:var(--grad)}
+.prog .ci{position:absolute;top:-4px;bottom:-4px;border:1.5px solid var(--t3);border-radius:6px;opacity:.6}
+.prog .mk{position:absolute;top:-24px;font-size:11px;color:var(--t3);transform:translateX(-50%);white-space:nowrap}
+.prog .ln{position:absolute;top:-6px;bottom:-6px;width:2px;background:var(--t3);margin-left:-1px}
+.prog .ln.t{background:var(--up)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{font-size:11px;font-weight:600;color:var(--t3);text-align:right;padding:6px 4px;border-bottom:1px solid var(--border)}
 th:first-child,td:first-child{text-align:left}
-td{padding:8px 4px;border-bottom:1px solid var(--rule);text-align:right}
-.stamp{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;border:1.5px solid var(--warn);color:var(--warn);padding:2px 8px;transform:rotate(-1.5deg)}
-/* Tabs */
-nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--paper);border-top:2px solid var(--ink);display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:env(safe-area-inset-bottom);z-index:5}
-nav.tabs button{min-height:60px;border:0;background:transparent;color:var(--ink-3);font:600 12px var(--sans);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
-nav.tabs button .n{font-family:var(--mono);font-size:11px;font-weight:400}
-nav.tabs button[aria-current="page"]{color:var(--ink);box-shadow:inset 0 3px 0 var(--ink)}
-.screen{display:none} .screen.on{display:block}
-.shot nav.tabs{position:static;max-width:720px;margin:0 auto} .shot .wrap{padding-bottom:0}
-.mockflag{font-size:11px;color:var(--ink-3);text-align:center;padding:16px 0 0}
-@media (min-width:720px){ .big .pct{font-size:112px} .panel{margin:14px 0 0} }
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+td{padding:9px 4px;border-bottom:1px solid var(--border);text-align:right}
+tr:last-child td{border-bottom:0}
+.badge{display:inline-block;font:700 11px var(--sans);color:var(--warn);background:var(--warn-bg);border-radius:999px;padding:4px 10px}
+/* Floating tab bar */
+nav.tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));width:min(92vw,420px);display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:6px;
+  background:var(--nav);border:1px solid var(--border);border-radius:999px;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);box-shadow:0 10px 30px rgba(0,0,0,.25);z-index:5}
+[data-style="pro"] nav.tabs{border-radius:14px}
+nav.tabs button{min-height:48px;border:0;border-radius:999px;background:transparent;color:var(--t3);font:600 12px var(--sans);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+[data-style="pro"] nav.tabs button{border-radius:10px}
+nav.tabs button svg{width:20px;height:20px}
+nav.tabs button[aria-current="page"]{color:var(--t1);background:var(--chip)}
+[data-style="aurora"] nav.tabs button[aria-current="page"],[data-style="bento"] nav.tabs button[aria-current="page"]{background:var(--grad);color:#fff}
+.screen{display:none}.screen.on{display:block}
+.switch{display:flex;gap:6px;justify-content:center;margin:18px 0 0;flex-wrap:wrap}
+.switch a{font:600 12px var(--sans);color:var(--t2);text-decoration:none;padding:8px 12px;border-radius:999px;border:1px solid var(--border);background:var(--chip);min-height:36px}
+.switch a.on{color:var(--t1);border-color:var(--accent)}
+.flag{font-size:11px;color:var(--t3);text-align:center;margin-top:10px}
+.shot nav.tabs{position:static;transform:none;margin:16px auto 0}.shot .wrap{padding-bottom:16px}
+@media (min-width:720px){.hero .val{font-size:76px}}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header class="mast">
-    <div class="brand">CryptoPulse<small>V2 · BTC 24 h</small></div>
-    <button class="theme" id="themeBtn" type="button" aria-label="Switch light or dark">Dark</button>
-  </header>
-  <div class="dateline"><span id="dl-tick"></span><span class="fresh" id="dl-fresh"></span></div>
+  <header><div class="logo"><i></i>CryptoPulse <span class="muted" style="font-family:var(--sans);font-weight:600">V2</span></div><span class="pill"><span class="dot"></span><span id="fresh"></span></span></header>
 
-  <!-- 01 DECISION -->
-  <main class="screen on" id="s-decision" aria-label="Decision">
-    <section>
-      <p class="q">Will BTC be higher in 24 hours?</p>
-      <div class="big"><div class="pct" id="h-pct"></div><div><span class="call" id="h-call"></span><div class="sub">chance of UP</div></div></div>
-      <p class="sub" id="h-target"></p>
-      <div class="caution" id="h-caution" hidden></div>
-    </section>
+  <!-- 1 DECISION -->
+  <main class="screen on" id="s-decision">
+    <div class="card hero">
+      <p class="q">BTC higher in 24 h?</p>
+      <svg class="gauge" id="gauge" viewBox="0 0 320 180" aria-hidden="true"></svg>
+      <div class="val" id="h-pct"></div>
+      <div><span class="call" id="h-call"></span></div>
+      <div class="meta"><span>Now <b class="num" id="h-price"></b></span><span>Resolves <b id="h-res"></b></span><span>#<b id="h-id"></b></span></div>
+      <div class="caution" id="h-caution" hidden><span>⚠</span><span>Today does not closely match any past day. The analogs behind this number are weaker than usual.</span></div>
+    </div>
 
-    <section>
-      <div class="kicker"><span class="no">01</span>How we got this number</div>
+    <div class="card">
+      <p class="eyebrow">How we got this number</p>
       <div class="chain" id="chain"></div>
-      <div class="why" id="why"></div>
-    </section>
+      <p class="why" id="why"></p>
+    </div>
 
-    <section>
-      <div class="kicker"><span class="no">02</span>Market regime now</div>
-      <h2 id="r-head"></h2>
-      <p class="muted" id="r-sub"></p>
-    </section>
-
-    <section>
-      <div class="kicker"><span class="no">03</span>Last 8 forecasts</div>
-      <p class="muted">Hollow = baseline, solid = final. Dashed line = 50%. Higher = more likely UP.</p>
-      <div class="ribbon" id="ribbon"></div>
-    </section>
+    <div class="grid">
+      <div class="card"><p class="eyebrow">Market regime</p><h2 id="r-head" style="font-size:19px"></h2><div class="chips" id="r-chips"></div></div>
+      <div class="card"><p class="eyebrow">Price models</p><div id="mini-calls"></div></div>
+      <div class="card span2"><p class="eyebrow">Last 8 forecasts · final chance of UP</p><div class="spark" id="spark"></div><p class="muted" style="margin-top:24px">Bar = final chance of UP. Small tick = baseline before GLM. Dashed line = 50%.</p></div>
+    </div>
   </main>
 
-  <!-- 02 FORECAST -->
-  <main class="screen" id="s-forecast" aria-label="Forecast">
-    <section>
-      <div class="kicker"><span class="no">01</span>Regime evidence (4 h candles)</div>
-      <h2 id="f-head"></h2>
-      <div class="facts" id="facts"></div>
-      <p class="muted" id="f-agree"></p>
-    </section>
-    <section>
-      <div class="kicker"><span class="no">02</span>Price models</div>
-      <div class="panel">
-        <h3>BTC: TimesFM &amp; Chronos-2 forecast vs actual <span>· 24 h</span></h3>
-        <div class="seg" id="per"></div>
-        <div style="position:relative;height:300px"><canvas id="tfmChart" role="img" aria-label="BTC actual price with each TimesFM 2.5 and Chronos-2 24 hour forecast from its origin to its target, and the actual price at each target"></canvas></div>
-        <div class="legend" id="legend"></div>
-      </div>
-      <div class="calls" id="calls"></div>
-    </section>
-    <section>
-      <div class="kicker"><span class="no">03</span>What GLM did this tick</div>
-      <div id="glmTxt"></div>
-    </section>
+  <!-- 2 FORECAST -->
+  <main class="screen" id="s-forecast">
+    <div class="card"><p class="eyebrow">Regime evidence · 4 h candles</p><h2 id="f-head"></h2><p class="muted" id="f-agree"></p></div>
+    <div class="grid" id="facts"></div>
+    <div class="panel">
+      <h3>BTC: TimesFM &amp; Chronos-2 forecast vs actual <span>· 24 h</span></h3>
+      <div class="seg" id="per"></div>
+      <div style="position:relative;height:300px"><canvas id="tfmChart" role="img" aria-label="BTC actual price with each TimesFM 2.5 and Chronos-2 24 hour forecast from its origin to its target, and the actual price at each target"></canvas></div>
+      <div class="legend" id="legend"></div>
+    </div>
+    <div class="grid" id="calls"></div>
+    <div class="card"><p class="eyebrow">What GLM did this tick</p><div id="glmTxt"></div></div>
   </main>
 
-  <!-- 03 LEARNING & AUDIT -->
-  <main class="screen" id="s-audit" aria-label="Learning and audit">
-    <section>
-      <div class="kicker"><span class="no">01</span>Towards 60% directional hit rate</div>
-      <h2 id="a-head"></h2>
-      <div class="goal" id="goal"></div>
+  <!-- 3 LEARNING -->
+  <main class="screen" id="s-audit">
+    <div class="card">
+      <p class="eyebrow">Towards 60% directional hit rate</p>
+      <h2><span class="num" id="a-pct"></span> <span class="muted" style="font:500 14px var(--sans)">right · target 60%</span></h2>
+      <div class="prog" id="prog"></div>
       <p class="muted" id="a-sub"></p>
-    </section>
-    <section>
-      <div class="kicker"><span class="no">02</span>Baseline vs final</div>
-      <table id="a-table"></table>
-      <p style="margin-top:12px"><span class="stamp">Not enough data for claims</span></p>
-      <p class="muted" id="a-note"></p>
-    </section>
-    <section>
-      <div class="kicker"><span class="no">03</span>By volatility regime</div>
-      <table id="a-regime"></table>
-    </section>
+    </div>
+    <div class="grid" id="a-tiles"></div>
+    <div class="card"><p class="eyebrow">By volatility regime</p><table id="a-regime"></table></div>
+    <div class="card"><span class="badge">Not enough data for claims</span><p class="muted" id="a-note" style="margin-top:8px"></p></div>
   </main>
 
   <!-- MORE -->
-  <main class="screen" id="s-more" aria-label="More">
-    <section>
-      <div class="kicker"><span class="no">··</span>Everything else</div>
-      <p>Portfolio, Sentiment V1/V2, Model comparison, Technical, Decisions, Evidence, V2 Challenger, Alerts and Settings stay reachable here. They get the same type, colour and rule styles in later PRs, one section per PR.</p>
-    </section>
+  <main class="screen" id="s-more">
+    <div class="card"><p class="eyebrow">More</p><p class="t2">Portfolio, Sentiment V1/V2, Model comparison, Technical, Decisions, Evidence, V2 Challenger, Alerts and Settings stay here. They take the chosen style in later PRs, one section per PR.</p></div>
   </main>
 
-  <p class="mockflag">Design mockup for QUI-17 · data snapshot from the production Worker (read-only) · not the live app</p>
+  <div class="switch" id="switch"></div>
+  <p class="flag">QUI-17 design mockup · production data snapshot (read-only) · not the live app</p>
 </div>
 
 <nav class="tabs" aria-label="Sections">
-  <button data-s="decision" aria-current="page"><span class="n">01</span>Decision</button>
-  <button data-s="forecast"><span class="n">02</span>Forecast</button>
-  <button data-s="audit"><span class="n">03</span>Learning</button>
-  <button data-s="more"><span class="n">··</span>More</button>
+  <button data-s="decision"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 17a8 8 0 0 1 16 0"/><path d="M12 17l4-5"/></svg>Decision</button>
+  <button data-s="forecast"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 17l5-5 4 3 8-8"/><path d="M15 7h5v5"/></svg>Forecast</button>
+  <button data-s="audit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>Learning</button>
+  <button data-s="more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>More</button>
 </nav>
 
 <script>
-const S = window.SNAP;
-const $ = id => document.getElementById(id);
+const S = window.SNAP, $ = id => document.getElementById(id);
+const q = new URLSearchParams(location.search);
+const STYLES = { aurora: 'A · Aurora', bento: 'B · Bento', pro: 'C · Pro' };
+const style = STYLES[q.get('style')] ? q.get('style') : 'aurora';
+document.documentElement.dataset.style = style;
+if(q.get('shot') === 'full') document.body.classList.add('shot');
 const pct = (v, d = 1) => (v * 100).toFixed(d) + '%';
 const usd = v => '$' + Math.round(v).toLocaleString('en-US');
 const utc = ts => { const d = new Date(ts); return d.toISOString().slice(11, 16) + ' UTC ' + d.getUTCDate() + ' ' + d.toLocaleString('en-GB', { month: 'short', timeZone: 'UTC' }); };
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const P = S.predict, A0 = S.adjustments[0], T = S.technical.interpretation, V = S.technical.values;
 
-// --- Served baseline under owner decision C (QUI-13): raw p_up exactly 0 or 1 -> calibrated_p_up.
+// Served baseline under owner decision C (QUI-13): raw p_up exactly 0 or 1 -> calibrated_p_up.
 const rawExtreme = P.p_up === 0 || P.p_up === 1;
 const baseline = rawExtreme && P.calibrated_p_up != null ? P.calibrated_p_up : P.p_up;
 const glmPp = A0.reason === 'applied' ? A0.applied : 0;
 const final = Math.min(1, Math.max(0, baseline + glmPp));
 const dir = final > 0.5 ? 'up' : final < 0.5 ? 'down' : 'flat';
-
-$('dl-tick').innerHTML = `<b>Forecast of ${utc(P.ts)}</b> · prediction #${P.prediction_id}`;
-$('dl-fresh').textContent = 'Fresh · snapshot ' + utc(S.asOf);
-$('h-pct').innerHTML = (final * 100).toFixed(1) + '<sup>%</sup>';
-$('h-call').className = 'call ' + dir;
-$('h-call').textContent = dir === 'up' ? '▲ UP' : dir === 'down' ? '▼ DOWN' : '● 50/50';
-$('h-target').innerHTML = `BTC now <span class="num">${usd(P.btc_price_now)}</span> · resolves ${utc(P.ts + 86400000)}`;
-if(P.regime_anomaly){ $('h-caution').hidden = false; $('h-caution').textContent = 'Caution: today does not closely match any past day. The historical analogs behind this number are weaker than usual.'; }
-
-function scale(points, arrow){
-  const t = [0, 50, 100].map(v => `<span class="tick" style="left:${v}%">${v}</span>`).join('');
-  const ar = arrow ? `<div class="arrow" style="left:${Math.min(arrow[0], arrow[1]) * 100}%;width:${Math.abs(arrow[1] - arrow[0]) * 100}%"></div>` : '';
-  return `<div class="scale"><div class="track"></div><div class="mid"></div>${ar}${points.map(p => `<div class="dot ${p.h ? 'hollow' : ''}" style="left:${p.v * 100}%"></div>`).join('')}</div>`;
-}
 const glmLabel = A0.reason === 'applied' ? 'applied' : A0.reason === 'no_signal' ? 'abstained' : A0.reason.replace(/_/g, ' ');
+
+$('fresh').textContent = 'Fresh · ' + new Date(P.ts).toISOString().slice(11, 16) + ' UTC';
+$('h-pct').innerHTML = (final * 100).toFixed(1) + '<small>%</small>';
+$('h-call').className = 'call ' + dir;
+$('h-call').textContent = dir === 'up' ? '▲ UP · chance of up' : dir === 'down' ? '▼ DOWN · chance of up' : '● 50/50';
+$('h-price').textContent = usd(P.btc_price_now); $('h-res').textContent = utc(P.ts + 86400000); $('h-id').textContent = P.prediction_id;
+$('h-caution').hidden = !P.regime_anomaly;
+
+// Gauge: 0..100 semicircle, 50 at the top. Baseline = hollow marker, final = needle.
+(function gauge(){
+  const cx = 160, cy = 160, r = 130, a = v => Math.PI * (1 - v), pt = (v, rr) => [cx + rr * Math.cos(a(v)), cy - rr * Math.sin(a(v))];
+  const arc = (v0, v1) => { const [x0, y0] = pt(v0, r), [x1, y1] = pt(v1, r); return `M${x0} ${y0} A${r} ${r} 0 0 1 ${x1} ${y1}`; };
+  const [bx, by] = pt(baseline, r);
+  const g = style === 'bento' ? ['#E0364F', '#CBD5E1', '#0E9F6E'] : style === 'pro' ? ['#F43F5E', '#3F3F46', '#22C55E'] : ['#FB7185', '#A78BFA', '#34D399'];
+  $('gauge').innerHTML = `<defs><linearGradient id="gg" x1="0" x2="1"><stop offset="0" stop-color="${g[0]}"/><stop offset=".5" stop-color="${g[1]}"/><stop offset="1" stop-color="${g[2]}"/></linearGradient></defs>
+    <path d="${arc(0, 1)}" stroke="${css('--card-2') || '#222'}" stroke-width="16" fill="none" stroke-linecap="round"/>
+    <path d="${arc(0, 1)}" stroke="url(#gg)" stroke-width="16" fill="none" stroke-linecap="round" opacity=".9"/>
+    <line x1="${cx}" y1="${cy - r - 12}" x2="${cx}" y2="${cy - r + 12}" stroke="${css('--t3')}" stroke-width="2"/>
+    <text x="${cx - r}" y="${cy + 20}" fill="${css('--t3')}" font-size="11" text-anchor="middle" font-family="Inter">DOWN</text>
+    <text x="${cx + r}" y="${cy + 20}" fill="${css('--t3')}" font-size="11" text-anchor="middle" font-family="Inter">UP</text>
+    <circle cx="${bx}" cy="${by}" r="9" fill="${css('--bg')}" stroke="${css('--t1')}" stroke-width="3"/>
+    <circle cx="${pt(final, r)[0]}" cy="${pt(final, r)[1]}" r="6" fill="${css('--t1')}"/>`;
+})();
+
 $('chain').innerHTML = [
-  ['Baseline', rawExtreme ? `kNN, calibrated (raw ${pct(P.p_up, 0)} replaced)` : 'kNN analogs', scale([{ v: baseline, h: 1 }]), pct(baseline)],
-  ['GLM regime', glmLabel, scale([{ v: baseline, h: 1 }], [baseline, final]), (glmPp >= 0 ? '+' : '−') + Math.abs(glmPp * 100).toFixed(1) + ' pp'],
-  ['Final', 'what we publish', scale([{ v: final }]), '<b>' + pct(final) + '</b>'],
-].map(([l, s, sc, v]) => `<div class="step"><div class="lbl">${l}<span>${s}</span></div>${sc}<div class="val num">${v}</div></div>`).join('');
-$('why').innerHTML = (rawExtreme ? `<b>Why the baseline is ${pct(baseline)}:</b> all ${P.n_analogs} closest past days went ${P.p_up === 0 ? 'down' : 'up'} (raw ${pct(P.p_up, 0)}). A 0% or 100% call has not been reliable, so we show the calibrated value. ` : '')
-  + `<b>Why GLM ${glmLabel}:</b> ${A0.reason === 'no_signal' ? 'no eligible evidence this tick, so the regime adjustment is zero.' : 'see Forecast › What GLM did.'}`;
+  ['Baseline', pct(baseline), rawExtreme ? `calibrated · raw ${pct(P.p_up, 0)}` : 'kNN analogs', ''],
+  ['GLM', (glmPp >= 0 ? '+' : '−') + Math.abs(glmPp * 100).toFixed(1), 'pp · ' + glmLabel, ''],
+  ['Final', pct(final), 'published', 'final'],
+].map(([k, v, s, c], i) => (i ? '<div class="arrow">→</div>' : '') + `<div class="node ${c}"><div class="k">${k}</div><div class="v num">${v}</div><div class="s">${s}</div></div>`).join('');
+$('why').innerHTML = (rawExtreme ? `<b>Baseline ${pct(baseline)}:</b> all ${P.n_analogs} closest past days went ${P.p_up === 0 ? 'down' : 'up'} (raw ${pct(P.p_up, 0)}). 0% / 100% calls have not been reliable, so the calibrated value is shown. ` : '')
+  + `<b>GLM ${glmLabel}:</b> ${A0.reason === 'no_signal' ? 'no eligible evidence this tick, so no adjustment.' : 'see Forecast.'}`;
 
-$('r-head').textContent = `${cap(T.trend.direction)} · ${T.trend.strength}`;
-$('r-sub').textContent = `Momentum ${T.momentum.state.replace('_', ', ')} · volatility ${T.volatility.regime} (${T.volatility.rv20_percentile}th percentile) · RSI ${V.rsi14.toFixed(0)}`;
-function cap(s){ return s.charAt(0).toUpperCase() + s.slice(1); }
+const trendCls = T.trend.direction === 'bearish' ? 'down' : T.trend.direction === 'bullish' ? 'up' : '';
+$('r-head').innerHTML = `<span style="color:var(--${trendCls || 't1'})">${cap(T.trend.direction)}</span> · ${T.trend.strength}`;
+$('r-chips').innerHTML = [[`Momentum ${T.momentum.state.replace('_', ', ')}`, ''], [`Volatility ${T.volatility.regime}`, 'warn'], [`RSI ${V.rsi14.toFixed(0)}`, '']].map(([t, c]) => `<span class="chip ${c}">${t}</span>`).join('');
 
-// Ribbon of the last 8 ticks (oldest left). Baseline shown is the stored one; the newest tick uses decision C.
 const rows = S.adjustments.slice(0, 8).reverse();
-$('ribbon').innerHTML = rows.map((a, i) => {
-  const last = i === rows.length - 1;
-  const b = last ? baseline : a.baseline_p_up, f = last ? final : a.final_p_up;
-  const y = v => (1 - v) * 84 - 5;
-  return `<div class="rk"><div class="col"><i class="b" style="top:${y(b)}px"></i><i class="f" style="top:${y(f)}px"></i></div>${new Date(a.prediction_ts).toISOString().slice(11, 13)}h</div>`;
-}).join('');
-
-// --- Forecast screen
-$('f-head').textContent = `${cap(T.trend.direction)} trend, ${T.momentum.state.replace('_', ' ')} momentum`;
-$('facts').innerHTML = [
-  ['Trend', `${cap(T.trend.direction)}`, `${T.trend.strength}; EMA spread ${T.trend.ema_spread_atr.toFixed(2)} ATR`],
-  ['Momentum', T.momentum.state.replace('_', ', '), `MACD ${T.momentum.macd_vs_signal} signal; 10-candle ROC ${V.roc10_pct.toFixed(1)}%`],
-  ['Volatility', T.volatility.regime, `RV20 ${T.volatility.rv20_percentile}th pct; ATR ${T.atr.atr_pct_of_price.toFixed(1)}% of price`],
-  ['Bands', T.bollinger.position.replace('_', ' '), `${T.bollinger.width_state}; a band touch is context, not a reversal signal`],
-].map(([k, v, b]) => `<div class="fact"><div class="k">${k}</div><div class="v">${cap(v)}</div><div class="b">${b}</div></div>`).join('');
-$('f-agree').textContent = 'EMA, MACD and momentum come from the same closes: their agreement counts as one piece of evidence, not three.';
+$('spark').innerHTML = rows.map((a, i) => { const last = i === rows.length - 1, b = last ? baseline : a.baseline_p_up, f = last ? final : a.final_p_up;
+  return `<div class="b"><span class="${f < .5 ? 'dn' : ''}" style="height:${Math.max(4, f * 100)}%"></span><i style="bottom:calc(${b * 100}% - 1px)"></i><em>${new Date(a.prediction_ts).toISOString().slice(11, 13)}h</em></div>`; }).join('');
 
 // ===== Preserved chart: same series, colours, strokes, markers and tooltip logic as renderFlMain (index.html). =====
 const FL_SEAL_END = Date.UTC(2026, 9, 9, 21);
@@ -280,12 +271,12 @@ const FL_MODELS = { timesfm: { label: 'TimesFM 2.5', color: '#A78BFA' }, chronos
 const FL_TICK = { color: '#BAC9CD', font: { family: 'monospace', size: 10 } }, FL_GRID = { color: 'rgba(59,73,76,0.4)' };
 const FL_TOOLTIP = { backgroundColor: '#191C1F', borderColor: '#3B494C', borderWidth: 1, titleColor: '#E1E2E7', bodyColor: '#BAC9CD', bodyFont: { family: 'monospace' }, padding: 10 };
 const n = v => (typeof v === 'number' && isFinite(v) ? v : null);
-function tfmRows(res){ return res.data.forecasts.filter(r => n(r.input_end_ts) >= FL_SEAL_END && n(r.price_at_prediction) !== null).map(r => { const res2 = n(r.resolved_ts) !== null && n(r.actual_return_pct) !== null;
+function tfmRows(res){ return res.data.forecasts.filter(r => n(r.input_end_ts) >= FL_SEAL_END && n(r.price_at_prediction) !== null).map(r => { const ok = n(r.resolved_ts) !== null && n(r.actual_return_pct) !== null;
   return { model: 'timesfm', horizon: r.horizon_hours, originTs: r.input_end_ts, targetTs: n(r.target_ts), p0: r.price_at_prediction, forecastPrice: n(r.forecast_price), predRet: n(r.predicted_return_pct), direction: r.direction,
-    status: res2 ? 'resolved' : 'pending', actualRet: res2 ? r.actual_return_pct : null, actualPrice: res2 ? r.price_at_prediction * (1 + r.actual_return_pct / 100) : null, correct: res2 ? r.correct : null, q10: null, q90: null }; }); }
-function chrRows(res){ return res.data.forecasts.filter(r => n(r.input_end_ts) >= FL_SEAL_END && n(r.price_at_prediction) !== null).map(r => { const res2 = r.status === 'resolved' && n(r.actual_return_pct) !== null;
+    status: ok ? 'resolved' : 'pending', actualPrice: ok ? r.price_at_prediction * (1 + r.actual_return_pct / 100) : null, q10: null, q90: null }; }); }
+function chrRows(res){ return res.data.forecasts.filter(r => n(r.input_end_ts) >= FL_SEAL_END && n(r.price_at_prediction) !== null).map(r => { const ok = r.status === 'resolved' && n(r.actual_return_pct) !== null;
   return { model: 'chronos', horizon: r.horizon_hours, originTs: r.input_end_ts, targetTs: n(r.target_ts), p0: r.price_at_prediction, forecastPrice: n(r.forecast_median), predRet: n(r.predicted_return_pct), direction: r.direction,
-    q10: n(r.forecast_q10), q90: n(r.forecast_q90), status: res2 ? 'resolved' : 'pending', actualRet: res2 ? r.actual_return_pct : null, actualPrice: res2 ? n(r.actual_price) : null, correct: res2 ? r.correct : null }; }); }
+    q10: n(r.forecast_q10), q90: n(r.forecast_q90), status: ok ? 'resolved' : 'pending', actualPrice: ok ? n(r.actual_price) : null }; }); }
 const D = { timesfm: tfmRows(S.timesfm).sort((a, b) => a.originTs - b.originTs), chronos: chrRows(S.chronos).sort((a, b) => a.originTs - b.originTs) };
 const PERIODS = [['12H', 12 * 3600000], ['24H', 24 * 3600000], ['7D', 7 * 86400000]];
 let period = '7D', chart;
@@ -319,42 +310,50 @@ function renderChart(){
   $('per').querySelectorAll('button').forEach(b => b.onclick = () => { period = b.dataset.p; renderChart(); });
 }
 const lastOf = m => D[m].filter(r => r.horizon === 24).slice(-1)[0];
-$('calls').innerHTML = ['timesfm', 'chronos'].map(m => { const r = lastOf(m); if(!r) return `<div><div class="k muted">${FL_MODELS[m].label}</div>—</div>`;
-  const up = r.direction === 'UP'; return `<div><div class="muted" style="color:${FL_MODELS[m].color === '#A78BFA' ? 'var(--ink-3)' : 'var(--ink-3)'}">${FL_MODELS[m].label} · ${utc(r.originTs)}</div>
-  <div style="font-family:var(--serif);font-size:22px;color:${up ? 'var(--up)' : 'var(--down)'}">${up ? '▲' : '▼'} ${r.predRet >= 0 ? '+' : ''}${r.predRet.toFixed(2)}%</div><div class="muted num">${usd(r.p0)} → ${usd(r.forecastPrice)}</div></div>`; }).join('');
-$('glmTxt').innerHTML = `<h2>${glmLabel === 'abstained' ? 'Abstained: no eligible evidence' : cap(glmLabel)}</h2>
-  <p class="muted">Signal status <span class="num">${A0.signal_status}</span> · cap <span class="num">${A0.cap}</span> · adjustment <span class="num">${(glmPp * 100).toFixed(1)} pp</span> · rule <span class="num">${A0.rule_version}</span>. GLM can move the forecast by at most a few points and never flips its direction.</p>`;
+const callHtml = (m, big) => { const r = lastOf(m); if(!r) return ''; const up = r.direction === 'UP';
+  return `<div class="stat"><div class="k"><span style="color:${FL_MODELS[m].color}">●</span> ${FL_MODELS[m].label}</div><div class="v" style="color:var(--${up ? 'up' : 'down'})${big ? '' : ';font-size:18px'}">${up ? '▲' : '▼'} ${r.predRet >= 0 ? '+' : ''}${r.predRet.toFixed(2)}%</div>${big ? `<div class="s num">${usd(r.p0)} → ${usd(r.forecastPrice)}<br>${utc(r.originTs)}</div>` : ''}</div>`; };
+$('mini-calls').innerHTML = callHtml('timesfm') + callHtml('chronos');
+$('calls').innerHTML = ['timesfm', 'chronos'].map(m => `<div class="card">${callHtml(m, true)}</div>`).join('');
 
-// --- Learning & audit (prospective, resolved ticks only: /api/glm/evaluation)
+$('f-head').innerHTML = `<span style="color:var(--${trendCls || 't1'})">${cap(T.trend.direction)}</span> trend, ${T.momentum.state.replace('_', ' ')} momentum`;
+$('f-agree').textContent = 'EMA, MACD and momentum come from the same closes: their agreement counts as one piece of evidence, not three.';
+$('facts').innerHTML = [
+  ['Trend', cap(T.trend.direction), `${T.trend.strength} · EMA spread ${T.trend.ema_spread_atr.toFixed(2)} ATR`],
+  ['Momentum', cap(T.momentum.state.replace('_', ', ')), `MACD ${T.momentum.macd_vs_signal} signal · ROC10 ${V.roc10_pct.toFixed(1)}%`],
+  ['Volatility', cap(T.volatility.regime), `RV20 ${T.volatility.rv20_percentile}th pct · ATR ${T.atr.atr_pct_of_price.toFixed(1)}%`],
+  ['Bands', cap(T.bollinger.position.replace('_', ' ')), `${T.bollinger.width_state} · context, not a reversal signal`],
+].map(([k, v, s]) => `<div class="card stat"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join('');
+$('glmTxt').innerHTML = `<h2 style="font-size:19px">${glmLabel === 'abstained' ? 'Abstained · no eligible evidence' : cap(glmLabel)}</h2>
+  <div class="chips"><span class="chip">${A0.signal_status}</span><span class="chip">cap ${A0.cap}</span><span class="chip">${(glmPp * 100).toFixed(1)} pp</span><span class="chip">${A0.rule_version}</span></div>
+  <p class="muted" style="margin-top:8px">GLM can move the forecast by a few points at most and never flips its direction.</p>`;
+
+// Learning (prospective, resolved ticks only: /api/glm/evaluation)
 const E = S.evaluation.overall, N = E.resolved, K = Math.round(E.directional_accuracy.final * N);
 function wilson(k, n){ const z = 1.96, p = k / n, d = 1 + z * z / n, c = (p + z * z / (2 * n)) / d, m = z * Math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d; return [c - m, c + m]; }
 const ci = wilson(K, N), lo = 0.3, hi = 0.8, x = v => ((v - lo) / (hi - lo)) * 100;
-$('a-head').innerHTML = `<span class="num">${pct(E.directional_accuracy.final)}</span> now · target 60%`;
-$('goal').innerHTML = `<div class="bar"></div><div class="ci" style="left:${x(ci[0])}%;width:${x(ci[1]) - x(ci[0])}%"></div>
-  <div class="ln" style="left:${x(.5)}%"></div><span class="mk" style="left:${x(.5)}%">50% coin flip</span>
-  <div class="ln target" style="left:${x(.6)}%"></div><span class="mk" style="left:${x(.6)}%;color:var(--up)">60% target</span>
-  <div class="pt" style="left:${x(E.directional_accuracy.final)}%"></div>`;
-$('a-sub').innerHTML = `<span class="num">${K} of ${N}</span> resolved BTC 24 h forecasts were right. Grey band = 95% interval (<span class="num">${pct(ci[0], 0)}–${pct(ci[1], 0)}</span>).`;
-$('a-table').innerHTML = `<tr><th>Measure</th><th>Baseline</th><th>Final</th></tr>
-  <tr><td>Direction right</td><td class="num">${pct(E.directional_accuracy.baseline)}</td><td class="num">${pct(E.directional_accuracy.final)}</td></tr>
-  <tr><td>Brier (lower is better)</td><td class="num">${E.brier.baseline.toFixed(4)}</td><td class="num">${E.brier.final.toFixed(4)}</td></tr>
-  <tr><td>GLM applied</td><td class="num">—</td><td class="num">${E.applied_ticks} of ${E.ticks}</td></tr>
-  <tr><td>Abstained</td><td class="num">—</td><td class="num">${pct(E.abstention, 0)}</td></tr>`;
-$('a-note').textContent = `${S.evaluation.note} Applied ticks: ${E.applied_ticks} (helpful ${E.activations.helpful}, harmful ${E.activations.false}).`;
+$('a-pct').textContent = pct(E.directional_accuracy.final);
+$('prog').innerHTML = `<div class="fill" style="width:${x(E.directional_accuracy.final)}%"></div><div class="ci" style="left:${x(ci[0])}%;width:${x(ci[1]) - x(ci[0])}%"></div>
+  <div class="ln" style="left:${x(.5)}%"></div><span class="mk" style="left:${x(.5)}%">50%</span><div class="ln t" style="left:${x(.6)}%"></div><span class="mk" style="left:${x(.6)}%;color:var(--up)">60% target</span>`;
+$('a-sub').innerHTML = `<span class="num">${K}/${N}</span> resolved BTC 24 h forecasts right · 95% interval <span class="num">${pct(ci[0], 0)}–${pct(ci[1], 0)}</span> (outlined).`;
+$('a-tiles').innerHTML = [
+  ['Brier · final', E.brier.final.toFixed(4), `baseline ${E.brier.baseline.toFixed(4)} · lower is better`],
+  ['Baseline right', pct(E.directional_accuracy.baseline), 'same as final so far'],
+  ['GLM applied', `${E.applied_ticks}/${E.ticks}`, `helpful ${E.activations.helpful} · harmful ${E.activations.false}`],
+  ['Abstained', pct(E.abstention, 0), 'of forecasts: no GLM change'],
+].map(([k, v, s]) => `<div class="card stat"><div class="k">${k}</div><div class="v num">${v}</div><div class="s">${s}</div></div>`).join('');
 const G = S.evaluation.groups;
 $('a-regime').innerHTML = '<tr><th>Volatility</th><th>Resolved</th><th>Right</th><th>Brier</th></tr>' + [['High', 'regime:high_vol'], ['Mid', 'regime:mid_vol'], ['Low', 'regime:low_vol']].filter(r => G[r[1]])
   .map(([l, k]) => `<tr><td>${l}</td><td class="num">${G[k].resolved}</td><td class="num">${pct(G[k].directional_accuracy.final)}</td><td class="num">${G[k].brier.final.toFixed(3)}</td></tr>`).join('');
+$('a-note').textContent = S.evaluation.note;
 
-// --- Navigation and theme
-document.querySelectorAll('nav.tabs button').forEach(b => b.onclick = () => { show(b.dataset.s); });
+// Navigation + style switcher
 function show(s){ document.querySelectorAll('.screen').forEach(e => e.classList.toggle('on', e.id === 's-' + s));
   document.querySelectorAll('nav.tabs button').forEach(b => { if(b.dataset.s === s) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
-  if(s === 'forecast') renderChart(); window.scrollTo(0, 0); }
-$('themeBtn').onclick = () => { const h = document.documentElement, ink = h.dataset.theme !== 'ink'; h.dataset.theme = ink ? 'ink' : 'paper'; $('themeBtn').textContent = ink ? 'Light' : 'Dark'; };
-const q = new URLSearchParams(location.search);
-if(q.get('shot') === 'full') document.body.classList.add('shot');
-if(q.get('theme') === 'ink'){ document.documentElement.dataset.theme = 'ink'; $('themeBtn').textContent = 'Light'; }
-show(q.get('s') || 'decision');
+  if(s === 'forecast') renderChart(); cur = s; buildSwitch(); window.scrollTo(0, 0); }
+let cur = q.get('s') || 'decision';
+function buildSwitch(){ $('switch').innerHTML = Object.entries(STYLES).map(([k, l]) => `<a class="${k === style ? 'on' : ''}" href="?style=${k}&s=${cur}">${l}</a>`).join(''); }
+document.querySelectorAll('nav.tabs button').forEach(b => b.onclick = () => show(b.dataset.s));
+show(cur);
 </script>
 </body>
 </html>

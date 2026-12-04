@@ -29,3 +29,12 @@ Standalone page. It does not change the live app (`index.html`).
 
 ## Option C
 The Decision screen applies QUI-13 decision C: raw p_up exactly 0 or 1 is replaced by calibrated_p_up, and the replacement is stated.
+
+## ChatGPT review c4a8e707 (REVISE) — corrections applied
+1. Live BTC series restored on the chart (cyan #00E0FF, Hyperliquid 5-minute closes, `snapshot.js` → `live`), same builder as `flLiveBtcSeries`. Legend chip "BTC live".
+2. Option C labelled **Proposed · decision C**: not yet live (PulseWorkerV2 PR #243 in review). The card shows the production GLM baseline of this tick (0, source p_up).
+3. Timestamps per input: forecast origin 18:01, GLM run 18:01, evidence cutoff 19:00, technical 18:35 (marked "after the forecast origin, context only"). Price labels name their source (at forecast / live).
+4. No "▲ UP" label: the hero says "50.4% chance BTC is higher in 24 h", neutral colour.
+5. Scoreboard note: different resolved cohorts, not a head-to-head ranking; matched comparison pending in QUI-13.
+6. ATR wording: "ATR 14 is 3.8% of the price, which is high for BTC" (no ± range).
+7. "Details" controls now expand real content: audit record of the number (Decision), last 10 resolved forecasts per model (P3), hourly sentiment readings (P1), counts and 95% intervals (P2). `aurora-<screen>-details-open.png` shows them open.

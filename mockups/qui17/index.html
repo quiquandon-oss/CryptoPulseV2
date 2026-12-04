@@ -76,6 +76,7 @@ ul.lim{margin:10px 0 0;padding-left:18px;color:var(--t2);font-size:13px}ul.lim l
 .lg i{display:inline-block;width:14px;height:0;border-top:2px dashed}.lg i.solid{border-top-style:solid}.lg i.dia{width:8px;height:8px;border:0;transform:rotate(45deg)}
 .lg em{font-style:normal;color:#98A4A8;font-weight:500}
 .tg{display:flex;flex-wrap:wrap;gap:6px;margin:0 6px 8px;font:600 11px Inter,sans-serif}.tg span{display:inline-flex;align-items:center;gap:6px;border-radius:8px;padding:5px 8px;background:#14181C;border:1px solid rgba(186,201,205,.14);color:#BAC9CD}.tg b{font:600 12px 'JetBrains Mono',monospace;color:#E6E8EC}
+details.dt{margin-top:12px}details.dt>summary{list-style:none;cursor:pointer}details.dt>summary::-webkit-details-marker{display:none}details.dt[open]>summary .chev{transform:rotate(90deg)}.chev{display:inline-block;transition:transform .15s}.dtb{margin-top:10px;font-size:12px;color:var(--t2)}.dtb table{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:11px}.dtb td,.dtb th{padding:4px 2px;border-bottom:1px solid var(--border);text-align:right}.dtb td:first-child,.dtb th:first-child{text-align:left}.dtb th{color:var(--t3);font-weight:600}.stamps{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin-top:10px;font-size:11px;color:var(--t3)}.stamps b{color:var(--t2);font-weight:600}.tag{display:inline-block;font:700 10px var(--sans);letter-spacing:.04em;text-transform:uppercase;padding:3px 8px;border-radius:999px;background:rgba(251,191,36,.14);color:#FBBF24;margin-left:6px}
 .details{display:inline-flex;align-items:center;gap:6px;margin-top:12px;min-height:40px;padding:0 14px;border-radius:12px;border:1px solid var(--border);background:var(--chip);color:var(--t1);font:600 13px var(--sans)}
 .sub{font:500 12px Inter,sans-serif;color:#98A4A8;margin:8px 6px 0;line-height:1.45}
 .newbadge{font:700 10px Inter,sans-serif;color:#0B0E11;background:#00E0FF;border-radius:6px;padding:2px 6px;margin-left:6px;vertical-align:1px}
@@ -120,13 +121,15 @@ body.shot nav.tabs{position:static;transform:none;margin:16px auto 0}body.shot .
       <svg class="gauge" id="gauge" viewBox="0 0 320 180" aria-hidden="true"></svg>
       <div class="val" id="h-pct"></div>
       <div><span class="call" id="h-call"></span></div>
-      <div class="meta"><span>Now <b class="num" id="h-price"></b></span><span>Resolves <b id="h-res"></b></span><span>#<b id="h-id"></b></span></div>
+      <div class="meta"><span>At forecast <b class="num" id="h-price"></b></span><span>Resolves <b id="h-res"></b></span><span>#<b id="h-id"></b></span></div>
       <div class="caution" id="h-caution" hidden><span>⚠</span><span>Today does not closely match any past day. The analogs behind this number are weaker than usual.</span></div>
     </div>
     <div class="card">
       <p class="eyebrow">How we got this number</p>
       <div class="chain" id="chain"></div>
       <p class="why" id="why"></p>
+      <div class="stamps" id="stamps"></div>
+      <div id="prov"></div>
     </div>
     <div class="grid">
       <div class="card"><p class="eyebrow">Market regime</p><h2 id="r-head" style="font-size:19px"></h2><div class="chips" id="r-chips"></div></div>
@@ -186,6 +189,7 @@ const pct = (v, d = 1) => (v * 100).toFixed(d) + '%';
 const usd = v => '$' + Math.round(v).toLocaleString('en-US');
 const hm = ts => new Date(ts).toISOString().slice(11, 16) + ' UTC';
 const utc = ts => { const d = new Date(ts); return hm(ts) + ' ' + d.getUTCDate() + ' ' + d.toLocaleString('en-GB', { month: 'short', timeZone: 'UTC' }); };
+const details = (l, body) => `<details class="dt"><summary class="details">${l} <span class="chev">›</span></summary><div class="dtb">${body}</div></details>`;
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 const P = S.predict, A0 = S.adjustments[0], T = S.technical.interpretation, V = S.technical.values, G0 = S.signal;
 function wilson(k, n){ const z = 1.96, p = k / n, d = 1 + z * z / n, c = (p + z * z / (2 * n)) / d, m = z * Math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d; return [c - m, c + m]; }
@@ -200,8 +204,8 @@ const glmLabel = A0.reason === 'applied' ? 'applied' : A0.reason === 'no_signal'
 
 $('fresh').textContent = 'Fresh · ' + hm(P.ts);
 $('h-pct').innerHTML = (final * 100).toFixed(1) + '<small>%</small>';
-$('h-call').className = 'call ' + dir;
-$('h-call').textContent = dir === 'up' ? '▲ UP · chance of up' : dir === 'down' ? '▼ DOWN · chance of up' : '● 50/50';
+$('h-call').className = 'call flat';
+$('h-call').textContent = (final * 100).toFixed(1) + '% chance BTC is higher in 24 h';
 $('h-price').textContent = usd(P.btc_price_now); $('h-res').textContent = utc(P.ts + 86400000); $('h-id').textContent = P.prediction_id;
 $('h-caution').hidden = !P.regime_anomaly;
 (function gauge(){
@@ -215,11 +219,14 @@ $('h-caution').hidden = !P.regime_anomaly;
     <text x="${cx + r}" y="${cy + 20}" fill="#9399B8" font-size="11" text-anchor="middle" font-family="Inter">UP</text>
     <circle cx="${bx}" cy="${by}" r="9" fill="#070814" stroke="#F5F7FF" stroke-width="3"/><circle cx="${fx}" cy="${fy}" r="5" fill="#F5F7FF"/>`;
 })();
-$('chain').innerHTML = [['Baseline', pct(baseline), rawExtreme ? `calibrated · raw ${pct(P.p_up, 0)}` : 'kNN analogs', ''],
+$('chain').innerHTML = [['Baseline', pct(baseline), rawExtreme ? `calibrated · raw ${pct(P.p_up, 0)} · proposed` : 'kNN analogs', ''],
   ['GLM', (glmPp >= 0 ? '+' : '−') + Math.abs(glmPp * 100).toFixed(1), 'pp · ' + glmLabel, ''], ['Final', pct(final), 'published', 'final']]
   .map(([k, v, s, c], i) => (i ? '<div class="arrow">→</div>' : '') + `<div class="node ${c}"><div class="k">${k}</div><div class="v num">${v}</div><div class="s">${s}</div></div>`).join('');
-$('why').innerHTML = (rawExtreme ? `<b>Baseline ${pct(baseline)}:</b> all ${P.n_analogs} closest past days went ${P.p_up === 0 ? 'down' : 'up'} (raw ${pct(P.p_up, 0)}). 0% / 100% calls have not been reliable, so the calibrated value is shown. ` : '')
+$('why').innerHTML = (rawExtreme ? `<b>Baseline ${pct(baseline)}:</b> all ${P.n_analogs} closest past days went ${P.p_up === 0 ? 'down' : 'up'} (raw ${pct(P.p_up, 0)}). 0% / 100% calls have not been reliable, so the calibrated value is shown.<span class="tag">Proposed · decision C</span><br><span class="muted">Owner-approved presentation, not yet live: PulseWorkerV2 PR #243 is in review. In production this tick, GLM still used baseline ${pct(A0.baseline_p_up, 0)} (source ${A0.baseline_source}).</span><br>` : '')
   + `<b>GLM ${glmLabel}:</b> ${A0.reason === 'no_signal' ? 'no eligible evidence this tick, so no adjustment.' : 'see Forecast.'}`;
+$('stamps').innerHTML = [['Forecast origin', utc(P.ts) + ' · kNN #' + P.prediction_id], ['GLM run', utc(A0.created_ts) + ' · ' + A0.rule_version + ' · ' + A0.signal_status], ['Evidence check', utc(G0.decision_cutoff_ts) + ' · cutoff'], ['Technical', utc(S.technical.as_of_ts) + ' · after the forecast origin, context only']]
+  .map(([k, v]) => `<span>${k}</span><b>${v}</b>`).join('');
+$('prov').innerHTML = details('Audit record of this number', `<table><tr><th>Field</th><th>Value</th></tr>${[['prediction_id', P.prediction_id], ['raw p_up (stored)', P.p_up], ['calibrated_p_up', P.calibrated_p_up], ['n_analogs', P.n_analogs], ['GLM baseline_p_up (prod)', A0.baseline_p_up], ['GLM baseline_source (prod)', A0.baseline_source], ['chosen_variant', A0.chosen_variant], ['GLM reason', A0.reason], ['GLM applied', A0.applied], ['GLM final_p_up (prod)', A0.final_p_up]].map(([k, v]) => `<tr><td>${k}</td><td>${v}</td></tr>`).join('')}</table><p style="margin-top:8px">Decision C adds served_p_up = ${P.calibrated_p_up} (source calibrated_extreme) once PR #243 is deployed. Raw p_up stays stored.</p>`);
 const trendCls = T.trend.direction === 'bearish' ? 'down' : T.trend.direction === 'bullish' ? 'up' : 't1';
 $('r-head').innerHTML = `<span style="color:var(--${trendCls})">${cap(T.trend.direction)}</span> · ${T.trend.strength}`;
 $('r-chips').innerHTML = [[`Momentum ${T.momentum.state.replace('_', ', ')}`, ''], [`Volatility ${T.volatility.regime}`, 'warn'], [`RSI ${V.rsi14.toFixed(0)}`, '']].map(([t, c]) => `<span class="chip ${c}">${t}</span>`).join('');
@@ -248,7 +255,7 @@ $('mini-calls').innerHTML = callHtml('timesfm') + callHtml('chronos');
     : [G0.direction, G0.direction === 'DOWN' ? 'down' : 'up', ''];
   const tf = lastOf('timesfm'), ch = lastOf('chronos');
   const trendTxt = `BTC is in a <b>${T.trend.strength} ${T.trend.direction === 'bearish' ? 'downtrend' : T.trend.direction === 'bullish' ? 'uptrend' : 'sideways phase'}</b>: the fast average (EMA 12) is ${Math.abs(T.trend.ema_spread_atr).toFixed(1)} average 4-hour ranges (ATR) ${T.trend.ema_spread_atr < 0 ? 'below' : 'above'} the slow one (EMA 26), and the price fell ${Math.abs(V.roc10_pct).toFixed(0)}% over the last 10 four-hour candles. `
-    + `Momentum is ${T.momentum.state === 'negative_weakening' ? 'still negative but <b>slowing down</b>' : T.momentum.state.replace('_', ' ')}. Volatility is <b>${T.volatility.regime}</b> (higher than ${T.volatility.rv20_percentile}% of recent periods), so moves of ±${T.atr.atr_pct_of_price.toFixed(1)}% in 4 h are normal now. `
+    + `Momentum is ${T.momentum.state === 'negative_weakening' ? 'still negative but <b>slowing down</b>' : T.momentum.state.replace('_', ' ')}. Volatility is <b>${T.volatility.regime}</b> (higher than ${T.volatility.rv20_percentile}% of recent periods), and the average 4-hour range (ATR 14) is ${T.atr.atr_pct_of_price.toFixed(1)}% of the price, which is high for BTC. `
     + `The price is in the lower part of its usual range (Bollinger). That is context, not a signal that it will bounce.`;
   $('evidence').innerHTML = `<div class="ev-head"><div><p class="eyebrow">Latest AI evidence check</p><h2>Why the AI ${G0.direction === 'NO_SIGNAL' ? 'stays neutral' : 'leans ' + G0.direction}</h2></div><span class="chip ${st[1]}">${st[0]}</span></div>
     <p class="muted">Run ${utc(G0.decision_cutoff_ts)} · valid until ${utc(G0.valid_until_ts)} · uncertainty ${G0.why.uncertainty}</p>
@@ -279,6 +286,9 @@ function renderChart(){
   const H = 24, now = S.asOf, per = PERIODS.find(p => p[0] === period), from = now - per[1];
   const inRange = r => r.horizon === H && (r.targetTs >= from || r.originTs >= from);
   const ds = [{ label: 'BTC actual', data: S.prices.filter(p => p.ts >= from).map(p => ({ x: p.ts, y: p.btc_price })), borderColor: '#E1E2E7', backgroundColor: '#E1E2E7', borderWidth: 1.5, pointRadius: 0, tension: 0, order: 3 }];
+  const L = S.live, live = L.candles.map(c => ({ x: c.t + 5 * 60000, y: c.c })).filter(p => p.x >= (per[0] === 'ALL' ? now - 36 * 3600000 : from) && p.x <= now);
+  if(L.mid > 0 && (!live.length || L.midTs > live[live.length - 1].x)) live.push({ x: L.midTs, y: L.mid, live: true });
+  if(live.length) ds.push({ label: 'BTC live', data: live, borderColor: '#00E0FF', backgroundColor: '#00E0FF', borderWidth: 1.25, tension: 0, spanGaps: false, order: 3, pointRadius: c => (c.raw && c.raw.live ? 4 : 0), pointBackgroundColor: '#00E0FF' });
   for(const m of ['timesfm', 'chronos']){
     const rs = D[m].filter(inRange).filter(r => r.forecastPrice !== null && r.targetTs !== null), seg = [];
     for(const r of rs) seg.push({ x: r.originTs, y: r.p0, r, part: 'origin' }, { x: r.targetTs, y: r.forecastPrice, r, part: 'forecast' }, { x: r.targetTs, y: null });
@@ -299,13 +309,13 @@ function renderChart(){
     layout: { padding: { right: 4 } },
     scales: { x: { type: 'time', min: from, max: xMax, ticks: { ...FL_TICK, maxRotation: 0, autoSkipPadding: 16, maxTicksLimit: window.innerWidth < 640 ? 4 : 8 }, grid: FL_GRID },
       y: { position: 'right', ticks: { ...FL_TICK, callback: v => '$' + Math.round(v / 1000) + 'k' }, grid: FL_GRID } },
-    plugins: { legend: { display: false }, tooltip: { ...FL_TOOLTIP, filter: i => i.raw && i.raw.y !== null, callbacks: { label: i => { const r = i.raw && i.raw.r; if(!r) return i.dataset.label + ': ' + usd(i.parsed.y);
+    plugins: { legend: { display: false }, tooltip: { ...FL_TOOLTIP, filter: i => i.raw && i.raw.y !== null, callbacks: { label: i => { const r = i.raw && i.raw.r; if(!r) return i.dataset.label + (i.raw && i.raw.live ? ' (now)' : '') + ': ' + usd(i.parsed.y);
       if(i.dataset.label === 'Actual at target') return `Actual at 24 h target: ${usd(r.actualPrice)}`;
       return i.raw.part === 'origin' ? `${FL_MODELS[r.model].label} origin ${usd(r.p0)}` : [`${FL_MODELS[r.model].label}: ${usd(r.forecastPrice)} (${r.direction})`, r.status === 'resolved' ? (r.correct === 1 ? 'direction right ✓' : 'direction wrong ✗') : 'outcome pending']; } } } } } });
   const lp = S.prices.filter(p => p.ts <= S.asOf).slice(-1)[0], tgt = ['timesfm', 'chronos'].map(m => [m, lastOf(m)]).filter(([, r]) => r && r.status === 'pending');
-  $('targets').innerHTML = `<span>Now <b>${usd(lp.btc_price)}</b></span>` + tgt.map(([m, r]) => `<span><i style="width:8px;height:8px;border-radius:2px;transform:rotate(45deg);background:${FL_MODELS[m].color}"></i>${FL_MODELS[m].label} → <b>${usd(r.forecastPrice)}</b> by ${utc(r.targetTs)}</span>`).join('');
+  $('targets').innerHTML = `<span>Live <b>${usd(S.live.mid)}</b> ${hm(S.live.midTs)}</span>` + tgt.map(([m, r]) => `<span><i style="width:8px;height:8px;border-radius:2px;transform:rotate(45deg);background:${FL_MODELS[m].color}"></i>${FL_MODELS[m].label} → <b>${usd(r.forecastPrice)}</b> by ${utc(r.targetTs)}</span>`).join('');
   const tf = hitRate('timesfm', from), ch = hitRate('chronos', from);
-  const items = [['BTC actual', '<i class="solid" style="border-color:#E1E2E7"></i>BTC actual', ''], ['TimesFM 2.5', '<i style="border-color:#A78BFA"></i>TimesFM 2.5', tf[1] ? `${tf[0]}/${tf[1]} right` : ''],
+  const items = [['BTC actual', '<i class="solid" style="border-color:#E1E2E7"></i>BTC actual', ''], ['BTC live', '<i class="solid" style="border-color:#00E0FF"></i>BTC live', '5 min'], ['TimesFM 2.5', '<i style="border-color:#A78BFA"></i>TimesFM 2.5', tf[1] ? `${tf[0]}/${tf[1]} right` : ''],
     ['Chronos-2', '<i style="border-color:#F472B6"></i>Chronos-2 + q10–q90', ch[1] ? `${ch[0]}/${ch[1]} right` : ''], ['Actual at target', '<i class="dia" style="background:#FBBF24"></i>Actual at target', '']];
   $('legend').innerHTML = items.map(([k, h, e]) => `<button type="button" aria-pressed="${!hidden.has(k)}" data-k="${k}">${h}${e ? ` <em>· ${e}</em>` : ''}</button>`).join('');
   $('legend').querySelectorAll('button').forEach(b => b.onclick = () => { hidden.has(b.dataset.k) ? hidden.delete(b.dataset.k) : hidden.add(b.dataset.k); renderChart(); });
@@ -314,7 +324,6 @@ function renderChart(){
 }
 
 // ===== Owner decisions P1-P6 (4 Dec) =====
-const details = l => `<button class="details" type="button">${l} ›</button>`;
 const chipNum = (t, c) => `<span class="chip ${c || ''}">${t}</span>`;
 // P1 OK: one sentiment tile; the 3-panel chart, AI annotation, evidence list and sources move to Details.
 (function(){ const pts = S.sentiment.points, w = 320, h = 70, xs = i => i / (pts.length - 1) * w, ys = v => h - v / 100 * h;
@@ -322,12 +331,12 @@ const chipNum = (t, c) => `<span class="chip ${c || ''}">${t}</span>`;
   const v2 = S.sentiment.v2;
   $('p1').innerHTML = `<p class="eyebrow">Market sentiment · 24 h</p><div style="display:flex;gap:12px;align-items:baseline;flex-wrap:wrap"><h2 style="color:var(--down)">${v2.sentiment_score.toFixed(0)}<span class="muted">/100</span></h2>${chipNum(cap(v2.sentiment_class), 'down')}<span class="muted">V1 ${pts[pts.length - 1].v1}/100</span></div>
   <svg class="spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><rect x="0" y="0" width="${w}" height="${ys(55)}" fill="rgba(52,211,153,.06)"/><rect x="0" y="${ys(45)}" width="${w}" height="${h - ys(45)}" fill="rgba(251,113,133,.07)"/><path d="${line('v1')}" stroke="#60A5FA" stroke-width="2" fill="none"/><path d="${line('v2')}" stroke="#A78BFA" stroke-width="2.5" fill="none"/></svg>
-  <p class="muted"><span style="color:#A78BFA">━</span> V2 · <span style="color:#60A5FA">━</span> V1 · red zone below 45, green above 55. Confidence ${pct(v2.confidence, 0)} · evidence coverage ${pct(v2.evidence_coverage, 0)}.</p>${details('Full chart, AI note and sources')}`; })();
+  <p class="muted"><span style="color:#A78BFA">━</span> V2 · <span style="color:#60A5FA">━</span> V1 · red zone below 45, green above 55. Confidence ${pct(v2.confidence, 0)} · evidence coverage ${pct(v2.evidence_coverage, 0)}.</p>${details('Hourly readings', `<table><tr><th>UTC</th><th>V1</th><th>V2</th><th>BTC</th></tr>${pts.slice(-12).reverse().map(p => `<tr><td>${hm(p.ts).slice(0, 5)}</td><td>${p.v1 ?? '–'}</td><td>${p.v2 == null ? '–' : p.v2.toFixed(1)}</td><td>${usd(p.btc)}</td></tr>`).join('')}</table><p style="margin-top:8px">V2 ${v2.sentiment_score} (${v2.sentiment_class}) at ${utc(v2.decision_ts)} · regime ${v2.market_regime.replace(/_/g, ' ')}. In the app, this panel also lists the AI note and its sources.</p>`)}`; })();
 // P3: scoreboard together with the new TimesFM graph (directly under it).
 (function(){ const M = S.models, rows = [['TimesFM 2.5', M.timesfm, '#A78BFA'], ['Chronos-2', M.chronos, '#F472B6'], ['Persistence', M.persistence, '#94A3B8']];
   $('p3').innerHTML = `<p class="eyebrow">Price-model scoreboard · 24 h, all resolved</p><div class="bars">${rows.map(([l, m, c]) => { const r = m.k / m.n;
     return `<div class="row"><span><span style="color:${c}">●</span> ${l}</span><div class="tr"><span style="width:${r * 100}%;background:${c}"></span><b></b></div><span class="r num">${m.k}/${m.n} · ${pct(r, 0)}</span></div>`; }).join('')}</div>
-  <p class="muted">Grey tick = 50%. Persistence = "the next 24 h move the same way as the last 24 h", a simple benchmark. Both AI models are below 50% so far.</p>${details('Agreement, counts and every forecast')}`; })();
+  <p class="muted">Grey tick = 50%. Persistence = "the next 24 h move the same way as the last 24 h", a simple benchmark. Both AI models are below 50% so far.</p><p class="muted" style="margin-top:6px"><b>Not a head-to-head ranking.</b> Each bar counts a different set of resolved forecasts (${M.timesfm.n}, ${M.chronos.n} and ${M.persistence.n}, with different origins). A matched comparison is pending in QUI-13.</p>${details('Last 10 resolved forecasts per model', ['timesfm', 'chronos'].map(m => `<p style="margin:8px 0 4px;color:${FL_MODELS[m].color}">${FL_MODELS[m].label}</p><table><tr><th>Origin</th><th>Call</th><th>Actual</th><th></th></tr>${D[m].filter(r => r.status === 'resolved').slice(-10).reverse().map(r => `<tr><td>${utc(r.originTs)}</td><td>${r.predRet >= 0 ? '+' : ''}${r.predRet.toFixed(2)}%</td><td>${r.actualPrice == null ? '–' : ((x => (x >= 0 ? '+' : '') + x.toFixed(2) + '%')((r.actualPrice / r.p0 - 1) * 100))}</td><td>${r.correct === 1 ? '✓' : '✗'}</td></tr>`).join('')}</table>`).join(''))}`; })();
 // P4 improve chart: one technical panel, 4 views (the 4 live charts), zones shaded, plain caption per view.
 const TS = S.techSeries; let techView = 'trend', techChart;
 const TECH = {
@@ -371,7 +380,7 @@ $('p4').innerHTML = `<div class="top"><h3>Technical · BTC 4 h<span>last 10 days
   <div style="position:relative;height:240px"><canvas id="techChart" role="img" aria-label="BTC 4 hour technical indicators"></canvas></div><p class="sub" id="techCap"></p>`;
 // P2 OK: one track-record tile.
 (function(){ const A = S.sv2acc, rows = [['V1 score', A.v1], ['V2 analogue', A.v2_analogue], ['V2 signal', A.v2_signal], ['V2 kNN', A.v2_knn]];
-  $('p2').innerHTML = `<p class="eyebrow">Sentiment as a forecast · read-only evaluation</p><div class="bars">${rows.map(([l, a]) => `<div class="row"><span>${l}</span><div class="tr"><span style="width:${a.rate * 100}%;background:var(--grad)"></span><b></b></div><span class="r num">${a.correct}/${a.n} · ${pct(a.rate, 0)}</span></div>`).join('')}</div>${details('Score over time, bands and method')}`; })();
+  $('p2').innerHTML = `<p class="eyebrow">Sentiment as a forecast · read-only evaluation</p><div class="bars">${rows.map(([l, a]) => `<div class="row"><span>${l}</span><div class="tr"><span style="width:${a.rate * 100}%;background:var(--grad)"></span><b></b></div><span class="r num">${a.correct}/${a.n} · ${pct(a.rate, 0)}</span></div>`).join('')}</div>${details('Counts and 95% intervals', `<table><tr><th>Method</th><th>Right</th><th>95% CI</th></tr>${rows.map(([l, a]) => `<tr><td>${l}</td><td>${a.correct}/${a.n}</td><td>${pct(a.ci95[0], 0)}–${pct(a.ci95[1], 0)}</td></tr>`).join('')}</table><p style="margin-top:8px">Read-only evaluation of sentiment as a 24 h direction call. It does not change the forecast.</p>`)}`; })();
 // P5 OK: Decisions history removed (no tile).
 // P6 OK, keep the graph and improve it (display only; QUI-11 protocol untouched).
 let q11Chart;

@@ -303,7 +303,7 @@ function renderChart(){
       if(i.dataset.label === 'Actual at target') return `Actual at 24 h target: ${usd(r.actualPrice)}`;
       return i.raw.part === 'origin' ? `${FL_MODELS[r.model].label} origin ${usd(r.p0)}` : [`${FL_MODELS[r.model].label}: ${usd(r.forecastPrice)} (${r.direction})`, r.status === 'resolved' ? (r.correct === 1 ? 'direction right ✓' : 'direction wrong ✗') : 'outcome pending']; } } } } } });
   const lp = S.prices.filter(p => p.ts <= S.asOf).slice(-1)[0], tgt = ['timesfm', 'chronos'].map(m => [m, lastOf(m)]).filter(([, r]) => r && r.status === 'pending');
-  $('targets').innerHTML = `<span>Now <b>${usd(lp.btc_price)}</b></span>` + tgt.map(([m, r]) => `<span><i style="width:8px;height:8px;border-radius:2px;transform:rotate(45deg);background:${FL_MODELS[m].color}"></i>${FL_MODELS[m].label} → <b>${usd(r.forecastPrice)}</b> by ${hm(r.targetTs)}</span>`).join('');
+  $('targets').innerHTML = `<span>Now <b>${usd(lp.btc_price)}</b></span>` + tgt.map(([m, r]) => `<span><i style="width:8px;height:8px;border-radius:2px;transform:rotate(45deg);background:${FL_MODELS[m].color}"></i>${FL_MODELS[m].label} → <b>${usd(r.forecastPrice)}</b> by ${utc(r.targetTs)}</span>`).join('');
   const tf = hitRate('timesfm', from), ch = hitRate('chronos', from);
   const items = [['BTC actual', '<i class="solid" style="border-color:#E1E2E7"></i>BTC actual', ''], ['TimesFM 2.5', '<i style="border-color:#A78BFA"></i>TimesFM 2.5', tf[1] ? `${tf[0]}/${tf[1]} right` : ''],
     ['Chronos-2', '<i style="border-color:#F472B6"></i>Chronos-2 + q10–q90', ch[1] ? `${ch[0]}/${ch[1]} right` : ''], ['Actual at target', '<i class="dia" style="background:#FBBF24"></i>Actual at target', '']];

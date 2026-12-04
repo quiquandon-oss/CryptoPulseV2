@@ -1635,3 +1635,17 @@ test('qui12 pr1: areaTabsHtml labels, accessible names and ungrouped areas', () 
   const v1 = c.areaTabsHtml(H.AREAS.find((x) => x.key === 'sentiment-v1'), 'overview');
   assert.ok(!/area-tab-group|area-tab-sep|aria-label=|hover:bg-white|focus-visible/.test(v1), 'ungrouped areas render as before');
 });
+
+test('headline (QUI-13 decision C): original model shows served_p_up; raw 0/1 stays visible as rawPUp', () => {
+  const c = H.headlineOf(predict({ p_up: 0, calibrated_p_up: 0.504, served_p_up: 0.504, served_p_up_source: 'calibrated_extreme' }));
+  assert.deepEqual([c.pUp, c.basePUp, c.rawPUp, c.calibratedExtreme], [0.504, 0.504, 0, true]);
+  const n = H.headlineOf(predict({ served_p_up: 0.867, served_p_up_source: 'p_up' }));
+  assert.deepEqual([n.pUp, n.calibratedExtreme], [0.867, false]);
+  const fail = H.headlineOf(predict({ p_up: 1, calibrated_p_up: null, served_p_up: 1, served_p_up_source: 'p_up_extreme_uncalibrated' }));
+  assert.deepEqual([fail.pUp, fail.calibratedExtreme], [1, false]);
+  assert.equal(H.headlineOf(predict({ p_up: 0 })).pUp, 0, 'older response without served_p_up keeps p_up');
+  const v = H.headlineOf(predict({ served_p_up: 0.504, served_p_up_source: 'calibrated_extreme', selection: { ok: true, chosen_variant: 'calibrated', cycle_p_up: 0.57 } }));
+  assert.deepEqual([v.pUp, v.calibratedExtreme], [0.57, false], 'non-original variants unchanged');
+  const g = H.headlineOf(predict({ p_up: 0, served_p_up: 0.504, served_p_up_source: 'calibrated_extreme', glm: { mode: 'active', final_p_up: 0.53, adjustment: 0.026 } }));
+  assert.deepEqual([g.pUp, g.basePUp], [0.53, 0.504], 'GLM final still wins when applied');
+});

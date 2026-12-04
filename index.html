@@ -1310,13 +1310,18 @@ function headlineOf(d){
   const selection = (d && d.selection && d.selection.ok && d.selection.chosen_variant) ? d.selection : null;
   const usingNonOriginal = !!selection && selection.chosen_variant !== 'original';
   const hasCycleValue = usingNonOriginal && typeof selection.cycle_p_up === 'number';
-  const basePUp = usingNonOriginal ? (hasCycleValue ? selection.cycle_p_up : selection.chosen_p_up) : (d ? d.p_up : null);
+  // QUI-13 decision C (PulseWorkerV2 #243): on the original model the Worker sends served_p_up, which replaces a raw p_up of
+  // exactly 0 or 1 by calibrated_p_up. Older responses without served_p_up keep p_up.
+  const served = !usingNonOriginal && d && typeof d.served_p_up === 'number' && isFinite(d.served_p_up);
+  const servedSource = served ? (d.served_p_up_source || null) : null;
+  const basePUp = usingNonOriginal ? (hasCycleValue ? selection.cycle_p_up : selection.chosen_p_up) : (served ? d.served_p_up : (d ? d.p_up : null));
   // GLM production influence (active mode): the served headline is glm.final_p_up; the V2 baseline is kept alongside.
   const g = d && d.glm && typeof d.glm === 'object' ? d.glm : null;
   const glmApplied = !!g && g.mode === 'active' && typeof g.final_p_up === 'number' && isFinite(g.final_p_up)
     && typeof g.adjustment === 'number' && g.adjustment !== 0;
   const pUp = glmApplied ? g.final_p_up : basePUp;
-  return { selection, usingNonOriginal, hasCycleValue, pUp, basePUp, glm: g, glmApplied, variant: selection ? selection.chosen_variant : 'original' };
+  return { selection, usingNonOriginal, hasCycleValue, pUp, basePUp, glm: g, glmApplied, variant: selection ? selection.chosen_variant : 'original',
+    servedSource, rawPUp: d ? d.p_up : null, calibratedExtreme: servedSource === 'calibrated_extreme' };
 }
 // Plain-language line for the GLM influence on a headline (null when GLM did not change it).
 function glmHeadlineNote(h){
@@ -4837,6 +4842,10 @@ async function loadPrediction(){
     } else {
       variantLabelEl.classList.add('hidden');
       document.getElementById('predCalibBadge').innerHTML = calibBadge(d.p_up, d.calibrated_p_up);
+      if (headline.calibratedExtreme) {   // decision C: say why the headline is not the raw 0% / 100%
+        variantLabelEl.textContent = `calibrated value shown: the raw model read was ${Math.round(d.p_up * 100)}% (every analog went the same way), and 0% / 100% reads have not been reliable`;
+        variantLabelEl.classList.remove('hidden');
+      }
     }
 
     document.getElementById('predTrend').innerHTML = renderTrendBar(d.trend_strength);

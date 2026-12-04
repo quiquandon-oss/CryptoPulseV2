@@ -32,7 +32,7 @@ The Decision screen applies QUI-13 decision C: raw p_up exactly 0 or 1 is replac
 
 ## ChatGPT review c4a8e707 (REVISE) — corrections applied
 1. Live BTC series restored on the chart (cyan #00E0FF, Hyperliquid 5-minute closes, `snapshot.js` → `live`), same builder as `flLiveBtcSeries`. Legend chip "BTC live".
-2. Option C labelled **Proposed · decision C**: not yet live (PulseWorkerV2 PR #243 in review). The card shows the production GLM baseline of this tick (0, source p_up).
+2. Option C: the card says decision C is live since 20:44 UTC (PulseWorkerV2 #243), and that this 18:01 tick is from before the deploy; its stored GLM record (baseline 0, source p_up) is shown as history and not recalculated (ChatGPT re-review 02403188).
 3. Timestamps per input: forecast origin 18:01, GLM run 18:01, evidence cutoff 19:00, technical 18:35 (marked "after the forecast origin, context only"). Price labels name their source (at forecast / live).
 4. No "▲ UP" label: the hero says "50.4% chance BTC is higher in 24 h", neutral colour.
 5. Scoreboard note: different resolved cohorts, not a head-to-head ranking; matched comparison pending in QUI-13.

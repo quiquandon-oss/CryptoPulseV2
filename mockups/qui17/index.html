@@ -1,135 +1,110 @@
 <!DOCTYPE html>
-<html lang="en" data-style="aurora">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>CryptoPulse V2 — QUI-17 design mockups</title>
+<title>CryptoPulse V2 — QUI-17 Aurora mockup</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3.0.0/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
 <script src="snapshot.js"></script>
 <style>
-/* QUI-17 mockups. One page, three styles (?style=aurora|bento|pro). Same content, same preserved
-   TimesFM / Chronos-2 chart (renderFlMain config) in every style. */
-:root{--display:'Space Grotesk',Inter,system-ui,sans-serif;--sans:Inter,system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace}
-
-/* A. AURORA: dark, deep-space gradient, frosted glass cards, gradient accents. */
-[data-style="aurora"]{--bg:#070814;--bg-fx:radial-gradient(900px 500px at 10% -10%,rgba(124,58,237,.45),transparent 60%),radial-gradient(700px 500px at 110% 10%,rgba(14,165,233,.35),transparent 60%),radial-gradient(600px 400px at 50% 110%,rgba(16,185,129,.18),transparent 60%);
-  --card:rgba(255,255,255,.06);--card-2:rgba(255,255,255,.04);--border:rgba(255,255,255,.12);--blur:blur(18px);
-  --t1:#F5F7FF;--t2:#C4C9E0;--t3:#9399B8;--up:#34D399;--down:#FB7185;--flat:#A5B4FC;
-  --accent:#A78BFA;--grad:linear-gradient(135deg,#A78BFA 0%,#60A5FA 50%,#34D399 100%);--radius:22px;--shadow:0 10px 40px rgba(0,0,0,.35);
-  --warn:#FCD34D;--warn-bg:rgba(252,211,77,.10);--nav:rgba(20,22,40,.72);--chip:rgba(255,255,255,.08)}
-/* B. BENTO: light, soft neutral, bento grid of rounded tiles, bold colour tiles. */
-[data-style="bento"]{--bg:#EEF0F4;--bg-fx:none;--card:#FFFFFF;--card-2:#F5F6F9;--border:rgba(15,23,42,.06);--blur:none;
-  --t1:#0B1220;--t2:#3A4357;--t3:#5D667A;--up:#0E9F6E;--down:#E0364F;--flat:#64748B;
-  --accent:#4F46E5;--grad:linear-gradient(135deg,#4F46E5,#7C3AED);--radius:26px;--shadow:0 1px 2px rgba(15,23,42,.05),0 8px 24px rgba(15,23,42,.06);
-  --warn:#9A6200;--warn-bg:#FFF4DB;--nav:rgba(255,255,255,.86);--chip:#EEF0F4}
-/* C. PRO: near-black, crisp 1 px borders, violet-indigo accent, compact and precise (pro tools look). */
-[data-style="pro"]{--bg:#09090B;--bg-fx:radial-gradient(800px 300px at 50% -120px,rgba(99,102,241,.22),transparent 70%);
-  --card:#111114;--card-2:#17171B;--border:#26262C;--blur:none;
-  --t1:#FAFAFA;--t2:#C9C9D1;--t3:#9B9BA6;--up:#22C55E;--down:#F43F5E;--flat:#A1A1AA;
-  --accent:#818CF8;--grad:linear-gradient(90deg,#818CF8,#C084FC);--radius:12px;--shadow:none;
-  --warn:#FBBF24;--warn-bg:rgba(251,191,36,.08);--nav:rgba(9,9,11,.9);--chip:#1C1C21}
-
+/* QUI-17 · owner choice: A · Aurora (4 Dec 2026). Dark deep-space page, aurora gradients, frosted glass cards.
+   Tiles with a dashed outline and a "Proposal Pn" badge are open points for the owner's decision. */
+:root{--display:'Space Grotesk',Inter,system-ui,sans-serif;--sans:Inter,system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace;
+  --bg:#070814;--card:rgba(255,255,255,.06);--card-2:rgba(255,255,255,.045);--border:rgba(255,255,255,.12);
+  --t1:#F5F7FF;--t2:#C4C9E0;--t3:#9399B8;--up:#34D399;--down:#FB7185;--flat:#A5B4FC;--accent:#A78BFA;
+  --grad:linear-gradient(135deg,#A78BFA 0%,#60A5FA 50%,#34D399 100%);--radius:22px;--warn:#FCD34D;--warn-bg:rgba(252,211,77,.10);--chip:rgba(255,255,255,.08)}
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%;background:var(--bg);color:var(--t1);font:15px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
-body{background-image:var(--bg-fx);background-attachment:fixed}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(900px 500px at 10% -10%,rgba(124,58,237,.45),transparent 60%),radial-gradient(700px 500px at 110% 10%,rgba(14,165,233,.35),transparent 60%),radial-gradient(600px 400px at 50% 110%,rgba(16,185,129,.18),transparent 60%)}
+.shot body::before,body.shot::before{position:absolute;height:100%}
 .num{font-family:var(--mono);font-variant-numeric:tabular-nums}
 .wrap{max-width:760px;margin:0 auto;padding:0 16px 112px}
 header{display:flex;align-items:center;justify-content:space-between;padding:16px 2px 12px}
 .logo{display:flex;align-items:center;gap:10px;font:700 18px var(--display);letter-spacing:-.02em}
 .logo i{width:30px;height:30px;border-radius:10px;background:var(--grad);display:inline-block;box-shadow:0 4px 14px rgba(124,58,237,.35)}
-[data-style="pro"] .logo i{border-radius:7px;width:24px;height:24px;box-shadow:none}
 .pill{display:inline-flex;align-items:center;gap:6px;font:600 12px var(--sans);color:var(--t2);background:var(--chip);border:1px solid var(--border);border-radius:999px;padding:6px 11px}
-.pill .dot{width:7px;height:7px;border-radius:50%;background:var(--up);box-shadow:0 0 0 3px color-mix(in srgb,var(--up) 25%,transparent)}
-.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);margin-top:12px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
-.grid .card{margin-top:0}
-.span2{grid-column:1 / -1}
+.pill .dot{width:7px;height:7px;border-radius:50%;background:var(--up);box-shadow:0 0 0 3px rgba(52,211,153,.25)}
+.card{position:relative;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:18px;box-shadow:0 10px 40px rgba(0,0,0,.35);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);margin-top:12px}
+.card.prop{border:1.5px dashed rgba(167,139,250,.65);padding-top:30px}
+.prop-badge{position:absolute;top:-1px;left:16px;transform:translateY(-50%);font:700 11px var(--sans);letter-spacing:.04em;color:#0B0B1A;background:var(--grad);border-radius:999px;padding:4px 10px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}.grid .card{margin-top:0}.span2{grid-column:1/-1}
 .eyebrow{font:600 11px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--t3);margin:0 0 8px}
-h2{font:700 22px/1.2 var(--display);letter-spacing:-.02em;margin:0 0 6px}
+h2{font:700 21px/1.2 var(--display);letter-spacing:-.02em;margin:0 0 6px}
 p{margin:4px 0}.muted{color:var(--t3);font-size:13px}.t2{color:var(--t2)}
-/* Hero with gauge */
-.hero{text-align:center;padding:22px 18px 18px;position:relative;overflow:hidden}
-[data-style="bento"] .hero{background:linear-gradient(160deg,#FFFFFF 0%,#F2F0FF 100%)}
+.hero{text-align:center;padding:22px 18px 18px;overflow:hidden}
 .hero .q{font:600 15px var(--sans);color:var(--t2);margin:0}
 .gauge{width:100%;max-width:320px;margin:6px auto -6px;display:block}
 .hero .val{font:700 64px/1 var(--display);letter-spacing:-.04em;margin-top:-62px}
 .hero .val small{font-size:28px;color:var(--t2);margin-left:2px}
 .call{display:inline-flex;align-items:center;gap:6px;margin-top:10px;font:700 13px var(--sans);padding:6px 14px;border-radius:999px}
-.call.up{color:var(--up);background:color-mix(in srgb,var(--up) 15%,transparent)}
-.call.down{color:var(--down);background:color-mix(in srgb,var(--down) 15%,transparent)}
-.call.flat{color:var(--flat);background:color-mix(in srgb,var(--flat) 15%,transparent)}
-.meta{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin-top:12px;font-size:12px;color:var(--t3)}
-.meta b{color:var(--t1);font-weight:600}
-.caution{display:flex;gap:10px;align-items:flex-start;background:var(--warn-bg);color:var(--warn);border:1px solid color-mix(in srgb,var(--warn) 30%,transparent);border-radius:calc(var(--radius) - 8px);padding:10px 12px;font-size:13px;margin-top:12px;text-align:left}
-/* Chain */
-.chain{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;align-items:stretch;gap:6px}
-.node{background:var(--card-2);border:1px solid var(--border);border-radius:calc(var(--radius) - 8px);padding:10px 8px;text-align:center}
-.node .k{font-size:11px;color:var(--t3);font-weight:600}
-.node .v{font:700 20px var(--display);letter-spacing:-.02em;margin-top:2px}
-.node .s{font-size:11px;color:var(--t3);line-height:1.3;margin-top:2px}
-.node.final{background:var(--grad);border:0;color:#fff}
-.node.final .k,.node.final .s{color:rgba(255,255,255,.85)}
-[data-style="pro"] .node.final{background:var(--card-2);border:1px solid var(--accent);color:var(--t1)}
-[data-style="pro"] .node.final .k,[data-style="pro"] .node.final .s{color:var(--t2)}
-.arrow{align-self:center;color:var(--t3);font-size:14px}
-.why{margin-top:12px;font-size:13px;color:var(--t2)}
-.why b{color:var(--t1)}
-/* Chips + bars */
+.call.up{color:var(--up);background:rgba(52,211,153,.15)}.call.down{color:var(--down);background:rgba(251,113,133,.15)}.call.flat{color:var(--flat);background:rgba(165,180,252,.15)}
+.meta{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin-top:12px;font-size:12px;color:var(--t3)}.meta b{color:var(--t1);font-weight:600}
+.caution{display:flex;gap:10px;align-items:flex-start;background:var(--warn-bg);color:var(--warn);border:1px solid rgba(252,211,77,.3);border-radius:14px;padding:10px 12px;font-size:13px;margin-top:12px;text-align:left}
+.chain{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:6px}
+.node{background:var(--card-2);border:1px solid var(--border);border-radius:14px;padding:10px 8px;text-align:center}
+.node .k{font-size:11px;color:var(--t3);font-weight:600}.node .v{font:700 20px var(--display);letter-spacing:-.02em;margin-top:2px}.node .s{font-size:11px;color:var(--t3);line-height:1.3;margin-top:2px}
+.node.final{background:var(--grad);border:0;color:#fff}.node.final .k,.node.final .s{color:rgba(255,255,255,.88)}
+.arrow{align-self:center;color:var(--t3)}
+.why{margin-top:12px;font-size:13px;color:var(--t2)}.why b{color:var(--t1)}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.chip{font:600 12px var(--sans);padding:6px 10px;border-radius:10px;background:var(--chip);border:1px solid var(--border);color:var(--t2)}
-.chip.down{color:var(--down)}.chip.up{color:var(--up)}.chip.warn{color:var(--warn)}
-.spark{display:flex;align-items:flex-end;gap:6px;height:86px;margin-top:10px;position:relative}
-.spark::before{content:"";position:absolute;left:0;right:0;top:50%;border-top:1px dashed var(--border)}
-.spark .b{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;position:relative}
-.spark .b span{width:100%;max-width:22px;border-radius:6px 6px 3px 3px;background:color-mix(in srgb,var(--accent) 70%,transparent)}
-.spark .b span.dn{background:color-mix(in srgb,var(--down) 70%,transparent)}
-.spark .b em{position:absolute;bottom:-18px;font-style:normal;font-size:10px;color:var(--t3)}
-.spark .b i{position:absolute;width:10px;height:2px;background:var(--t1);left:50%;margin-left:-5px}
-/* Stat tiles */
-.stat .k{font-size:12px;color:var(--t3);font-weight:600}
-.stat .v{font:700 22px var(--display);letter-spacing:-.02em;margin:4px 0 2px}
-.stat .s{font-size:12px;color:var(--t3);line-height:1.35}
-/* Chart panel (preserved) */
+.chip{white-space:nowrap;font:600 12px var(--sans);padding:6px 10px;border-radius:10px;background:var(--chip);border:1px solid var(--border);color:var(--t2)}
+.chip.down{color:var(--down)}.chip.up{color:var(--up)}.chip.warn{color:var(--warn)}.chip.neutral{color:var(--flat)}
+.stat .k{font-size:12px;color:var(--t3);font-weight:600}.stat .v{font:700 22px var(--display);letter-spacing:-.02em;margin:4px 0 2px}.stat .s{font-size:12px;color:var(--t3);line-height:1.35}
+/* Evidence tile */
+.ev-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.quote{margin:12px 0 0;padding:12px 14px;border-radius:14px;background:rgba(167,139,250,.10);border:1px solid rgba(167,139,250,.25);font:600 15px/1.4 var(--sans)}
+.quote small{display:block;font:500 11px var(--sans);color:var(--t3);margin-bottom:4px;letter-spacing:.04em;text-transform:uppercase}
+ul.lim{margin:10px 0 0;padding-left:18px;color:var(--t2);font-size:13px}ul.lim li{margin:2px 0}
+.trend{margin-top:14px;padding-top:12px;border-top:1px solid var(--border)}
+.trend p{color:var(--t2);font-size:14px}
+.inputs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:12px}
+.inputs div{background:var(--card-2);border:1px solid var(--border);border-radius:12px;padding:8px}
+.inputs .k{font-size:11px;color:var(--t3);font-weight:600}.inputs .v{font:700 15px var(--display)}
+.effect{margin-top:12px;font-size:13px;color:var(--t2);display:flex;gap:8px;align-items:center}
+/* Chart panel: TimesFM style kept, improved */
 .panel{background:#0B0E11;border:1px solid #23292F;border-radius:var(--radius);padding:14px 10px 12px;margin-top:12px;color:#E6E8EC}
-.panel h3{margin:2px 6px 10px;font:600 13px Inter,sans-serif}
-.panel h3 span{color:#98A4A8;font-weight:400}
-.seg{display:inline-flex;gap:2px;background:#14181C;border:1px solid rgba(186,201,205,.12);border-radius:10px;padding:2px;margin:0 6px 8px}
-.seg button{min-height:36px;min-width:50px;border:0;border-radius:8px;background:transparent;color:#BAC9CD;font:600 12px Inter,sans-serif}
+.panel .top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin:2px 6px 8px}
+.panel h3{margin:0;font:600 14px Inter,sans-serif}.panel h3 span{display:block;color:#98A4A8;font:400 12px Inter,sans-serif;margin-top:2px}
+.seg{display:inline-flex;gap:2px;background:#14181C;border:1px solid rgba(186,201,205,.12);border-radius:10px;padding:2px}
+.seg button{min-height:36px;min-width:46px;border:0;border-radius:8px;background:transparent;color:#BAC9CD;font:600 12px Inter,sans-serif}
 .seg button[aria-pressed="true"]{background:#00E0FF;color:#0B0E11}
-.legend{display:flex;flex-wrap:wrap;gap:4px 12px;margin:8px 6px 0;font-size:11px;color:#BAC9CD}
-.legend i{display:inline-block;width:14px;height:0;border-top:2px dashed;margin-right:5px;vertical-align:3px}
-.legend i.solid{border-top-style:solid}.legend i.dia{width:8px;height:8px;border:0;transform:rotate(45deg);vertical-align:0}
+.lg{display:flex;flex-wrap:wrap;gap:6px;margin:10px 6px 0}
+.lg button{display:inline-flex;align-items:center;gap:6px;min-height:34px;border-radius:999px;border:1px solid rgba(186,201,205,.18);background:#14181C;color:#E6E8EC;font:600 11px Inter,sans-serif;padding:0 10px}
+.lg button[aria-pressed="false"]{opacity:.4}
+.lg i{display:inline-block;width:14px;height:0;border-top:2px dashed}.lg i.solid{border-top-style:solid}.lg i.dia{width:8px;height:8px;border:0;transform:rotate(45deg)}
+.lg em{font-style:normal;color:#98A4A8;font-weight:500}
+.tg{display:flex;flex-wrap:wrap;gap:6px;margin:0 6px 8px;font:600 11px Inter,sans-serif}.tg span{display:inline-flex;align-items:center;gap:6px;border-radius:8px;padding:5px 8px;background:#14181C;border:1px solid rgba(186,201,205,.14);color:#BAC9CD}.tg b{font:600 12px 'JetBrains Mono',monospace;color:#E6E8EC}
+.newbadge{font:700 10px Inter,sans-serif;color:#0B0E11;background:#00E0FF;border-radius:6px;padding:2px 6px;margin-left:6px;vertical-align:1px}
 /* Progress */
-.prog{position:relative;height:14px;border-radius:999px;background:var(--card-2);border:1px solid var(--border);margin:30px 0 8px;overflow:visible}
+.prog{position:relative;height:14px;border-radius:999px;background:var(--card-2);border:1px solid var(--border);margin:30px 0 8px}
 .prog .fill{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:var(--grad)}
 .prog .ci{position:absolute;top:-4px;bottom:-4px;border:1.5px solid var(--t3);border-radius:6px;opacity:.6}
 .prog .mk{position:absolute;top:-24px;font-size:11px;color:var(--t3);transform:translateX(-50%);white-space:nowrap}
-.prog .ln{position:absolute;top:-6px;bottom:-6px;width:2px;background:var(--t3);margin-left:-1px}
-.prog .ln.t{background:var(--up)}
+.prog .ln{position:absolute;top:-6px;bottom:-6px;width:2px;background:var(--t3);margin-left:-1px}.prog .ln.t{background:var(--up)}
+.bars .row{display:grid;grid-template-columns:100px 1fr 92px;gap:8px;align-items:center;margin:8px 0;font-size:13px}
+.bars .tr{position:relative;height:10px;border-radius:999px;background:var(--card-2);border:1px solid var(--border)}
+.bars .tr span{position:absolute;left:0;top:0;bottom:0;border-radius:999px}
+.bars .tr b{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--t3);left:50%}
+.bars .r{text-align:right;font-size:12px;white-space:nowrap}
 table{width:100%;border-collapse:collapse;font-size:13px}
-th{font-size:11px;font-weight:600;color:var(--t3);text-align:right;padding:6px 4px;border-bottom:1px solid var(--border)}
-th:first-child,td:first-child{text-align:left}
-td{padding:9px 4px;border-bottom:1px solid var(--border);text-align:right}
-tr:last-child td{border-bottom:0}
+th{font-size:11px;font-weight:600;color:var(--t3);text-align:right;padding:6px 4px;border-bottom:1px solid var(--border)}th:first-child,td:first-child{text-align:left}
+td{padding:9px 4px;border-bottom:1px solid var(--border);text-align:right}tr:last-child td{border-bottom:0}
 .badge{display:inline-block;font:700 11px var(--sans);color:var(--warn);background:var(--warn-bg);border-radius:999px;padding:4px 10px}
-/* Floating tab bar */
+.ask{margin-top:12px;font-size:13px;color:var(--t2);background:rgba(167,139,250,.08);border-radius:12px;padding:10px 12px}
+.ask b{color:var(--t1)}
+.spark{width:100%;height:70px;display:block;margin-top:8px}
+.rowx{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--border);font-size:13px}.rowx:last-child{border-bottom:0}
 nav.tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));width:min(92vw,420px);display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:6px;
-  background:var(--nav);border:1px solid var(--border);border-radius:999px;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);box-shadow:0 10px 30px rgba(0,0,0,.25);z-index:5}
-[data-style="pro"] nav.tabs{border-radius:14px}
+  background:rgba(20,22,40,.72);border:1px solid var(--border);border-radius:999px;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);box-shadow:0 10px 30px rgba(0,0,0,.25);z-index:5}
 nav.tabs button{min-height:48px;border:0;border-radius:999px;background:transparent;color:var(--t3);font:600 12px var(--sans);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
-[data-style="pro"] nav.tabs button{border-radius:10px}
 nav.tabs button svg{width:20px;height:20px}
-nav.tabs button[aria-current="page"]{color:var(--t1);background:var(--chip)}
-[data-style="aurora"] nav.tabs button[aria-current="page"],[data-style="bento"] nav.tabs button[aria-current="page"]{background:var(--grad);color:#fff}
+nav.tabs button[aria-current="page"]{background:var(--grad);color:#fff}
 .screen{display:none}.screen.on{display:block}
-.switch{display:flex;gap:6px;justify-content:center;margin:18px 0 0;flex-wrap:wrap}
-.switch a{font:600 12px var(--sans);color:var(--t2);text-decoration:none;padding:8px 12px;border-radius:999px;border:1px solid var(--border);background:var(--chip);min-height:36px}
-.switch a.on{color:var(--t1);border-color:var(--accent)}
-.flag{font-size:11px;color:var(--t3);text-align:center;margin-top:10px}
-.shot nav.tabs{position:static;transform:none;margin:16px auto 0}.shot .wrap{padding-bottom:16px}
+.flag{font-size:11px;color:var(--t3);text-align:center;margin-top:14px}
+body.shot nav.tabs{position:static;transform:none;margin:16px auto 0}body.shot .wrap{padding-bottom:16px}
 @media (min-width:720px){.hero .val{font-size:76px}}
 </style>
 </head>
@@ -147,54 +122,54 @@ nav.tabs button[aria-current="page"]{color:var(--t1);background:var(--chip)}
       <div class="meta"><span>Now <b class="num" id="h-price"></b></span><span>Resolves <b id="h-res"></b></span><span>#<b id="h-id"></b></span></div>
       <div class="caution" id="h-caution" hidden><span>⚠</span><span>Today does not closely match any past day. The analogs behind this number are weaker than usual.</span></div>
     </div>
-
     <div class="card">
       <p class="eyebrow">How we got this number</p>
       <div class="chain" id="chain"></div>
       <p class="why" id="why"></p>
     </div>
-
     <div class="grid">
       <div class="card"><p class="eyebrow">Market regime</p><h2 id="r-head" style="font-size:19px"></h2><div class="chips" id="r-chips"></div></div>
       <div class="card"><p class="eyebrow">Price models</p><div id="mini-calls"></div></div>
-      <div class="card span2"><p class="eyebrow">Last 8 forecasts · final chance of UP</p><div class="spark" id="spark"></div><p class="muted" style="margin-top:24px">Bar = final chance of UP. Small tick = baseline before GLM. Dashed line = 50%.</p></div>
     </div>
   </main>
 
   <!-- 2 FORECAST -->
   <main class="screen" id="s-forecast">
-    <div class="card"><p class="eyebrow">Regime evidence · 4 h candles</p><h2 id="f-head"></h2><p class="muted" id="f-agree"></p></div>
-    <div class="grid" id="facts"></div>
+    <!-- DECIDED: one tile, latest evidence + trend explanation (no history) -->
+    <div class="card" id="evidence"></div>
+
+    <!-- DECIDED: TimesFM-style chart kept, improved -->
     <div class="panel">
-      <h3>BTC: TimesFM &amp; Chronos-2 forecast vs actual <span>· 24 h</span></h3>
-      <div class="seg" id="per"></div>
-      <div style="position:relative;height:300px"><canvas id="tfmChart" role="img" aria-label="BTC actual price with each TimesFM 2.5 and Chronos-2 24 hour forecast from its origin to its target, and the actual price at each target"></canvas></div>
-      <div class="legend" id="legend"></div>
+      <div class="top"><h3>BTC · TimesFM &amp; Chronos-2 vs actual<span>24 h forecasts · dashed = forecast · ◆ = actual at target</span></h3><div class="seg" id="per"></div></div>
+      <div class="tg" id="targets"></div>
+      <div style="position:relative;height:320px"><canvas id="tfmChart" role="img" aria-label="BTC actual price with each TimesFM 2.5 and Chronos-2 24 hour forecast from its origin to its target, and the actual price at each target"></canvas></div>
+      <div class="lg" id="legend"></div>
     </div>
-    <div class="grid" id="calls"></div>
-    <div class="card"><p class="eyebrow">What GLM did this tick</p><div id="glmTxt"></div></div>
+
+    <div class="card prop" id="p1"><span class="prop-badge">Proposal P1 · Sentiment</span></div>
+    <div class="card prop" id="p4"><span class="prop-badge">Proposal P4 · Technical</span></div>
   </main>
 
   <!-- 3 LEARNING -->
   <main class="screen" id="s-audit">
     <div class="card">
-      <p class="eyebrow">Towards 60% directional hit rate</p>
+      <p class="eyebrow">Towards 60% directional hit rate · V2 final, BTC 24 h</p>
       <h2><span class="num" id="a-pct"></span> <span class="muted" style="font:500 14px var(--sans)">right · target 60%</span></h2>
       <div class="prog" id="prog"></div>
       <p class="muted" id="a-sub"></p>
+      <div class="grid" id="a-tiles"></div>
+      <p style="margin-top:12px"><span class="badge">Not enough data for claims</span></p>
     </div>
-    <div class="grid" id="a-tiles"></div>
-    <div class="card"><p class="eyebrow">By volatility regime</p><table id="a-regime"></table></div>
-    <div class="card"><span class="badge">Not enough data for claims</span><p class="muted" id="a-note" style="margin-top:8px"></p></div>
+    <div class="card prop" id="p3"><span class="prop-badge">Proposal P3 · Price-model scoreboard</span></div>
+    <div class="card prop" id="p2"><span class="prop-badge">Proposal P2 · Sentiment V2 track record</span></div>
+    <div class="card prop" id="p5"><span class="prop-badge">Proposal P5 · GLM decisions</span></div>
+    <div class="card prop" id="p6"><span class="prop-badge">Proposal P6 · V2 Challenger (QUI-11, frozen)</span></div>
   </main>
 
-  <!-- MORE -->
   <main class="screen" id="s-more">
-    <div class="card"><p class="eyebrow">More</p><p class="t2">Portfolio, Sentiment V1/V2, Model comparison, Technical, Decisions, Evidence, V2 Challenger, Alerts and Settings stay here. They take the chosen style in later PRs, one section per PR.</p></div>
+    <div class="card"><p class="eyebrow">More</p><p class="t2">Portfolio, Sentiment V1, Model comparison, Market intelligence, Research, Alerts and Settings are outside V2 scope for QUI-17. They stay as they are.</p></div>
   </main>
-
-  <div class="switch" id="switch"></div>
-  <p class="flag">QUI-17 design mockup · production data snapshot (read-only) · not the live app</p>
+  <p class="flag">QUI-17 · Aurora mockup · production data snapshot (read-only) · not the live app</p>
 </div>
 
 <nav class="tabs" aria-label="Sections">
@@ -205,18 +180,15 @@ nav.tabs button[aria-current="page"]{color:var(--t1);background:var(--chip)}
 </nav>
 
 <script>
-const S = window.SNAP, $ = id => document.getElementById(id);
-const q = new URLSearchParams(location.search);
-const STYLES = { aurora: 'A · Aurora', bento: 'B · Bento', pro: 'C · Pro' };
-const style = STYLES[q.get('style')] ? q.get('style') : 'aurora';
-document.documentElement.dataset.style = style;
+const S = window.SNAP, $ = id => document.getElementById(id), q = new URLSearchParams(location.search);
 if(q.get('shot') === 'full') document.body.classList.add('shot');
 const pct = (v, d = 1) => (v * 100).toFixed(d) + '%';
 const usd = v => '$' + Math.round(v).toLocaleString('en-US');
-const utc = ts => { const d = new Date(ts); return d.toISOString().slice(11, 16) + ' UTC ' + d.getUTCDate() + ' ' + d.toLocaleString('en-GB', { month: 'short', timeZone: 'UTC' }); };
+const hm = ts => new Date(ts).toISOString().slice(11, 16) + ' UTC';
+const utc = ts => { const d = new Date(ts); return hm(ts) + ' ' + d.getUTCDate() + ' ' + d.toLocaleString('en-GB', { month: 'short', timeZone: 'UTC' }); };
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
-const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
-const P = S.predict, A0 = S.adjustments[0], T = S.technical.interpretation, V = S.technical.values;
+const P = S.predict, A0 = S.adjustments[0], T = S.technical.interpretation, V = S.technical.values, G0 = S.signal;
+function wilson(k, n){ const z = 1.96, p = k / n, d = 1 + z * z / n, c = (p + z * z / (2 * n)) / d, m = z * Math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d; return [c - m, c + m]; }
 
 // Served baseline under owner decision C (QUI-13): raw p_up exactly 0 or 1 -> calibrated_p_up.
 const rawExtreme = P.p_up === 0 || P.p_up === 1;
@@ -226,60 +198,83 @@ const final = Math.min(1, Math.max(0, baseline + glmPp));
 const dir = final > 0.5 ? 'up' : final < 0.5 ? 'down' : 'flat';
 const glmLabel = A0.reason === 'applied' ? 'applied' : A0.reason === 'no_signal' ? 'abstained' : A0.reason.replace(/_/g, ' ');
 
-$('fresh').textContent = 'Fresh · ' + new Date(P.ts).toISOString().slice(11, 16) + ' UTC';
+$('fresh').textContent = 'Fresh · ' + hm(P.ts);
 $('h-pct').innerHTML = (final * 100).toFixed(1) + '<small>%</small>';
 $('h-call').className = 'call ' + dir;
 $('h-call').textContent = dir === 'up' ? '▲ UP · chance of up' : dir === 'down' ? '▼ DOWN · chance of up' : '● 50/50';
 $('h-price').textContent = usd(P.btc_price_now); $('h-res').textContent = utc(P.ts + 86400000); $('h-id').textContent = P.prediction_id;
 $('h-caution').hidden = !P.regime_anomaly;
-
-// Gauge: 0..100 semicircle, 50 at the top. Baseline = hollow marker, final = needle.
 (function gauge(){
   const cx = 160, cy = 160, r = 130, a = v => Math.PI * (1 - v), pt = (v, rr) => [cx + rr * Math.cos(a(v)), cy - rr * Math.sin(a(v))];
-  const arc = (v0, v1) => { const [x0, y0] = pt(v0, r), [x1, y1] = pt(v1, r); return `M${x0} ${y0} A${r} ${r} 0 0 1 ${x1} ${y1}`; };
-  const [bx, by] = pt(baseline, r);
-  const g = style === 'bento' ? ['#E0364F', '#CBD5E1', '#0E9F6E'] : style === 'pro' ? ['#F43F5E', '#3F3F46', '#22C55E'] : ['#FB7185', '#A78BFA', '#34D399'];
-  $('gauge').innerHTML = `<defs><linearGradient id="gg" x1="0" x2="1"><stop offset="0" stop-color="${g[0]}"/><stop offset=".5" stop-color="${g[1]}"/><stop offset="1" stop-color="${g[2]}"/></linearGradient></defs>
-    <path d="${arc(0, 1)}" stroke="${css('--card-2') || '#222'}" stroke-width="16" fill="none" stroke-linecap="round"/>
-    <path d="${arc(0, 1)}" stroke="url(#gg)" stroke-width="16" fill="none" stroke-linecap="round" opacity=".9"/>
-    <line x1="${cx}" y1="${cy - r - 12}" x2="${cx}" y2="${cy - r + 12}" stroke="${css('--t3')}" stroke-width="2"/>
-    <text x="${cx - r}" y="${cy + 20}" fill="${css('--t3')}" font-size="11" text-anchor="middle" font-family="Inter">DOWN</text>
-    <text x="${cx + r}" y="${cy + 20}" fill="${css('--t3')}" font-size="11" text-anchor="middle" font-family="Inter">UP</text>
-    <circle cx="${bx}" cy="${by}" r="9" fill="${css('--bg')}" stroke="${css('--t1')}" stroke-width="3"/>
-    <circle cx="${pt(final, r)[0]}" cy="${pt(final, r)[1]}" r="6" fill="${css('--t1')}"/>`;
+  const arc = () => { const [x0, y0] = pt(0, r), [x1, y1] = pt(1, r); return `M${x0} ${y0} A${r} ${r} 0 0 1 ${x1} ${y1}`; };
+  const [bx, by] = pt(baseline, r), [fx, fy] = pt(final, r);
+  $('gauge').innerHTML = `<defs><linearGradient id="gg" x1="0" x2="1"><stop offset="0" stop-color="#FB7185"/><stop offset=".5" stop-color="#A78BFA"/><stop offset="1" stop-color="#34D399"/></linearGradient></defs>
+    <path d="${arc()}" stroke="url(#gg)" stroke-width="16" fill="none" stroke-linecap="round" opacity=".9"/>
+    <line x1="${cx}" y1="${cy - r - 12}" x2="${cx}" y2="${cy - r + 12}" stroke="#9399B8" stroke-width="2"/>
+    <text x="${cx - r}" y="${cy + 20}" fill="#9399B8" font-size="11" text-anchor="middle" font-family="Inter">DOWN</text>
+    <text x="${cx + r}" y="${cy + 20}" fill="#9399B8" font-size="11" text-anchor="middle" font-family="Inter">UP</text>
+    <circle cx="${bx}" cy="${by}" r="9" fill="#070814" stroke="#F5F7FF" stroke-width="3"/><circle cx="${fx}" cy="${fy}" r="5" fill="#F5F7FF"/>`;
 })();
-
-$('chain').innerHTML = [
-  ['Baseline', pct(baseline), rawExtreme ? `calibrated · raw ${pct(P.p_up, 0)}` : 'kNN analogs', ''],
-  ['GLM', (glmPp >= 0 ? '+' : '−') + Math.abs(glmPp * 100).toFixed(1), 'pp · ' + glmLabel, ''],
-  ['Final', pct(final), 'published', 'final'],
-].map(([k, v, s, c], i) => (i ? '<div class="arrow">→</div>' : '') + `<div class="node ${c}"><div class="k">${k}</div><div class="v num">${v}</div><div class="s">${s}</div></div>`).join('');
+$('chain').innerHTML = [['Baseline', pct(baseline), rawExtreme ? `calibrated · raw ${pct(P.p_up, 0)}` : 'kNN analogs', ''],
+  ['GLM', (glmPp >= 0 ? '+' : '−') + Math.abs(glmPp * 100).toFixed(1), 'pp · ' + glmLabel, ''], ['Final', pct(final), 'published', 'final']]
+  .map(([k, v, s, c], i) => (i ? '<div class="arrow">→</div>' : '') + `<div class="node ${c}"><div class="k">${k}</div><div class="v num">${v}</div><div class="s">${s}</div></div>`).join('');
 $('why').innerHTML = (rawExtreme ? `<b>Baseline ${pct(baseline)}:</b> all ${P.n_analogs} closest past days went ${P.p_up === 0 ? 'down' : 'up'} (raw ${pct(P.p_up, 0)}). 0% / 100% calls have not been reliable, so the calibrated value is shown. ` : '')
   + `<b>GLM ${glmLabel}:</b> ${A0.reason === 'no_signal' ? 'no eligible evidence this tick, so no adjustment.' : 'see Forecast.'}`;
-
-const trendCls = T.trend.direction === 'bearish' ? 'down' : T.trend.direction === 'bullish' ? 'up' : '';
-$('r-head').innerHTML = `<span style="color:var(--${trendCls || 't1'})">${cap(T.trend.direction)}</span> · ${T.trend.strength}`;
+const trendCls = T.trend.direction === 'bearish' ? 'down' : T.trend.direction === 'bullish' ? 'up' : 't1';
+$('r-head').innerHTML = `<span style="color:var(--${trendCls})">${cap(T.trend.direction)}</span> · ${T.trend.strength}`;
 $('r-chips').innerHTML = [[`Momentum ${T.momentum.state.replace('_', ', ')}`, ''], [`Volatility ${T.volatility.regime}`, 'warn'], [`RSI ${V.rsi14.toFixed(0)}`, '']].map(([t, c]) => `<span class="chip ${c}">${t}</span>`).join('');
 
-const rows = S.adjustments.slice(0, 8).reverse();
-$('spark').innerHTML = rows.map((a, i) => { const last = i === rows.length - 1, b = last ? baseline : a.baseline_p_up, f = last ? final : a.final_p_up;
-  return `<div class="b"><span class="${f < .5 ? 'dn' : ''}" style="height:${Math.max(4, f * 100)}%"></span><i style="bottom:calc(${b * 100}% - 1px)"></i><em>${new Date(a.prediction_ts).toISOString().slice(11, 13)}h</em></div>`; }).join('');
-
-// ===== Preserved chart: same series, colours, strokes, markers and tooltip logic as renderFlMain (index.html). =====
+// ===== Chart data rows (same builders as flTimesfmRows / flChronosRows in index.html) =====
 const FL_SEAL_END = Date.UTC(2026, 9, 9, 21);
 const FL_MODELS = { timesfm: { label: 'TimesFM 2.5', color: '#A78BFA' }, chronos: { label: 'Chronos-2', color: '#F472B6' } };
 const FL_TICK = { color: '#BAC9CD', font: { family: 'monospace', size: 10 } }, FL_GRID = { color: 'rgba(59,73,76,0.4)' };
 const FL_TOOLTIP = { backgroundColor: '#191C1F', borderColor: '#3B494C', borderWidth: 1, titleColor: '#E1E2E7', bodyColor: '#BAC9CD', bodyFont: { family: 'monospace' }, padding: 10 };
 const n = v => (typeof v === 'number' && isFinite(v) ? v : null);
-function tfmRows(res){ return res.data.forecasts.filter(r => n(r.input_end_ts) >= FL_SEAL_END && n(r.price_at_prediction) !== null).map(r => { const ok = n(r.resolved_ts) !== null && n(r.actual_return_pct) !== null;
-  return { model: 'timesfm', horizon: r.horizon_hours, originTs: r.input_end_ts, targetTs: n(r.target_ts), p0: r.price_at_prediction, forecastPrice: n(r.forecast_price), predRet: n(r.predicted_return_pct), direction: r.direction,
-    status: ok ? 'resolved' : 'pending', actualPrice: ok ? r.price_at_prediction * (1 + r.actual_return_pct / 100) : null, q10: null, q90: null }; }); }
-function chrRows(res){ return res.data.forecasts.filter(r => n(r.input_end_ts) >= FL_SEAL_END && n(r.price_at_prediction) !== null).map(r => { const ok = r.status === 'resolved' && n(r.actual_return_pct) !== null;
-  return { model: 'chronos', horizon: r.horizon_hours, originTs: r.input_end_ts, targetTs: n(r.target_ts), p0: r.price_at_prediction, forecastPrice: n(r.forecast_median), predRet: n(r.predicted_return_pct), direction: r.direction,
-    q10: n(r.forecast_q10), q90: n(r.forecast_q90), status: ok ? 'resolved' : 'pending', actualPrice: ok ? n(r.actual_price) : null }; }); }
-const D = { timesfm: tfmRows(S.timesfm).sort((a, b) => a.originTs - b.originTs), chronos: chrRows(S.chronos).sort((a, b) => a.originTs - b.originTs) };
+const D = {
+  timesfm: S.timesfm.data.forecasts.filter(r => n(r.input_end_ts) >= FL_SEAL_END && n(r.price_at_prediction) !== null).map(r => { const ok = n(r.resolved_ts) !== null && n(r.actual_return_pct) !== null;
+    return { model: 'timesfm', horizon: r.horizon_hours, originTs: r.input_end_ts, targetTs: n(r.target_ts), p0: r.price_at_prediction, forecastPrice: n(r.forecast_price), predRet: n(r.predicted_return_pct), direction: r.direction,
+      status: ok ? 'resolved' : 'pending', actualPrice: ok ? r.price_at_prediction * (1 + r.actual_return_pct / 100) : null, correct: ok ? r.correct : null, q10: null, q90: null }; }).sort((a, b) => a.originTs - b.originTs),
+  chronos: S.chronos.data.forecasts.filter(r => n(r.input_end_ts) >= FL_SEAL_END && n(r.price_at_prediction) !== null).map(r => { const ok = r.status === 'resolved' && n(r.actual_return_pct) !== null;
+    return { model: 'chronos', horizon: r.horizon_hours, originTs: r.input_end_ts, targetTs: n(r.target_ts), p0: r.price_at_prediction, forecastPrice: n(r.forecast_median), predRet: n(r.predicted_return_pct), direction: r.direction,
+      q10: n(r.forecast_q10), q90: n(r.forecast_q90), status: ok ? 'resolved' : 'pending', actualPrice: ok ? n(r.actual_price) : null, correct: ok ? r.correct : null }; }).sort((a, b) => a.originTs - b.originTs) };
+const lastOf = m => D[m].filter(r => r.horizon === 24).slice(-1)[0];
+const callHtml = m => { const r = lastOf(m); if(!r) return ''; const up = r.direction === 'UP';
+  return `<div class="stat"><div class="k"><span style="color:${FL_MODELS[m].color}">●</span> ${FL_MODELS[m].label}</div><div class="v" style="font-size:18px;color:var(--${up ? 'up' : 'down'})">${up ? '▲' : '▼'} ${r.predRet >= 0 ? '+' : ''}${r.predRet.toFixed(2)}%</div></div>`; };
+$('mini-calls').innerHTML = callHtml('timesfm') + callHtml('chronos');
+
+// ===== DECIDED: latest evidence + trend explanation, one tile, no history =====
+(function evidence(){
+  const st = G0.direction === 'NO_SIGNAL' ? ['No signal', 'neutral', 'GLM has no directional view this time. That is never read as bearish or bullish.']
+    : [G0.direction, G0.direction === 'DOWN' ? 'down' : 'up', ''];
+  const tf = lastOf('timesfm'), ch = lastOf('chronos');
+  const trendTxt = `BTC is in a <b>${T.trend.strength} ${T.trend.direction === 'bearish' ? 'downtrend' : T.trend.direction === 'bullish' ? 'uptrend' : 'sideways phase'}</b>: the fast average (EMA 12) is ${Math.abs(T.trend.ema_spread_atr).toFixed(1)} average 4-hour ranges (ATR) ${T.trend.ema_spread_atr < 0 ? 'below' : 'above'} the slow one (EMA 26), and the price fell ${Math.abs(V.roc10_pct).toFixed(0)}% over the last 10 four-hour candles. `
+    + `Momentum is ${T.momentum.state === 'negative_weakening' ? 'still negative but <b>slowing down</b>' : T.momentum.state.replace('_', ' ')}. Volatility is <b>${T.volatility.regime}</b> (higher than ${T.volatility.rv20_percentile}% of recent periods), so moves of ±${T.atr.atr_pct_of_price.toFixed(1)}% in 4 h are normal now. `
+    + `The price is in the lower part of its usual range (Bollinger). That is context, not a signal that it will bounce.`;
+  $('evidence').innerHTML = `<div class="ev-head"><div><p class="eyebrow">Latest AI evidence check</p><h2>Why the AI ${G0.direction === 'NO_SIGNAL' ? 'stays neutral' : 'leans ' + G0.direction}</h2></div><span class="chip ${st[1]}">${st[0]}</span></div>
+    <p class="muted">Run ${utc(G0.decision_cutoff_ts)} · valid until ${utc(G0.valid_until_ts)} · uncertainty ${G0.why.uncertainty}</p>
+    <div class="quote"><small>In the model's words</small>${G0.why.rationale}</div>
+    <ul class="lim">${G0.why.limitations.map(l => `<li>${l}</li>`).join('')}</ul>
+    <div class="inputs">
+      <div><div class="k">TimesFM</div><div class="v" style="color:var(--${tf.direction === 'UP' ? 'up' : 'down'})">${tf.direction === 'UP' ? '▲' : '▼'} ${tf.predRet >= 0 ? '+' : ''}${tf.predRet.toFixed(1)}%</div></div>
+      <div><div class="k">Chronos-2</div><div class="v" style="color:var(--${ch.direction === 'UP' ? 'up' : 'down'})">${ch.direction === 'UP' ? '▲' : '▼'} ${ch.predRet >= 0 ? '+' : ''}${ch.predRet.toFixed(1)}%</div></div>
+      <div><div class="k">Sentiment V2</div><div class="v" style="color:var(--down)">${S.sentiment.v2.sentiment_score.toFixed(0)}/100</div></div>
+    </div>
+    <div class="trend"><p class="eyebrow">The trend, in plain words</p><p>${trendTxt}</p></div>
+    <div class="effect"><span class="chip">Effect on forecast</span><span>${G0.would_apply ? 'adjusts the forecast' : 'none this time'}</span></div>
+    ${st[2] ? `<p class="muted" style="margin-top:8px">${st[2]}</p>` : ''}`;
+})();
+
+// ===== DECIDED: TimesFM-style chart, same series/colours/strokes/markers, with improvements =====
 const PERIODS = [['12H', 12 * 3600000], ['24H', 24 * 3600000], ['7D', 7 * 86400000]];
-let period = '7D', chart;
+let period = '7D', chart, hidden = new Set();
+const nowPlugin = { id: 'nowLine', afterDatasetsDraw(c){
+  const { ctx, chartArea: a, scales: { x, y } } = c, xn = x.getPixelForValue(S.asOf);
+  if(xn < a.left || xn > a.right) return;
+  ctx.save(); ctx.fillStyle = 'rgba(0,224,255,0.05)'; ctx.fillRect(xn, a.top, a.right - xn, a.bottom - a.top);           // future zone
+  ctx.strokeStyle = 'rgba(0,224,255,0.6)'; ctx.setLineDash([2, 3]); ctx.beginPath(); ctx.moveTo(xn, a.top); ctx.lineTo(xn, a.bottom); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle = '#00E0FF'; ctx.font = '600 10px Inter, sans-serif'; ctx.fillText('now', xn + 4, a.top + 10);
+  ctx.restore(); } };
+function hitRate(m, from){ const r = D[m].filter(r => r.horizon === 24 && r.status === 'resolved' && r.targetTs >= from && (r.correct === 0 || r.correct === 1)); return [r.filter(x => x.correct === 1).length, r.length]; }
 function renderChart(){
   const H = 24, now = S.asOf, per = PERIODS.find(p => p[0] === period), from = now - per[1];
   const inRange = r => r.horizon === H && (r.targetTs >= from || r.originTs >= from);
@@ -296,64 +291,78 @@ function renderChart(){
   const seen = new Set(), act = [];
   for(const r of [...D.timesfm, ...D.chronos].filter(inRange).filter(r => r.status === 'resolved' && r.actualPrice)){ const k = r.originTs + ':' + r.horizon; if(seen.has(k)) continue; seen.add(k); act.push({ x: r.targetTs, y: r.actualPrice, r }); }
   ds.push({ label: 'Actual at target', type: 'scatter', data: act, backgroundColor: '#FBBF24', borderColor: '#FBBF24', pointStyle: 'rectRot', pointRadius: 4, order: 1 });
+  ds.forEach(d => { d.hidden = hidden.has(d.label) || (d.label === 'Chronos-2 q10–q90' && hidden.has('Chronos-2')); });
   const targets = ds.flatMap(d => d.data.filter(p => p && p.part === 'forecast').map(p => p.x));
   const xMax = per[1] <= 24 * 3600000 ? Math.max(now + 3600000, ...targets) + 30 * 60000 : now + H * 3600000;
   if(chart) chart.destroy();
-  chart = new Chart($('tfmChart'), { type: 'line', data: { datasets: ds }, options: { responsive: true, maintainAspectRatio: false, animation: false, parsing: false, interaction: { mode: 'nearest', intersect: false },
+  chart = new Chart($('tfmChart'), { type: 'line', data: { datasets: ds }, plugins: [nowPlugin], options: { responsive: true, maintainAspectRatio: false, animation: false, parsing: false, interaction: { mode: 'nearest', intersect: false },
+    layout: { padding: { right: 4 } },
     scales: { x: { type: 'time', min: from, max: xMax, ticks: { ...FL_TICK, maxRotation: 0, autoSkipPadding: 16, maxTicksLimit: window.innerWidth < 640 ? 4 : 8 }, grid: FL_GRID },
-      y: { ticks: { ...FL_TICK, callback: v => '$' + Number(v).toLocaleString('en-US') }, grid: FL_GRID } },
+      y: { position: 'right', ticks: { ...FL_TICK, callback: v => '$' + Math.round(v / 1000) + 'k' }, grid: FL_GRID } },
     plugins: { legend: { display: false }, tooltip: { ...FL_TOOLTIP, filter: i => i.raw && i.raw.y !== null, callbacks: { label: i => { const r = i.raw && i.raw.r; if(!r) return i.dataset.label + ': ' + usd(i.parsed.y);
       if(i.dataset.label === 'Actual at target') return `Actual at 24 h target: ${usd(r.actualPrice)}`;
-      return i.raw.part === 'origin' ? `${FL_MODELS[r.model].label} origin ${usd(r.p0)}` : `${FL_MODELS[r.model].label}: ${usd(r.forecastPrice)} (${r.direction})`; } } } } } });
-  $('legend').innerHTML = `<span><i class="solid" style="border-color:#E1E2E7"></i>BTC actual</span><span><i style="border-color:#A78BFA"></i>TimesFM 2.5</span><span><i style="border-color:#F472B6"></i>Chronos-2</span><span><i class="solid" style="border-color:rgba(244,114,182,.45);border-top-width:6px"></i>Chronos-2 q10–q90</span><span><i class="dia" style="background:#FBBF24"></i>Actual at target</span>`;
+      return i.raw.part === 'origin' ? `${FL_MODELS[r.model].label} origin ${usd(r.p0)}` : [`${FL_MODELS[r.model].label}: ${usd(r.forecastPrice)} (${r.direction})`, r.status === 'resolved' ? (r.correct === 1 ? 'direction right ✓' : 'direction wrong ✗') : 'outcome pending']; } } } } } });
+  const lp = S.prices.filter(p => p.ts <= S.asOf).slice(-1)[0], tgt = ['timesfm', 'chronos'].map(m => [m, lastOf(m)]).filter(([, r]) => r && r.status === 'pending');
+  $('targets').innerHTML = `<span>Now <b>${usd(lp.btc_price)}</b></span>` + tgt.map(([m, r]) => `<span><i style="width:8px;height:8px;border-radius:2px;transform:rotate(45deg);background:${FL_MODELS[m].color}"></i>${FL_MODELS[m].label} → <b>${usd(r.forecastPrice)}</b> by ${hm(r.targetTs)}</span>`).join('');
+  const tf = hitRate('timesfm', from), ch = hitRate('chronos', from);
+  const items = [['BTC actual', '<i class="solid" style="border-color:#E1E2E7"></i>BTC actual', ''], ['TimesFM 2.5', '<i style="border-color:#A78BFA"></i>TimesFM 2.5', tf[1] ? `${tf[0]}/${tf[1]} right` : ''],
+    ['Chronos-2', '<i style="border-color:#F472B6"></i>Chronos-2 + q10–q90', ch[1] ? `${ch[0]}/${ch[1]} right` : ''], ['Actual at target', '<i class="dia" style="background:#FBBF24"></i>Actual at target', '']];
+  $('legend').innerHTML = items.map(([k, h, e]) => `<button type="button" aria-pressed="${!hidden.has(k)}" data-k="${k}">${h}${e ? ` <em>· ${e}</em>` : ''}</button>`).join('');
+  $('legend').querySelectorAll('button').forEach(b => b.onclick = () => { hidden.has(b.dataset.k) ? hidden.delete(b.dataset.k) : hidden.add(b.dataset.k); renderChart(); });
   $('per').innerHTML = PERIODS.map(p => `<button type="button" aria-pressed="${p[0] === period}" data-p="${p[0]}">${p[0]}</button>`).join('');
   $('per').querySelectorAll('button').forEach(b => b.onclick = () => { period = b.dataset.p; renderChart(); });
 }
-const lastOf = m => D[m].filter(r => r.horizon === 24).slice(-1)[0];
-const callHtml = (m, big) => { const r = lastOf(m); if(!r) return ''; const up = r.direction === 'UP';
-  return `<div class="stat"><div class="k"><span style="color:${FL_MODELS[m].color}">●</span> ${FL_MODELS[m].label}</div><div class="v" style="color:var(--${up ? 'up' : 'down'})${big ? '' : ';font-size:18px'}">${up ? '▲' : '▼'} ${r.predRet >= 0 ? '+' : ''}${r.predRet.toFixed(2)}%</div>${big ? `<div class="s num">${usd(r.p0)} → ${usd(r.forecastPrice)}<br>${utc(r.originTs)}</div>` : ''}</div>`; };
-$('mini-calls').innerHTML = callHtml('timesfm') + callHtml('chronos');
-$('calls').innerHTML = ['timesfm', 'chronos'].map(m => `<div class="card">${callHtml(m, true)}</div>`).join('');
 
-$('f-head').innerHTML = `<span style="color:var(--${trendCls || 't1'})">${cap(T.trend.direction)}</span> trend, ${T.momentum.state.replace('_', ' ')} momentum`;
-$('f-agree').textContent = 'EMA, MACD and momentum come from the same closes: their agreement counts as one piece of evidence, not three.';
-$('facts').innerHTML = [
-  ['Trend', cap(T.trend.direction), `${T.trend.strength} · EMA spread ${T.trend.ema_spread_atr.toFixed(2)} ATR`],
-  ['Momentum', cap(T.momentum.state.replace('_', ', ')), `MACD ${T.momentum.macd_vs_signal} signal · ROC10 ${V.roc10_pct.toFixed(1)}%`],
-  ['Volatility', cap(T.volatility.regime), `RV20 ${T.volatility.rv20_percentile}th pct · ATR ${T.atr.atr_pct_of_price.toFixed(1)}%`],
-  ['Bands', cap(T.bollinger.position.replace('_', ' ')), `${T.bollinger.width_state} · context, not a reversal signal`],
-].map(([k, v, s]) => `<div class="card stat"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join('');
-$('glmTxt').innerHTML = `<h2 style="font-size:19px">${glmLabel === 'abstained' ? 'Abstained · no eligible evidence' : cap(glmLabel)}</h2>
-  <div class="chips"><span class="chip">${A0.signal_status}</span><span class="chip">cap ${A0.cap}</span><span class="chip">${(glmPp * 100).toFixed(1)} pp</span><span class="chip">${A0.rule_version}</span></div>
-  <p class="muted" style="margin-top:8px">GLM can move the forecast by a few points at most and never flips its direction.</p>`;
+// ===== Open points (proposals) =====
+const ask = (txt) => `<div class="ask"><b>Your decision:</b> ${txt}</div>`;
+// P1 Sentiment (today: Overview tab, 3-panel chart V1 vs V2 vs BTC, AI annotation, latest evidence 24 h, sources)
+(function(){ const pts = S.sentiment.points, w = 320, h = 70, xs = i => i / (pts.length - 1) * w, ys = v => h - v / 100 * h;
+  const line = k => pts.map((p, i) => (p[k] == null ? '' : `${i ? 'L' : 'M'}${xs(i).toFixed(1)} ${ys(p[k]).toFixed(1)}`)).join(' ');
+  const v2 = S.sentiment.v2;
+  $('p1').innerHTML += `<p class="eyebrow">Market sentiment · 24 h</p><div style="display:flex;gap:16px;align-items:baseline"><h2 style="color:var(--down)">${v2.sentiment_score.toFixed(0)}<span class="muted">/100</span></h2><span class="chip down">${cap(v2.sentiment_class)}</span><span class="muted">V1 ${pts[pts.length - 1].v1}/100</span></div>
+  <svg class="spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><line x1="0" x2="${w}" y1="${ys(50)}" y2="${ys(50)}" stroke="rgba(255,255,255,.15)" stroke-dasharray="3 3"/><path d="${line('v1')}" stroke="#60A5FA" stroke-width="2" fill="none"/><path d="${line('v2')}" stroke="#A78BFA" stroke-width="2.5" fill="none"/></svg>
+  <p class="muted"><span style="color:#A78BFA">━</span> V2 · <span style="color:#60A5FA">━</span> V1 · dashed = 50 (neutral). Confidence ${pct(v2.confidence, 0)} · evidence coverage ${pct(v2.evidence_coverage, 0)}.</p>
+  ${ask('replace today\'s Overview tab (3-panel chart + AI annotation + evidence list + sources) by this one tile. The full 3-panel chart and sources move to a "Details" sheet. <b>OK / keep the full chart visible / remove sentiment from V2</b>?')}`; })();
+// P4 Technical (today: own tab, 4 charts + GLM technical interpretation + computed readings + GLM learning)
+$('p4').innerHTML += `<p class="eyebrow">Technical readings · 4 h</p><div class="grid" style="margin-top:4px">
+  ${[['RSI 14', V.rsi14.toFixed(0), V.rsi14 < 30 ? 'oversold zone' : V.rsi14 > 70 ? 'overbought zone' : 'neutral zone'], ['MACD hist', V.macd_hist.toFixed(0), 'below 0, rising'], ['Bollinger %B', V.bb_position.toFixed(2), 'lower part of range'], ['ATR', T.atr.atr_pct_of_price.toFixed(1) + '%', T.atr.atr_percentile + 'th pct · big moves']]
+    .map(([k, v, s]) => `<div class="card stat" style="padding:12px"><div class="k">${k}</div><div class="v num" style="font-size:19px">${v}</div><div class="s">${s}</div></div>`).join('')}</div>
+  ${ask('the trend is already explained in the evidence tile. Keep only these 4 readings, with the 4 technical charts (price + EMA/Bollinger, MACD, momentum, %B) behind "Show charts"? Or <b>keep the full Technical tab</b>, or <b>remove it</b>?')}`;
+// P3 Price-model scoreboard (today: Price models tab: which model is right, agreement, counts, every forecast)
+(function(){ const M = S.models, rows = [['TimesFM 2.5', M.timesfm, '#A78BFA'], ['Chronos-2', M.chronos, '#F472B6'], ['Persistence', M.persistence, '#94A3B8']];
+  $('p3').innerHTML += `<p class="eyebrow">Which price model is right more often · 24 h, all resolved</p><div class="bars">${rows.map(([l, m, c]) => { const r = m.k / m.n, ci = wilson(m.k, m.n);
+    return `<div class="row"><span><span style="color:${c}">●</span> ${l}</span><div class="tr"><span style="width:${r * 100}%;background:${c}"></span><b></b></div><span class="r num">${m.k}/${m.n} · ${pct(r, 0)}</span></div>`; }).join('')}</div>
+  <p class="muted">Grey tick = 50%. Persistence = "tomorrow moves like today" (a simple benchmark). Both AI price models are below 50% so far.</p>
+  ${ask('show this scoreboard instead of the 6 tables of today\'s Price models tab (agreement, counts, every forecast go to "Details")? <b>OK / keep all tables</b>?')}`; })();
+// P2 Sentiment V2 track record (today: Sentiment V2 Forecast tab, 9 sections)
+(function(){ const A = S.sv2acc, rows = [['V1 score', A.v1], ['V2 analogue', A.v2_analogue], ['V2 signal', A.v2_signal], ['V2 kNN', A.v2_knn]];
+  $('p2').innerHTML += `<p class="eyebrow">Sentiment as a forecast · read-only evaluation</p><div class="bars">${rows.map(([l, a]) => `<div class="row"><span>${l}</span><div class="tr"><span style="width:${a.rate * 100}%;background:var(--grad)"></span><b></b></div><span class="r num">${a.correct}/${a.n} · ${pct(a.rate, 0)}</span></div>`).join('')}</div>
+  ${ask('today this is a full tab with 9 sections (score over time, bands, V2 vs V1, recent readings, method). Keep only this summary here, and the rest under "Details"? <b>OK / keep the full tab / remove</b>?')}`; })();
+// P5 GLM decisions (today: Decisions tab, 30-row history of GLM decisions)
+(function(){ const rows = S.adjustments.slice(0, 3);
+  $('p5').innerHTML += `<p class="eyebrow">Last 3 forecast changes by GLM</p>${rows.map(a => `<div class="rowx"><span class="num">${utc(a.prediction_ts)}</span><span class="num">${pct(a.baseline_p_up, 1)} → ${pct(a.final_p_up, 1)}</span><span class="chip ${a.reason === 'applied' ? 'up' : ''}">${a.reason === 'applied' ? 'applied' : 'no change'}</span></div>`).join('')}
+  ${ask('you do not want evidence history. Should the Decisions history (30 rows) also go? Options: <b>remove completely</b> / <b>keep only these last 3</b> / keep the full list.')}`; })();
+// P6 V2 Challenger (QUI-11, frozen protocol: display only, never changes the forecast)
+(function(){ const Q = S.qui11;
+  $('p6').innerHTML += `<p class="eyebrow">Frozen test · research only</p><h2 style="font-size:18px">Day ${Q.day} of ${Q.days} · ${Q.state}</h2>
+  <div class="prog" style="margin:14px 0 8px"><div class="fill" style="width:${Q.day / Q.days * 100}%"></div></div>
+  <div class="chips">${Object.entries(Q.positions).map(([k, v]) => `<span class="chip ${v === 'LONG' ? 'up' : 'down'}">${k} ${v}</span>`).join('')}</div>
+  <p class="muted" style="margin-top:8px">${Q.protocol}. ${Q.integration}. It does not change the V2 forecast.</p>
+  ${ask('QUI-11 is frozen: only its display can change, never its rules. Show it as this one status tile? <b>OK / hide until day 30 / keep today\'s tab</b>?')}`; })();
 
-// Learning (prospective, resolved ticks only: /api/glm/evaluation)
-const E = S.evaluation.overall, N = E.resolved, K = Math.round(E.directional_accuracy.final * N);
-function wilson(k, n){ const z = 1.96, p = k / n, d = 1 + z * z / n, c = (p + z * z / (2 * n)) / d, m = z * Math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d; return [c - m, c + m]; }
-const ci = wilson(K, N), lo = 0.3, hi = 0.8, x = v => ((v - lo) / (hi - lo)) * 100;
+// ===== Learning top =====
+const E = S.evaluation.overall, N = E.resolved, K = Math.round(E.directional_accuracy.final * N), ci = wilson(K, N), lo = .3, hi = .8, x = v => ((v - lo) / (hi - lo)) * 100;
 $('a-pct').textContent = pct(E.directional_accuracy.final);
-$('prog').innerHTML = `<div class="fill" style="width:${x(E.directional_accuracy.final)}%"></div><div class="ci" style="left:${x(ci[0])}%;width:${x(ci[1]) - x(ci[0])}%"></div>
-  <div class="ln" style="left:${x(.5)}%"></div><span class="mk" style="left:${x(.5)}%">50%</span><div class="ln t" style="left:${x(.6)}%"></div><span class="mk" style="left:${x(.6)}%;color:var(--up)">60% target</span>`;
-$('a-sub').innerHTML = `<span class="num">${K}/${N}</span> resolved BTC 24 h forecasts right · 95% interval <span class="num">${pct(ci[0], 0)}–${pct(ci[1], 0)}</span> (outlined).`;
-$('a-tiles').innerHTML = [
-  ['Brier · final', E.brier.final.toFixed(4), `baseline ${E.brier.baseline.toFixed(4)} · lower is better`],
-  ['Baseline right', pct(E.directional_accuracy.baseline), 'same as final so far'],
-  ['GLM applied', `${E.applied_ticks}/${E.ticks}`, `helpful ${E.activations.helpful} · harmful ${E.activations.false}`],
-  ['Abstained', pct(E.abstention, 0), 'of forecasts: no GLM change'],
-].map(([k, v, s]) => `<div class="card stat"><div class="k">${k}</div><div class="v num">${v}</div><div class="s">${s}</div></div>`).join('');
-const G = S.evaluation.groups;
-$('a-regime').innerHTML = '<tr><th>Volatility</th><th>Resolved</th><th>Right</th><th>Brier</th></tr>' + [['High', 'regime:high_vol'], ['Mid', 'regime:mid_vol'], ['Low', 'regime:low_vol']].filter(r => G[r[1]])
-  .map(([l, k]) => `<tr><td>${l}</td><td class="num">${G[k].resolved}</td><td class="num">${pct(G[k].directional_accuracy.final)}</td><td class="num">${G[k].brier.final.toFixed(3)}</td></tr>`).join('');
-$('a-note').textContent = S.evaluation.note;
+$('prog').innerHTML = `<div class="fill" style="width:${x(E.directional_accuracy.final)}%"></div><div class="ci" style="left:${x(ci[0])}%;width:${x(ci[1]) - x(ci[0])}%"></div><div class="ln" style="left:${x(.5)}%"></div><span class="mk" style="left:${x(.5)}%">50%</span><div class="ln t" style="left:${x(.6)}%"></div><span class="mk" style="left:${x(.6)}%;color:var(--up)">60% target</span>`;
+$('a-sub').innerHTML = `<span class="num">${K}/${N}</span> resolved forecasts right · 95% interval <span class="num">${pct(ci[0], 0)}–${pct(ci[1], 0)}</span> (outlined).`;
+$('a-tiles').innerHTML = [['Brier · final', E.brier.final.toFixed(4), `baseline ${E.brier.baseline.toFixed(4)} · lower is better`], ['GLM applied', `${E.applied_ticks}/${E.ticks}`, `helpful ${E.activations.helpful} · harmful ${E.activations.false}`]]
+  .map(([k, v, s]) => `<div class="card stat" style="padding:12px"><div class="k">${k}</div><div class="v num">${v}</div><div class="s">${s}</div></div>`).join('');
 
-// Navigation + style switcher
 function show(s){ document.querySelectorAll('.screen').forEach(e => e.classList.toggle('on', e.id === 's-' + s));
   document.querySelectorAll('nav.tabs button').forEach(b => { if(b.dataset.s === s) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
-  if(s === 'forecast') renderChart(); cur = s; buildSwitch(); window.scrollTo(0, 0); }
-let cur = q.get('s') || 'decision';
-function buildSwitch(){ $('switch').innerHTML = Object.entries(STYLES).map(([k, l]) => `<a class="${k === style ? 'on' : ''}" href="?style=${k}&s=${cur}">${l}</a>`).join(''); }
+  if(s === 'forecast') renderChart(); window.scrollTo(0, 0); }
 document.querySelectorAll('nav.tabs button').forEach(b => b.onclick = () => show(b.dataset.s));
-show(cur);
+show(q.get('s') || 'decision');
 </script>
 </body>
 </html>

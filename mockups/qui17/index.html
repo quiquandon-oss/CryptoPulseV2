@@ -10,8 +10,7 @@
 <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3.0.0/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
 <script src="snapshot.js"></script>
 <style>
-/* QUI-17 · owner choice: A · Aurora (4 Dec 2026). Dark deep-space page, aurora gradients, frosted glass cards.
-   Tiles with a dashed outline and a "Proposal Pn" badge are open points for the owner's decision. */
+/* QUI-17 · owner choice: A · Aurora (4 Dec 2026). Owner decisions P1-P6 applied (4 Dec, ~20:15 UTC). */
 :root{--display:'Space Grotesk',Inter,system-ui,sans-serif;--sans:Inter,system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace;
   --bg:#070814;--card:rgba(255,255,255,.06);--card-2:rgba(255,255,255,.045);--border:rgba(255,255,255,.12);
   --t1:#F5F7FF;--t2:#C4C9E0;--t3:#9399B8;--up:#34D399;--down:#FB7185;--flat:#A5B4FC;--accent:#A78BFA;
@@ -77,6 +76,8 @@ ul.lim{margin:10px 0 0;padding-left:18px;color:var(--t2);font-size:13px}ul.lim l
 .lg i{display:inline-block;width:14px;height:0;border-top:2px dashed}.lg i.solid{border-top-style:solid}.lg i.dia{width:8px;height:8px;border:0;transform:rotate(45deg)}
 .lg em{font-style:normal;color:#98A4A8;font-weight:500}
 .tg{display:flex;flex-wrap:wrap;gap:6px;margin:0 6px 8px;font:600 11px Inter,sans-serif}.tg span{display:inline-flex;align-items:center;gap:6px;border-radius:8px;padding:5px 8px;background:#14181C;border:1px solid rgba(186,201,205,.14);color:#BAC9CD}.tg b{font:600 12px 'JetBrains Mono',monospace;color:#E6E8EC}
+.details{display:inline-flex;align-items:center;gap:6px;margin-top:12px;min-height:40px;padding:0 14px;border-radius:12px;border:1px solid var(--border);background:var(--chip);color:var(--t1);font:600 13px var(--sans)}
+.sub{font:500 12px Inter,sans-serif;color:#98A4A8;margin:8px 6px 0;line-height:1.45}
 .newbadge{font:700 10px Inter,sans-serif;color:#0B0E11;background:#00E0FF;border-radius:6px;padding:2px 6px;margin-left:6px;vertical-align:1px}
 /* Progress */
 .prog{position:relative;height:14px;border-radius:999px;background:var(--card-2);border:1px solid var(--border);margin:30px 0 8px}
@@ -146,8 +147,9 @@ body.shot nav.tabs{position:static;transform:none;margin:16px auto 0}body.shot .
       <div class="lg" id="legend"></div>
     </div>
 
-    <div class="card prop" id="p1"><span class="prop-badge">Proposal P1 · Sentiment</span></div>
-    <div class="card prop" id="p4"><span class="prop-badge">Proposal P4 · Technical</span></div>
+    <div class="card" id="p3"></div>
+    <div class="card" id="p1"></div>
+    <div class="panel" id="p4"></div>
   </main>
 
   <!-- 3 LEARNING -->
@@ -160,10 +162,8 @@ body.shot nav.tabs{position:static;transform:none;margin:16px auto 0}body.shot .
       <div class="grid" id="a-tiles"></div>
       <p style="margin-top:12px"><span class="badge">Not enough data for claims</span></p>
     </div>
-    <div class="card prop" id="p3"><span class="prop-badge">Proposal P3 · Price-model scoreboard</span></div>
-    <div class="card prop" id="p2"><span class="prop-badge">Proposal P2 · Sentiment V2 track record</span></div>
-    <div class="card prop" id="p5"><span class="prop-badge">Proposal P5 · GLM decisions</span></div>
-    <div class="card prop" id="p6"><span class="prop-badge">Proposal P6 · V2 Challenger (QUI-11, frozen)</span></div>
+    <div class="card" id="p2"></div>
+    <div class="card" id="p6"></div>
   </main>
 
   <main class="screen" id="s-more">
@@ -313,42 +313,101 @@ function renderChart(){
   $('per').querySelectorAll('button').forEach(b => b.onclick = () => { period = b.dataset.p; renderChart(); });
 }
 
-// ===== Open points (proposals) =====
-const ask = (txt) => `<div class="ask"><b>Your decision:</b> ${txt}</div>`;
-// P1 Sentiment (today: Overview tab, 3-panel chart V1 vs V2 vs BTC, AI annotation, latest evidence 24 h, sources)
+// ===== Owner decisions P1-P6 (4 Dec) =====
+const details = l => `<button class="details" type="button">${l} ›</button>`;
+const chipNum = (t, c) => `<span class="chip ${c || ''}">${t}</span>`;
+// P1 OK: one sentiment tile; the 3-panel chart, AI annotation, evidence list and sources move to Details.
 (function(){ const pts = S.sentiment.points, w = 320, h = 70, xs = i => i / (pts.length - 1) * w, ys = v => h - v / 100 * h;
   const line = k => pts.map((p, i) => (p[k] == null ? '' : `${i ? 'L' : 'M'}${xs(i).toFixed(1)} ${ys(p[k]).toFixed(1)}`)).join(' ');
   const v2 = S.sentiment.v2;
-  $('p1').innerHTML += `<p class="eyebrow">Market sentiment · 24 h</p><div style="display:flex;gap:16px;align-items:baseline"><h2 style="color:var(--down)">${v2.sentiment_score.toFixed(0)}<span class="muted">/100</span></h2><span class="chip down">${cap(v2.sentiment_class)}</span><span class="muted">V1 ${pts[pts.length - 1].v1}/100</span></div>
-  <svg class="spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><line x1="0" x2="${w}" y1="${ys(50)}" y2="${ys(50)}" stroke="rgba(255,255,255,.15)" stroke-dasharray="3 3"/><path d="${line('v1')}" stroke="#60A5FA" stroke-width="2" fill="none"/><path d="${line('v2')}" stroke="#A78BFA" stroke-width="2.5" fill="none"/></svg>
-  <p class="muted"><span style="color:#A78BFA">━</span> V2 · <span style="color:#60A5FA">━</span> V1 · dashed = 50 (neutral). Confidence ${pct(v2.confidence, 0)} · evidence coverage ${pct(v2.evidence_coverage, 0)}.</p>
-  ${ask('replace today\'s Overview tab (3-panel chart + AI annotation + evidence list + sources) by this one tile. The full 3-panel chart and sources move to a "Details" sheet. <b>OK / keep the full chart visible / remove sentiment from V2</b>?')}`; })();
-// P4 Technical (today: own tab, 4 charts + GLM technical interpretation + computed readings + GLM learning)
-$('p4').innerHTML += `<p class="eyebrow">Technical readings · 4 h</p><div class="grid" style="margin-top:4px">
-  ${[['RSI 14', V.rsi14.toFixed(0), V.rsi14 < 30 ? 'oversold zone' : V.rsi14 > 70 ? 'overbought zone' : 'neutral zone'], ['MACD hist', V.macd_hist.toFixed(0), 'below 0, rising'], ['Bollinger %B', V.bb_position.toFixed(2), 'lower part of range'], ['ATR', T.atr.atr_pct_of_price.toFixed(1) + '%', T.atr.atr_percentile + 'th pct · big moves']]
-    .map(([k, v, s]) => `<div class="card stat" style="padding:12px"><div class="k">${k}</div><div class="v num" style="font-size:19px">${v}</div><div class="s">${s}</div></div>`).join('')}</div>
-  ${ask('the trend is already explained in the evidence tile. Keep only these 4 readings, with the 4 technical charts (price + EMA/Bollinger, MACD, momentum, %B) behind "Show charts"? Or <b>keep the full Technical tab</b>, or <b>remove it</b>?')}`;
-// P3 Price-model scoreboard (today: Price models tab: which model is right, agreement, counts, every forecast)
+  $('p1').innerHTML = `<p class="eyebrow">Market sentiment · 24 h</p><div style="display:flex;gap:12px;align-items:baseline;flex-wrap:wrap"><h2 style="color:var(--down)">${v2.sentiment_score.toFixed(0)}<span class="muted">/100</span></h2>${chipNum(cap(v2.sentiment_class), 'down')}<span class="muted">V1 ${pts[pts.length - 1].v1}/100</span></div>
+  <svg class="spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><rect x="0" y="0" width="${w}" height="${ys(55)}" fill="rgba(52,211,153,.06)"/><rect x="0" y="${ys(45)}" width="${w}" height="${h - ys(45)}" fill="rgba(251,113,133,.07)"/><path d="${line('v1')}" stroke="#60A5FA" stroke-width="2" fill="none"/><path d="${line('v2')}" stroke="#A78BFA" stroke-width="2.5" fill="none"/></svg>
+  <p class="muted"><span style="color:#A78BFA">━</span> V2 · <span style="color:#60A5FA">━</span> V1 · red zone below 45, green above 55. Confidence ${pct(v2.confidence, 0)} · evidence coverage ${pct(v2.evidence_coverage, 0)}.</p>${details('Full chart, AI note and sources')}`; })();
+// P3: scoreboard together with the new TimesFM graph (directly under it).
 (function(){ const M = S.models, rows = [['TimesFM 2.5', M.timesfm, '#A78BFA'], ['Chronos-2', M.chronos, '#F472B6'], ['Persistence', M.persistence, '#94A3B8']];
-  $('p3').innerHTML += `<p class="eyebrow">Which price model is right more often · 24 h, all resolved</p><div class="bars">${rows.map(([l, m, c]) => { const r = m.k / m.n, ci = wilson(m.k, m.n);
+  $('p3').innerHTML = `<p class="eyebrow">Price-model scoreboard · 24 h, all resolved</p><div class="bars">${rows.map(([l, m, c]) => { const r = m.k / m.n;
     return `<div class="row"><span><span style="color:${c}">●</span> ${l}</span><div class="tr"><span style="width:${r * 100}%;background:${c}"></span><b></b></div><span class="r num">${m.k}/${m.n} · ${pct(r, 0)}</span></div>`; }).join('')}</div>
-  <p class="muted">Grey tick = 50%. Persistence = "tomorrow moves like today" (a simple benchmark). Both AI price models are below 50% so far.</p>
-  ${ask('show this scoreboard instead of the 6 tables of today\'s Price models tab (agreement, counts, every forecast go to "Details")? <b>OK / keep all tables</b>?')}`; })();
-// P2 Sentiment V2 track record (today: Sentiment V2 Forecast tab, 9 sections)
+  <p class="muted">Grey tick = 50%. Persistence = "the next 24 h move the same way as the last 24 h", a simple benchmark. Both AI models are below 50% so far.</p>${details('Agreement, counts and every forecast')}`; })();
+// P4 improve chart: one technical panel, 4 views (the 4 live charts), zones shaded, plain caption per view.
+const TS = S.techSeries; let techView = 'trend', techChart;
+const TECH = {
+  trend: { l: 'Trend', cap: `White = price. <span style="color:#60A5FA">Blue</span> = EMA 12, <span style="color:#F59E0B">orange</span> = EMA 26: blue below orange = downtrend. Shaded band = Bollinger (20, 2), the usual range.` },
+  macd: { l: 'MACD', cap: `Bars = MACD histogram: red below 0 (downward pressure), green above. Bars shrinking toward 0 = momentum slowing. Lines: <span style="color:#60A5FA">MACD</span> and <span style="color:#F59E0B">signal</span>.` },
+  mom: { l: 'Momentum', cap: `Price now minus price 10 candles ago. Below 0 = lower than 40 h ago.` },
+  bb: { l: '%B', cap: `Where the price sits in its Bollinger range: 0 = bottom, 1 = top. Below 0.2 = lower zone (context, not a reversal signal).` } };
+function renderTech(){
+  const t = TS.t, ds = [], scales = { x: { type: 'time', ticks: { ...FL_TICK, maxRotation: 0, maxTicksLimit: 4 }, grid: FL_GRID }, y: { position: 'right', ticks: { ...FL_TICK }, grid: FL_GRID } };
+  const pts = k => t.map((x, i) => ({ x, y: TS[k][i] }));
+  const zone = [];
+  if(techView === 'trend'){
+    ds.push({ data: pts('bb_upper'), borderColor: 'rgba(167,139,250,.5)', borderWidth: 1, pointRadius: 0, fill: '+1', backgroundColor: 'rgba(167,139,250,.10)' },
+      { data: pts('bb_lower'), borderColor: 'rgba(167,139,250,.5)', borderWidth: 1, pointRadius: 0 },
+      { data: pts('ema26'), borderColor: '#F59E0B', borderWidth: 1.5, pointRadius: 0 }, { data: pts('ema12'), borderColor: '#60A5FA', borderWidth: 1.5, pointRadius: 0 },
+      { data: pts('close'), borderColor: '#E1E2E7', borderWidth: 1.75, pointRadius: 0 });
+    scales.y.ticks.callback = v => '$' + Math.round(v / 1000) + 'k';
+  } else if(techView === 'macd'){
+    ds.push({ type: 'bar', data: pts('macd_hist'), backgroundColor: TS.macd_hist.map(v => (v < 0 ? 'rgba(251,113,133,.7)' : 'rgba(52,211,153,.7)')), barPercentage: 1, categoryPercentage: 1 },
+      { data: pts('macd'), borderColor: '#60A5FA', borderWidth: 1.5, pointRadius: 0 }, { data: pts('macd_signal'), borderColor: '#F59E0B', borderWidth: 1.5, pointRadius: 0 });
+    zone.push([0, null]);
+  } else if(techView === 'mom'){
+    ds.push({ data: pts('mom10'), borderColor: '#E1E2E7', borderWidth: 1.5, pointRadius: 0, fill: { target: 'origin', above: 'rgba(52,211,153,.18)', below: 'rgba(251,113,133,.2)' } });
+    zone.push([0, null]);
+  } else {
+    ds.push({ data: pts('bb_pos'), borderColor: '#A78BFA', borderWidth: 1.75, pointRadius: 0 });
+    scales.y.min = -0.2; scales.y.max = 1.2; zone.push([0, 0.2, 'rgba(251,113,133,.10)'], [0.8, 1, 'rgba(52,211,153,.10)']);
+  }
+  const zp = { id: 'z', beforeDatasetsDraw(c){ const { ctx, chartArea: a, scales: { y } } = c; ctx.save();
+    for(const [lo, hi, col] of zone){ if(hi === null){ ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.setLineDash([3, 3]); const yy = y.getPixelForValue(lo); ctx.beginPath(); ctx.moveTo(a.left, yy); ctx.lineTo(a.right, yy); ctx.stroke(); ctx.setLineDash([]); }
+      else { ctx.fillStyle = col; const y1 = y.getPixelForValue(hi), y0 = y.getPixelForValue(lo); ctx.fillRect(a.left, y1, a.right - a.left, y0 - y1); } } ctx.restore(); } };
+  if(techChart) techChart.destroy();
+  techChart = new Chart($('techChart'), { type: 'line', data: { datasets: ds }, plugins: [zp], options: { responsive: true, maintainAspectRatio: false, animation: false, parsing: false, interaction: { mode: 'index', intersect: false }, scales, plugins: { legend: { display: false }, tooltip: { ...FL_TOOLTIP } } } });
+  $('techSeg').innerHTML = Object.entries(TECH).map(([k, v]) => `<button type="button" aria-pressed="${k === techView}" data-k="${k}">${v.l}</button>`).join('');
+  $('techSeg').querySelectorAll('button').forEach(b => b.onclick = () => { techView = b.dataset.k; renderTech(); });
+  $('techCap').innerHTML = TECH[techView].cap;
+}
+$('p4').innerHTML = `<div class="top"><h3>Technical · BTC 4 h<span>last 10 days · 4 live charts in one</span></h3></div>
+  <div class="tg">${[['RSI', V.rsi14.toFixed(0)], ['MACD hist', V.macd_hist.toFixed(0)], ['%B', V.bb_position.toFixed(2)], ['ATR', T.atr.atr_pct_of_price.toFixed(1) + '%']].map(([k, v]) => `<span>${k} <b>${v}</b></span>`).join('')}</div>
+  <div class="seg" id="techSeg" style="margin:0 6px 8px"></div>
+  <div style="position:relative;height:240px"><canvas id="techChart" role="img" aria-label="BTC 4 hour technical indicators"></canvas></div><p class="sub" id="techCap"></p>`;
+// P2 OK: one track-record tile.
 (function(){ const A = S.sv2acc, rows = [['V1 score', A.v1], ['V2 analogue', A.v2_analogue], ['V2 signal', A.v2_signal], ['V2 kNN', A.v2_knn]];
-  $('p2').innerHTML += `<p class="eyebrow">Sentiment as a forecast · read-only evaluation</p><div class="bars">${rows.map(([l, a]) => `<div class="row"><span>${l}</span><div class="tr"><span style="width:${a.rate * 100}%;background:var(--grad)"></span><b></b></div><span class="r num">${a.correct}/${a.n} · ${pct(a.rate, 0)}</span></div>`).join('')}</div>
-  ${ask('today this is a full tab with 9 sections (score over time, bands, V2 vs V1, recent readings, method). Keep only this summary here, and the rest under "Details"? <b>OK / keep the full tab / remove</b>?')}`; })();
-// P5 GLM decisions (today: Decisions tab, 30-row history of GLM decisions)
-(function(){ const rows = S.adjustments.slice(0, 3);
-  $('p5').innerHTML += `<p class="eyebrow">Last 3 forecast changes by GLM</p>${rows.map(a => `<div class="rowx"><span class="num">${utc(a.prediction_ts)}</span><span class="num">${pct(a.baseline_p_up, 1)} → ${pct(a.final_p_up, 1)}</span><span class="chip ${a.reason === 'applied' ? 'up' : ''}">${a.reason === 'applied' ? 'applied' : 'no change'}</span></div>`).join('')}
-  ${ask('you do not want evidence history. Should the Decisions history (30 rows) also go? Options: <b>remove completely</b> / <b>keep only these last 3</b> / keep the full list.')}`; })();
-// P6 V2 Challenger (QUI-11, frozen protocol: display only, never changes the forecast)
-(function(){ const Q = S.qui11;
-  $('p6').innerHTML += `<p class="eyebrow">Frozen test · research only</p><h2 style="font-size:18px">Day ${Q.day} of ${Q.days} · ${Q.state}</h2>
-  <div class="prog" style="margin:14px 0 8px"><div class="fill" style="width:${Q.day / Q.days * 100}%"></div></div>
-  <div class="chips">${Object.entries(Q.positions).map(([k, v]) => `<span class="chip ${v === 'LONG' ? 'up' : 'down'}">${k} ${v}</span>`).join('')}</div>
-  <p class="muted" style="margin-top:8px">${Q.protocol}. ${Q.integration}. It does not change the V2 forecast.</p>
-  ${ask('QUI-11 is frozen: only its display can change, never its rules. Show it as this one status tile? <b>OK / hide until day 30 / keep today\'s tab</b>?')}`; })();
+  $('p2').innerHTML = `<p class="eyebrow">Sentiment as a forecast · read-only evaluation</p><div class="bars">${rows.map(([l, a]) => `<div class="row"><span>${l}</span><div class="tr"><span style="width:${a.rate * 100}%;background:var(--grad)"></span><b></b></div><span class="r num">${a.correct}/${a.n} · ${pct(a.rate, 0)}</span></div>`).join('')}</div>${details('Score over time, bands and method')}`; })();
+// P5 OK: Decisions history removed (no tile).
+// P6 OK, keep the graph and improve it (display only; QUI-11 protocol untouched).
+let q11Chart;
+function renderQ11(){
+  const Q = S.qui11, t0 = Q.t0, from = t0 - 24 * 3600000, end = Q.window_end;
+  const price = S.btc1h.filter(c => c.t >= from).map(c => ({ x: c.t, y: c.c })), score = Q.score_series.filter(r => r.decision_ts >= from).map(r => ({ x: r.decision_ts, y: r.score }));
+  const win = []; for(let w = t0; w <= end; w += 12 * 3600000) win.push(w);
+  const zp = { id: 'q', beforeDatasetsDraw(c){ const { ctx, chartArea: a, scales: { x, y1 } } = c; ctx.save();
+    // follow zones on the score axis
+    const p = v => y1.getPixelForValue(v);
+    ctx.fillStyle = 'rgba(52,211,153,.08)'; ctx.fillRect(a.left, p(100), a.right - a.left, p(Q.thresholds.follow_up) - p(100));
+    ctx.fillStyle = 'rgba(251,113,133,.09)'; ctx.fillRect(a.left, p(Q.thresholds.follow_down), a.right - a.left, p(0) - p(Q.thresholds.follow_down));
+    // 12 h windows: alternate shading, current window highlighted
+    win.forEach((w, i) => { const x0 = x.getPixelForValue(w), x1 = x.getPixelForValue(w + 12 * 3600000); if(i % 2){ ctx.fillStyle = 'rgba(255,255,255,.025)'; ctx.fillRect(x0, a.top, x1 - x0, a.bottom - a.top); } });
+    const cx0 = x.getPixelForValue(Q.origin), cx1 = x.getPixelForValue(end); ctx.strokeStyle = 'rgba(0,224,255,.7)'; ctx.setLineDash([3, 3]); ctx.strokeRect(cx0, a.top + 1, cx1 - cx0, a.bottom - a.top - 2); ctx.setLineDash([]);
+    ctx.fillStyle = '#00E0FF'; ctx.font = '600 10px Inter, sans-serif'; { const lbl = 'current window', lw = ctx.measureText(lbl).width; ctx.fillText(lbl, cx0 + 4 + lw > a.right ? cx0 - lw - 4 : cx0 + 4, a.top + 12); }
+    const xt = x.getPixelForValue(t0); ctx.strokeStyle = 'rgba(255,255,255,.6)'; ctx.beginPath(); ctx.moveTo(xt, a.top); ctx.lineTo(xt, a.bottom); ctx.stroke(); ctx.fillStyle = '#E6E8EC'; ctx.fillText('T0', xt + 4, a.bottom - 6);
+    ctx.restore(); } };
+  if(q11Chart) q11Chart.destroy();
+  q11Chart = new Chart($('q11Chart'), { type: 'line', data: { datasets: [
+      { label: 'BTC 1 h', data: price, yAxisID: 'y', borderColor: '#E1E2E7', borderWidth: 1.5, pointRadius: 0 },
+      { label: 'V2 score', data: score, yAxisID: 'y1', borderColor: '#00E0FF', borderWidth: 1.75, pointRadius: 0, stepped: true }] }, plugins: [zp],
+    options: { responsive: true, maintainAspectRatio: false, animation: false, parsing: false, interaction: { mode: 'nearest', intersect: false },
+      scales: { x: { type: 'time', min: from, max: end, ticks: { ...FL_TICK, maxRotation: 0, maxTicksLimit: 4 }, grid: { display: false } },
+        y: { position: 'right', stack: 'q', stackWeight: 3, ticks: { ...FL_TICK, maxTicksLimit: 4, callback: v => '$' + Math.round(v / 1000) + 'k' }, grid: FL_GRID },
+        y1: { position: 'right', stack: 'q', stackWeight: 2, offset: true, min: 0, max: 100, ticks: { ...FL_TICK, stepSize: 50 }, grid: FL_GRID } },
+      plugins: { legend: { display: false }, tooltip: { ...FL_TOOLTIP } } } });
+}
+(function(){ const Q = S.qui11, last = Q.score_series[Q.score_series.length - 1];
+  $('p6').innerHTML = `<p class="eyebrow">V2 Challenger · QUI-11 frozen test · research only</p><h2 style="font-size:18px">Day ${Q.day} of ${Q.days} · ${Q.counts.scheduled_elapsed}/${Q.counts.scheduled_total} windows</h2>
+  <div class="prog" style="margin:14px 0 10px"><div class="fill" style="width:${Q.counts.scheduled_elapsed / Q.counts.scheduled_total * 100}%"></div></div>
+  <div class="panel" style="margin-top:6px"><div class="tg"><span>Score now <b>${last.score.toFixed(1)}</b></span><span style="color:var(--down)">▼ below ${Q.thresholds.follow_down}</span></div>
+    <div style="position:relative;height:250px"><canvas id="q11Chart" role="img" aria-label="BTC 1 hour price and Sentiment V2 score since the QUI-11 start, with 12 hour windows"></canvas></div>
+    <p class="sub">Top: BTC (1 h). Bottom: <span style="color:#00E0FF">V2 score</span>; green zone above ${Q.thresholds.follow_up}, red zone below ${Q.thresholds.follow_down}. Stripes = 12 h test windows; dashed box = current window.</p></div>
+  <div class="chips" style="margin-top:10px">${Object.entries(Q.positions).map(([k, v]) => chipNum(`${k} ${v}`, v === 'LONG' ? 'up' : 'down')).join('')}</div>
+  <p class="muted" style="margin-top:8px">Position labels of the four tested rules, not trades. ${Q.protocol}. ${Q.integration}: it does not change the V2 forecast. Results only after day 30.</p>`; })();
 
 // ===== Learning top =====
 const E = S.evaluation.overall, N = E.resolved, K = Math.round(E.directional_accuracy.final * N), ci = wilson(K, N), lo = .3, hi = .8, x = v => ((v - lo) / (hi - lo)) * 100;
@@ -360,7 +419,7 @@ $('a-tiles').innerHTML = [['Brier · final', E.brier.final.toFixed(4), `baseline
 
 function show(s){ document.querySelectorAll('.screen').forEach(e => e.classList.toggle('on', e.id === 's-' + s));
   document.querySelectorAll('nav.tabs button').forEach(b => { if(b.dataset.s === s) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
-  if(s === 'forecast') renderChart(); window.scrollTo(0, 0); }
+  if(s === 'forecast'){ renderChart(); renderTech(); } if(s === 'audit') renderQ11(); window.scrollTo(0, 0); }
 document.querySelectorAll('nav.tabs button').forEach(b => b.onclick = () => show(b.dataset.s));
 show(q.get('s') || 'decision');
 </script>

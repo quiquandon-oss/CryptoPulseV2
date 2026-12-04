@@ -16,17 +16,16 @@ Standalone page. It does not change the live app (`index.html`).
    - right / wrong shown in the tooltip.
 3. Evidence: no history. One tile with the latest AI evidence check (status, the model's own words, limitations, the three inputs, effect on the forecast) and a plain-language explanation of the trend.
 
-## Open points (dashed tiles, "Proposal Pn")
-Mapped from the current V2 tabs. Each needs an owner decision.
+## Owner decisions P1–P6 (4 Dec, ~20:15 UTC)
 
-| | Current V2 tab | Proposal |
-|---|---|---|
-| P1 | Overview (3-panel sentiment chart, AI annotation, evidence list, sources) | one sentiment tile; full chart and sources under Details |
-| P2 | Forecast (Sentiment V2 evaluation, 9 sections) | one track-record tile; rest under Details |
-| P3 | Price models (6 tables) | one scoreboard (TimesFM, Chronos-2, persistence); rest under Details |
-| P4 | Technical (4 charts, readings, GLM learning) | 4 readings; charts behind "Show charts" |
-| P5 | Decisions (30-row history) | remove, or last 3 only |
-| P6 | V2 Challenger (QUI-11, frozen) | one status tile (display only; protocol untouched) |
+| | Current V2 tab | Decision | In the mockup |
+|---|---|---|---|
+| P1 | Overview | OK | one sentiment tile (V2/V1 24 h line, 45/55 zones); full chart, AI note and sources under Details |
+| P2 | Sentiment V2 Forecast | OK | one track-record tile; the rest under Details |
+| P3 | Price models | scoreboard + the new TimesFM graph | scoreboard directly under the improved chart; tables under Details |
+| P4 | Technical | improve the chart | one panel, 4 views (Trend, MACD, Momentum, %B) = the 4 live charts; Bollinger band shaded, MACD bars red/green, zones shaded, a plain caption per view |
+| P5 | Decisions | OK (remove) | no decisions history |
+| P6 | V2 Challenger (QUI-11) | OK, keep the graph and improve it | status tile + improved chart: BTC 1 h over V2 score, 45/55 zones shaded, 12 h windows striped, current window boxed, T0 marked; display only, protocol untouched |
 
 ## Option C
 The Decision screen applies QUI-13 decision C: raw p_up exactly 0 or 1 is replaced by calibrated_p_up, and the replacement is stated.

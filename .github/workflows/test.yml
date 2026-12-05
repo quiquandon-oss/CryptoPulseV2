@@ -42,8 +42,8 @@ jobs:
           python3 -m http.server 8765 --bind 127.0.0.1 &
           sleep 2
       - name: Smoke tests
+        # QUI-18 PR 1: the gate fails on a non-zero exit, any FAIL line, a "<n> failed" summary or no PASS line.
         run: |
-          set -e
-          for t in stage2-smoke stage7-portfolio-smoke projection-smoke holdings-cards-smoke ops-panel-smoke market-pulse-smoke comparison-smoke backup-smoke cmc-smoke sv3-smoke beginner-view-smoke; do
-            echo "== $t"; node tests/e2e/$t.cjs http://127.0.0.1:8765/index.html
-          done
+          node tests/e2e/run-smoke.cjs http://127.0.0.1:8765/index.html \
+            stage2-smoke stage7-portfolio-smoke projection-smoke holdings-cards-smoke ops-panel-smoke market-pulse-smoke \
+            comparison-smoke backup-smoke cmc-smoke sv3-smoke beginner-view-smoke

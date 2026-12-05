@@ -134,8 +134,8 @@ async function mock(ctx, mode, seen){
     ok(mode === 'disabled' ? /DISABLED/.test(st) && /unaffected/.test(st) : mode === 'ratelimited' ? /UNAVAILABLE/.test(st) && /rate limit/.test(st) : /UNAVAILABLE/.test(st), `${mode}: status says so (${st.trim().slice(0, 90)})`);
     ok(await p.locator('[data-gm-tile]').count() === 0, `${mode}: no tiles with invented values`);
     ok(errs.length === 0, `${mode}: no page errors ${errs.join(' | ')}`);
-    await p.click('button[data-area="comparison"]');
-    ok((await p.evaluate(() => location.hash)).includes('comparison'), `${mode}: other areas still reachable`);
+    await p.click('button[data-area="research"]');
+    ok((await p.evaluate(() => location.hash)).includes('research'), `${mode}: other areas still reachable`);
     if(mode === 'down') await p.screenshot({ path: path.join(OUT, 'cmc-down.png') });
     await ctx.close();
   }

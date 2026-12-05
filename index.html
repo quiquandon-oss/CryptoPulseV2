@@ -107,6 +107,8 @@
   @keyframes ux-shimmer { from { background-position: 200% 0 } to { background-position: -200% 0 } }
   /* floating add button (Portfolio › Transactions, phones) */
   #pfFab { position: fixed; right: 16px; bottom: calc(var(--nav-h) + 16px + env(safe-area-inset-bottom)); z-index: 40; min-height: 56px; padding: 0 1.25rem; border-radius: 28px; background: #00E0FF; color: #0B0E11; font-weight: 700; font-size: 15px; box-shadow: 0 8px 24px rgba(0,0,0,.45); display: inline-flex; align-items: center; gap: .35rem; }
+  .v1-badge { display: inline-block; padding: 1px 7px; border-radius: 999px; border: 1px solid rgba(245,158,11,.45); background: rgba(245,158,11,.12); color: #FCD34D; font-size: 10.5px; font-weight: 600; letter-spacing: .02em; vertical-align: middle; }
+  .v1-dot { display: inline-block; width: 6px; height: 6px; margin-left: 6px; border-radius: 999px; background: #F59E0B; vertical-align: middle; }
   @media (min-width: 768px) { #pfFab { display: none !important; } }
   @media (max-width: 767px) {
     body { padding-bottom: calc(var(--nav-h) + 28px + env(safe-area-inset-bottom)) !important; padding-top: env(safe-area-inset-top); }
@@ -293,13 +295,24 @@
        of BTC — different data source, simpler self-bootstrapping technical
        score, younger and rougher calibration. Switching re-fetches and
        re-renders the prediction/chart/analysis for whichever coin is active. -->
+  <!-- QUI-18: notice shown above the Research tabs that use V1 sentiment as input (D1, "V1 input" label). -->
+  <p id="researchV1Note" class="hidden mb-4 rounded-xl border border-[#F59E0B]/40 bg-[#F59E0B]/10 px-3 py-2 text-[12px] text-[#FCD34D]" role="note"><span class="v1-badge">V1 input</span> <span id="researchV1NoteText"></span></p>
   <div id="coinHorizonToggle" class="flex items-center gap-2 mb-6 flex-wrap">
     <div id="coinTabs" role="group" aria-label="Coin" class="flex gap-1 bg-[#14181C] border border-[#3B494C] rounded-xl p-1 w-fit"></div>
     <div id="horizonTabs" role="group" aria-label="Prediction horizon" class="flex gap-1 bg-[#14181C] border border-[#3B494C] rounded-xl p-1 w-fit"></div>
   </div>
   <!-- Lab is scoped to the coin/horizon chosen on the Dashboard or in
        History; this chip makes the active scope explicit. -->
-  <p id="scopeChip" class="hidden text-[12px] text-[#BAC9CD] mb-4">Showing <span id="scopeChipValue" class="font-mono-data text-[#E6E8EC]"></span> · change coin/horizon on the <button type="button" class="underline hover:text-[#00E0FF]" onclick="goRoute('overview')">Overview</button></p>
+  <p id="scopeChip" class="hidden text-[12px] text-[#BAC9CD] mb-4">Showing <span id="scopeChipValue" class="font-mono-data text-[#E6E8EC]"></span> · change coin/horizon on the <button type="button" class="underline hover:text-[#00E0FF]" onclick="goRoute('research/knn-forecast')">Overview</button></p>
+
+  <!-- QUI-18 D5: Foufi Daily is a compact read-only Research card (V1 input). Same ids, same loadFoufi(). -->
+  <div id="view-foufi" class="hidden">
+    <section id="foufiCard" class="rounded-2xl border border-[#3B494C] bg-[#14181C] p-4 sm:p-5 mb-6" aria-labelledby="foufiTitle">
+      <h2 id="foufiTitle" class="text-sm font-semibold mb-1">Foufi Daily <span class="text-[#BAC9CD] font-normal text-xs">· V1 input, Gemini summary of a video</span></h2>
+      <p class="text-[12px] text-[#98A4A8] mb-3">V1 summarises each new video by the analyst Foufi with Gemini (model gemini-3.6-flash) and uses the BTC score as one low-weight V1 source. Shown here as V1 stored it: an interpretation of a video, not a V2 score and not a fact. Read from V1's <span class="font-mono-data">GET /foufi-latest</span>, which never triggers a Gemini call.</p>
+      <div id="foufiBody" class="space-y-3 text-xs" role="status">Loading…</div>
+    </section>
+  </div>
 
   <div id="view-dashboard">
 
@@ -368,7 +381,7 @@
           <p class="hidden text-xs text-[#BAC9CD] mb-3 leading-relaxed" id="evidenceNote">Resolved predictions only — every logged call for this coin/horizon whose horizon has passed. Accuracy is the share of correct direction calls; Brier score measures probability quality (lower is better) and is compared with the best constant guess. 50 resolved predictions is the backend's minimum before a variant is even considered for model selection; below that the sample is marked insufficient. Past resolved accuracy is not a guarantee of future accuracy, and no figure here is a test of statistical significance.</p>
           <div id="evidenceBody" class="text-xs" aria-live="polite"><p class="text-[#BAC9CD]">Loading…</p></div>
           <p id="calibNote" class="text-[12px] text-[#BAC9CD] mt-3 pt-3 border-t border-[#3B494C] leading-relaxed"></p>
-          <button type="button" onclick="goRoute('sentiment-v1/history')" class="mt-3 text-[12px] font-semibold text-[#00E0FF] hover:underline">Compare every model in the Lab →</button>
+          <button type="button" onclick="goRoute('research/knn-history')" class="mt-3 text-[12px] font-semibold text-[#00E0FF] hover:underline">Compare every model in the Lab →</button>
         </section>
         <section id="dqCard" aria-labelledby="dqTitle" class="rounded-2xl border border-[#3B494C] bg-[#14181C] p-5">
           <div class="flex items-center justify-between gap-2 mb-2">
@@ -431,7 +444,7 @@
           <tbody id="recapTbody"><tr><td colspan="4" class="px-2 py-6 text-center text-[#BAC9CD]">Loading…</td></tr></tbody>
         </table>
       </div>
-      <button type="button" onclick="goRoute('learning')" class="mt-3 text-[12px] font-semibold text-[#00E0FF] hover:underline">Full prediction history →</button>
+      <button type="button" onclick="goRoute('research/knn-history')" class="mt-3 text-[12px] font-semibold text-[#00E0FF] hover:underline">Full prediction history →</button>
     </details>
 
     <!-- Offline backtests: manually triggered runs logged to
@@ -457,7 +470,7 @@
           <tbody id="backtestTbody"><tr><td colspan="5" class="px-2 py-6 text-center text-[#BAC9CD]">Loading…</td></tr></tbody>
         </table>
       </div>
-      <button type="button" onclick="goRoute('learning')" class="mt-3 text-[12px] font-semibold text-[#00E0FF] hover:underline">Every backtest run →</button>
+      <button type="button" onclick="goRoute('research/knn-history')" class="mt-3 text-[12px] font-semibold text-[#00E0FF] hover:underline">Every backtest run →</button>
     </details>
 
   </div>
@@ -839,25 +852,6 @@
   </div>
 
   <!-- ═══ New areas (Stage 2 foundation). Each states exactly what it shows and what is not yet available. ═══ -->
-  <div id="view-sentiment-v1" class="hidden">
-    <section id="v1Card" class="rounded-2xl border border-[#3B494C] bg-[#14181C] p-4 sm:p-5 mb-6" aria-labelledby="v1Title">
-      <div class="flex items-center justify-between flex-wrap gap-3 mb-2">
-        <h2 id="v1Title" class="text-lg font-bold tracking-tight">Sentiment V1 <span class="text-xs font-normal text-[#BAC9CD]">· read-only</span></h2>
-        <div class="flex items-center gap-2"><div id="v1Presets" role="group" aria-label="Time range" class="flex gap-1 bg-[#0B0E11] border border-[#3B494C] rounded-lg p-1"></div></div>
-      </div>
-      <p class="text-xs text-[#BAC9CD] mb-3">V1 is the original, unchanged production engine (Worker <span class="font-mono-data">sentiment-ff75</span>). Values are shown exactly as V1 recorded them, as read by PulseWorkerV2 (<span class="font-mono-data">/api/sentiment-v2/comparison</span>); nothing here writes to V1 or recomputes its score.</p>
-      <div id="v1Summary" class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-3 text-xs"></div>
-      <p id="v1Coverage" class="text-[12px] text-[#98A4A8] mb-2"></p>
-      <div id="v1ChartContainer" class="relative" style="height:260px"><canvas id="v1Chart" aria-label="V1 sentiment over time"></canvas></div>
-      <p id="v1Status" class="text-[12px] text-[#98A4A8] mt-2" role="status">Loading…</p>
-    </section>
-    <section id="foufiCard" class="rounded-2xl border border-[#3B494C] bg-[#14181C] p-4 sm:p-5 mb-6" aria-labelledby="foufiTitle">
-      <h2 id="foufiTitle" class="text-sm font-semibold mb-1">Foufi Daily <span class="text-[#BAC9CD] font-normal text-xs">· V1 input, Gemini summary of a video</span></h2>
-      <p class="text-[12px] text-[#98A4A8] mb-3">V1 summarises each new video by the analyst Foufi with Gemini (model gemini-3.6-flash) and uses the BTC score as one low-weight V1 source. Shown here as V1 stored it: an interpretation of a video, not a V2 score and not a fact. Read from V1's <span class="font-mono-data">GET /foufi-latest</span>, which never triggers a Gemini call.</p>
-      <div id="foufiBody" class="space-y-3 text-xs" role="status">Loading…</div>
-    </section>
-  </div>
-
   <!-- Sentiment V1 › Trader Analysis: V1's Gemini trader read (POST V1 /trader-analysis-gemini, on click) on the V2 snapshot. -->
   <div id="view-trader" class="hidden">
     <section id="traderCard" class="rounded-2xl border border-[#3B494C] bg-[#14181C] p-4 sm:p-5 mb-6" aria-labelledby="traderTitle">
@@ -922,7 +916,7 @@
       <div class="flex items-start justify-between gap-3 flex-wrap">
         <div class="min-w-0">
           <h2 id="sv2fTitle" class="text-sm font-semibold">Forecasts from the Sentiment V2 score <span class="text-[#98A4A8] font-normal">· BTC · read-only evaluation</span></h2>
-          <p class="text-[12px] text-[#BAC9CD] mt-1 leading-relaxed">These are research forecasts (protocol SV2F-1). They are not production logic: nothing here changes V1, the V2 engine or GLM. The production forecast engine uses V1 sentiment: <button type="button" class="underline hover:text-[#00E0FF]" onclick="goRoute('sentiment-v1/forecast')">open the V1 forecast</button>.</p>
+          <p class="text-[12px] text-[#BAC9CD] mt-1 leading-relaxed">These are research forecasts (protocol SV2F-1). They are not production logic: nothing here changes V1, the V2 engine or GLM. The production forecast engine uses V1 sentiment: <button type="button" class="underline hover:text-[#00E0FF]" onclick="goRoute('research/knn-forecast')">open the V1 forecast</button>.</p>
         </div>
         <div id="sv2fHorizon" role="group" aria-label="Forecast horizon" class="flex gap-1 bg-[#0B0E11] border border-[#3B494C] rounded-lg p-1"></div>
       </div>
@@ -1228,6 +1222,24 @@
     <details class="rounded-2xl border border-[#3B494C] bg-[#14181C] p-4 sm:p-5 mb-6"><summary class="cursor-pointer text-sm font-semibold" id="cmpSentTitle">Sentiment levels <span class="text-[#BAC9CD] font-normal text-xs">· descriptive, BTC, no outcomes</span></summary>
       <p class="text-[12px] text-[#98A4A8] my-2">V1 and V2 sentiment at the same timestamps (no outcomes). Same window as above.</p>
       <div id="cmpSummary" class="text-xs" role="status">Loading…</div></details>
+  </div>
+
+  <!-- QUI-18 G2 (Olivier): the V1 sentiment-over-time chart, from the old V1 Overview, is a collapsed section of Research › Comparison. -->
+  <div id="view-sentiment-v1" class="hidden">
+    <details id="v1Details" class="mb-6 rounded-2xl border border-[#3B494C] bg-[#14181C]">
+      <summary class="cursor-pointer select-none px-4 py-3 min-h-[44px] flex items-center gap-2 text-sm font-semibold">V1 sentiment over time <span class="v1-badge">V1 input</span></summary>
+    <section id="v1Card" class="px-4 pb-4 sm:px-5" aria-labelledby="v1Title">
+      <div class="flex items-center justify-between flex-wrap gap-3 mb-2">
+        <h2 id="v1Title" class="text-lg font-bold tracking-tight">Sentiment V1 <span class="text-xs font-normal text-[#BAC9CD]">· read-only</span></h2>
+        <div class="flex items-center gap-2"><div id="v1Presets" role="group" aria-label="Time range" class="flex gap-1 bg-[#0B0E11] border border-[#3B494C] rounded-lg p-1"></div></div>
+      </div>
+      <p class="text-xs text-[#BAC9CD] mb-3">V1 is the original, unchanged production engine (Worker <span class="font-mono-data">sentiment-ff75</span>). Values are shown exactly as V1 recorded them, as read by PulseWorkerV2 (<span class="font-mono-data">/api/sentiment-v2/comparison</span>); nothing here writes to V1 or recomputes its score.</p>
+      <div id="v1Summary" class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-3 text-xs"></div>
+      <p id="v1Coverage" class="text-[12px] text-[#98A4A8] mb-2"></p>
+      <div id="v1ChartContainer" class="relative" style="height:260px"><canvas id="v1Chart" aria-label="V1 sentiment over time"></canvas></div>
+      <p id="v1Status" class="text-[12px] text-[#98A4A8] mt-2" role="status">Loading…</p>
+    </section>
+    </details>
   </div>
 
   <div id="view-portfolio" class="hidden">
@@ -2206,14 +2218,6 @@ var AREAS = [
     { key: 'planning', label: 'Planning', views: ['portfolio'] },
     // OD-15: projections run on a separate COPY of the ledger; the accounting tabs above never read sentiment
     { key: 'projection', label: 'Projection', views: ['portfolio'] }] },
-  // V1 sentiment and everything driven by it. The k-NN forecast engine and its Model Challenger run on PulseWorkerV2,
-  // but their inputs are V1 sentiment (V1 history: score, regime, bottom score; ETH uses technicals only), so they sit
-  // here. Trader Analysis posts to V1's Gemini route.
-  { key: 'sentiment-v1', label: 'Sentiment V1', short: 'V1', icon: 'history_edu', tabs: [
-    { key: 'overview', label: 'Overview', views: ['sentiment-v1'] },
-    { key: 'forecast', label: 'Forecast', views: ['dashboard'] },
-    { key: 'history', label: 'History', views: ['history', 'lab'] },
-    { key: 'trader', label: 'Trader', views: ['trader'] }] },
   // Sentiment V2: the V2 sentiment score and its evidence, the GLM evidence layer, and the price-only forecast models
   // (TimesFM, Chronos) that feed GLM.
   // QUI-12 PR-1: the seven tabs are shown in four groups (Overview, Forecasts, Analysis, Validation). Display order and
@@ -2224,30 +2228,44 @@ var AREAS = [
     { key: 'aurora-forecast', label: 'Forecast', views: ['aur-forecast'] },
     { key: 'aurora-learning', label: 'Learning', views: ['aur-learning', 'qui11'] },
     { key: 'aur-more', label: 'More', views: ['aur-more'] }] },
-  { key: 'comparison', label: 'Model Comparison', short: 'Compare', icon: 'compare_arrows', views: ['comparison'] },
   // CoinMarketCap Global Market Intelligence (CMC hackathon integration): market context next to the CryptoPulse forecasts, display only.
   // Sentiment V3 (OD-26): the V2 model with CMC sources, a second tab of the same area (#market stays the market context).
   { key: 'market', label: 'Market Intelligence', short: 'Market', icon: 'public', tabs: [
     { key: 'overview', label: 'Market context', views: ['cmc'] },
     { key: 'sentiment-v3', label: 'Sentiment V3', views: ['sv3'] }] },
-  { key: 'research', label: 'Research', icon: 'science', views: ['experiments'] },
+  // QUI-18 (Olivier D1, D2, G1, G2, D5; 5 Dec 2026): the Sentiment V1 menu is removed from the frontend. Its screens and
+  // Model Comparison are Research tabs. The k-NN forecast engine, its history and Trader use V1 sentiment as input
+  // (v1: true shows the "V1 input" label). The containers and their loaders are unchanged; only where they show moved.
+  { key: 'research', label: 'Research', icon: 'science', tabs: [
+    { key: 'experiments', label: 'Experiments', views: ['experiments'] },
+    { key: 'comparison', label: 'Comparison', views: ['comparison', 'sentiment-v1'] },
+    { key: 'knn-forecast', label: 'k-NN Forecast', v1: true, views: ['dashboard', 'foufi'] },
+    { key: 'knn-history', label: 'k-NN History', v1: true, views: ['history', 'lab'] },
+    { key: 'trader', label: 'Trader', v1: true, views: ['trader'] }] },
   { key: 'alerts', label: 'Alerts', icon: 'notifications', views: ['alerts'] },
   { key: 'settings', label: 'Settings', icon: 'settings', views: ['settings'] },
 ];
 // QUI-18 D4 (Olivier, 5 Dec 2026): the phone bar is Portfolio / Sentiment V2 / Market / More on every area.
 var MOBILE_PRIMARY_AREAS = ['portfolio', 'sentiment-v2', 'market'];
 // Old links keep working.
-var LEGACY_ROUTES = { overview: 'sentiment-v1/forecast', dashboard: 'sentiment-v1/forecast', lab: 'sentiment-v1/history', forecast: 'sentiment-v2/aurora-forecast',
+var LEGACY_ROUTES = { forecast: 'sentiment-v2/aurora-forecast',
   sentiment: 'sentiment-v2/aurora-forecast', 'sentiment-v2/overview': 'sentiment-v2/aurora-forecast', 'sentiment-v2/forecast': 'sentiment-v2/aurora-forecast',
   'sentiment-v2/technical': 'sentiment-v2/aurora-forecast', 'sentiment-v2/evidence': 'sentiment-v2/aurora-forecast', glm: 'sentiment-v2/aurora-forecast',
   'sentiment-v2/v2forecast': 'sentiment-v2/aurora-learning', 'sentiment-v2/challenger': 'sentiment-v2/aurora-learning', 'sentiment-v2/decisions': 'sentiment-v2/decision',
-  experiments: 'research', history: 'sentiment-v1/history', learning: 'sentiment-v1/history', 'sentiment-v2/model': 'sentiment-v1/history',
-  'sentiment-v2/history': 'sentiment-v1/history', trader: 'sentiment-v1/trader', 'sentiment-v2/trader': 'sentiment-v1/trader' };
+  // QUI-18 route matrix (D3, G1, G2): moved screens go to their Research tab; any other old V1 link goes to the V2 Decision.
+  'sentiment-v1': 'research/comparison', 'sentiment-v1/overview': 'research/comparison',
+  overview: 'research/knn-forecast', dashboard: 'research/knn-forecast', 'sentiment-v1/forecast': 'research/knn-forecast',
+  lab: 'research/knn-history', history: 'research/knn-history', learning: 'research/knn-history', 'sentiment-v2/model': 'research/knn-history',
+  'sentiment-v2/history': 'research/knn-history', 'sentiment-v1/history': 'research/knn-history',
+  trader: 'research/trader', 'sentiment-v2/trader': 'research/trader', 'sentiment-v1/trader': 'research/trader',
+  comparison: 'research/comparison', experiments: 'research/experiments', research: 'research/experiments' };
+// Any other #sentiment-v1/... link (D3).
+var LEGACY_V1_FALLBACK = 'sentiment-v2/decision';
 function allAreaViews(){ const out = []; for(const a of AREAS) for(const v of (a.tabs ? a.tabs.flatMap((t) => t.views) : a.views)) if(!out.includes(v)) out.push(v); return out; }
 function resolveRoute(hash){
   let h = String(hash || '').replace(/^#/, '').trim().toLowerCase();
-  const legacy = Object.prototype.hasOwnProperty.call(LEGACY_ROUTES, h) ? h : null;
-  if(legacy) h = LEGACY_ROUTES[legacy];
+  const legacy = Object.prototype.hasOwnProperty.call(LEGACY_ROUTES, h) ? h : (/^sentiment-v1(\/|$)/.test(h) ? h : null);
+  if(legacy) h = Object.prototype.hasOwnProperty.call(LEGACY_ROUTES, legacy) ? LEGACY_ROUTES[legacy] : LEGACY_V1_FALLBACK;
   const [ak, tk] = h.split('/');
   const area = AREAS.find((a) => a.key === ak) || AREAS[0];
   const tab = area.tabs ? (area.tabs.find((t) => t.key === tk) || area.tabs[0]) : null;
@@ -5697,6 +5715,13 @@ function navButtonHtml(a, on, mobile){
   if(mobile) return `<button type="button" data-area="${a.key}" ${on ? 'aria-current="page"' : ''} class="nav-tab nav-tab-mobile flex flex-col items-center justify-center gap-0.5 py-1.5 px-0.5 rounded-xl transition-colors min-w-0 ${on ? 'text-[#00E0FF] bg-[#00E0FF]/10' : 'text-[#BAC9CD]'}"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">${a.icon}</span><span class="text-[12px] font-semibold uppercase tracking-normal max-w-full whitespace-nowrap overflow-hidden text-ellipsis">${esc(a.short || a.label)}</span></button>`;
   return `<button type="button" data-area="${a.key}" ${on ? 'aria-current="page"' : ''} class="nav-tab px-3 py-1.5 rounded-lg text-sm font-semibold transition-colors whitespace-nowrap ${on ? 'bg-[#00E0FF] text-[#0B0E11]' : 'text-[#BAC9CD] hover:text-[#E6E8EC]'}">${esc(a.label)}</button>`;
 }
+// QUI-18 D1: the "V1 input" notice text for each Research tab that uses V1 sentiment.
+var RESEARCH_V1_NOTE = {
+  'knn-forecast': 'These forecasts use V1 sentiment (score, regime, bottom score) as input. ETH uses technicals only.',
+  'knn-history': 'This history records the k-NN engine, whose inputs are V1 sentiment.',
+  'trader': 'This analysis runs on the V1 Worker (Gemini), on request.' };
+// G2: Chart.js cannot size a canvas inside a closed <details>; resize the V1 chart when the section opens.
+document.getElementById('v1Details').addEventListener('toggle', (ev) => { if (ev.target.open && _v1.chart) _v1.chart.resize(); });
 function renderNav(){
   const r = _route;
   activeView = r.view;
@@ -5742,6 +5767,11 @@ function renderNav(){
     document.getElementById('moreBtn').onclick = (ev) => { ev.stopPropagation(); setMoreSheet(sheet.classList.contains('hidden')); };
   }
   for (const v of allAreaViews()) { const el = document.getElementById('view-' + v); if (el) el.classList.toggle('hidden', !r.views.includes(v)); }
+  // QUI-18 D1: Research tabs that use V1 sentiment as input say so above their content.
+  const tabDef = area.tabs ? area.tabs.find((t) => t.key === r.tab) : null;
+  const v1Note = document.getElementById('researchV1Note');
+  v1Note.classList.toggle('hidden', !(tabDef && tabDef.v1));
+  document.getElementById('researchV1NoteText').textContent = tabDef && tabDef.v1 ? RESEARCH_V1_NOTE[tabDef.key] || '' : '';
   document.title = 'CryptoPulse V2 · ' + area.label + (r.tab && area.tabs ? ' · ' + area.tabs.find(t => t.key === r.tab).label : '');
   // Coin/horizon toggle: on the Overview and on Learning & Audit (where it filters the prediction records). The Model
   // tab stays scoped to whatever combo was last chosen and says so in the scope chip.
@@ -5770,8 +5800,8 @@ function areaTabsHtml(area, activeTab){
         pre += `<span aria-hidden="true" class="area-tab-group self-center pl-1 pr-0.5 text-[10px] font-semibold uppercase tracking-wider whitespace-nowrap ${t.group === activeGroup ? 'text-[#E6E8EC]' : 'text-[#8F9EA2]'}">${esc(t.group)}</span>`;
       prevGroup = t.group;
     }
-    const name = t.group && t.group !== t.label ? ` aria-label="${esc(t.group + ': ' + t.label)}"` : '';
-    return pre + `<button type="button" role="tab" data-route="${area.key}/${t.key}" aria-selected="${on}"${name} class="px-3 py-1 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap${extra} ${on ? 'bg-[#00E0FF] text-[#0B0E11]' : 'text-[#BAC9CD] hover:text-[#E6E8EC]' + (grouped ? ' hover:bg-white/5' : '')}">${esc(t.label)}</button>`;
+    const name = t.group && t.group !== t.label ? ` aria-label="${esc(t.group + ': ' + t.label)}"` : t.v1 ? ` aria-label="${esc(t.label + ', V1 input')}"` : '';
+    return pre + `<button type="button" role="tab" data-route="${area.key}/${t.key}" aria-selected="${on}"${name} class="px-3 py-1 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap${extra} ${on ? 'bg-[#00E0FF] text-[#0B0E11]' : 'text-[#BAC9CD] hover:text-[#E6E8EC]' + (grouped ? ' hover:bg-white/5' : '')}">${esc(t.label)}${t.v1 ? '<span class="v1-dot" aria-hidden="true"></span>' : ''}</button>`;
   }).join('');
 }
 // ---- QUI-11 V2 Challenger: loader and renderer (read-only; one status GET + public BTC 1 h candles) ----
@@ -6207,6 +6237,7 @@ function loadActiveView(force){
   if (on('aur-forecast')) loadAuroraForecast(force);
   if (on('aur-learning')) loadAuroraLearning(force);
   if (on('sentiment-v1')) loadSentimentV1IfNeeded(force);
+  if (on('foufi')) loadFoufi(force);   // QUI-18 D5: Foufi card on Research › k-NN Forecast
   if (on('comparison')) loadComparisonIfNeeded(force);
   if (on('cmc')) loadCmc(force);
   if (on('sv3')) loadSv3(force);
@@ -6676,7 +6707,7 @@ function loadSentimentV1IfNeeded(force){
   v1Presets('v1Presets', _v1.period, k => { _v1.period = k; loadSentimentV1IfNeeded(); });
   const seq = ++_v1.seq, period = _v1.period;
   document.getElementById('v1Status').textContent = 'Loading…';
-  sv2Comparison(period, force).then(res => { if(seq === _v1.seq && activeView === 'sentiment-v1') renderSentimentV1(res, period); });
+  sv2Comparison(period, force).then(res => { if(seq === _v1.seq && _route.views.includes('sentiment-v1')) renderSentimentV1(res, period); });
 }
 function renderSentimentV1(res, period){
   const now = Date.now();

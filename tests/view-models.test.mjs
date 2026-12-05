@@ -737,15 +737,16 @@ test('GLM influence: shadow mode or zero adjustment never changes the headline',
 });
 
 // ---- Stage 2 frontend foundation: navigation, global chart standard, Comparison (descriptive) ----
-test('navigation (owner restructure 2026-11-21): Portfolio first; Sentiment V1 and V2 apart; Model Comparison; no Learning & Audit', () => {
-  assert.deepEqual(plain(H.AREAS.map((a) => a.label)), ['Portfolio', 'Sentiment V1', 'Sentiment V2', 'Model Comparison', 'Market Intelligence', 'Research', 'Alerts', 'Settings']);
+test('navigation (QUI-18): Portfolio first; no Sentiment V1 or Model Comparison area; V1 screens are Research tabs; no Learning & Audit', () => {
+  assert.deepEqual(plain(H.AREAS.map((a) => a.label)), ['Portfolio', 'Sentiment V2', 'Market Intelligence', 'Research', 'Alerts', 'Settings']);
   // CMC hackathon integration: one additive area (More menu on phones); since OD-26 two tabs, market context (default) and
   // Sentiment V3; existing areas and tabs unchanged.
   assert.deepEqual(plain(H.AREAS.find((a) => a.key === 'market').tabs.map((t) => [t.key, t.views])), [['overview', ['cmc']], ['sentiment-v3', ['sv3']]]);
   const tabs = (k) => plain(H.AREAS.find((a) => a.key === k).tabs.map((t) => [t.key, t.views]));
-  // The k-NN forecast engine and its Model Challenger use V1 sentiment as input (worker.js runPrediction reads V1 history),
-  // so they are under Sentiment V1; Sentiment V2 keeps the V2 score, its evidence/GLM and the price-only models.
-  assert.deepEqual(tabs('sentiment-v1'), [['overview', ['sentiment-v1']], ['forecast', ['dashboard']], ['history', ['history', 'lab']], ['trader', ['trader']]]);
+  // QUI-18 (Olivier D1, D2, G1, G2, D5): the V1 screens and Model Comparison are Research tabs; the containers are the same.
+  assert.deepEqual(tabs('research'), [['experiments', ['experiments']], ['comparison', ['comparison', 'sentiment-v1']], ['knn-forecast', ['dashboard', 'foufi']],
+    ['knn-history', ['history', 'lab']], ['trader', ['trader']]]);
+  assert.deepEqual(plain(H.AREAS.find((a) => a.key === 'research').tabs.filter((t) => t.v1).map((t) => t.key)), ['knn-forecast', 'knn-history', 'trader']);
   assert.deepEqual(tabs('sentiment-v2'), [['decision', ['decision']], ['aurora-forecast', ['aur-forecast']], ['aurora-learning', ['aur-learning', 'qui11']], ['aur-more', ['aur-more']]]); // QUI-17 Aurora four-screen IA
   assert.ok(!H.AREAS.some((a) => /lab|learning/i.test(a.label)), 'no Lab or Learning area');
   assert.doesNotMatch(SRC, />Forecasting Lab</, 'no Forecasting Lab heading or nav label');
@@ -765,14 +766,12 @@ test('navigation: Portfolio is the landing page; unknown routes fall back to it;
   assert.deepEqual([r('#sentiment-v2').canonical, r('#sentiment-v2').views], ['sentiment-v2/decision', ['decision']]); // QUI-17: Decision is the V2 landing tab
   assert.deepEqual([r('#sentiment-v2/aurora-forecast').view, r('#sentiment-v2/aurora-learning').views, r('#sentiment-v2/aur-more').view, r('#sentiment-v2/bogus').tab],
     ['aur-forecast', ['aur-learning', 'qui11'], 'aur-more', 'decision']);
-  assert.deepEqual([r('#overview').canonical, r('#dashboard').canonical, r('#forecast').canonical, r('#lab').canonical, r('#sentiment-v2/model').canonical, r('#sentiment-v2/history').canonical, r('#sentiment').canonical],
-    ['sentiment-v1/forecast', 'sentiment-v1/forecast', 'sentiment-v2/aurora-forecast', 'sentiment-v1/history', 'sentiment-v1/history', 'sentiment-v1/history', 'sentiment-v2/aurora-forecast']);
+  assert.deepEqual([r('#forecast').canonical, r('#sentiment').canonical], ['sentiment-v2/aurora-forecast', 'sentiment-v2/aurora-forecast']);
   assert.deepEqual([r('#sentiment-v2/overview').canonical, r('#sentiment-v2/forecast').canonical, r('#sentiment-v2/technical').canonical, r('#sentiment-v2/evidence').canonical,
     r('#sentiment-v2/v2forecast').canonical, r('#sentiment-v2/challenger').canonical, r('#sentiment-v2/decisions').canonical],
     ['sentiment-v2/aurora-forecast', 'sentiment-v2/aurora-forecast', 'sentiment-v2/aurora-forecast', 'sentiment-v2/aurora-forecast',
       'sentiment-v2/aurora-learning', 'sentiment-v2/aurora-learning', 'sentiment-v2/decision']);
-  assert.deepEqual([r('#experiments').canonical, r('#history').canonical, r('#learning').canonical], ['research', 'sentiment-v1/history', 'sentiment-v1/history']);
-  assert.deepEqual([r('#sentiment-v1/forecast').views, r('#sentiment-v1/trader').views, r('#trader').canonical, r('#glm').canonical], [['dashboard'], ['trader'], 'sentiment-v1/trader', 'sentiment-v2/aurora-forecast']);
+  assert.equal(r('#glm').canonical, 'sentiment-v2/aurora-forecast');
   assert.equal(r('#SETTINGS').area, 'settings', 'case-insensitive');
 });
 
@@ -1635,8 +1634,12 @@ test('QUI-17 Aurora: areaTabsHtml renders four plain screen tabs', () => {
   assert.doesNotMatch(html, /area-tab-group|area-tab-sep|aria-label=/, 'the Aurora row has no legacy group labels');
   assert.ok(html.includes('data-route="sentiment-v2/aurora-forecast" aria-selected="true"'));
   assert.ok(html.includes('data-route="sentiment-v2/aurora-learning" aria-selected="false"'));
-  const v1 = c.areaTabsHtml(H.AREAS.find((x) => x.key === 'sentiment-v1'), 'overview');
-  assert.ok(!/area-tab-group|area-tab-sep|aria-label=|hover:bg-white|focus-visible/.test(v1), 'other areas render as before');
+  const pf = c.areaTabsHtml(H.AREAS.find((x) => x.key === 'portfolio'), 'holdings');
+  assert.ok(!/area-tab-group|area-tab-sep|aria-label=|hover:bg-white|focus-visible|v1-dot/.test(pf), 'other areas render as before');
+  // QUI-18 D1: Research tabs that use V1 sentiment carry the V1 dot and say "V1 input" in their accessible name.
+  const rs = c.areaTabsHtml(H.AREAS.find((x) => x.key === 'research'), 'knn-forecast');
+  assert.equal((rs.match(/v1-dot/g) || []).length, 3);
+  assert.ok(rs.includes('aria-label="k-NN Forecast, V1 input"') && rs.includes('aria-label="Trader, V1 input"') && !rs.includes('Comparison, V1 input'));
 });
 
 test('headline (QUI-13 decision C): original model shows served_p_up; raw 0/1 stays visible as rawPUp', () => {
@@ -1699,4 +1702,40 @@ test('qui17 aurora decision: older responses, shadow GLM, loading, errors and mi
   assert.equal(H.auroraDecisionModel({ ok: true, data: { status: 'insufficient_data' } }).state, 'unavailable');
   assert.equal(H.auroraDecisionModel({ ok: true, data: { status: 'ok', p_up: null } }).state, 'unavailable');
   assert.equal(H.auroraDecisionModel(aurPredict(), aurSig(), { ok: true, data: { snapshot: { status: 'insufficient_data' } } }, 0).regime, null);
+});
+
+// QUI-18 route matrix (Olivier D3, G1, G2): every old V1, Comparison and Research link lands on its new place.
+test('QUI-18 route matrix: old V1 and Comparison links go to their Research tab; other V1 links go to the V2 Decision', () => {
+  const c = (h) => H.resolveRoute(h).canonical;
+  const M = {
+    '#sentiment-v1': 'research/comparison', '#sentiment-v1/overview': 'research/comparison',
+    '#overview': 'research/knn-forecast', '#dashboard': 'research/knn-forecast', '#sentiment-v1/forecast': 'research/knn-forecast',
+    '#lab': 'research/knn-history', '#history': 'research/knn-history', '#learning': 'research/knn-history', '#sentiment-v2/model': 'research/knn-history',
+    '#sentiment-v2/history': 'research/knn-history', '#sentiment-v1/history': 'research/knn-history',
+    '#trader': 'research/trader', '#sentiment-v2/trader': 'research/trader', '#sentiment-v1/trader': 'research/trader',
+    '#comparison': 'research/comparison', '#experiments': 'research/experiments', '#research': 'research/experiments',
+    '#sentiment-v1/bogus': 'sentiment-v2/decision', '#sentiment-v1/': 'sentiment-v2/decision', '#SENTIMENT-V1/Trader': 'research/trader',
+  };
+  for (const [h, want] of Object.entries(M)) assert.equal(c(h), want, h);
+  assert.equal(c('#sentiment-v1x'), 'portfolio/holdings', 'only the V1 prefix falls back to the Decision');
+  assert.deepEqual(plain(H.resolveRoute('#research/knn-forecast').views), ['dashboard', 'foufi']);
+  assert.deepEqual(plain(H.resolveRoute('#research/comparison').views), ['comparison', 'sentiment-v1']);
+  assert.equal(H.resolveRoute('#research/comparison').view, 'comparison', 'the Comparison loader guard (activeView) still matches');
+  assert.ok(!H.AREAS.some((a) => a.key === 'sentiment-v1' || a.key === 'comparison'), 'no V1 or Comparison menu entry');
+});
+
+// QUI-18 loader rule (ChatGPT 3589c049, proposal e3af34ae): the data paths are unchanged; the only loader-side changes are
+// one dispatcher line for the Foufi card and one render guard for the G2 chart.
+test('QUI-18: loaders unchanged except the agreed Foufi dispatcher line and the G2 render guard', () => {
+  for (const f of ['loadFoufi', 'foufiModel', 'renderSentimentV1', 'loadComparisonIfNeeded', 'loadDashboardIfNeeded', 'loadLabIfNeeded', 'loadHistoryIfNeeded', 'loadExperimentsIfNeeded'])
+    assert.match(SRC, new RegExp('function ' + f + '\\('), f);
+  assert.match(SRC, /  if \(on\('foufi'\)\) loadFoufi\(force\);/);
+  assert.match(SRC, /if\(seq === _v1\.seq && _route\.views\.includes\('sentiment-v1'\)\) renderSentimentV1\(res, period\);/);
+  assert.match(SRC, /if\(seq === _cmp\.seq && activeView === 'comparison'\) renderComparison\(res\);/, 'Comparison guard unchanged');
+  for (const id of ['foufiCard', 'foufiBody', 'v1Card', 'v1Chart', 'v1Presets', 'v1Status', 'v1Summary', 'v1Coverage'])
+    assert.equal((SRC.match(new RegExp('id="' + id + '"', 'g')) || []).length, 1, id);
+  const foufi = SRC.slice(SRC.indexOf('<div id="view-foufi"'), SRC.indexOf('<div id="view-dashboard"'));
+  assert.match(foufi, /id="foufiCard"/);
+  const g2 = SRC.slice(SRC.indexOf('<div id="view-sentiment-v1"'));
+  assert.match(g2.slice(0, 600), /<details id="v1Details"[^>]*>\s*<summary[^>]*>V1 sentiment over time <span class="v1-badge">V1 input<\/span>/);
 });

@@ -10,7 +10,7 @@ const SRC = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const a = SRC.indexOf('// ---- BEGIN view-model helpers'), b = SRC.indexOf('// ---- END view-model helpers ----');
 assert.ok(a > 0 && b > a, 'helper block markers present');
 const ctx = vm.createContext({});
-vm.runInContext(SRC.slice(a, b) + '\nthis.api = { headlineOf, glmHeadlineNote, forecastTileModel, predictionRunsModel, eventDetectionModel, collectorModel, variantCycleRows, nextTickTs, d1UsageModel, alertModel, sentimentV2Model, SV2_PERIODS, sv2LineBreakMs, sv2SeriesStyle, sv2AiAnnotationModel, sv2EvidenceModel, flTimesfmRows, flChronosRows, flWilson, flPairs, flDirectionStats, flErrorStats, flScatterPoints, flWindowStats, flCumulative, flAgreement, flModelCard, flPev1Model, flLedgerFilter, FL_SEAL_END, FL_PROSPECTIVE_START, sv2StatusModel, glmStatusModel, glmSignalModel, glmWhyModel, glmAdjustmentRows, glmEvidenceGroups, glmReasonText, apiBaseFor, GLM_CLASS_ORDER, CHART_PRESETS, CHART_DEFAULT_PRESET, chartPreset, clipSeries, coverageNote, AREAS, LEGACY_ROUTES, MOBILE_PRIMARY_AREAS, resolveRoute, allAreaViews, cmpSentimentSummary, flCoverage, glmEvalModel, GLM_PE1_MIN_APPLIED, foufiModel, V1_WORKER_URL, pfValidateTx, pfCompute, pfDryPowder, pfScenario, pfParseCsv, pfCsvRowsToTxs, pfToCsv, pfFromV1Backup, pfDedupKey, PF_TYPES, v1AlertsModel, cmpSummaryModel, cmpRecordRows, CMP_CLAIM_TEXT, cmpFeedStatus, cmpFeed, cmpGate, cmpDirCorrect, cmpScore, cmpWeekStart, cmpBuckets, cmpAgreement, cmpAgreementRows, cmpAssetRows, cmpHorizonRows, cmpGlmSplit, cmpDetailRows, cmpDifference, cmpHeadline, cmpExecutive, traderTechnicals, traderPayloadV2, techRsi, techSma, normCDF, beRealizedVol, beSigma, beProba, breakEvenTable, BE_COIN_PARAMS, BE_HORIZONS, pfParseEcbCsv, pfFxLookup, pfStmtNum, pfStmtDate, pfRowObjects, pfDetectStatement, pfFromRevolut, pfFromNeverless, pfStmtMatchKey, pfHasV1NeverlessSeed, pfXlsxSheetRows, PF_NEVERLESS_V1_SEED_DATE, pfParseV1Embedded, pfV1InterestAt, pfDailyHistory, pfV1RepairPlan, pfV1Compare, pfCandlesToDaily, SV2F_SERIES, sv2fState, sv2fClaimText, sv2fHeadToHeadRows, sv2fTrackRows, sv2fCounts, sv2fBandRows, sv2fDir, sv2fCorrect, sv2fMark, sv2fOutcomeText, sv2fNowModel, sv2fAgeText, sv2fRecordRows, sv2fChartPoints, sv2fMethodologyItems, sv2fResearchModel, glmRunsModel, cmpBaselines, uxWords, uxShouldClamp, uxTablePlan, uxCaptionFor, uxCardOpenByDefault, UX_CAPTIONS, UX_FOLD_VIEWS };', ctx);
+vm.runInContext(SRC.slice(a, b) + '\nthis.api = { headlineOf, glmHeadlineNote, forecastTileModel, predictionRunsModel, eventDetectionModel, collectorModel, variantCycleRows, nextTickTs, d1UsageModel, alertModel, sentimentV2Model, SV2_PERIODS, sv2LineBreakMs, sv2SeriesStyle, sv2AiAnnotationModel, sv2EvidenceModel, flTimesfmRows, flChronosRows, flWilson, flPairs, flDirectionStats, flErrorStats, flScatterPoints, flWindowStats, flCumulative, flAgreement, flModelCard, flPev1Model, flLedgerFilter, FL_SEAL_END, FL_PROSPECTIVE_START, sv2StatusModel, glmStatusModel, glmSignalModel, glmWhyModel, glmAdjustmentRows, glmEvidenceGroups, glmReasonText, apiBaseFor, GLM_CLASS_ORDER, CHART_PRESETS, CHART_DEFAULT_PRESET, chartPreset, clipSeries, coverageNote, AREAS, LEGACY_ROUTES, MOBILE_PRIMARY_AREAS, resolveRoute, allAreaViews, cmpSentimentSummary, flCoverage, glmEvalModel, GLM_PE1_MIN_APPLIED, foufiModel, V1_WORKER_URL, pfValidateTx, pfCompute, pfDryPowder, pfScenario, pfParseCsv, pfCsvRowsToTxs, pfToCsv, pfFromV1Backup, pfDedupKey, PF_TYPES, v1AlertsModel, cmpSummaryModel, cmpRecordRows, CMP_CLAIM_TEXT, cmpFeedStatus, cmpFeed, cmpGate, cmpDirCorrect, cmpScore, cmpWeekStart, cmpBuckets, cmpAgreement, cmpAgreementRows, cmpAssetRows, cmpHorizonRows, cmpGlmSplit, cmpDetailRows, cmpDifference, cmpHeadline, cmpExecutive, traderTechnicals, traderPayloadV2, techRsi, techSma, normCDF, beRealizedVol, beSigma, beProba, breakEvenTable, BE_COIN_PARAMS, BE_HORIZONS, pfParseEcbCsv, pfFxLookup, pfStmtNum, pfStmtDate, pfRowObjects, pfDetectStatement, pfFromRevolut, pfFromNeverless, pfStmtMatchKey, pfHasV1NeverlessSeed, pfXlsxSheetRows, PF_NEVERLESS_V1_SEED_DATE, pfParseV1Embedded, pfV1InterestAt, pfDailyHistory, pfV1RepairPlan, pfV1Compare, pfCandlesToDaily, SV2F_SERIES, sv2fState, sv2fClaimText, sv2fHeadToHeadRows, sv2fTrackRows, sv2fCounts, sv2fBandRows, sv2fDir, sv2fCorrect, sv2fMark, sv2fOutcomeText, sv2fNowModel, sv2fAgeText, sv2fRecordRows, sv2fChartPoints, sv2fMethodologyItems, sv2fResearchModel, glmRunsModel, cmpBaselines, uxWords, uxShouldClamp, uxTablePlan, uxCaptionFor, uxCardOpenByDefault, UX_CAPTIONS, UX_FOLD_VIEWS, auroraDecisionModel, auroraGlmReasonText };', ctx);
 const H = ctx.api;
 const plain = (v) => JSON.parse(JSON.stringify(v));
 const NOW = Date.UTC(2026, 10, 13, 14, 0, 0);
@@ -746,7 +746,7 @@ test('navigation (owner restructure 2026-11-21): Portfolio first; Sentiment V1 a
   // The k-NN forecast engine and its Model Challenger use V1 sentiment as input (worker.js runPrediction reads V1 history),
   // so they are under Sentiment V1; Sentiment V2 keeps the V2 score, its evidence/GLM and the price-only models.
   assert.deepEqual(tabs('sentiment-v1'), [['overview', ['sentiment-v1']], ['forecast', ['dashboard']], ['history', ['history', 'lab']], ['trader', ['trader']]]);
-  assert.deepEqual(tabs('sentiment-v2'), [['overview', ['sentiment']], ['v2forecast', ['v2forecast']], ['forecast', ['forecast']], ['technical', ['technical']], ['decisions', ['decisions']], ['evidence', ['glm']], ['challenger', ['qui11']]]); // display order: QUI-12 PR-1 groups
+  assert.deepEqual(tabs('sentiment-v2'), [['decision', ['decision']], ['overview', ['sentiment']], ['v2forecast', ['v2forecast']], ['forecast', ['forecast']], ['technical', ['technical']], ['decisions', ['decisions']], ['evidence', ['glm']], ['challenger', ['qui11']]]); // display order: QUI-12 PR-1 groups
   assert.ok(!H.AREAS.some((a) => /lab|learning/i.test(a.label)), 'no Lab or Learning area');
   assert.doesNotMatch(SRC, />Forecasting Lab</, 'no Forecasting Lab heading or nav label');
   assert.deepEqual(plain(H.MOBILE_PRIMARY_AREAS), ['portfolio', 'sentiment-v1', 'sentiment-v2', 'comparison']);
@@ -762,8 +762,8 @@ test('navigation: Portfolio is the landing page; unknown routes fall back to it;
   const r = (h) => plain(H.resolveRoute(h));
   assert.deepEqual([r('').area, r('').view, r('').canonical], ['portfolio', 'portfolio', 'portfolio/holdings']);
   assert.deepEqual([r('#nonsense').canonical], ['portfolio/holdings']);
-  assert.deepEqual([r('#sentiment-v2').canonical, r('#sentiment-v2').views], ['sentiment-v2/overview', ['sentiment']]);
-  assert.deepEqual([r('#sentiment-v2/forecast').view, r('#sentiment-v2/bogus').tab], ['forecast', 'overview']);
+  assert.deepEqual([r('#sentiment-v2').canonical, r('#sentiment-v2').views], ['sentiment-v2/decision', ['decision']]); // QUI-17: Decision is the V2 landing tab
+  assert.deepEqual([r('#sentiment-v2/forecast').view, r('#sentiment-v2/bogus').tab], ['forecast', 'decision']);
   assert.deepEqual([r('#overview').canonical, r('#dashboard').canonical, r('#forecast').canonical, r('#lab').canonical, r('#sentiment-v2/model').canonical, r('#sentiment-v2/history').canonical, r('#sentiment').canonical],
     ['sentiment-v1/forecast', 'sentiment-v1/forecast', 'sentiment-v2/forecast', 'sentiment-v1/history', 'sentiment-v1/history', 'sentiment-v1/history', 'sentiment-v2/overview']);
   assert.deepEqual([r('#experiments').canonical, r('#history').canonical, r('#learning').canonical], ['research', 'sentiment-v1/history', 'sentiment-v1/history']);
@@ -1433,7 +1433,7 @@ test('portfolio value history opens on All (owner exception to the 24H default, 
 
 // ---- Sentiment V2 › V2 Forecast (SV2F-1) ----
 test('sv2f: navigation, container and loader are wired; no POST and no V1 call added', () => {
-  assert.deepEqual(plain(H.AREAS.find((x) => x.key === 'sentiment-v2').tabs.map((t) => t.label)), ['Overview', 'Forecast', 'Price models', 'Technical', 'Decisions', 'Evidence', 'V2 Challenger']);
+  assert.deepEqual(plain(H.AREAS.find((x) => x.key === 'sentiment-v2').tabs.map((t) => t.label)), ['Decision', 'Overview', 'Forecast', 'Price models', 'Technical', 'Decisions', 'Evidence', 'V2 Challenger']);
   assert.ok(/<div id="view-v2forecast" class="hidden">/.test(SRC) && /if \(on\('v2forecast'\)\) \{ loadSv2ForecastIfNeeded\(force\); loadSv2Research\(force\); \}/.test(SRC));
   const block = SRC.slice(SRC.indexOf('// ---- Sentiment V2 › V2 Forecast (render'), SRC.indexOf('// ---- Sentiment V2 tab ----'));
   assert.match(block, /getJson\(WORKER_URL \+ '\/api\/sv2-forecast\?horizon='/);
@@ -1608,13 +1608,13 @@ test('qui12 pr2: chart strokes and markers; hollow/filled encoding kept', () => 
 });
 
 // ---- QUI-12 PR-1: Sentiment V2 tab groups (display only) ----
-test('qui12 pr1: grouped tabs keep the seven route keys, the default tab and the views', () => {
+test('qui12 pr1 + qui17: grouped tabs keep the seven route keys and views; Decision added first and is the default', () => {
   const v2 = H.AREAS.find((x) => x.key === 'sentiment-v2');
-  assert.deepEqual(plain(v2.tabs.map((t) => t.key)), ['overview', 'v2forecast', 'forecast', 'technical', 'decisions', 'evidence', 'challenger']);
-  assert.deepEqual(plain(v2.tabs.map((t) => t.group)), ['Overview', 'Forecasts', 'Forecasts', 'Analysis', 'Analysis', 'Validation', 'Validation']);
+  assert.deepEqual(plain(v2.tabs.map((t) => t.key)), ['decision', 'overview', 'v2forecast', 'forecast', 'technical', 'decisions', 'evidence', 'challenger']);
+  assert.deepEqual(plain(v2.tabs.map((t) => t.group)), ['Overview', 'Overview', 'Forecasts', 'Forecasts', 'Analysis', 'Analysis', 'Validation', 'Validation']);
   const views = Object.fromEntries(v2.tabs.map((t) => [t.key, t.views.join(',')]));
-  assert.deepEqual(plain(views), { overview: 'sentiment', v2forecast: 'v2forecast', forecast: 'forecast', technical: 'technical', decisions: 'decisions', evidence: 'glm', challenger: 'qui11' });
-  assert.equal(H.resolveRoute('#sentiment-v2').tab, 'overview', 'default tab unchanged');
+  assert.deepEqual(plain(views), { decision: 'decision', overview: 'sentiment', v2forecast: 'v2forecast', forecast: 'forecast', technical: 'technical', decisions: 'decisions', evidence: 'glm', challenger: 'qui11' });
+  assert.equal(H.resolveRoute('#sentiment-v2').tab, 'decision', 'QUI-17: Decision is the default V2 tab');
   for (const k of Object.keys(views)) assert.equal(H.resolveRoute('#sentiment-v2/' + k).canonical, 'sentiment-v2/' + k);
   assert.equal(H.resolveRoute('#glm').canonical, 'sentiment-v2/evidence', 'legacy route unchanged');
   for (const a of H.AREAS.filter((x) => x.key !== 'sentiment-v2' && x.tabs)) assert.ok(a.tabs.every((t) => !t.group), a.key + ': no groups');
@@ -1625,9 +1625,9 @@ test('qui12 pr1: areaTabsHtml labels, accessible names and ungrouped areas', () 
   const c = vm.createContext({ esc: (x) => String(x).replace(/[&<>"]/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[m]) });
   vm.runInContext(src + '; this.areaTabsHtml = areaTabsHtml;', c);
   const html = c.areaTabsHtml(H.AREAS.find((x) => x.key === 'sentiment-v2'), 'forecast');
-  assert.deepEqual([...html.matchAll(/area-tab-group[^>]*>([^<]+)</g)].map((m) => m[1]), ['Forecasts', 'Analysis', 'Validation'], 'no label for the one-tab Overview group');
+  assert.deepEqual([...html.matchAll(/area-tab-group[^>]*>([^<]+)</g)].map((m) => m[1]), ['Overview', 'Forecasts', 'Analysis', 'Validation'], 'QUI-17: the Overview group now has two tabs, so it is labelled');
   assert.equal((html.match(/area-tab-sep/g) || []).length, 3);
-  assert.equal((html.match(/role="tab"/g) || []).length, 7);
+  assert.equal((html.match(/role="tab"/g) || []).length, 8);
   assert.ok(/aria-hidden="true" class="area-tab-group/.test(html), 'group labels are hidden from the tablist');
   assert.match(html, /data-route="sentiment-v2\/forecast" aria-selected="true" aria-label="Forecasts: Price models"/);
   assert.match(html, /data-route="sentiment-v2\/overview" aria-selected="false" class=/, 'Overview: plain name');
@@ -1648,4 +1648,52 @@ test('headline (QUI-13 decision C): original model shows served_p_up; raw 0/1 st
   assert.deepEqual([v.pUp, v.calibratedExtreme], [0.57, false], 'non-original variants unchanged');
   const g = H.headlineOf(predict({ p_up: 0, served_p_up: 0.504, served_p_up_source: 'calibrated_extreme', glm: { mode: 'active', final_p_up: 0.53, adjustment: 0.026 } }));
   assert.deepEqual([g.pUp, g.basePUp], [0.53, 0.504], 'GLM final still wins when applied');
+});
+
+// ---- QUI-17 Aurora · Decision screen view model ----
+const aurPredict = (over = {}) => ({ ok: true, data: { status: 'ok', prediction_id: 2040, ts: 1796418058046, horizon_hours: 24, p_up: 0, calibrated_p_up: 0.504,
+  served_p_up: 0.504, served_p_up_source: 'calibrated_extreme', btc_price_now: 49908, served_from: 'snapshot', snapshot_computed_ts: 1796418059199,
+  selection: { ok: true, chosen_variant: 'original' },
+  glm: { mode: 'active', baseline_p_up: 0.504, baseline_source: 'calibrated_extreme', final_p_up: 0.5, adjustment: -0.004, reason: 'applied', rule_version: 'glm-qual-0.5',
+    lanes: { reason: 'applied_no_flip_capped', total: -0.06, flip_capped: true, lanes: [{ lane: 'foufi', validity: 'missing', term: 0 }, { lane: 'regime', validity: 'valid', term: -0.06, direction: 'DOWN', cell: 'down:elevated' }] } },
+  ...over } });
+const aurSig = (over = {}) => ({ ok: true, data: { signals: [{ direction: 'NO_SIGNAL', run_status: 'invalid_output', decision_cutoff_ts: 1796454000000, ...over }] } });
+const aurTech = { ok: true, data: { snapshot: { status: 'ok', latest_close_ts: 1796414400000, values: { rsi14: 31.2 },
+  interpretation: { trend: { direction: 'bearish', strength: 'moderate' }, momentum: { state: 'negative_weakening' }, volatility: { regime: 'elevated' } } } } };
+
+test('qui17 aurora decision: decision C extreme, served value, GLM delta, no-flip clipping and audit', () => {
+  const m = H.auroraDecisionModel(aurPredict(), aurSig(), aurTech, 0);
+  assert.equal(m.state, 'ok');
+  assert.deepEqual([m.pct, m.base, m.delta, m.rawExtreme, m.raw, m.calibrated], [50, 0.504, -0.004, true, 0, 0.504]);
+  assert.deepEqual([m.proposed, m.netApplied, m.flipCapped], [-0.06, -0.004, true]);
+  assert.equal(m.clipped, undefined, 'no cap-clipping amount is derived from proposed minus net change (QUI-17 review)');
+  assert.equal(m.clippedAvailable, false);
+  assert.ok(m.audit.some(([k, v]) => k === 'snapshot_computed_ts' && v === 1796418059199), 'raw snapshot timestamp kept');
+  assert.deepEqual(plain(m.lanes), [{ key: 'regime', label: 'Market regime', term: -0.06, direction: 'DOWN', cell: 'down:elevated' }], 'only valid, non-zero lanes');
+  assert.equal(m.glmText, 'applied, limited so it cannot cross 50%');
+  assert.ok(m.audit.some(([k, v]) => k === 'raw p_up (stored)' && v === 0), 'raw value kept in the audit');
+  assert.deepEqual(plain(m.regime), { trend: 'bearish', strength: 'moderate', momentum: 'negative_weakening', vol: 'elevated', rsi: 31 });
+});
+test('qui17 aurora decision: NO_SIGNAL is no directional view; timestamps label technical after origin as context', () => {
+  const m = H.auroraDecisionModel(aurPredict(), aurSig(), { ok: true, data: { snapshot: { ...aurTech.data.snapshot, latest_close_ts: 1796418058046 + 3600000 } } }, 0);
+  assert.equal(m.signal.noSignal, true);
+  assert.equal(m.signal.direction, 'NO_SIGNAL');
+  const tech = m.stamps.find(([k]) => k === 'Technical');
+  assert.match(tech[2], /after the forecast origin, context only/);
+  assert.deepEqual(plain(m.stamps.slice(0, 2).map(([k, t]) => [k, t])), [['Forecast origin', 1796418058046], ['Snapshot computed', 1796418059199]]);
+  assert.match(m.stamps[1][2], /recorded publication proxy/);
+  assert.ok(!m.stamps.some(([k]) => /^Published$/.test(k)), 'no claim of confirmed consumer availability');
+  const dir = H.auroraDecisionModel(aurPredict(), aurSig({ direction: 'DOWN', strength: 'moderate', why: { rationale: 'Both models point down' } }), aurTech, 0);
+  assert.deepEqual([dir.signal.noSignal, dir.signal.rationale], [false, 'Both models point down']);
+});
+test('qui17 aurora decision: older responses, shadow GLM, loading, errors and missing parts never invent a value', () => {
+  const old = H.auroraDecisionModel({ ok: true, data: { status: 'ok', ts: 1, p_up: 0.62, calibrated_p_up: 0.55 } }, null, null, 0);
+  assert.deepEqual([old.state, old.pct, old.rawExtreme, old.glmText, old.signal, old.regime, old.lanes.length], ['ok', 62, false, 'GLM not reported on this forecast', null, null, 0]);
+  const sh = H.auroraDecisionModel(aurPredict({ p_up: 0.6, served_p_up: 0.6, served_p_up_source: 'p_up', glm: { mode: 'shadow', final_p_up: 0.58, adjustment: 0, reason: 'applied' } }), null, null, 0);
+  assert.deepEqual([sh.pct, sh.delta, sh.glmText], [60, 0, 'shadow mode: not applied']);
+  assert.equal(H.auroraDecisionModel(null).state, 'loading');
+  assert.equal(H.auroraDecisionModel({ ok: false, error: 'request failed' }).state, 'error');
+  assert.equal(H.auroraDecisionModel({ ok: true, data: { status: 'insufficient_data' } }).state, 'unavailable');
+  assert.equal(H.auroraDecisionModel({ ok: true, data: { status: 'ok', p_up: null } }).state, 'unavailable');
+  assert.equal(H.auroraDecisionModel(aurPredict(), aurSig(), { ok: true, data: { snapshot: { status: 'insufficient_data' } } }, 0).regime, null);
 });

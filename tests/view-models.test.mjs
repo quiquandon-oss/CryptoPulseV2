@@ -746,7 +746,7 @@ test('navigation (owner restructure 2026-11-21): Portfolio first; Sentiment V1 a
   // The k-NN forecast engine and its Model Challenger use V1 sentiment as input (worker.js runPrediction reads V1 history),
   // so they are under Sentiment V1; Sentiment V2 keeps the V2 score, its evidence/GLM and the price-only models.
   assert.deepEqual(tabs('sentiment-v1'), [['overview', ['sentiment-v1']], ['forecast', ['dashboard']], ['history', ['history', 'lab']], ['trader', ['trader']]]);
-  assert.deepEqual(tabs('sentiment-v2'), [['decision', ['decision']], ['overview', ['sentiment']], ['v2forecast', ['v2forecast']], ['forecast', ['forecast']], ['technical', ['technical']], ['decisions', ['decisions']], ['evidence', ['glm']], ['challenger', ['qui11']]]); // display order: QUI-12 PR-1 groups
+  assert.deepEqual(tabs('sentiment-v2'), [['decision', ['decision']], ['aurora-forecast', ['aur-forecast']], ['overview', ['sentiment']], ['v2forecast', ['v2forecast']], ['forecast', ['forecast']], ['technical', ['technical']], ['decisions', ['decisions']], ['evidence', ['glm']], ['challenger', ['qui11']]]); // display order: QUI-12 PR-1 groups
   assert.ok(!H.AREAS.some((a) => /lab|learning/i.test(a.label)), 'no Lab or Learning area');
   assert.doesNotMatch(SRC, />Forecasting Lab</, 'no Forecasting Lab heading or nav label');
   assert.deepEqual(plain(H.MOBILE_PRIMARY_AREAS), ['portfolio', 'sentiment-v1', 'sentiment-v2', 'comparison']);
@@ -1433,7 +1433,7 @@ test('portfolio value history opens on All (owner exception to the 24H default, 
 
 // ---- Sentiment V2 › V2 Forecast (SV2F-1) ----
 test('sv2f: navigation, container and loader are wired; no POST and no V1 call added', () => {
-  assert.deepEqual(plain(H.AREAS.find((x) => x.key === 'sentiment-v2').tabs.map((t) => t.label)), ['Decision', 'Overview', 'Forecast', 'Price models', 'Technical', 'Decisions', 'Evidence', 'V2 Challenger']);
+  assert.deepEqual(plain(H.AREAS.find((x) => x.key === 'sentiment-v2').tabs.map((t) => t.label)), ['Decision', 'Forecast', 'Overview', 'V2 score', 'Price models', 'Technical', 'Decisions', 'Evidence', 'V2 Challenger']);
   assert.ok(/<div id="view-v2forecast" class="hidden">/.test(SRC) && /if \(on\('v2forecast'\)\) \{ loadSv2ForecastIfNeeded\(force\); loadSv2Research\(force\); \}/.test(SRC));
   const block = SRC.slice(SRC.indexOf('// ---- Sentiment V2 › V2 Forecast (render'), SRC.indexOf('// ---- Sentiment V2 tab ----'));
   assert.match(block, /getJson\(WORKER_URL \+ '\/api\/sv2-forecast\?horizon='/);
@@ -1610,10 +1610,10 @@ test('qui12 pr2: chart strokes and markers; hollow/filled encoding kept', () => 
 // ---- QUI-12 PR-1: Sentiment V2 tab groups (display only) ----
 test('qui12 pr1 + qui17: grouped tabs keep the seven route keys and views; Decision added first and is the default', () => {
   const v2 = H.AREAS.find((x) => x.key === 'sentiment-v2');
-  assert.deepEqual(plain(v2.tabs.map((t) => t.key)), ['decision', 'overview', 'v2forecast', 'forecast', 'technical', 'decisions', 'evidence', 'challenger']);
-  assert.deepEqual(plain(v2.tabs.map((t) => t.group)), ['Overview', 'Overview', 'Forecasts', 'Forecasts', 'Analysis', 'Analysis', 'Validation', 'Validation']);
+  assert.deepEqual(plain(v2.tabs.map((t) => t.key)), ['decision', 'aurora-forecast', 'overview', 'v2forecast', 'forecast', 'technical', 'decisions', 'evidence', 'challenger']);
+  assert.deepEqual(plain(v2.tabs.map((t) => t.group)), ['Overview', 'Overview', 'Overview', 'Forecasts', 'Forecasts', 'Analysis', 'Analysis', 'Validation', 'Validation']);
   const views = Object.fromEntries(v2.tabs.map((t) => [t.key, t.views.join(',')]));
-  assert.deepEqual(plain(views), { decision: 'decision', overview: 'sentiment', v2forecast: 'v2forecast', forecast: 'forecast', technical: 'technical', decisions: 'decisions', evidence: 'glm', challenger: 'qui11' });
+  assert.deepEqual(plain(views), { decision: 'decision', 'aurora-forecast': 'aur-forecast', overview: 'sentiment', v2forecast: 'v2forecast', forecast: 'forecast', technical: 'technical', decisions: 'decisions', evidence: 'glm', challenger: 'qui11' });
   assert.equal(H.resolveRoute('#sentiment-v2').tab, 'decision', 'QUI-17: Decision is the default V2 tab');
   for (const k of Object.keys(views)) assert.equal(H.resolveRoute('#sentiment-v2/' + k).canonical, 'sentiment-v2/' + k);
   assert.equal(H.resolveRoute('#glm').canonical, 'sentiment-v2/evidence', 'legacy route unchanged');
@@ -1627,7 +1627,7 @@ test('qui12 pr1: areaTabsHtml labels, accessible names and ungrouped areas', () 
   const html = c.areaTabsHtml(H.AREAS.find((x) => x.key === 'sentiment-v2'), 'forecast');
   assert.deepEqual([...html.matchAll(/area-tab-group[^>]*>([^<]+)</g)].map((m) => m[1]), ['Overview', 'Forecasts', 'Analysis', 'Validation'], 'QUI-17: the Overview group now has two tabs, so it is labelled');
   assert.equal((html.match(/area-tab-sep/g) || []).length, 3);
-  assert.equal((html.match(/role="tab"/g) || []).length, 8);
+  assert.equal((html.match(/role="tab"/g) || []).length, 9);
   assert.ok(/aria-hidden="true" class="area-tab-group/.test(html), 'group labels are hidden from the tablist');
   assert.match(html, /data-route="sentiment-v2\/forecast" aria-selected="true" aria-label="Forecasts: Price models"/);
   assert.match(html, /data-route="sentiment-v2\/overview" aria-selected="false" class=/, 'Overview: plain name');

@@ -51,11 +51,15 @@ const results = []; const ok = (c, m) => { results.push((c ? 'PASS ' : 'FAIL ') 
   ok(await page.$('#areaNavDesktop [data-area="learning"]') === null && await page.$('#view-learningblock') === null, 'Learning & Audit is not a frontend destination any more');
   // Sentiment V2 tabs
   await page.click('#areaNavDesktop [data-area="sentiment-v2"]'); await page.waitForTimeout(2500);
-  ok((await page.$$eval('#areaTabs [role="tab"]', bs => bs.map(b => b.textContent.trim()).join('|'))) === 'Overview|Forecast|Price models|Technical|Decisions|Evidence|V2 Challenger', 'Sentiment V2 tabs Overview|Forecast|Price models|Technical|Decisions|Evidence|V2 Challenger (QUI-12 PR-1 grouping)');
-  ok((await page.$$eval('#areaTabs .area-tab-group', (g) => g.map((x) => x.textContent.trim()).join('|'))) === 'Forecasts|Analysis|Validation', 'Sentiment V2 group labels Forecasts|Analysis|Validation');
+  ok((await page.$$eval('#areaTabs [role="tab"]', bs => bs.map(b => b.textContent.trim()).join('|'))) === 'Decision|Forecast|Overview|V2 score|Price models|Technical|Decisions|Evidence|V2 Challenger', 'Sentiment V2 tabs Overview|Forecast|Price models|Technical|Decisions|Evidence|V2 Challenger (QUI-12 PR-1 grouping)');
+  ok((await page.$$eval('#areaTabs .area-tab-group', (g) => g.map((x) => x.textContent.trim()).join('|'))) === 'Overview|Forecasts|Analysis|Validation', 'Sentiment V2 group labels Forecasts|Analysis|Validation');
   ok((await page.$eval('#sv2Periods [aria-pressed="true"]', b => b.textContent.trim())) === '24H', 'SV2 chart default 24H');
   ok((await page.$$eval('#sv2Periods button', bs => bs.map(b => b.textContent.trim()).join('|'))) === '24H|7D|1M|All', 'SV2 presets 24H|7D|1M|All');
   ok(await page.$('#sv2Chart ~ .chart-fs-btn, #sv2Chart + .chart-fs-btn') !== null, 'SV2 chart has a full-screen control');
+  await page.click('#areaTabs [data-route="sentiment-v2/aurora-forecast"]'); await page.waitForTimeout(6000);
+  ok(page.url().endsWith('#sentiment-v2/aurora-forecast') && await page.isVisible('#view-aur-forecast'), 'Aurora Forecast screen is reachable');
+  ok(await page.isVisible('#afEvidence') && await page.isVisible('#afScoreboard') && await page.isVisible('#afTechnical'), 'Aurora Forecast evidence, scoreboard and technical panels render');
+  ok(await page.$('#afChart') !== null && await page.$('#afTechChart') !== null, 'Aurora Forecast retains price and technical charts');
   await page.click('#areaTabs [data-route="sentiment-v2/forecast"]'); await page.waitForTimeout(6000);
   ok(page.url().endsWith('#sentiment-v2/forecast') && await page.isVisible('#view-forecast'), 'Forecast tab inside Sentiment V2');
   ok((await page.$eval('#flPeriods [aria-pressed="true"]', b => b.textContent.trim())) === '12H', 'Forecast default 12H (BTC forecast chart)');

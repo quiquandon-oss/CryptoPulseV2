@@ -6029,9 +6029,12 @@ function loadAuroraLearning(force){
   const seq=++_aurLearning.seq;
   _aurLearning.glm=null;_aurLearning.sentiment=null;_aurLearning.at=0;
   renderAuroraLearning();
+  const sentimentPromise = !force && _sv2f.res[24] && Date.now()-(_sv2f.at[24]||0)<AUR_LEARNING_REFRESH_MS
+    ? Promise.resolve(_sv2f.res[24])
+    : getJson(WORKER_URL+'/api/sv2-forecast?horizon=24').then(res=>{_sv2f.res[24]=res;_sv2f.at[24]=Date.now();return res;});
   Promise.all([
     getJson(WORKER_URL+'/api/glm/evaluation'),
-    getJson(WORKER_URL+'/api/sv2-forecast?horizon=24')
+    sentimentPromise
   ]).then(([glm,sentiment])=>{
     if(seq!==_aurLearning.seq)return;
     _aurLearning.glm=glm;

@@ -1613,16 +1613,17 @@ test('qui12 pr2: chart strokes and markers; hollow/filled encoding kept', () => 
 });
 
 // ---- QUI-12 PR-1: Sentiment V2 tab groups (display only) ----
-test('qui12 pr1 + qui17: grouped tabs keep the seven route keys and views; Decision added first and is the default', () => {
+test('QUI-17 Aurora: Sentiment V2 exposes the four approved screens and preserves legacy destinations', () => {
   const v2 = H.AREAS.find((x) => x.key === 'sentiment-v2');
-  assert.deepEqual(plain(v2.tabs.map((t) => t.key)), ['decision', 'aurora-forecast', 'overview', 'v2forecast', 'forecast', 'technical', 'decisions', 'evidence', 'challenger']);
-  assert.deepEqual(plain(v2.tabs.map((t) => t.group)), ['Overview', 'Overview', 'Overview', 'Forecasts', 'Forecasts', 'Analysis', 'Analysis', 'Validation', 'Validation']);
+  assert.deepEqual(plain(v2.tabs.map((t) => t.key)), ['decision', 'aurora-forecast', 'aurora-learning', 'aur-more']);
+  assert.deepEqual(plain(v2.tabs.map((t) => t.label)), ['Decision', 'Forecast', 'Learning', 'More']);
   const views = Object.fromEntries(v2.tabs.map((t) => [t.key, t.views.join(',')]));
-  assert.deepEqual(plain(views), { decision: 'decision', 'aurora-forecast': 'aur-forecast', overview: 'sentiment', v2forecast: 'v2forecast', forecast: 'forecast', technical: 'technical', decisions: 'decisions', evidence: 'glm', challenger: 'qui11' });
-  assert.equal(H.resolveRoute('#sentiment-v2').tab, 'decision', 'QUI-17: Decision is the default V2 tab');
-  for (const k of Object.keys(views)) assert.equal(H.resolveRoute('#sentiment-v2/' + k).canonical, 'sentiment-v2/' + k);
-  assert.equal(H.resolveRoute('#glm').canonical, 'sentiment-v2/evidence', 'legacy route unchanged');
-  for (const a of H.AREAS.filter((x) => x.key !== 'sentiment-v2' && x.tabs)) assert.ok(a.tabs.every((t) => !t.group), a.key + ': no groups');
+  assert.deepEqual(plain(views), { decision: 'decision', 'aurora-forecast': 'aur-forecast', 'aurora-learning': 'aur-learning,qui11', 'aur-more': 'aur-more' });
+  assert.equal(H.resolveRoute('#sentiment-v2').tab, 'decision', 'Decision is the default V2 tab');
+  assert.equal(H.resolveRoute('#sentiment-v2/aurora-learning').view, 'aur-learning');
+  assert.equal(H.resolveRoute('#sentiment-v2/aurora-learning').views.includes('qui11'), true, 'the existing QUI-11 view is nested in Learning');
+  assert.equal(H.resolveRoute('#glm').canonical, 'sentiment-v2/aurora-forecast', 'legacy GLM destination is folded into Forecast');
+  for (const a of H.AREAS.filter((x) => x.key !== 'sentiment-v2' && a.tabs)) assert.ok(a.tabs.every((t) => !t.group), a.key + ': no groups');
 });
 
 test('qui12 pr1: areaTabsHtml labels, accessible names and ungrouped areas', () => {

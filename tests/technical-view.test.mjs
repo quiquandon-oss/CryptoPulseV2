@@ -82,9 +82,9 @@ test('decision drill-down: eight ordered steps, missing ones named', () => {
   assert.match(old.steps[1].missing, /before glm-input-4/);
 });
 
-test('routes and wiring: Technical and Decisions tabs under Sentiment V2; GET-only Worker routes; no indicator maths in the page', () => {
-  assert.deepEqual(plain(H.resolveRoute('#sentiment-v2/technical').views), ['technical']);
-  assert.deepEqual(plain(H.resolveRoute('#sentiment-v2/decisions').views), ['decisions']);
+test('routes and wiring: legacy Technical and Decisions paths resolve into Aurora; GET-only Worker routes; no indicator maths in the page', () => {
+  assert.deepEqual(plain(H.resolveRoute('#sentiment-v2/technical').views), ['aur-forecast']);
+  assert.deepEqual(plain(H.resolveRoute('#sentiment-v2/decisions').views), ['decision']);
   assert.ok(SRC.includes('id="view-technical"') && SRC.includes('id="view-decisions"'));
   for (const route of ['/api/technical?asset=', '/api/glm/technical', '/api/glm/learning?limit=', '/api/glm/decision?id=']) assert.ok(SRC.includes(route), route);
   assert.ok(SRC.includes("if (on('technical')) loadTechnical(force);"));

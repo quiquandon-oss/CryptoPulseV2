@@ -111,6 +111,18 @@
     /* 44 px touch targets; inline text links inside sentences are exempt (WCAG 2.5.8) */
     button:not(.underline):not(.nav-tab-mobile):not(.chart-fs-btn), select, input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]), summary, .ux-rows-btn { min-height: 44px; }
     [role=group] > button, #areaTabs [role=tab] { min-height: 40px !important; }
+    /* QUI-17: the V2 row is 4 tabs; at 320-359 px they must all fit without scrolling */
+    @media (max-width: 359px) { #areaTabs [role=tab] { padding-left: .5rem; padding-right: .5rem; font-size: 12.5px; } }
+  @media (max-width: 767px) { body.aur-v2-nav #areaTabs, body.aur-v2-nav #areaTabsMore { display: none !important; } }
+  /* QUI-17 PR #88 mobile nav: in V2 on phones the bottom bar is a floating rounded pill with a gradient active tab. */
+  @media (max-width: 767px) {
+    body.aur-v2-nav #areaNavMobile { left: 50% !important; transform: translateX(-50%); bottom: calc(12px + env(safe-area-inset-bottom)) !important; width: min(92vw, 420px) !important;
+      min-height: 0 !important; padding: 6px !important; gap: 4px; border: 1px solid rgba(255,255,255,.12) !important; border-radius: 999px; background: rgba(20,22,40,.72) !important;
+      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); box-shadow: 0 10px 30px rgba(0,0,0,.35); }
+    body.aur-v2-nav #areaNavMobile > button { min-height: 52px; border-radius: 999px !important; background: transparent !important; color: #9399B8 !important; }
+    body.aur-v2-nav #areaNavMobile > button[aria-current="page"] { background: linear-gradient(135deg,#A78BFA 0%,#60A5FA 50%,#34D399 100%) !important; color: #fff !important; }
+    body.aur-v2-nav #moreSheet { bottom: calc(var(--nav-h) + 26px + env(safe-area-inset-bottom)); }
+  }
     input, select, textarea { font-size: 16px !important; }
     .ux-rows-btn { width: 100%; }
     /* wide tables become stacked cards */
@@ -199,6 +211,41 @@
 #view-aur-forecast .af-score-fill{height:100%;border-radius:99px}
 @media(max-width:360px){#view-aur-forecast .af-score-row{grid-template-columns:82px minmax(45px,1fr) auto;gap:5px;font-size:10px}}
 @media(max-width:420px){#view-aur-forecast .af-grid{grid-template-columns:1fr}#view-aur-forecast .af-card{padding:12px}#view-aur-forecast .af-chart{height:280px}}
+/* QUI-17 Aurora · Learning screen: mirrors PR #88 progress, sentiment track record and frozen QUI-11 panel. */
+#view-aur-learning .al-wrap,#view-aur-more .al-wrap{max-width:980px;margin:0 auto;color:#F5F7FF;font:14px/1.5 Inter,system-ui,sans-serif}
+#view-aur-learning .al-card,#view-aur-more .al-card{background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:16px;margin-top:12px;min-width:0;box-shadow:0 10px 32px rgba(0,0,0,.2);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+#view-aur-learning .al-eyebrow,#view-aur-more .al-eyebrow{font:600 10px Inter,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:#9399B8;margin:0 0 8px}
+#view-aur-learning .al-muted,#view-aur-more .al-muted{color:#AEB5D0;font-size:12px}
+#view-aur-learning .al-title{font:700 23px/1.2 'Space Grotesk',Inter,sans-serif;letter-spacing:-.02em}
+#view-aur-learning .al-progress{position:relative;height:16px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.13);margin:34px 0 12px;overflow:visible}
+#view-aur-learning .al-progress-fill{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:linear-gradient(135deg,#A78BFA 0%,#60A5FA 50%,#34D399 100%)}
+#view-aur-learning .al-progress-range{position:absolute;top:-3px;bottom:-3px;border:1.5px solid #F5F7FF;border-radius:5px;background:rgba(245,247,255,.10);pointer-events:none}
+#view-aur-learning .al-marker{position:absolute;top:-7px;bottom:-7px;width:2px;background:#9399B8;transform:translateX(-1px)}
+#view-aur-learning .al-marker.target{background:#34D399}
+#view-aur-learning .al-marker-label{position:absolute;top:-25px;transform:translateX(-50%);white-space:nowrap;font-size:10px;color:#AEB5D0}
+#view-aur-learning .al-marker-label.target{color:#34D399}
+#view-aur-learning .al-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+#view-aur-learning .al-stat{background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.1);border-radius:13px;padding:12px;min-width:0}
+#view-aur-learning .al-stat-label{font-size:11px;color:#9399B8}
+#view-aur-learning .al-stat-value{font:700 21px 'Space Grotesk',Inter,sans-serif;margin:3px 0;overflow-wrap:anywhere}
+#view-aur-learning .al-track{display:grid;gap:12px;margin-top:14px}
+#view-aur-learning .al-track-row{display:grid;grid-template-columns:minmax(104px,1fr) minmax(80px,1.5fr) auto;gap:9px;align-items:center;font-size:12px}
+#view-aur-learning .al-track-bar{height:9px;border-radius:999px;background:rgba(255,255,255,.08);position:relative;overflow:visible}
+#view-aur-learning .al-track-bar:before{content:"";position:absolute;left:50%;top:-4px;bottom:-4px;width:1px;background:#9399B8;z-index:1}
+#view-aur-learning .al-track-fill{height:100%;border-radius:999px}
+#view-aur-learning .al-table{width:100%;border-collapse:collapse;font-size:11px}
+#view-aur-learning .al-table th,#view-aur-learning .al-table td{padding:7px 5px;border-bottom:1px solid rgba(255,255,255,.1);text-align:right;white-space:nowrap}
+#view-aur-learning .al-table th:first-child,#view-aur-learning .al-table td:first-child{text-align:left}
+#view-aur-learning .al-table th{color:#9399B8;font-weight:600}
+#view-aur-learning details.al-details{margin-top:12px}
+#view-aur-learning details.al-details>summary{cursor:pointer;list-style:none;display:inline-flex;align-items:center;min-height:40px;padding:0 13px;border:1px solid rgba(255,255,255,.14);border-radius:11px;background:rgba(255,255,255,.06);font-size:12px;color:#C4C9E0}
+#view-aur-learning details.al-details>summary::-webkit-details-marker{display:none}
+#view-aur-learning details.al-details>summary:after{content:"＋";margin-left:10px;color:#A78BFA}
+#view-aur-learning details.al-details[open]>summary:after{content:"−"}
+#view-aur-learning .al-note{margin-top:12px;padding:10px 12px;border:1px solid rgba(252,211,77,.25);border-radius:12px;background:rgba(252,211,77,.08);color:#FCD34D;font-size:12px}
+#view-aur-learning .al-unavailable{color:#AEB5D0;font-size:13px;padding:10px 0}
+@media(max-width:420px){#view-aur-learning .al-card{padding:13px}#view-aur-learning .al-track-row{grid-template-columns:88px minmax(45px,1fr) auto;gap:6px;font-size:10px}#view-aur-learning .al-stats{grid-template-columns:1fr 1fr}}
+
 </style>
 </head>
 <body class="bg-[#0B0E11] text-[#E6E8EC] min-h-screen pb-24 md:pb-8">
@@ -809,20 +856,51 @@
     </section>
   </div>
 
-  <!-- Sentiment V2 › V2 Challenger (QUI-11): pre-registered challenger test. Read-only: current positions, counts and
-       integrity only during the test (frozen protocol §15, A22, A28, O1); no P&L, hit rate or history before the reading. -->
-  <div id="view-qui11" class="hidden">
-    <section class="rounded-2xl border border-[#3B494C] bg-[#14181C] p-4 sm:p-5 mb-6" aria-labelledby="q11Title">
-      <div class="flex items-start justify-between gap-3 flex-wrap">
-        <div class="min-w-0">
-          <h2 id="q11Title" class="text-sm font-semibold">V2 Challenger — Sentiment V2 (QUI-11)</h2>
-          <p class="text-[12px] text-[#BAC9CD] mt-1">Alternative signal for V2 · 12 h windows · 30 days · challenger, no production change</p>
-        </div>
-        <div id="q11Badges" class="flex gap-2 flex-wrap"></div>
+  <!-- QUI-17 Aurora · Learning: progress, SV2F-1 sentiment track record, and the existing frozen QUI-11 panel. -->
+  <div id="view-aur-learning" class="hidden">
+    <div class="al-wrap" id="aurLearning" aria-live="polite">
+      <section class="al-card" id="alProgress">
+        <p class="al-eyebrow">Towards 60% directional hit rate · V2 final · BTC 24 h</p>
+        <div class="flex items-baseline gap-2 flex-wrap"><h2 class="al-title" id="alAccuracy">Loading…</h2><span class="al-muted">right · target 60%</span></div>
+        <div id="alProgressBar" class="al-progress" role="img" aria-label="Directional accuracy progress towards the 60 percent objective"></div>
+        <p id="alProgressSummary" class="al-muted" aria-live="polite">Loading resolved outcomes…</p>
+        <div id="alStats" class="al-stats"></div>
+        <p id="alVerdict" class="al-note">Evaluation is descriptive until the protocol's sample requirements are met.</p>
+      </section>
+      <section class="al-card" id="alSentimentTrack">
+        <p class="al-eyebrow">Sentiment as a forecast · read-only evaluation · BTC 24 h</p>
+        <h2 class="al-title">Sentiment track record</h2>
+        <p class="al-muted">V1 baseline and the three V2 methods, evaluated against resolved 24-hour outcomes.</p>
+        <div id="alTrackRows" class="al-track" aria-live="polite">Loading track record…</div>
+        <details class="al-details"><summary>Counts and 95% intervals</summary><div id="alTrackDetails" class="mt-3 overflow-x-auto"></div></details>
+        <p id="alTrackNote" class="al-muted mt-3">Read-only evaluation. It does not change the production forecast.</p>
+      </section>
+      <!-- Sentiment V2 › V2 Challenger (QUI-11): pre-registered challenger test. Read-only: current positions, counts and
+           integrity only during the test (frozen protocol §15, A22, A28, O1); no P&L, hit rate or history before the reading. -->
+      <div id="view-qui11" class="hidden">
+        <section class="al-card" aria-labelledby="q11Title">
+          <p class="al-eyebrow">V2 Challenger · QUI-11 frozen test · research only</p>
+          <div class="flex items-start justify-between gap-3 flex-wrap">
+            <div class="min-w-0">
+              <h2 id="q11Title" class="text-sm font-semibold">V2 Challenger — Sentiment V2 (QUI-11)</h2>
+              <p class="text-[12px] text-[#BAC9CD] mt-1">Alternative signal for V2 · 12 h windows · 30 days · challenger, no production change</p>
+            </div>
+            <div id="q11Badges" class="flex gap-2 flex-wrap"></div>
+          </div>
+          <div id="q11Banner" role="note" class="mt-3 rounded-lg border border-[#3B494C] bg-[#0B0E11] px-3 py-2 text-[12px] text-[#E6E8EC]"></div>
+          <div id="q11Body" class="mt-4" aria-live="polite"><span class="text-[#98A4A8]">Loading…</span></div>
+        </section>
       </div>
-      <div id="q11Banner" role="note" class="mt-3 rounded-lg border border-[#3B494C] bg-[#0B0E11] px-3 py-2 text-[12px] text-[#E6E8EC]"></div>
-      <div id="q11Body" class="mt-4" aria-live="polite"><span class="text-[#98A4A8]">Loading…</span></div>
-    </section>
+    </div>
+  </div>
+  <div id="view-aur-more" class="hidden">
+    <div class="al-wrap">
+      <section class="al-card">
+        <p class="al-eyebrow">CryptoPulse V2 · More</p>
+        <h2 class="al-title">Other areas stay unchanged</h2>
+        <p class="al-muted mt-2">Portfolio, Sentiment V1, Model Comparison, Market Intelligence, Research, Alerts and Settings are outside the QUI-17 V2 redesign. They remain available from the main navigation and are unchanged.</p>
+      </section>
+    </div>
   </div>
 
   <!-- Sentiment V2 › V2 Forecast: forecasts derived from the V2 score, evaluated read-only (protocol SV2F-1, BTC only). -->
@@ -2127,17 +2205,12 @@ var AREAS = [
   // (TimesFM, Chronos) that feed GLM.
   // QUI-12 PR-1: the seven tabs are shown in four groups (Overview, Forecasts, Analysis, Validation). Display order and
   // group labels only: the route keys, the views and the default tab (overview, the first) do not change.
+  // QUI-17 Aurora owner-approved information architecture: Decision / Forecast / Learning / More.
   { key: 'sentiment-v2', label: 'Sentiment V2', short: 'V2', icon: 'insights', tabs: [
-    { key: 'decision', label: 'Decision', group: 'Overview', views: ['decision'] },   // QUI-17 Aurora (owner-approved 4 Dec 2026)
-    { key: 'aurora-forecast', label: 'Forecast', group: 'Overview', views: ['aur-forecast'] }, // QUI-17 Aurora PR 2
-    { key: 'overview', label: 'Overview', group: 'Overview', views: ['sentiment'] },
-    { key: 'v2forecast', label: 'V2 score', group: 'Forecasts', views: ['v2forecast'] },
-    { key: 'forecast', label: 'Price models', group: 'Forecasts', views: ['forecast'] },
-    { key: 'technical', label: 'Technical', group: 'Analysis', views: ['technical'] },
-    { key: 'decisions', label: 'Decisions', group: 'Analysis', views: ['decisions'] },
-    { key: 'evidence', label: 'Evidence', group: 'Validation', views: ['glm'] },
-    // QUI-11 / QUI-14: pre-registered challenger test, read-only (frozen protocol v1.5)
-    { key: 'challenger', label: 'V2 Challenger', group: 'Validation', views: ['qui11'] }] },
+    { key: 'decision', label: 'Decision', views: ['decision'] },
+    { key: 'aurora-forecast', label: 'Forecast', views: ['aur-forecast'] },
+    { key: 'aurora-learning', label: 'Learning', views: ['aur-learning', 'qui11'] },
+    { key: 'aur-more', label: 'More', views: ['aur-more'] }] },
   { key: 'comparison', label: 'Model Comparison', short: 'Compare', icon: 'compare_arrows', views: ['comparison'] },
   // CoinMarketCap Global Market Intelligence (CMC hackathon integration): market context next to the CryptoPulse forecasts, display only.
   // Sentiment V3 (OD-26): the V2 model with CMC sources, a second tab of the same area (#market stays the market context).
@@ -2150,9 +2223,12 @@ var AREAS = [
 ];
 var MOBILE_PRIMARY_AREAS = ['portfolio', 'sentiment-v1', 'sentiment-v2', 'comparison'];
 // Old links keep working.
-var LEGACY_ROUTES = { overview: 'sentiment-v1/forecast', dashboard: 'sentiment-v1/forecast', lab: 'sentiment-v1/history', forecast: 'sentiment-v2/forecast',
-  sentiment: 'sentiment-v2/overview', experiments: 'research', history: 'sentiment-v1/history', learning: 'sentiment-v1/history', 'sentiment-v2/model': 'sentiment-v1/history',
-  'sentiment-v2/history': 'sentiment-v1/history', glm: 'sentiment-v2/evidence', trader: 'sentiment-v1/trader', 'sentiment-v2/trader': 'sentiment-v1/trader' };
+var LEGACY_ROUTES = { overview: 'sentiment-v1/forecast', dashboard: 'sentiment-v1/forecast', lab: 'sentiment-v1/history', forecast: 'sentiment-v2/aurora-forecast',
+  sentiment: 'sentiment-v2/aurora-forecast', 'sentiment-v2/overview': 'sentiment-v2/aurora-forecast', 'sentiment-v2/forecast': 'sentiment-v2/aurora-forecast',
+  'sentiment-v2/technical': 'sentiment-v2/aurora-forecast', 'sentiment-v2/evidence': 'sentiment-v2/aurora-forecast', glm: 'sentiment-v2/aurora-forecast',
+  'sentiment-v2/v2forecast': 'sentiment-v2/aurora-learning', 'sentiment-v2/challenger': 'sentiment-v2/aurora-learning', 'sentiment-v2/decisions': 'sentiment-v2/decision',
+  experiments: 'research', history: 'sentiment-v1/history', learning: 'sentiment-v1/history', 'sentiment-v2/model': 'sentiment-v1/history',
+  'sentiment-v2/history': 'sentiment-v1/history', trader: 'sentiment-v1/trader', 'sentiment-v2/trader': 'sentiment-v1/trader' };
 function allAreaViews(){ const out = []; for(const a of AREAS) for(const v of (a.tabs ? a.tabs.flatMap((t) => t.views) : a.views)) if(!out.includes(v)) out.push(v); return out; }
 function resolveRoute(hash){
   let h = String(hash || '').replace(/^#/, '').trim().toLowerCase();
@@ -5627,6 +5703,28 @@ function renderNav(){
   document.querySelectorAll('#areaNavDesktop [data-area], #areaNavMobile [data-area], #moreSheet [data-area]').forEach(b => { b.onclick = () => goRoute(b.dataset.area); });
   tabs.querySelectorAll('[data-route]').forEach(b => { b.onclick = () => goRoute(b.dataset.route); });
   document.getElementById('moreBtn').onclick = (ev) => { ev.stopPropagation(); setMoreSheet(sheet.classList.contains('hidden')); };
+  // QUI-17 (owner decision 5 Dec 2026, approved PR #88 mobile nav): on phones, inside Sentiment V2 only, the bottom bar
+  // is Decision / Forecast / Learning / More and the top tab row is hidden (CSS, body.aur-v2-nav). "More" opens the sheet
+  // with the V2 "More" page and every other area, so no destination is lost. Desktop and the other areas are unchanged.
+  const aurNav = r.area === 'sentiment-v2' && Array.isArray(area.tabs) && area.tabs.length === 4;
+  document.body.classList.toggle('aur-v2-nav', aurNav);
+  const mob = document.getElementById('areaNavMobile');
+  mob.classList.toggle('grid-cols-5', !aurNav); mob.classList.toggle('grid-cols-4', aurNav);
+  mob.setAttribute('aria-label', aurNav ? 'Sentiment V2 sections' : 'Sections');
+  if(aurNav){
+    const AUR_ICON = { decision: 'speed', 'aurora-forecast': 'trending_up', 'aurora-learning': 'bar_chart' };
+    const btn = (t) => { const on = t.key === r.tab; return `<button type="button" data-route="${area.key}/${t.key}" ${on ? 'aria-current="page"' : ''} class="nav-tab nav-tab-mobile flex flex-col items-center justify-center gap-0.5 py-1.5 px-0.5 rounded-xl transition-colors min-w-0 ${on ? 'text-[#00E0FF] bg-[#00E0FF]/10' : 'text-[#BAC9CD]'}"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">${AUR_ICON[t.key]}</span><span class="text-[12px] font-semibold tracking-normal">${esc(t.label)}</span></button>`; };
+    const moreTab = r.tab === 'aur-more';
+    mob.innerHTML = area.tabs.filter((t) => t.key !== 'aur-more').map(btn).join('') +
+      `<button type="button" id="moreBtn" aria-haspopup="menu" aria-expanded="false" ${moreTab ? 'aria-current="page" ' : ''}class="nav-tab-mobile flex flex-col items-center justify-center gap-0.5 py-1.5 px-0.5 rounded-xl transition-colors min-w-0 ${moreTab ? 'text-[#00E0FF] bg-[#00E0FF]/10' : 'text-[#BAC9CD]'}"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">more_horiz</span><span class="text-[12px] font-semibold tracking-normal">More</span></button>`;
+    const item = (attr, icon, label, on) => `<button type="button" role="menuitem" ${attr} class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-left ${on ? 'text-[#00E0FF] bg-[#00E0FF]/10' : 'text-[#E6E8EC]'}"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">${icon}</span>${esc(label)}</button>`;
+    sheet.innerHTML = '<div class="sheet-handle" aria-hidden="true"></div>' + item(`data-route="${area.key}/aur-more"`, 'more_horiz', 'V2 · More', moreTab)
+      + '<div class="text-[11px] text-[#98A4A8] px-3 pt-2 pb-1">Other areas</div>' + AREAS.filter((a) => a.key !== area.key).map((a) => item(`data-area="${a.key}"`, a.icon, a.label, false)).join('');
+    mob.querySelectorAll('[data-route]').forEach((b) => { b.onclick = () => goRoute(b.dataset.route); });
+    sheet.querySelectorAll('[data-route]').forEach((b) => { b.onclick = () => { setMoreSheet(false); goRoute(b.dataset.route); }; });
+    sheet.querySelectorAll('[data-area]').forEach((b) => { b.onclick = () => goRoute(b.dataset.area); });
+    document.getElementById('moreBtn').onclick = (ev) => { ev.stopPropagation(); setMoreSheet(sheet.classList.contains('hidden')); };
+  }
   for (const v of allAreaViews()) { const el = document.getElementById('view-' + v); if (el) el.classList.toggle('hidden', !r.views.includes(v)); }
   document.title = 'CryptoPulse V2 · ' + area.label + (r.tab && area.tabs ? ' · ' + area.tabs.find(t => t.key === r.tab).label : '');
   // Coin/horizon toggle: on the Overview and on Learning & Audit (where it filters the prediction records). The Model
@@ -5686,22 +5784,54 @@ function q11GaugeSvg(g){
   const needle = g.score == null ? '' : (() => { const [x, y] = pt(g.score, R - 18); return `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#00E0FF" stroke-width="3" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="4" fill="#00E0FF"/>`; })();
   return `<svg viewBox="0 0 ${W} 110" class="w-full max-w-[220px]" role="img" aria-label="Sentiment V2 score ${g.score == null ? 'not available' : g.score.toFixed(1)} on a 0 to 100 scale, rule marks at ${g.low} and ${g.high}">${arc(0, g.low, '#3B494C')}${arc(g.low, g.high, '#242A30')}${arc(g.high, 100, '#3B494C')}${mark(g.low)}${mark(g.high)}${needle}</svg>`;
 }
+// QUI-17 P6 (owner: "keep the graph and improve it"; ChatGPT 2db3f5d4): drawing only. Same inputs as before
+// (q11Model scores, the BTC 1 h candles, T0, the current window); no value is computed for the test here.
+// Added: shaded 45/55 zones, alternating 12 h window stripes, a dashed box on the current window, T0 marker, right $k axis.
+function q11PriceTicks(lo, hi){
+  const steps = [250, 500, 1000, 2000, 2500, 5000, 10000, 20000], span = (hi - lo) || 1;
+  const st = steps.find((v) => span / v <= 4) || 50000, out = [];
+  for(let v = Math.ceil(lo / st) * st; v <= hi && out.length < 6; v += st) out.push(v);
+  return out;
+}
 function q11ChartSvg(m, prices, width){
-  const now = m.generated || Date.now(), from = Math.min(m.t0 - 24 * 3600e3, now - 3 * 24 * 3600e3), to = Math.max(now, from + 3600e3);
-  const W = Math.max(300, Math.min(900, Math.round(width || 800))), PH = W < 500 ? 110 : 140, SH = W < 500 ? 100 : 120, gap = 18, L = 46, Rr = 8, x = (t) => L + (W - L - Rr) * (t - from) / (to - from);
+  const H12 = 12 * 3600e3, now = m.generated || Date.now(), from = Math.min(m.t0 - 24 * 3600e3, now - 3 * 24 * 3600e3);
+  const winEnd = m.window && Number.isFinite(Number(m.window.end)) ? Number(m.window.end) : null;
+  const to = Math.max(now, winEnd || 0, from + 3600e3);
+  const W = Math.max(300, Math.min(900, Math.round(width || 800))), small = W < 500;
+  const PH = small ? 112 : 140, SH = small ? 84 : 104, gap = 16, top = 16, L = 6, R = 42, xb = top + PH + gap + SH;
+  const x = (t) => L + (W - L - R) * (t - from) / (to - from), xr = W - R;
   const ps = (prices || []).filter((p) => p.ts >= from && p.ts <= to), ss = m.scores.filter((s) => s.decision_ts >= from && s.decision_ts <= to);
-  const pmin = ps.length ? Math.min(...ps.map((p) => p.p)) : 0, pmax = ps.length ? Math.max(...ps.map((p) => p.p)) : 1;
-  const py = (v) => 8 + (PH - 16) * (1 - (v - pmin) / ((pmax - pmin) || 1)), sy = (v) => PH + gap + SH * (1 - v / 100);
-  const line = (pts, col) => pts.length > 1 ? `<polyline fill="none" stroke="${col}" stroke-width="1.6" points="${pts.map(([a, b]) => a.toFixed(1) + ',' + b.toFixed(1)).join(' ')}"/>` : '';
-  const bounds = q11Boundaries(m.t0, from, to).map((t) => `<line x1="${x(t).toFixed(1)}" x2="${x(t).toFixed(1)}" y1="4" y2="${PH + gap + SH}" stroke="#3B494C" stroke-dasharray="2 3"/>`).join('');
-  const t0l = m.t0 >= from && m.t0 <= to ? `<line x1="${x(m.t0).toFixed(1)}" x2="${x(m.t0).toFixed(1)}" y1="0" y2="${PH + gap + SH}" stroke="#00E0FF" stroke-width="1"/><text x="${(x(m.t0) + 4).toFixed(1)}" y="12" fill="#00E0FF" font-size="10">T0</text>` : '';
-  const ref = (v) => `<line x1="${L}" x2="${W - Rr}" y1="${sy(v).toFixed(1)}" y2="${sy(v).toFixed(1)}" stroke="#98A4A8" stroke-dasharray="4 3"/><text x="${L - 4}" y="${(sy(v) + 3).toFixed(1)}" fill="#98A4A8" font-size="10" text-anchor="end">${v}</text>`;
-  const plab = ps.length ? `<text x="${L - 4}" y="12" fill="#98A4A8" font-size="10" text-anchor="end">${Math.round(pmax / 1000)}k</text><text x="${L - 4}" y="${PH - 4}" fill="#98A4A8" font-size="10" text-anchor="end">${Math.round(pmin / 1000)}k</text>` : `<text x="${L + 8}" y="${PH / 2}" fill="#98A4A8" font-size="11">BTC price not available</text>`;
-  return `<svg viewBox="0 0 ${W} ${PH + gap + SH + 16}" class="w-full" role="img" aria-label="BTC price (top) and Sentiment V2 score (bottom) with the 12 hour window boundaries">
-    <text x="${L}" y="${PH + 12}" fill="#BAC9CD" font-size="10">BTC (1 h, Hyperliquid)</text>${bounds}${t0l}${plab}
-    ${line(ps.map((p) => [x(p.ts), py(p.p)]), '#E6E8EC')}${ref(45)}${ref(55)}
-    ${line(ss.map((s) => [x(s.decision_ts), sy(s.score)]), '#00E0FF')}
-    <text x="${L}" y="${PH + gap + SH + 14}" fill="#BAC9CD" font-size="10">${W < 500 ? 'Score 0–100 · dashed: 12 h windows' : 'Sentiment V2 score (0–100) · dashed lines: 12 h windows'}</text></svg>`;
+  const pmin0 = ps.length ? Math.min(...ps.map((p) => p.p)) : 0, pmax0 = ps.length ? Math.max(...ps.map((p) => p.p)) : 1, pad = (pmax0 - pmin0) * 0.06 || 1;
+  const pmin = pmin0 - pad, pmax = pmax0 + pad;
+  const py = (v) => top + PH * (1 - (v - pmin) / ((pmax - pmin) || 1)), s0 = top + PH + gap, sy = (v) => s0 + SH * (1 - v / 100);
+  const f = (v) => v.toFixed(1), lo = m.gauge.low, hi = m.gauge.high;
+  // 12 h windows from T0: alternate stripes over both panels.
+  const stripes = q11Boundaries(m.t0, from - H12, to).map((t, i) => (i % 2 ? `<rect x="${f(Math.max(L, x(t)))}" y="${top}" width="${f(Math.max(0, Math.min(xr, x(t + H12)) - Math.max(L, x(t))))}" height="${PH + gap + SH}" fill="rgba(255,255,255,.035)"/>` : '')).join('');
+  const zones = `<rect x="${L}" y="${f(sy(100))}" width="${xr - L}" height="${f(sy(hi) - sy(100))}" fill="rgba(52,211,153,.10)"/>`
+    + `<rect x="${L}" y="${f(sy(lo))}" width="${xr - L}" height="${f(sy(0) - sy(lo))}" fill="rgba(251,113,133,.11)"/>`;
+  const ref = (v) => `<line x1="${L}" x2="${xr}" y1="${f(sy(v))}" y2="${f(sy(v))}" stroke="#98A4A8" stroke-opacity=".6" stroke-dasharray="4 3"/>`;
+  const sAxis = [0, lo, hi, 100].map((v) => `<text x="${xr + 5}" y="${f(sy(v) + 3)}" fill="#98A4A8" font-size="10">${v}</text>`).join('');
+  const pAxis = ps.length ? q11PriceTicks(pmin, pmax).map((v) => `<line x1="${L}" x2="${xr}" y1="${f(py(v))}" y2="${f(py(v))}" stroke="#3B494C" stroke-opacity=".5"/><text x="${xr + 5}" y="${f(py(v) + 3)}" fill="#98A4A8" font-size="10">$${String(+(v / 1000).toFixed(1))}k</text>`).join('')
+    : `<text x="${L + 8}" y="${top + PH / 2}" fill="#98A4A8" font-size="11">BTC price not available</text>`;
+  const pline = ps.length > 1 ? `<polyline fill="none" stroke="#E6E8EC" stroke-width="1.5" points="${ps.map((p) => f(x(p.ts)) + ',' + f(py(p.p))).join(' ')}"/>` : '';
+  // The score is a reading held until the next one, so it is drawn as steps.
+  const spts = []; ss.forEach((s, i) => { if(i) spts.push(f(x(s.decision_ts)) + ',' + f(sy(ss[i - 1].score))); spts.push(f(x(s.decision_ts)) + ',' + f(sy(s.score))); });
+  const sline = ss.length > 1 ? `<polyline fill="none" stroke="#00E0FF" stroke-width="1.75" points="${spts.join(' ')}"/>`
+    : ss.length ? `<circle cx="${f(x(ss[0].decision_ts))}" cy="${f(sy(ss[0].score))}" r="2.5" fill="#00E0FF"/>` : `<text x="${L + 8}" y="${f(s0 + SH / 2)}" fill="#98A4A8" font-size="11">No score reading in this period</text>`;
+  let cur = '';
+  if(m.window && Number.isFinite(Number(m.window.origin)) && winEnd != null){
+    const c0 = Math.max(L, x(Number(m.window.origin))), c1 = Math.min(xr, x(winEnd)), lw = 82, lx = c0 + 4 + lw > xr ? c0 - lw - 4 : c0 + 4;
+    cur = `<rect x="${f(c0)}" y="${top + 1}" width="${f(Math.max(0, c1 - c0))}" height="${PH + gap + SH - 2}" fill="none" stroke="#00E0FF" stroke-opacity=".75" stroke-dasharray="3 3"/>`
+      + `<text x="${f(Math.max(L + 2, lx))}" y="${top + 12}" fill="#00E0FF" font-size="10" font-weight="600">current window</text>`;
+  }
+  const t0l = m.t0 >= from && m.t0 <= to ? `<line x1="${f(x(m.t0))}" x2="${f(x(m.t0))}" y1="${top}" y2="${xb}" stroke="rgba(255,255,255,.6)"/><text x="${f(x(m.t0) + 4)}" y="${xb - 6}" fill="#E6E8EC" font-size="10" font-weight="600">T0</text>` : '';
+  const days = []; for(let t = Math.ceil(from / 86400e3) * 86400e3; t <= to; t += 86400e3) days.push(t);
+  const every = Math.max(1, Math.ceil(days.length / (small ? 4 : 6)));
+  const xAxis = days.filter((_, i) => i % every === 0).map((t) => `<text x="${f(Math.min(xr - 2, Math.max(L, x(t))))}" y="${xb + 13}" fill="#98A4A8" font-size="10" text-anchor="${x(t) < L + 18 ? 'start' : x(t) > xr - 18 ? 'end' : 'middle'}">${new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' })}</text>`).join('');
+  return `<svg viewBox="0 0 ${W} ${xb + 18}" class="w-full" role="img" aria-label="Top: BTC 1 hour price. Bottom: Sentiment V2 score from 0 to 100, with the zone above ${hi} and the zone below ${lo} shaded, 12 hour test windows striped, the current window boxed and the test start T0 marked.">
+    ${stripes}${zones}${pAxis}${ref(lo)}${ref(hi)}${sAxis}${t0l}${cur}${pline}${sline}
+    <text x="${L + 2}" y="${top - 4}" fill="#BAC9CD" font-size="10">BTC (1 h, Hyperliquid)</text>
+    <text x="${L + 2}" y="${s0 - 4}" fill="#BAC9CD" font-size="10">V2 score</text>${xAxis}</svg>`;
 }
 // Chart width in CSS pixels, so text stays readable on phones (the SVG is drawn at its displayed size).
 function q11ChartWidth(){ const b = document.getElementById('q11Body'); const w = b ? b.clientWidth : 800; return window.innerWidth >= 1024 ? (w * 2 / 3) - 40 : w - 26; }
@@ -5716,29 +5846,35 @@ function renderQui11(){
   const tile = (t) => `<div class="rounded-xl border border-[#3B494C] bg-[#0B0E11] px-3 py-2"><div class="text-[11px] text-[#98A4A8]">${esc(t.label)}</div><div class="text-sm font-semibold font-mono-data">${esc(t.value)}</div><div class="text-[11px] text-[#98A4A8]">${esc(t.sub)}</div></div>`;
   const pos = (p) => `<div class="rounded-xl border border-[#3B494C] bg-[#0B0E11] px-3 py-2 min-w-0"><div class="text-[11px] text-[#98A4A8]">${esc(p.key)} · ${esc(p.name)}</div><div class="text-sm font-semibold font-mono-data text-[#E6E8EC]">${esc(p.label)}</div></div>`;
   const cnt = (c) => `<div class="min-w-0"><div class="text-[11px] text-[#98A4A8]">${esc(c.label)}</div><div class="text-[13px] font-mono-data break-words">${esc(c.value)}</div></div>`;
+  // QUI-17 P6: compact status tile + improved graph first; the existing tiles, gauge, counts and start record move under
+  // "Details" unchanged. A start record that is not valid stays visible outside Details (fail closed, §12).
+  const zc = m.gauge.score == null ? '#98A4A8' : m.gauge.score > m.gauge.high ? '#34D399' : m.gauge.score < m.gauge.low ? '#FB7185' : '#BAC9CD';
+  const zt = m.gauge.score == null ? 'no input' : m.gauge.score > m.gauge.high ? '▲ above ' + m.gauge.high : m.gauge.score < m.gauge.low ? '▼ below ' + m.gauge.low : 'between ' + m.gauge.low + ' and ' + m.gauge.high;
+  const gateWarn = m.gate && !m.gate.ok ? `<div class="mt-3 text-[12px]">${chip('START NOT RECORDED', 'bad')} ${esc(m.gate.text)}</div>` : '';
   body.innerHTML = `
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-2">${m.tiles.map(tile).join('')}</div>
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mt-4">
-      <div class="lg:col-span-2 rounded-xl border border-[#3B494C] bg-[#0B0E11] p-3">${q11ChartSvg(m, _q11.prices, q11ChartWidth())}</div>
-      <div class="rounded-xl border border-[#3B494C] bg-[#0B0E11] p-3 flex flex-col items-center">
-        <div class="text-[12px] text-[#BAC9CD] self-start">Sentiment V2 score used</div>
-        ${q11GaugeSvg(m.gauge)}
-        <div class="text-2xl font-semibold font-mono-data">${m.gauge.score == null ? '—' : m.gauge.score.toFixed(1)}</div>
-        <div class="text-[11px] text-[#98A4A8]">${esc(m.gauge.zone)} · reading ${m.gauge.inputTs ? esc(q11Utc(m.gauge.inputTs)) : '—'}</div>
-      </div>
-    </div>
-    <div class="mt-4 rounded-xl border border-[#3B494C] bg-[#0B0E11] p-3">
-      <div class="flex items-center justify-between gap-2 flex-wrap"><div class="text-[12px] text-[#BAC9CD]">Challenger progress</div>
-        <div class="text-[12px] font-mono-data">${m.progress.windows} / ${m.progress.total} windows · day ${m.progress.day} / ${m.progress.days}</div></div>
-      <div class="mt-2 h-2 rounded bg-[#242A30]" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${m.progress.pct}" aria-label="Windows elapsed"><div class="h-2 rounded bg-[#00E0FF]" style="width:${m.progress.pct}%"></div></div>
+    <div class="flex items-baseline justify-between gap-2 flex-wrap"><div class="text-lg font-semibold font-mono-data">Day ${m.progress.day} of ${m.progress.days} · ${m.progress.windows}/${m.progress.total} windows</div></div>
+    <div class="mt-2 h-2 rounded bg-[#242A30]" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${m.progress.pct}" aria-label="Windows elapsed"><div class="h-2 rounded" style="width:${m.progress.pct}%;background:linear-gradient(135deg,#A78BFA 0%,#60A5FA 50%,#34D399 100%)"></div></div>${gateWarn}
+    <div class="mt-4 rounded-xl border border-[#3B494C] bg-[#0B0E11] p-3" id="q11Graph">
+      <div class="flex items-baseline justify-between gap-2 flex-wrap text-[12px] mb-1"><span class="text-[#BAC9CD]">Score now <b class="font-mono-data text-[#E6E8EC]">${m.gauge.score == null ? '—' : m.gauge.score.toFixed(1)}</b></span><span style="color:${zc}">${esc(zt)}</span></div>
+      ${q11ChartSvg(m, _q11.prices, q11ChartWidth())}
+      <div class="text-[11px] text-[#98A4A8] mt-1 leading-relaxed">Top: BTC (1 h). Bottom: <span class="text-[#00E0FF]">V2 score</span>; green zone above ${m.gauge.high}, red zone below ${m.gauge.low}. Stripes = 12 h test windows; dashed box = current window; T0 = test start.</div>
     </div>
     <div class="mt-4">
       <div class="text-[12px] text-[#BAC9CD] mb-2">Current window${m.window ? ': ' + esc(q11Utc(m.window.origin)) + ' → ' + esc(q11Utc(m.window.end)) : ''} · position labels of the four tested rules (labels, not trades)</div>
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-2">${m.positions.map(pos).join('')}</div>
     </div>
-    <div class="mt-4 rounded-xl border border-[#3B494C] bg-[#0B0E11] p-3 grid grid-cols-2 lg:grid-cols-4 gap-3">${m.counts.map(cnt).join('')}</div>
-    <div class="mt-3 text-[11px] text-[#98A4A8] leading-relaxed">${m.integrity.versionOk ? chip('VERSION OK', 'neutral') : chip('VERSION CHANGED', 'bad')}${m.gate ? ' ' + chip(m.gate.ok ? 'START RECORDED' : 'START NOT RECORDED', m.gate.ok ? 'neutral' : 'bad') + ' ' + esc(m.gate.text) + ' ·' : ''} Sentiment V2 ${esc(m.integrity.version)} · protocol ${esc(m.integrity.protocol)} · frozen text ${esc(m.integrity.sha)}… · pinned commit ${esc(m.integrity.commit)}… · ${m.pending} window(s) pending.
-      Results (labels, P&amp;L against the baselines) are shown only after the reading at day 30 to 32. V2 impact: candidate for V2 only if validated.</div>`;
+    <div class="mt-3 text-[11px] text-[#98A4A8] leading-relaxed">Results (labels, P&amp;L against the baselines) are shown only after the reading at day 30 to 32. V2 impact: candidate for V2 only if validated.</div>
+    <details class="al-details" id="q11Details"><summary>Test details and start record</summary>
+      <div class="mt-3 grid grid-cols-2 lg:grid-cols-4 gap-2">${m.tiles.map(tile).join('')}</div>
+      <div class="mt-3 rounded-xl border border-[#3B494C] bg-[#0B0E11] p-3 flex flex-col items-center">
+        <div class="text-[12px] text-[#BAC9CD] self-start">Sentiment V2 score used</div>
+        ${q11GaugeSvg(m.gauge)}
+        <div class="text-2xl font-semibold font-mono-data">${m.gauge.score == null ? '—' : m.gauge.score.toFixed(1)}</div>
+        <div class="text-[11px] text-[#98A4A8]">${esc(m.gauge.zone)} · reading ${m.gauge.inputTs ? esc(q11Utc(m.gauge.inputTs)) : '—'}</div>
+      </div>
+      <div class="mt-3 rounded-xl border border-[#3B494C] bg-[#0B0E11] p-3 grid grid-cols-2 lg:grid-cols-4 gap-3">${m.counts.map(cnt).join('')}</div>
+      <div class="mt-3 text-[11px] text-[#98A4A8] leading-relaxed">${m.integrity.versionOk ? chip('VERSION OK', 'neutral') : chip('VERSION CHANGED', 'bad')}${m.gate ? ' ' + chip(m.gate.ok ? 'START RECORDED' : 'START NOT RECORDED', m.gate.ok ? 'neutral' : 'bad') + ' ' + esc(m.gate.text) + ' ·' : ''} Sentiment V2 ${esc(m.integrity.version)} · protocol ${esc(m.integrity.protocol)} · frozen text ${esc(m.integrity.sha)}… · pinned commit ${esc(m.integrity.commit)}… · ${m.pending} window(s) pending.</div>
+    </details>`;
 }
 
 // ---- QUI-17 Aurora · Decision screen (render; the model is auroraDecisionModel in the view-model helpers) ----
@@ -5949,6 +6085,92 @@ function renderAuroraDecision(){
       <div class="a-card"><p class="a-eye">Evidence lanes</p>${m.lanes.length ? m.lanes.map((l) => `<p style="margin:4px 0"><span class="${l.term < 0 ? 'a-down' : 'a-up'}">${pp(l.term)}</span> pts · ${esc(l.label)}</p>`).join('') : '<p class="text-[12px]">No lane contributed this tick.</p>'}
         <p style="font-size:11px;color:var(--t3);margin-top:6px">Owner-selected weights, not validated.</p></div></div>`;
 }
+/* ---- QUI-17 Aurora · Learning screen (PR 3) ----
+   Uses existing read-only Worker endpoints and view models. No metrics are reconstructed from mockup fixtures.
+   QUI-11's existing status loader/renderer is reused in the panel above. */
+var AUR_LEARNING_REFRESH_MS = 5 * 60 * 1000;
+var _aurLearning = { glm: null, sentiment: null, at: 0, seq: 0 };
+function aurLearningWilson(k,n){
+  if(!(n>0)||!(k>=0)||k>n) return null;
+  const z=1.96,p=k/n,z2=z*z,d=1+z2/n,c=(p+z2/(2*n))/d,m=z*Math.sqrt((p*(1-p)+z2/(4*n))/n)/d;
+  return [Math.max(0,c-m),Math.min(1,c+m)];
+}
+function aurLearningPct(v,d=1){return typeof v==='number'&&Number.isFinite(v)?(v*100).toFixed(d)+'%':'—';}
+function aurLearningScale(v){return Math.max(0,Math.min(100,((v-.30)/.50)*100));}
+function loadAuroraLearning(force){
+  if(!force&&_aurLearning.at&&Date.now()-_aurLearning.at<AUR_LEARNING_REFRESH_MS){renderAuroraLearning();return;}
+  const seq=++_aurLearning.seq;
+  _aurLearning.glm=null;_aurLearning.sentiment=null;_aurLearning.at=0;
+  renderAuroraLearning();
+  const sentimentPromise = !force && _sv2f.res[24] && Date.now()-(_sv2f.at[24]||0)<AUR_LEARNING_REFRESH_MS
+    ? Promise.resolve(_sv2f.res[24])
+    : getJson(WORKER_URL+'/api/sv2-forecast?horizon=24').then(res=>{_sv2f.res[24]=res;_sv2f.at[24]=Date.now();return res;});
+  Promise.all([
+    getJson(WORKER_URL+'/api/glm/evaluation'),
+    sentimentPromise
+  ]).then(([glm,sentiment])=>{
+    if(seq!==_aurLearning.seq)return;
+    _aurLearning.glm=glm;
+    _aurLearning.sentiment=sv2fState(sentiment);
+    _aurLearning.at=Date.now();
+    renderAuroraLearning();
+  });
+}
+function renderAuroraLearning(){
+  const accHost=document.getElementById('alAccuracy'),bar=document.getElementById('alProgressBar'),summary=document.getElementById('alProgressSummary');
+  const stats=document.getElementById('alStats'),verdict=document.getElementById('alVerdict');
+  if(!accHost||!bar||!summary||!stats||!verdict)return;
+  const m=glmEvalModel(_aurLearning.glm);
+  if(!_aurLearning.at && _aurLearning.seq>0 && _aurLearning.glm===null){
+    accHost.textContent='Loading…';
+    bar.innerHTML='<span class="al-muted" style="position:absolute;inset:0;display:grid;place-items:center">Loading evaluation…</span>';
+    summary.textContent='Loading resolved outcomes…';
+    stats.innerHTML='';
+    verdict.textContent='Waiting for the persisted GLM evaluation.';
+  }else if(m.state!=='ok'){
+    accHost.textContent='—';
+    bar.innerHTML='<span class="al-muted" style="position:absolute;inset:0;display:grid;place-items:center">Accuracy unavailable</span>';
+    summary.textContent=m.note||'The GLM evaluation is not available.';
+    stats.innerHTML='';
+    verdict.textContent='No evaluation claim is made while the source is unavailable.';
+  }else{
+    // k is reconstructed: the Worker returns final = r4(hits_final / resolved) (PulseWorkerV2 glm/runner.js:714), so the
+    // rounding error is at most 0.00005 and round(rate × n) is the exact k for n < 10000 only. Revisit above that.
+    const rate=m.accFinal,n=m.resolved,k=rate==null||!n?null:Math.round(rate*n),ci=k==null?null:aurLearningWilson(k,n);
+    accHost.textContent=aurLearningPct(rate);
+    const markers=[{v:.5,label:'50%',target:false},{v:.6,label:'60% target',target:true}];
+    const range=ci?'<span class="al-progress-range" style="left:'+aurLearningScale(ci[0])+'%;width:'+Math.max(0,aurLearningScale(ci[1])-aurLearningScale(ci[0]))+'%" aria-hidden="true"></span>':'';
+    const fill=rate==null?'':'<span class="al-progress-fill" style="width:'+aurLearningScale(rate)+'%" aria-hidden="true"></span>';
+    bar.innerHTML=fill+range+markers.map(x=>'<span class="al-marker '+(x.target?'target':'')+'" style="left:'+aurLearningScale(x.v)+'%" aria-hidden="true"></span><span class="al-marker-label '+(x.target?'target':'')+'" style="left:'+aurLearningScale(x.v)+'%">'+x.label+'</span>').join('');
+    bar.setAttribute('aria-label','Final directional accuracy '+aurLearningPct(rate)+', 60 percent objective, 95 percent interval '+(ci?aurLearningPct(ci[0])+' to '+aurLearningPct(ci[1]):'unavailable'));
+    summary.innerHTML=(k==null?'Resolved sample or final accuracy unavailable.':'<span class="font-mono-data">'+k+'/'+n+'</span> resolved forecasts right · 95% Wilson interval <span class="font-mono-data">'+(ci?aurLearningPct(ci[0],0)+'–'+aurLearningPct(ci[1],0):'—')+'</span> (outlined).');
+    const brier=m.brierFinal==null?'—':m.brierFinal.toFixed(4),base=m.brierBaseline==null?'—':m.brierBaseline.toFixed(4);
+    stats.innerHTML='<div class="al-stat"><div class="al-stat-label">Brier · final</div><div class="al-stat-value">'+brier+'</div><div class="al-muted">Baseline '+base+' · lower is better</div></div>'+
+      '<div class="al-stat"><div class="al-stat-label">GLM applied</div><div class="al-stat-value">'+m.applied+'/'+m.ticks+'</div><div class="al-muted">Helpful '+m.helpful+' · harmful '+m.falseAct+'</div></div>';
+    verdict.textContent=m.sufficient?'Sample threshold reached for the GLM-PE-1 evaluation. This is not, by itself, proof of improved predictive performance.':'Not enough data for claims · '+m.verdict+'. Directional accuracy is descriptive while the prospective sample requirement is unmet.';
+  }
+  const track=document.getElementById('alTrackRows'),details=document.getElementById('alTrackDetails'),note=document.getElementById('alTrackNote');
+  if(!track||!details||!note)return;
+  const st=_aurLearning.sentiment;
+  if(!st){
+    track.textContent='Loading sentiment track record…';details.innerHTML='';note.textContent='Loading the existing SV2F-1 read-only evaluation.';
+  }else if(st.state!=='ok'){
+    track.innerHTML='<div class="al-unavailable">'+(st.state==='unavailable'?'The SV2F-1 evaluation route is not available yet. No figures are substituted.':st.state==='empty'?'No resolved sentiment forecasts are available yet.':('Could not load the sentiment track record: '+esc(st.reason)))+'</div>';
+    details.innerHTML='';note.textContent='No performance claim is made without persisted evaluation data.';
+  }else{
+    const d=st.data,s=d.summary||{},rows=sv2fTrackRows(s),order=['v1','v2_analogue','v2_signal','v2_knn'];
+    const byKey=Object.fromEntries(rows.map(x=>[x.key,x]));
+    track.innerHTML=order.map(key=>{
+      const r=byKey[key],a=s.accuracy&&s.accuracy[key],rate=a&&typeof a.rate==='number'?a.rate:null;
+      const label=r?r.label:key,color=r?r.color:'#9399B8',count=r&&r.hasData?r.correct+'/'+r.n:'—';
+      return '<div class="al-track-row"><span><span style="color:'+color+'">●</span> '+esc(label)+'</span><span class="al-track-bar">'+(rate==null?'':'<span class="al-track-fill" style="display:block;width:'+Math.max(0,Math.min(100,rate*100))+'%;background:'+color+'"></span>')+'</span><b class="font-mono-data text-right">'+(rate==null?'—':count+' · '+aurLearningPct(rate,0))+'</b></div>';
+    }).join('');
+    details.innerHTML='<div class="overflow-x-auto"><table class="al-table"><thead><tr><th>Method</th><th>Right / checked</th><th>Accuracy</th><th>95% range</th><th>Brier</th></tr></thead><tbody>'+
+      order.map(key=>{const r=byKey[key];return '<tr><td>'+esc(r.label)+'</td><td>'+(r.hasData?esc(String(r.correct)+' / '+String(r.n)):'—')+'</td><td>'+esc(r.accuracy)+'</td><td>'+esc(r.ci)+'</td><td>'+esc(r.brier)+'</td></tr>';}).join('')+
+      '</tbody></table><p class="al-muted mt-2">Readings '+(typeof s.n_readings==='number'?s.n_readings:'—')+' · Resolved '+(typeof s.n_resolved==='number'?s.n_resolved:'—')+' · Pending '+(typeof s.n_pending==='number'?s.n_pending:'—')+'.</p></div>';
+    note.textContent='Read-only SV2F-1 evaluation. Each rate counts resolved readings where that series made an UP/DOWN call; denominators may differ. This is not a head-to-head ranking and it does not change the production forecast.';
+  }
+}
 // Loads the data of whatever is on screen; force refetches (header refresh button).
 function loadActiveView(force){
   if (force) apiCacheClear();
@@ -5967,6 +6189,7 @@ function loadActiveView(force){
   if (on('decisions')) loadDecisions(force);
   if (on('decision')) loadAuroraDecision(force);
   if (on('aur-forecast')) loadAuroraForecast(force);
+  if (on('aur-learning')) loadAuroraLearning(force);
   if (on('sentiment-v1')) loadSentimentV1IfNeeded(force);
   if (on('comparison')) loadComparisonIfNeeded(force);
   if (on('cmc')) loadCmc(force);

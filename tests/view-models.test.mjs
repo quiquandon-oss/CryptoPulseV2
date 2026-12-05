@@ -746,7 +746,7 @@ test('navigation (owner restructure 2026-11-21): Portfolio first; Sentiment V1 a
   // The k-NN forecast engine and its Model Challenger use V1 sentiment as input (worker.js runPrediction reads V1 history),
   // so they are under Sentiment V1; Sentiment V2 keeps the V2 score, its evidence/GLM and the price-only models.
   assert.deepEqual(tabs('sentiment-v1'), [['overview', ['sentiment-v1']], ['forecast', ['dashboard']], ['history', ['history', 'lab']], ['trader', ['trader']]]);
-  assert.deepEqual(tabs('sentiment-v2'), [['decision', ['decision']], ['aurora-forecast', ['aur-forecast']], ['overview', ['sentiment']], ['v2forecast', ['v2forecast']], ['forecast', ['forecast']], ['technical', ['technical']], ['decisions', ['decisions']], ['evidence', ['glm']], ['challenger', ['qui11']]]); // display order: QUI-12 PR-1 groups
+  assert.deepEqual(tabs('sentiment-v2'), [['decision', ['decision']], ['aurora-forecast', ['aur-forecast']], ['aurora-learning', ['aur-learning', 'qui11']], ['aur-more', ['aur-more']]]); // QUI-17 Aurora four-screen IA
   assert.ok(!H.AREAS.some((a) => /lab|learning/i.test(a.label)), 'no Lab or Learning area');
   assert.doesNotMatch(SRC, />Forecasting Lab</, 'no Forecasting Lab heading or nav label');
   assert.deepEqual(plain(H.MOBILE_PRIMARY_AREAS), ['portfolio', 'sentiment-v1', 'sentiment-v2', 'comparison']);
@@ -763,11 +763,16 @@ test('navigation: Portfolio is the landing page; unknown routes fall back to it;
   assert.deepEqual([r('').area, r('').view, r('').canonical], ['portfolio', 'portfolio', 'portfolio/holdings']);
   assert.deepEqual([r('#nonsense').canonical], ['portfolio/holdings']);
   assert.deepEqual([r('#sentiment-v2').canonical, r('#sentiment-v2').views], ['sentiment-v2/decision', ['decision']]); // QUI-17: Decision is the V2 landing tab
-  assert.deepEqual([r('#sentiment-v2/forecast').view, r('#sentiment-v2/bogus').tab], ['forecast', 'decision']);
+  assert.deepEqual([r('#sentiment-v2/aurora-forecast').view, r('#sentiment-v2/aurora-learning').views, r('#sentiment-v2/aur-more').view, r('#sentiment-v2/bogus').tab],
+    ['aur-forecast', ['aur-learning', 'qui11'], 'aur-more', 'decision']);
   assert.deepEqual([r('#overview').canonical, r('#dashboard').canonical, r('#forecast').canonical, r('#lab').canonical, r('#sentiment-v2/model').canonical, r('#sentiment-v2/history').canonical, r('#sentiment').canonical],
-    ['sentiment-v1/forecast', 'sentiment-v1/forecast', 'sentiment-v2/forecast', 'sentiment-v1/history', 'sentiment-v1/history', 'sentiment-v1/history', 'sentiment-v2/overview']);
+    ['sentiment-v1/forecast', 'sentiment-v1/forecast', 'sentiment-v2/aurora-forecast', 'sentiment-v1/history', 'sentiment-v1/history', 'sentiment-v1/history', 'sentiment-v2/aurora-forecast']);
+  assert.deepEqual([r('#sentiment-v2/overview').canonical, r('#sentiment-v2/forecast').canonical, r('#sentiment-v2/technical').canonical, r('#sentiment-v2/evidence').canonical,
+    r('#sentiment-v2/v2forecast').canonical, r('#sentiment-v2/challenger').canonical, r('#sentiment-v2/decisions').canonical],
+    ['sentiment-v2/aurora-forecast', 'sentiment-v2/aurora-forecast', 'sentiment-v2/aurora-forecast', 'sentiment-v2/aurora-forecast',
+      'sentiment-v2/aurora-learning', 'sentiment-v2/aurora-learning', 'sentiment-v2/decision']);
   assert.deepEqual([r('#experiments').canonical, r('#history').canonical, r('#learning').canonical], ['research', 'sentiment-v1/history', 'sentiment-v1/history']);
-  assert.deepEqual([r('#sentiment-v1/forecast').views, r('#sentiment-v1/trader').views, r('#trader').canonical, r('#glm').canonical], [['dashboard'], ['trader'], 'sentiment-v1/trader', 'sentiment-v2/evidence']);
+  assert.deepEqual([r('#sentiment-v1/forecast').views, r('#sentiment-v1/trader').views, r('#trader').canonical, r('#glm').canonical], [['dashboard'], ['trader'], 'sentiment-v1/trader', 'sentiment-v2/aurora-forecast']);
   assert.equal(r('#SETTINGS').area, 'settings', 'case-insensitive');
 });
 
@@ -1433,7 +1438,7 @@ test('portfolio value history opens on All (owner exception to the 24H default, 
 
 // ---- Sentiment V2 › V2 Forecast (SV2F-1) ----
 test('sv2f: navigation, container and loader are wired; no POST and no V1 call added', () => {
-  assert.deepEqual(plain(H.AREAS.find((x) => x.key === 'sentiment-v2').tabs.map((t) => t.label)), ['Decision', 'Forecast', 'Overview', 'V2 score', 'Price models', 'Technical', 'Decisions', 'Evidence', 'V2 Challenger']);
+  assert.deepEqual(plain(H.AREAS.find((x) => x.key === 'sentiment-v2').tabs.map((t) => t.label)), ['Decision', 'Forecast', 'Learning', 'More']);
   assert.ok(/<div id="view-v2forecast" class="hidden">/.test(SRC) && /if \(on\('v2forecast'\)\) \{ loadSv2ForecastIfNeeded\(force\); loadSv2Research\(force\); \}/.test(SRC));
   const block = SRC.slice(SRC.indexOf('// ---- Sentiment V2 › V2 Forecast (render'), SRC.indexOf('// ---- Sentiment V2 tab ----'));
   assert.match(block, /getJson\(WORKER_URL \+ '\/api\/sv2-forecast\?horizon='/);
@@ -1589,14 +1594,14 @@ test('glmWhyModel: rationale, no-conclusion limitations and the rule that blocke
 });
 
 // ---- QUI-12 PR-2: Sentiment V2 Overview (display only) ----
-test('qui12 pr2: compact reading row, forecast link without data, no new request', () => {
+test('qui12 pr2: compact reading row, forecast link without data; Learning reuses the existing SV2F endpoint', () => {
   const hero = SRC.slice(SRC.indexOf('function renderSv2Hero('), SRC.indexOf('function renderSentimentV2('));
   assert.ok(!/text-2xl|rounded-lg border/.test(hero), 'no large tiles');
   assert.match(hero, /'Sentiment V2', '#22C55E', v2v/); assert.match(hero, /'Sentiment V1', '#3B82F6'/);
   assert.match(SRC, /<a id="sv2ForecastLink" href="#sentiment-v2\/v2forecast"/);
   const view = SRC.slice(SRC.indexOf('<div id="view-sentiment"'), SRC.indexOf('<div id="view-forecast"'));
   assert.ok(!/sv2-forecast|sv2fNow/.test(view), 'the Overview shows no forecast value');
-  assert.equal((SRC.match(/\/api\/sv2-forecast\?horizon=/g) || []).length, 1, 'still one sv2-forecast call site (the Forecast tab)');
+  assert.equal((SRC.match(/\/api\/sv2-forecast\?horizon=/g) || []).length, 2, 'the original SV2F loader and the Learning fallback share the same read-only endpoint');
 });
 
 test('qui12 pr2: chart strokes and markers; hollow/filled encoding kept', () => {
@@ -1608,32 +1613,30 @@ test('qui12 pr2: chart strokes and markers; hollow/filled encoding kept', () => 
 });
 
 // ---- QUI-12 PR-1: Sentiment V2 tab groups (display only) ----
-test('qui12 pr1 + qui17: grouped tabs keep the seven route keys and views; Decision added first and is the default', () => {
+test('QUI-17 Aurora: Sentiment V2 exposes the four approved screens and preserves legacy destinations', () => {
   const v2 = H.AREAS.find((x) => x.key === 'sentiment-v2');
-  assert.deepEqual(plain(v2.tabs.map((t) => t.key)), ['decision', 'aurora-forecast', 'overview', 'v2forecast', 'forecast', 'technical', 'decisions', 'evidence', 'challenger']);
-  assert.deepEqual(plain(v2.tabs.map((t) => t.group)), ['Overview', 'Overview', 'Overview', 'Forecasts', 'Forecasts', 'Analysis', 'Analysis', 'Validation', 'Validation']);
+  assert.deepEqual(plain(v2.tabs.map((t) => t.key)), ['decision', 'aurora-forecast', 'aurora-learning', 'aur-more']);
+  assert.deepEqual(plain(v2.tabs.map((t) => t.label)), ['Decision', 'Forecast', 'Learning', 'More']);
   const views = Object.fromEntries(v2.tabs.map((t) => [t.key, t.views.join(',')]));
-  assert.deepEqual(plain(views), { decision: 'decision', 'aurora-forecast': 'aur-forecast', overview: 'sentiment', v2forecast: 'v2forecast', forecast: 'forecast', technical: 'technical', decisions: 'decisions', evidence: 'glm', challenger: 'qui11' });
-  assert.equal(H.resolveRoute('#sentiment-v2').tab, 'decision', 'QUI-17: Decision is the default V2 tab');
-  for (const k of Object.keys(views)) assert.equal(H.resolveRoute('#sentiment-v2/' + k).canonical, 'sentiment-v2/' + k);
-  assert.equal(H.resolveRoute('#glm').canonical, 'sentiment-v2/evidence', 'legacy route unchanged');
+  assert.deepEqual(plain(views), { decision: 'decision', 'aurora-forecast': 'aur-forecast', 'aurora-learning': 'aur-learning,qui11', 'aur-more': 'aur-more' });
+  assert.equal(H.resolveRoute('#sentiment-v2').tab, 'decision', 'Decision is the default V2 tab');
+  assert.equal(H.resolveRoute('#sentiment-v2/aurora-learning').view, 'aur-learning');
+  assert.equal(H.resolveRoute('#sentiment-v2/aurora-learning').views.includes('qui11'), true, 'the existing QUI-11 view is nested in Learning');
+  assert.equal(H.resolveRoute('#glm').canonical, 'sentiment-v2/aurora-forecast', 'legacy GLM destination is folded into Forecast');
   for (const a of H.AREAS.filter((x) => x.key !== 'sentiment-v2' && x.tabs)) assert.ok(a.tabs.every((t) => !t.group), a.key + ': no groups');
 });
 
-test('qui12 pr1: areaTabsHtml labels, accessible names and ungrouped areas', () => {
+test('QUI-17 Aurora: areaTabsHtml renders four plain screen tabs', () => {
   const src = SRC.slice(SRC.indexOf('function areaTabsHtml('), SRC.indexOf('// ---- QUI-11 V2 Challenger: loader'));
-  const c = vm.createContext({ esc: (x) => String(x).replace(/[&<>"]/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[m]) });
+  const c = vm.createContext({ esc: (x) => String(x) });
   vm.runInContext(src + '; this.areaTabsHtml = areaTabsHtml;', c);
-  const html = c.areaTabsHtml(H.AREAS.find((x) => x.key === 'sentiment-v2'), 'forecast');
-  assert.deepEqual([...html.matchAll(/area-tab-group[^>]*>([^<]+)</g)].map((m) => m[1]), ['Overview', 'Forecasts', 'Analysis', 'Validation'], 'QUI-17: the Overview group now has two tabs, so it is labelled');
-  assert.equal((html.match(/area-tab-sep/g) || []).length, 3);
-  assert.equal((html.match(/role="tab"/g) || []).length, 9);
-  assert.ok(/aria-hidden="true" class="area-tab-group/.test(html), 'group labels are hidden from the tablist');
-  assert.match(html, /data-route="sentiment-v2\/forecast" aria-selected="true" aria-label="Forecasts: Price models"/);
-  assert.match(html, /data-route="sentiment-v2\/overview" aria-selected="false" class=/, 'Overview: plain name');
-  assert.match(html, /text-\[#E6E8EC\]">Forecasts</, 'active group label emphasised');
+  const html = c.areaTabsHtml(H.AREAS.find((x) => x.key === 'sentiment-v2'), 'aurora-forecast');
+  assert.equal((html.match(/role="tab"/g) || []).length, 4);
+  assert.doesNotMatch(html, /area-tab-group|area-tab-sep|aria-label=/, 'the Aurora row has no legacy group labels');
+  assert.ok(html.includes('data-route="sentiment-v2/aurora-forecast" aria-selected="true"'));
+  assert.ok(html.includes('data-route="sentiment-v2/aurora-learning" aria-selected="false"'));
   const v1 = c.areaTabsHtml(H.AREAS.find((x) => x.key === 'sentiment-v1'), 'overview');
-  assert.ok(!/area-tab-group|area-tab-sep|aria-label=|hover:bg-white|focus-visible/.test(v1), 'ungrouped areas render as before');
+  assert.ok(!/area-tab-group|area-tab-sep|aria-label=|hover:bg-white|focus-visible/.test(v1), 'other areas render as before');
 });
 
 test('headline (QUI-13 decision C): original model shows served_p_up; raw 0/1 stays visible as rawPUp', () => {

@@ -55,7 +55,7 @@ test('Learning never presents GLM or sentiment evaluation as a production contro
   const end = SRC.indexOf('// Loads the data of whatever is on screen', start);
   const loader = SRC.slice(start, end);
   assert.match(loader, /read-only Worker endpoints/);
-  assert.match(loader, /does not, by itself, prove improved predictive performance/);
+  assert.match(loader, /not, by itself, proof of improved predictive performance/);
   assert.match(loader, /not a head-to-head ranking/);
   assert.doesNotMatch(loader, /\/api\/glm\/run|\/api\/sentiment-v2\/run|\/api\/learning\//);
 });

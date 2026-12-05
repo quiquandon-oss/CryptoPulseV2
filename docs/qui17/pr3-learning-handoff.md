@@ -30,7 +30,7 @@ No mockup snapshot values are hardcoded. Missing, empty, unavailable and error r
 
 ## Implementation boundary
 
-Frontend and tests only. No Worker, D1, endpoint, API contract, model, weight, threshold, prompt, secret, workflow, migration, production data or served-probability change. No merge or deployment.
+Frontend and tests only. No Worker/D1/endpoint/API-contract/model/weight/threshold/prompt/secret/workflow/migration changes. The screen reads only the existing GET endpoints listed above; it makes no production data writes and does not change served probabilities. No merge or deployment.
 
 ## Claude verification checklist
 

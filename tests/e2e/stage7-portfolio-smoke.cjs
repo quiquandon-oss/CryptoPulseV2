@@ -141,6 +141,13 @@ async function mock(ctx){
   const q = await ph.newPage(); await q.goto(BASE + '#portfolio/transactions'); await q.waitForTimeout(1500);
   ok(q.url().endsWith('#portfolio/capital') && !(await q.evaluate(() => document.getElementById('pf-transactions').classList.contains('hidden'))), 'cold load of the old #portfolio/transactions link opens Capital');
   ok(await q.evaluate(() => document.documentElement.scrollWidth - innerWidth) <= 1, 'phone: no horizontal overflow on Capital');
+  // QUI-18 PR 5b: aliases on refresh and on in-app navigation (hash change)
+  await q.reload(); await q.waitForTimeout(1200);
+  ok(q.url().endsWith('#portfolio/capital'), 'refresh keeps #portfolio/capital');
+  await q.evaluate(() => { location.hash = '#portfolio/projection'; }); await q.waitForTimeout(1500);
+  ok(q.url().endsWith('#portfolio/holdings') && await q.evaluate(() => document.getElementById('pfProjectionDetails').open && !document.getElementById('pf-holdings').classList.contains('hidden')), 'in-app #portfolio/projection: Holdings with Projection details open');
+  await q.evaluate(() => { location.hash = '#portfolio/transactions'; }); await q.waitForTimeout(800);
+  ok(q.url().endsWith('#portfolio/capital') && !(await q.evaluate(() => document.getElementById('pf-transactions').classList.contains('hidden'))), 'in-app #portfolio/transactions: Capital');
   await browser.close();
   console.log(res.join('\n')); console.log(`\n${res.filter((r) => r.startsWith('PASS')).length} passed, ${res.filter((r) => r.startsWith('FAIL')).length} failed`);
 })().catch((e) => { console.error(e); process.exit(1); });

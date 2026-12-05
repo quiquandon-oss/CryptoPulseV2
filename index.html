@@ -5763,31 +5763,27 @@ function aurForecastRows(){
   return { timesfm: D.timesfm.filter(r => r.horizon === 24), chronos: D.chronos.filter(r => r.horizon === 24) };
 }
 function aurForecastEvidenceHtml(now){
-  const G=_fl.glm, host=document.getElementById('afEvidence'); if(!host) return;
+  const G=_fl.glm,host=document.getElementById('afEvidence');if(!host)return;
   const sigs=G&&G.signals&&G.signals.ok&&G.signals.data&&Array.isArray(G.signals.data.signals)?G.signals.data.signals:null;
-  const sig=sigs&&sigs.length?sigs[0]:null, sm=glmSignalModel(sig,now), why=glmWhyModel(sig);
-  const rows=aurForecastRows(), latest=a=>a.slice().sort((x,y)=>y.originTs-x.originTs)[0]||null;
-  const tf=latest(rows.timesfm), ch=latest(rows.chronos);
-  const sentimentData=_fl.data&&_fl.data.sent&&_fl.data.sent.ok&&_fl.data.sent.data?(_fl.data.sent.data.data||_fl.data.sent.data):null;
-  const pts=sentimentData&&Array.isArray(sentimentData.points)?sentimentData.points.slice().sort((a,b)=>a.ts-b.ts):[];
-  const sent=pts.length?pts[pts.length-1]:null;
-  const input=(label,value,sub,color)=>'<div class="af-metric"><span class="af-muted">'+label+'</span><b'+(color?' style="color:'+color+'"':'')+'>'+value+'</b><span class="af-muted">'+sub+'</span></div>';
-  const trend=tivSnapshotModel(_aurForecast.tech);
-  const trendText=trend.state==='ok'
-    ? tivTrendText(trend.trend.direction,trend.trend.strength)+'. Momentum is '+tivMomentumText(trend.momentum.state)+'. Volatility is '+tivVolText(trend.volatility.regime)+'. ATR describes typical range; it is not a forecast range.'
-    : 'Technical trend context unavailable; no interpretation is inferred.';
-  const effect=sm.wouldApply==null?'Effect not recorded':Math.abs(sm.wouldApply)>0?'proposed adjustment recorded · '+esc(flPp(sm.wouldApply*100)):'none this time';
-  host.innerHTML='<div class="flex items-start justify-between gap-2 flex-wrap"><div><p class="af-eyebrow">Latest AI evidence check</p><h3 class="font-semibold">Why the AI '+(sm.direction==='NO_SIGNAL'?'stays neutral':'leans '+esc(sm.direction))+'</h3></div><span class="af-chip">'+esc(sm.label||'NO SIGNAL')+'</span></div>'+
-    '<p class="af-muted mt-1">Run '+(sig?esc(fmtUtc(sm.cutoff)):'not available')+(sm.valid?' · currently valid':sm.expired?' · expired':'')+(sm.validUntil?' · valid until '+esc(fmtUtc(sm.validUntil)):'')+'</p>'+
-    (why.rationale?'<div class="af-metric mt-3"><span class="af-muted">In the model’s words</span><p class="text-sm mt-1 text-[#D4D8EA]">'+esc(why.rationale)+'</p></div>':'<p class="af-muted mt-3">No validated model rationale is available for the latest evidence run.</p>')+
-    (why.limitations.length?'<ul class="list-disc pl-5 af-muted mt-2">'+why.limitations.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'<p class="af-muted mt-2">No limitations were returned with this evidence record.</p>')+
-    '<p class="af-eyebrow mt-3">Three inputs recorded for this check</p><div class="af-grid">'+
-    input('TimesFM 2.5',tf?esc((tf.direction||'—')+' '+flPp(tf.predRet)):'Unavailable',tf?'Origin '+esc(fmtUtc(tf.originTs)):'No persisted 24 h row','#A78BFA')+
-    input('Chronos-2',ch?esc((ch.direction||'—')+' '+flPp(ch.predRet)):'Unavailable',ch?'Origin '+esc(fmtUtc(ch.originTs)):'No persisted 24 h row','#F472B6')+
-    input('Sentiment V2',sent&&typeof sent.v2==='number'?sent.v2.toFixed(0)+'/100':'Unavailable',sent?esc(fmtUtc(sent.ts)):'No latest reading','#60A5FA')+'</div>'+
-    '<div class="af-metric mt-3"><span class="af-muted">The trend, in plain words</span><p class="text-sm mt-1">'+esc(trendText)+'</p></div>'+
-    '<div class="flex items-center gap-2 flex-wrap mt-3"><span class="af-chip">Effect on forecast</span><b class="text-sm">'+effect+'</b></div>'+
-    '<p class="af-muted mt-2">Evidence interpretation is separate from the numerical price forecasts. The evidence record does not automatically change the served V2 probability; the effect above is taken from the recorded would-apply field.</p>';
+  const sig=sigs&&sigs.length?sigs[0]:null,sm=glmSignalModel(sig,now),why=glmWhyModel(sig);
+  const family=(label,items)=>'<div class="af-metric"><span class="af-muted">'+label+'</span><b>'+((items&&items.length)?items.map(x=>esc(String(x).replace(/_/g,' '))).join(' · '):'Not recorded')+'</b></div>';
+  const signalText=sm.direction==='NO_SIGNAL'?'NO SIGNAL — no directional conclusion. This is not bullish or bearish.':
+    sm.direction+(sm.strength?' · '+sm.strength:'')+(sm.valid?' · within validity':sm.expired?' · expired':' · not currently valid');
+  const impact=sig&&typeof sig.would_apply==='number'?'Proposed GLM effect: '+(sig.would_apply>=0?'+':'')+sig.would_apply.toFixed(3)+' probability points (reference cap '+(typeof sig.reference_cap==='number'?sig.reference_cap.toFixed(3):'not recorded')+').':'Proposed GLM effect is not available in the latest evidence record.';
+  host.innerHTML='<p class="af-eyebrow">Latest evidence check · '+(sig?esc(fmtUtc(sm.cutoff)):'not available')+'</p>'+
+    '<div class="flex flex-wrap items-center gap-2"><span class="af-chip">'+esc(signalText)+'</span>'+(sm.runStatus?'<span class="af-chip">'+esc(sm.runStatus)+'</span>':'')+'</div>'+
+    (why.summary?'<p class="mt-2 text-sm text-[#D4D8EA]">'+esc(why.summary)+'</p>':'<p class="af-muted mt-2">No validated explanation is available for the latest evidence run.</p>')+
+    (why.limitations.length?'<p class="af-muted mt-2"><b>Limitations</b></p><ul class="list-disc pl-5 af-muted">'+why.limitations.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'')+
+    '<div class="af-grid mt-3">'+family('Supporting evidence families',sm.supportingFamilies)+family('Contradicting evidence families',sm.contradictingFamilies)+
+    '<div class="af-metric"><span class="af-muted">Validity</span><b>'+(sm.valid?'Currently valid':sm.expired?'Expired':'Not valid / no signal')+'</b><span class="af-muted">Until '+(sm.validUntil?esc(fmtUtc(sm.validUntil)):'not recorded')+'</span></div></div>'+
+    '<p class="af-muted mt-2">'+esc(impact)+'</p>'+
+    '<p class="af-muted mt-1">This evidence interpretation is separate from TimesFM/Chronos price forecasts. It does not automatically alter this screen or the served V2 probability.</p>'+
+    '<details class="af-details mt-3"><summary>Details · evidence provenance</summary><div class="af-muted mt-2">'+
+    '<p>Signal ID: '+(sm.id?esc(sm.id):'—')+' · GLM run: '+(sm.runId?esc(sm.runId):'—')+'</p>'+
+    '<p>Decision cutoff: '+(sm.cutoff?esc(fmtUtc(sm.cutoff)):'—')+' · Valid until: '+(sm.validUntil?esc(fmtUtc(sm.validUntil)):'—')+'</p>'+
+    (why.uncertainty?'<p>Uncertainty: '+esc(why.uncertainty)+'</p>':'')+
+    (why.technical?'<p>Technical context: '+esc(why.technical)+'</p>':'')+
+    '</div></details>';
 }
 function aurForecastScoreboardHtml(){
   const rows=aurForecastRows();

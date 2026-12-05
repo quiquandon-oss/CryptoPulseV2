@@ -67,3 +67,11 @@ test('phone navigation in V2 follows the PR #88 bottom bar (owner decision 5 Dec
   assert.match(nav, /AREAS\.filter\(\(a\) => a\.key !== area\.key\)/, 'every other area stays reachable from More');
   assert.match(nav, /data-route="\$\{area\.key\}\/aur-more"/, 'the V2 More page stays reachable');
 });
+
+test('V2 phone bar is the PR #88 floating pill with a gradient active tab', () => {
+  const css = SRC.slice(SRC.indexOf('/* QUI-17 PR #88 mobile nav'), SRC.indexOf('/* QUI-17 PR #88 mobile nav') + 1400);
+  assert.match(css, /body\.aur-v2-nav #areaNavMobile \{[^}]*border-radius: 999px/);
+  assert.match(css, /width: min\(92vw, 420px\)/);
+  assert.match(css, /#areaNavMobile > button\[aria-current="page"\] \{ background: linear-gradient\(135deg,#A78BFA 0%,#60A5FA 50%,#34D399 100%\)/);
+  assert.match(css, /#areaNavMobile > button \{ min-height: 52px/);
+});

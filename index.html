@@ -114,6 +114,15 @@
     /* QUI-17: the V2 row is 4 tabs; at 320-359 px they must all fit without scrolling */
     @media (max-width: 359px) { #areaTabs [role=tab] { padding-left: .5rem; padding-right: .5rem; font-size: 12.5px; } }
   @media (max-width: 767px) { body.aur-v2-nav #areaTabs, body.aur-v2-nav #areaTabsMore { display: none !important; } }
+  /* QUI-17 PR #88 mobile nav: in V2 on phones the bottom bar is a floating rounded pill with a gradient active tab. */
+  @media (max-width: 767px) {
+    body.aur-v2-nav #areaNavMobile { left: 50% !important; transform: translateX(-50%); bottom: calc(12px + env(safe-area-inset-bottom)) !important; width: min(92vw, 420px) !important;
+      min-height: 0 !important; padding: 6px !important; gap: 4px; border: 1px solid rgba(255,255,255,.12) !important; border-radius: 999px; background: rgba(20,22,40,.72) !important;
+      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); box-shadow: 0 10px 30px rgba(0,0,0,.35); }
+    body.aur-v2-nav #areaNavMobile > button { min-height: 52px; border-radius: 999px !important; background: transparent !important; color: #9399B8 !important; }
+    body.aur-v2-nav #areaNavMobile > button[aria-current="page"] { background: linear-gradient(135deg,#A78BFA 0%,#60A5FA 50%,#34D399 100%) !important; color: #fff !important; }
+    body.aur-v2-nav #moreSheet { bottom: calc(var(--nav-h) + 26px + env(safe-area-inset-bottom)); }
+  }
     input, select, textarea { font-size: 16px !important; }
     .ux-rows-btn { width: 100%; }
     /* wide tables become stacked cards */
@@ -5707,7 +5716,7 @@ function renderNav(){
     const btn = (t) => { const on = t.key === r.tab; return `<button type="button" data-route="${area.key}/${t.key}" ${on ? 'aria-current="page"' : ''} class="nav-tab nav-tab-mobile flex flex-col items-center justify-center gap-0.5 py-1.5 px-0.5 rounded-xl transition-colors min-w-0 ${on ? 'text-[#00E0FF] bg-[#00E0FF]/10' : 'text-[#BAC9CD]'}"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">${AUR_ICON[t.key]}</span><span class="text-[12px] font-semibold tracking-normal">${esc(t.label)}</span></button>`; };
     const moreTab = r.tab === 'aur-more';
     mob.innerHTML = area.tabs.filter((t) => t.key !== 'aur-more').map(btn).join('') +
-      `<button type="button" id="moreBtn" aria-haspopup="menu" aria-expanded="false" class="nav-tab-mobile flex flex-col items-center justify-center gap-0.5 py-1.5 px-0.5 rounded-xl transition-colors min-w-0 ${moreTab ? 'text-[#00E0FF] bg-[#00E0FF]/10' : 'text-[#BAC9CD]'}"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">more_horiz</span><span class="text-[12px] font-semibold tracking-normal">More</span></button>`;
+      `<button type="button" id="moreBtn" aria-haspopup="menu" aria-expanded="false" ${moreTab ? 'aria-current="page" ' : ''}class="nav-tab-mobile flex flex-col items-center justify-center gap-0.5 py-1.5 px-0.5 rounded-xl transition-colors min-w-0 ${moreTab ? 'text-[#00E0FF] bg-[#00E0FF]/10' : 'text-[#BAC9CD]'}"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">more_horiz</span><span class="text-[12px] font-semibold tracking-normal">More</span></button>`;
     const item = (attr, icon, label, on) => `<button type="button" role="menuitem" ${attr} class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-left ${on ? 'text-[#00E0FF] bg-[#00E0FF]/10' : 'text-[#E6E8EC]'}"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">${icon}</span>${esc(label)}</button>`;
     sheet.innerHTML = '<div class="sheet-handle" aria-hidden="true"></div>' + item(`data-route="${area.key}/aur-more"`, 'more_horiz', 'V2 · More', moreTab)
       + '<div class="text-[11px] text-[#98A4A8] px-3 pt-2 pb-1">Other areas</div>' + AREAS.filter((a) => a.key !== area.key).map((a) => item(`data-area="${a.key}"`, a.icon, a.label, false)).join('');

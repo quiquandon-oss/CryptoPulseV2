@@ -770,7 +770,7 @@ test('navigation: Portfolio is the landing page; unknown routes fall back to it;
   assert.deepEqual([r('#sentiment-v2/overview').canonical, r('#sentiment-v2/forecast').canonical, r('#sentiment-v2/technical').canonical, r('#sentiment-v2/evidence').canonical,
     r('#sentiment-v2/v2forecast').canonical, r('#sentiment-v2/challenger').canonical, r('#sentiment-v2/decisions').canonical],
     ['sentiment-v2/aurora-forecast', 'sentiment-v2/aurora-forecast', 'sentiment-v2/aurora-forecast', 'sentiment-v2/aurora-forecast',
-      'sentiment-v2/aurora-learning', 'sentiment-v2/aurora-learning', 'sentiment-v2/aurora-learning']);
+      'sentiment-v2/aurora-learning', 'sentiment-v2/aurora-learning', 'sentiment-v2/decision']);
   assert.deepEqual([r('#experiments').canonical, r('#history').canonical, r('#learning').canonical], ['research', 'sentiment-v1/history', 'sentiment-v1/history']);
   assert.deepEqual([r('#sentiment-v1/forecast').views, r('#sentiment-v1/trader').views, r('#trader').canonical, r('#glm').canonical], [['dashboard'], ['trader'], 'sentiment-v1/trader', 'sentiment-v2/aurora-forecast']);
   assert.equal(r('#SETTINGS').area, 'settings', 'case-insensitive');

@@ -49,27 +49,24 @@ const results = []; const ok = (c, m) => { results.push((c ? 'PASS ' : 'FAIL ') 
     await page.screenshot({ path: OUT + `/d-${a}.png`, fullPage: false });
   }
   ok(await page.$('#areaNavDesktop [data-area="learning"]') === null && await page.$('#view-learningblock') === null, 'Learning & Audit is not a frontend destination any more');
-  // Sentiment V2 tabs
-  await page.click('#areaNavDesktop [data-area="sentiment-v2"]'); await page.waitForTimeout(2500);
-  ok((await page.$$eval('#areaTabs [role="tab"]', bs => bs.map(b => b.textContent.trim()).join('|'))) === 'Decision|Forecast|Overview|V2 score|Price models|Technical|Decisions|Evidence|V2 Challenger', 'Sentiment V2 tabs Overview|Forecast|Price models|Technical|Decisions|Evidence|V2 Challenger (QUI-12 PR-1 grouping)');
-  ok((await page.$$eval('#areaTabs .area-tab-group', (g) => g.map((x) => x.textContent.trim()).join('|'))) === 'Overview|Forecasts|Analysis|Validation', 'Sentiment V2 group labels Forecasts|Analysis|Validation');
-  ok((await page.$eval('#sv2Periods [aria-pressed="true"]', b => b.textContent.trim())) === '24H', 'SV2 chart default 24H');
-  ok((await page.$$eval('#sv2Periods button', bs => bs.map(b => b.textContent.trim()).join('|'))) === '24H|7D|1M|All', 'SV2 presets 24H|7D|1M|All');
-  ok(await page.$('#sv2Chart ~ .chart-fs-btn, #sv2Chart + .chart-fs-btn') !== null, 'SV2 chart has a full-screen control');
+  // Sentiment V2 · QUI-17 Aurora four-screen IA
+  await page.click('#areaNavDesktop [data-area="sentiment-v2"]'); await page.waitForTimeout(1500);
+  ok((await page.$$eval('#areaTabs [role="tab"]', bs => bs.map(b => b.textContent.trim()).join('|'))) === 'Decision|Forecast|Learning|More', 'Sentiment V2 tabs Decision|Forecast|Learning|More');
+  ok((await page.$$('#areaTabs .area-tab-group')).length === 0, 'Aurora tabs have no legacy group labels');
+  ok(await page.isVisible('#view-decision'), 'Decision is the default V2 screen');
   await page.click('#areaTabs [data-route="sentiment-v2/aurora-forecast"]'); await page.waitForTimeout(6000);
   ok(page.url().endsWith('#sentiment-v2/aurora-forecast') && await page.isVisible('#view-aur-forecast'), 'Aurora Forecast screen is reachable');
   ok(await page.isVisible('#afEvidence') && await page.isVisible('#afScoreboard') && await page.isVisible('#afTechnical'), 'Aurora Forecast evidence, scoreboard and technical panels render');
   ok(await page.$('#afChart') !== null && await page.$('#afTechChart') !== null, 'Aurora Forecast retains price and technical charts');
-  await page.click('#areaTabs [data-route="sentiment-v2/forecast"]'); await page.waitForTimeout(6000);
-  ok(page.url().endsWith('#sentiment-v2/forecast') && await page.isVisible('#view-forecast'), 'Forecast tab inside Sentiment V2');
-  ok((await page.$eval('#flPeriods [aria-pressed="true"]', b => b.textContent.trim())) === '12H', 'Forecast default 12H (BTC forecast chart)');
-  ok((await page.$$eval('#flPeriods button', bs => bs.map(b => b.textContent.trim()).join('|'))) === '12H|24H|7D|1M|All', 'Forecast presets 12H|24H|7D|1M|All');
-  const fsBtns = await page.$$eval('#view-forecast .chart-fs-btn', bs => bs.length);
-  ok(fsBtns >= 5, 'Forecast charts have full-screen controls: ' + fsBtns);
   await page.screenshot({ path: OUT + '/d-forecast.png' });
-  if (fsBtns) { await page.click('#flMainChartFsBtn'); await page.waitForTimeout(300); ok(await page.$eval('#flMainChartFsBtn', b => b.getAttribute('aria-pressed') === 'true'), 'forecast main chart full screen'); await page.screenshot({ path: OUT + '/d-forecast-fs.png' }); await page.click('#flMainChartFsBtn'); await page.waitForTimeout(200); ok(await page.$eval('#flMainChartFsBtn', b => b.getAttribute('aria-pressed') === 'false'), 'forecast main chart exit via button'); }
-  await page.click('#areaTabs [data-route="sentiment-v2/evidence"]'); await page.waitForTimeout(4000);
-  ok(await page.isVisible('#glmPanel') && await page.isVisible('#prospectiveCard'), 'Evidence / GLM tab: GLM panel and the frozen protocols (GLM-PE-1, PEV-1P)');
+  await page.click('#areaTabs [data-route="sentiment-v2/aurora-learning"]'); await page.waitForTimeout(6000);
+  ok(page.url().endsWith('#sentiment-v2/aurora-learning') && await page.isVisible('#view-aur-learning'), 'Aurora Learning screen is reachable');
+  ok(await page.isVisible('#alProgress') && await page.isVisible('#alSentimentTrack') && await page.isVisible('#view-qui11'), 'Learning contains progress, sentiment track record and the existing QUI-11 panel');
+  ok(await page.$('#alAccuracy') && await page.$('#alTrackRows') && await page.$('#q11Body'), 'Learning screen data containers are present');
+  ok(!(await page.isVisible('#view-decisions')), 'P5 Decisions history is not exposed as a screen');
+  await page.screenshot({ path: OUT + '/d-learning.png' });
+  await page.click('#areaTabs [data-route="sentiment-v2/aur-more"]'); await page.waitForTimeout(500);
+  ok(await page.isVisible('#view-aur-more') && (await page.textContent('#view-aur-more')).includes('Other areas stay unchanged'), 'Aurora More keeps other product areas outside the V2 redesign');
   await page.click('#areaNavDesktop [data-area="sentiment-v1"]'); await page.waitForTimeout(1500);
   ok((await page.$$eval('#areaTabs [role="tab"]', bs => bs.map(b => b.textContent.trim()).join('|'))) === 'Overview|Forecast|History|Trader', 'Sentiment V1 tabs Overview|Forecast|History & model|Trader Analysis');
   await page.click('#areaTabs [data-route="sentiment-v1/history"]'); await page.waitForTimeout(3500);
@@ -77,7 +74,7 @@ const results = []; const ok = (c, m) => { results.push((c ? 'PASS ' : 'FAIL ') 
   await page.click('#areaTabs [data-route="sentiment-v1/trader"]'); await page.waitForTimeout(800);
   ok(await page.isVisible('#traderCard') && !(await page.isVisible('#view-sentiment')), 'Trader Analysis under Sentiment V1');
   // legacy links
-  for (const [h, want] of [['#forecast', 'sentiment-v2/forecast'], ['#lab', 'sentiment-v1/history'], ['#dashboard', 'sentiment-v1/forecast'], ['#overview', 'sentiment-v1/forecast'], ['#experiments', 'research'], ['#history', 'sentiment-v1/history'], ['#learning', 'sentiment-v1/history']]) {
+  for (const [h, want] of [['#forecast', 'sentiment-v2/aurora-forecast'], ['#lab', 'sentiment-v1/history'], ['#dashboard', 'sentiment-v1/forecast'], ['#overview', 'sentiment-v1/forecast'], ['#experiments', 'research'], ['#history', 'sentiment-v1/history'], ['#learning', 'sentiment-v1/history']]) {
     await page.goto(BASE + h, { waitUntil: 'domcontentloaded' }); await page.waitForTimeout(800);
     ok(page.url().endsWith('#' + want), `legacy ${h} -> #${want}`);
   }
@@ -91,6 +88,7 @@ const results = []; const ok = (c, m) => { results.push((c ? 'PASS ' : 'FAIL ') 
   ok(!/^Loading/.test(cmp), 'comparison resolved: ' + cmp.replace(/\s+/g, ' ').slice(0, 140));
   await page.screenshot({ path: OUT + '/d-comparison.png' });
   await page.goto(BASE + '#sentiment-v2/overview', { waitUntil: 'domcontentloaded' }); await page.waitForTimeout(800);
+  ok(page.url().endsWith('#sentiment-v2/aurora-forecast') && await page.isVisible('#view-aur-forecast'), 'legacy V2 Overview redirects into Aurora Forecast');
   // refresh button works (no error)
   await page.click('#refreshBtn'); await page.waitForTimeout(1500);
   ok(true, 'refresh button clicked without page error');
@@ -110,11 +108,15 @@ const results = []; const ok = (c, m) => { results.push((c ? 'PASS ' : 'FAIL ') 
   await p.click('#moreSheet [data-area="settings"]'); await p.waitForTimeout(500);
   ok(p.url().endsWith('#settings') && await p.isVisible('#view-settings') && !(await p.isVisible('#moreSheet')), 'phone: More → Settings');
   await p.goto(BASE + '#sentiment-v2/forecast', { waitUntil: 'domcontentloaded' }); await p.waitForTimeout(6000);
-  const overflow = await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  ok(p.url().endsWith('#sentiment-v2/aurora-forecast') && await p.isVisible('#view-aur-forecast'), 'phone: legacy Forecast redirects to Aurora Forecast');
+  let overflow = await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   ok(overflow <= 1, 'phone: no horizontal page overflow on Forecast (' + overflow + 'px)');
   await p.screenshot({ path: OUT + '/m-forecast.png' });
-  const b = await p.$('#flMainChartFsBtn');
-  if (b) { await b.click(); await p.waitForTimeout(300); const box = await p.$eval('#flMainChartFsBtn', e => { const r = e.getBoundingClientRect(); return { t: r.top, b: r.bottom, h: innerHeight }; }); ok(box.t >= 0 && box.b <= box.h, 'phone: exit control visible in full screen'); await p.screenshot({ path: OUT + '/m-forecast-fs.png' }); await p.click('#flMainChartFsBtn'); }
+  await p.goto(BASE + '#sentiment-v2/aurora-learning', { waitUntil: 'domcontentloaded' }); await p.waitForTimeout(6000);
+  overflow = await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  ok(overflow <= 1, 'phone: no horizontal page overflow on Learning (' + overflow + 'px)');
+  ok(await p.isVisible('#alProgress') && await p.isVisible('#alSentimentTrack') && await p.isVisible('#view-qui11'), 'phone: Learning panels fit and render');
+  await p.screenshot({ path: OUT + '/m-learning.png' });
   await p.goto(BASE + '#sentiment-v1/forecast', { waitUntil: 'domcontentloaded' }); await p.waitForTimeout(3500);
   const ov2 = await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   ok(ov2 <= 1, 'phone: no horizontal overflow on Sentiment V1 Forecast (' + ov2 + 'px)');

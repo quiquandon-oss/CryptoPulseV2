@@ -27,7 +27,8 @@ test('Forecast separates GLM evidence from numerical price forecasts', () => {
 
 test('P3 scoreboard uses resolved persisted samples and explicitly avoids head-to-head claims', () => {
   assert.match(html, /status==='resolved'/);
-  assert.match(html, /These are separate resolved samples with different origins, not a head-to-head comparison/);
+  assert.match(html, /Not a head-to-head ranking/);
+  assert.match(html, /different origins and sample sizes/);
   assert.match(html, /Persistence/);
   assert.match(html, /Last 10 resolved forecasts per model/);
 });
@@ -36,15 +37,16 @@ test('P1 sentiment restores the V1/V2 24-hour line and 45/55 zones with Details'
   assert.match(html, /Market sentiment · V1 \/ V2 · last 24 h/);
   assert.match(html, /y\(55\)/);
   assert.match(html, /y\(45\)/);
-  assert.match(html, /Details · hourly readings and source/);
+  assert.match(html, /Details · hourly readings and source notes/);
 });
 
-test('P4 technical charts are behind a working Show charts disclosure', () => {
-  assert.match(html, /<summary>Show charts<\/summary>/);
-  assert.match(html, /techDetails.addEventListener\('toggle'/);
-  assert.match(html, /RSI/);
-  assert.match(html, /MACD hist/);
+test('P4 technical panel shows four readings and the four existing chart views', () => {
+  assert.match(html, /RSI 14/);
+  assert.match(html, /MACD histogram/);
   assert.match(html, /Bollinger %B/);
+  assert.match(html, /ATR 14/);
+  assert.match(html, /\['trend','Trend'\],\['macd','MACD'\],\['momentum','Momentum'\],\['bb','%B'\]/);
+  assert.doesNotMatch(html, /<summary>Show charts<\/summary>/);
 });
 
 test('Forecast chart retains interactive legend and right-side price axis', () => {

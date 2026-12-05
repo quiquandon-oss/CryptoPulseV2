@@ -235,9 +235,9 @@ nav.pill a[aria-current="page"]{background:var(--grad);color:#fff}
 <script>
 // P2: the four tabs fit on one row on phones (no "1 more section" hint). On phones "Transactions" shows as "Ledger";
 // the route key (#portfolio/transactions) does not change.
-const TABS = [['holdings','Holdings','Holdings'],['capital','Capital','Capital'],['planning','Planning','Planning'],['projection','Projection','Projection']];
+const TABS = [['holdings','Holdings','Holdings'],['capital','Capital','Capital'],['planning','Planning','Planning']];   // Olivier, 5 Dec: the Projection tab is not shown; its content moves to Holdings
 const q = new URLSearchParams(location.search);
-const ALIAS = { transactions: 'capital' };   // old route keeps working
+const ALIAS = { transactions: 'capital', projection: 'holdings' };   // old route keeps working
 const cur = TABS.some(t => t[0] === (ALIAS[q.get('tab')] || q.get('tab'))) ? (ALIAS[q.get('tab')] || q.get('tab')) : 'holdings';
 const state = q.get('state') || 'ok';
 document.getElementById('subtabs').innerHTML = TABS.map(([k, l, s]) =>
@@ -284,7 +284,7 @@ const HIST = (() => { const out = []; for (let i = 0; i <= 60; i++) {
   const inv = i < 10 ? 2096.36 : i < 11 ? 3068.52 : i < 20 ? 4087.64 : 4159.23;
   const r = 1 - 0.371 * (i / 60) + 0.05 * Math.sin(i / 4.5) * (1 - i / 75) + 0.025 * Math.sin(i / 1.7);
   out.push({ t: FIRST + i * DAYN, v: i === 60 ? 2616.15 : inv * r, partial: i === 33 || i === 34 }); } return out; })();
-const CONE = { neutral: { 1: [2520, 2614, 2712], 7: [2385, 2608, 2868] }, v2: { 1: [2509, 2603, 2701], 7: [2352, 2575, 2832] }, v1: { 1: [2515, 2609, 2707], 7: [2370, 2592, 2851] } };
+const CONE = { neutral: { 1: [2520, 2614, 2712], 7: [2385, 2608, 2868] }, v2: { 1: [2509, 2603, 2701], 7: [2352, 2575, 2832] }, v1: { 1: [2515, 2609, 2707], 7: [2370, 2592, 2851] }, v2r: { 1: [2518, 2612, 2710], 7: [2380, 2601, 2860] } };
 const fmtK = (v) => '$' + (v >= 1000 ? (v / 1000).toFixed(1) + 'k' : Math.round(v));
 const fmtD = (t) => new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
 function PFCHART(st, opts = {}) {
@@ -300,7 +300,7 @@ function PFCHART(st, opts = {}) {
     if (a.partial || b.partial) dotted += seg; else solid += seg; }
   const full = HIST.filter((p) => !p.partial);
   const area = `M${X(full[0].t)},${B} ` + full.map((p) => `L${X(p.t).toFixed(1)},${Y(p.v).toFixed(1)}`).join(' ') + ` L${X(TODAY)},${B} Z`;
-  const col = { neutral: '#94A3B8', v2: '#60A5FA', v1: '#F59E0B' };
+  const col = { neutral: '#94A3B8', v2: '#60A5FA', v1: '#F59E0B', v2r: '#A78BFA' };
   const nowY = Y(2616.15);
   const cone = (k) => { const c = CONE[k]; return `<path d="M${X(TODAY)},${nowY} L${X(TODAY + DAYN)},${Y(c[1][2])} L${X(TODAY + 7 * DAYN)},${Y(c[7][2])} L${X(TODAY + 7 * DAYN)},${Y(c[7][0])} L${X(TODAY + DAYN)},${Y(c[1][0])} Z" fill="${col[k]}" opacity="${k === 'neutral' ? .16 : .10}"/>
     <path d="M${X(TODAY)},${nowY} L${X(TODAY + DAYN)},${Y(c[1][1])} L${X(TODAY + 7 * DAYN)},${Y(c[7][1])}" fill="none" stroke="${col[k]}" stroke-width="1.8" stroke-dasharray="4 3"/>`; };
@@ -324,13 +324,13 @@ function PFCHART(st, opts = {}) {
     <text x="${L}" y="${B + 16}">${fmtD(FIRST)} · first position</text><text x="${X(TODAY) - 3}" y="${B + 16}" text-anchor="end">today</text><text x="${R}" y="${B + 16}" text-anchor="end">+7 d</text>
     <text x="${X(HIST[33].t)}" y="${B - 6}" text-anchor="middle">price missing</text></svg>`;
   const legend = `<div class="legend" style="margin-top:6px"><span><span class="dot" style="background:linear-gradient(90deg,#A78BFA,#34D399)"></span>Value</span>${opts.invested ? '<span><span class="dot" style="background:transparent;border:1.5px dashed #F5F7FF"></span>Invested <span class="chip amb">P1-b</span></span>' : ''}
-    ${proj ? lines.map((k) => `<span><span class="dot" style="background:${col[k]}"></span>${{ neutral: 'Neutral', v2: 'Sentiment V2', v1: 'Sentiment V1' }[k]} ${k === 'v1' ? V1B : ''}</span>`).join('') + '<span class="sub">cone = P10–P90</span>' : ''}</div>`;
-  const toggles = `<div class="lchips" role="group" aria-label="Projection lines">${[['neutral', 'Neutral'], ['v2', 'V2'], ['v1', 'V1']].map(([k, l]) => `<button aria-pressed="${lines.includes(k)}" ${!proj ? 'disabled' : ''}><span class="dot" style="background:${col[k]}"></span>${l}</button>`).join('')}</div>`;
+    ${proj ? lines.map((k) => `<span><span class="dot" style="background:${col[k]}"></span>${{ neutral: 'Neutral', v2: 'Sentiment V2', v1: 'Sentiment V1', v2r: 'V2 research' }[k]} ${k === 'v1' ? V1B : ''}</span>`).join('') + '<span class="sub">cone = P10–P90</span>' : ''}</div>`;
+  const toggles = `<div class="lchips" role="group" aria-label="Projection lines">${(opts.all ? [['neutral', 'Neutral'], ['v2', 'V2'], ['v1', 'V1'], ['v2r', 'V2 res.']] : [['neutral', 'Neutral'], ['v2', 'V2'], ['v1', 'V1']]).map(([k, l]) => `<button aria-pressed="${lines.includes(k)}" ${!proj ? 'disabled' : ''}><span class="dot" style="background:${col[k]}"></span>${l}</button>`).join('')}</div>`;
   const projLine = st === 'nocopy' ? `<div class="projrow"><span class="sub">Projection needs a copy of your portfolio (kept apart from your accounting).</span><button class="btn2">Create copy</button></div>`
     : st === 'error' ? `<div class="projrow"><span class="sub">No projection: it needs today's prices.</span></div>`
     : `<div class="projrow"><span><span class="sub">In 7 days · Neutral</span><br><b class="mono">$2,385 – $2,868</b> <span class="sub mono">median $2,608</span></span>
        <span style="text-align:right"><span class="sub">Sentiment V2</span><br><b class="mono">$2,575</b> <span class="neg mono" style="font-size:12px">−$33</span></span></div>
-       <p class="sub" style="font-size:11px">From the projection copy (updated 5 Dec). A model with strong assumptions: not a forecast and not advice.</p><a href="?tab=projection" style="display:inline-flex;align-items:center;gap:4px;min-height:44px;color:#C4B5FD;font-size:13px;text-decoration:none">Details in Projection <span class="ms" style="font-size:18px">chevron_right</span></a>`;
+       <p class="sub" style="font-size:11px">From the projection copy (updated 5 Dec). A model with strong assumptions: not a forecast and not advice.</p><a href="#pjDetails" style="display:inline-flex;align-items:center;gap:4px;min-height:44px;color:#C4B5FD;font-size:13px;text-decoration:none">Projection details <span class="ms" style="font-size:18px">expand_more</span></a>`;
   return { svg, legend, toggles, projLine };
 }
 
@@ -392,6 +392,17 @@ const holdingsOk = (st) => { const C = PFCHART(st, { invested: !q.get('noinv'), 
     ${q.get('coins') === 'b' ? COINS_B(st) : COINS_A(st)}</section>
   </div><div>
   ${q.get('mp') === 'b' ? MP_B() : MP_A()}
+  <details class="more" id="pjDetails" ${q.get('pj') ? 'open' : ''}><summary>Projection details</summary>
+    <section class="card" aria-labelledby="pvTitle"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h2 id="pvTitle">Projected value by sentiment</h2>${seg(['1 day','7 days'], '7 days')}</div>
+      <table class="tbl" style="margin-top:6px"><thead><tr><th>Line</th><th>P10</th><th>Median</th><th>P90</th></tr></thead><tbody>
+        <tr><td>Neutral</td><td class="mono">$2,385</td><td class="mono">$2,608</td><td class="mono">$2,868</td></tr>
+        <tr><td>Sentiment V1 ${V1B}</td><td class="mono">$2,370</td><td class="mono">$2,592</td><td class="mono">$2,851</td></tr>
+        <tr><td>Sentiment V2</td><td class="mono">$2,352</td><td class="mono">$2,575</td><td class="mono">$2,832</td></tr>
+        <tr><td>V2 research</td><td class="mono">—</td><td class="mono">—</td><td class="mono">—</td></tr></tbody></table>
+      <p class="sub" style="margin-top:6px">"—" = no history yet. Placeholder values.</p></section>
+    <div class="card"><h2>Does sentiment help? <span class="sub">· walk-forward test on BTC</span></h2><p class="sub">Table and rule as today (30 windows, skill ≥ +2%).</p></div>
+    <div class="card"><h2>How the projection works</h2><p class="sub">Unchanged text.</p></div>
+    <div class="card"><h2>Projection copy</h2><p class="sub">Copy of 5 Dec · 9 rows (same as the ledger). "Update copy" as today.</p><button class="btn2" style="margin-top:8px">Update copy</button></div></details>
   <details class="more"><summary>BTC: forecast vs actual</summary><div class="card sub">The same chart as Sentiment V2 › Price models, unchanged. Collapsed by default here.</div></details>
   <details class="more"><summary>About this portfolio</summary><div class="card sub">Storage, prices, currency conversion. Unchanged text.</div></details>
   </div></div>`; };
@@ -499,16 +510,9 @@ projection: () => state === 'nocopy' ? `
     <h1>Make a projection copy</h1><p class="sub">Projections run on a separate copy of your portfolio, so the accounting tabs never use sentiment. The copy stays in this browser.</p>
     <button class="btn" style="margin-top:14px">Create copy</button></div>
   <details class="more"><summary>How the projection works</summary><div class="card sub">Unchanged text.</div></details>` : `
-  <section class="card" aria-labelledby="pjTitle"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h2 id="pjTitle">Value and projection</h2>${seg(['7D','1M','All'], '1M')}</div>
-    <div class="legend" style="margin-top:8px"><span><span class="dot" style="background:#F5F7FF"></span>Value</span><span><span class="dot" style="background:#94A3B8"></span>Neutral</span>
-      <span><span class="dot" style="background:#F59E0B"></span>Sentiment V1 ${V1B}</span><span><span class="dot" style="background:#60A5FA"></span>Sentiment V2</span><span><span class="dot" style="background:#A78BFA"></span>V2 research</span></div>
-    <svg class="chart" viewBox="0 0 340 140" role="img" aria-label="Value of the projection portfolio with median projections at 1 and 7 days and their P10 to P90 ranges">
-      <line x1="8" x2="332" y1="126" y2="126" stroke="rgba(255,255,255,.08)"/>${LINE([3000,2980,2950,2900,2880,2860,2800,2760,2700,2650,2616].concat(Array(5).fill(null)).filter(v => v !== null), '#F5F7FF', 240, 140)}
-      <rect x="262" y="40" width="5" height="60" rx="2" fill="rgba(148,163,184,.35)"/><rect x="300" y="24" width="5" height="92" rx="2" fill="rgba(148,163,184,.35)"/>
-      <line x1="232" y1="70" x2="302" y2="72" stroke="#94A3B8" stroke-dasharray="4 3" stroke-width="1.6"/><line x1="232" y1="70" x2="302" y2="80" stroke="#F59E0B" stroke-dasharray="4 3" stroke-width="1.6"/>
-      <line x1="232" y1="70" x2="302" y2="76" stroke="#60A5FA" stroke-dasharray="4 3" stroke-width="1.6"/><line x1="232" y1="70" x2="302" y2="68" stroke="#A78BFA" stroke-dasharray="4 3" stroke-width="1.6"/>
-      <text x="8" y="138">Nov</text><text x="226" y="138">today</text><text x="292" y="138">+7 d</text></svg>
-    <p class="sub">Bar = P10–P90 at 1 and 7 days. A model with strong assumptions: not a forecast and not advice.</p></section>
+  ${(() => { const C = PFCHART('ok', { lines: ['neutral', 'v1', 'v2', 'v2r'], all: true }); return `<section class="card" aria-labelledby="pjTitle"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h2 id="pjTitle">Value and projection</h2>${seg(['7D','1M','All'], 'All')}</div>
+    <div style="margin-top:8px">${C.toggles}</div>${C.svg}${C.legend}
+    <p class="sub">Same chart as Holdings, with all four lines. P5 colours: Sentiment V1 amber, Sentiment V2 blue (as in Research › Comparison); Neutral grey and V2 research violet are unchanged. A model with strong assumptions: not a forecast and not advice.</p></section>`; })()}
   <section class="card" aria-labelledby="pvTitle"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h2 id="pvTitle">Projected value by sentiment</h2>${seg(['1 day','7 days'], '7 days')}</div>
     <table class="tbl" style="margin-top:6px"><thead><tr><th>Line</th><th>P10</th><th>Median</th><th>P90</th></tr></thead><tbody>
       <tr><td>Neutral</td><td class="mono">$[p10]</td><td class="mono">$[p50]</td><td class="mono">$[p90]</td></tr>

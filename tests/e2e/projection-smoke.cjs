@@ -53,11 +53,17 @@ async function mock(ctx){
   ok(await p.evaluate(() => Chart.getChart('pjChart').data.datasets.length === 9), 'chart: value + 4 lines + 4 bands');
   await p.reload(); await p.waitForTimeout(2500);
   ok(await p.evaluate(() => !document.getElementById('pjCopyCard').open), 'with a copy, the copy card is folded');
-  // Holdings: projection tiles and the BTC forecast-vs-actual copy
+  // Holdings (QUI-18 PR 5a): the hero chart carries the 1 and 7 day cone; the summary row replaces the projection tiles
   await p.click('#areaTabs [data-route="portfolio/holdings"]'); await p.waitForTimeout(2500);
-  const tiles = await p.textContent('#pfProjKpis');
-  ok(/Projected value · 1 day/.test(tiles) && /Projected value · 7 days/.test(tiles) && /V2\s*\$/.test(tiles) && /V1\s*\$/.test(tiles), 'holdings: 1-day and 7-day tiles with V1 and V2');
-  ok(/From the projection copy/.test(tiles), 'holdings tiles say they come from the copy');
+  const row = await p.textContent('#pfProjRow');
+  ok(/In 7 days · Neutral/.test(row) && /\$[\d,]+ – \$[\d,]+/.test(row) && /Sentiment V2/.test(row), 'holdings: 7-day Neutral range and the V2 median in the hero');
+  ok(/From the projection copy/.test(row) && /not a forecast and not advice/.test(row), 'holdings projection says it comes from the copy');
+  const hero = await p.evaluate(() => { const c = Chart.getChart('pfValueChart'); return c ? c.data.datasets.map((d) => d.label) : []; });
+  ok(['neutral', 'neutral:p10', 'neutral:p90', 'v2'].every((k) => hero.includes(k)) && !hero.includes('v1'), 'hero chart: Neutral and V2 cones by default (' + hero.join(',') + ')');
+  await p.click('[data-pj-line="v1"]'); await p.waitForTimeout(300);
+  ok(await p.evaluate(() => Chart.getChart('pfValueChart').data.datasets.some((d) => d.label === 'v1')), 'hero chart: the V1 toggle adds the V1 cone');
+  const pj = await p.evaluate(() => { const t = pjTileModel(pjModels(), 7), d = Chart.getChart('pfValueChart').data.datasets.find((x) => x.label === 'v2'); return [t.v2.p50, d.data[2].y]; });
+  ok(Math.abs(pj[0] - pj[1]) < 1e-6, 'hero cone uses the projection model\'s own 7-day V2 median (' + pj.map((x) => x.toFixed(2)).join(' = ') + ')');
   ok(!!(await p.$('#pfBtcChart')) && !/Loading/.test(await p.textContent('#pfBtcNote')), 'holdings: BTC forecast vs actual section rendered');
   await p.click('#areaTabs [data-route="portfolio/projection"]'); await p.waitForTimeout(800);
   await p.click('#pjHorizonBtns button[data-h="1"]'); await p.waitForTimeout(300);

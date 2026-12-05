@@ -177,6 +177,92 @@
   #view-cmc.mode-detailed > .mk-simple, #view-sv3.mode-detailed > .mk-simple { display: none !important; }
   .bg-info > summary { list-style: none; } .bg-info > summary::-webkit-details-marker { display: none; }
 
+  /* ---- QUI-18 PR 5a · Portfolio › Holdings (Aurora, approved mockup 2 at 861e2bc). Scoped to #pf-holdings. Display only. ---- */
+  #pf-holdings { --pa-ink: #F5F7FF; --pa-mute: #9399B8; --pa-soft: #C4C9E0; --pa-line: rgba(255,255,255,.12); --pa-card: rgba(255,255,255,.055);
+    --pa-grad: linear-gradient(135deg,#A78BFA 0%,#60A5FA 50%,#34D399 100%); --pa-up: #34D399; --pa-down: #FB7185; --pa-warn: #FBBF24; }
+  #pf-holdings .pfa-card { background: var(--pa-card); border: 1px solid var(--pa-line); border-radius: 18px; padding: 16px; margin-bottom: 12px; box-shadow: 0 10px 32px rgba(0,0,0,.2); min-width: 0; }
+  #pf-holdings .pfa-card h3 { font-size: 15px; font-weight: 600; color: var(--pa-ink); margin: 0 0 4px; }
+  #pf-holdings .pfa-hero { background: linear-gradient(135deg,rgba(167,139,250,.16),rgba(96,165,250,.10) 55%,rgba(52,211,153,.10)); display: grid; gap: 14px;
+    grid-template-columns: minmax(0,1fr); grid-template-areas: "head" "chart" "kpis"; }
+  #pf-holdings .pfa-hero-head { grid-area: head; min-width: 0; } #pf-holdings .pfa-hero-chart { grid-area: chart; min-width: 0; } #pf-holdings #pfKpis { grid-area: kpis; }
+  @media (min-width: 768px) { #pf-holdings .pfa-hero { grid-template-columns: minmax(0,1fr) minmax(0,1.35fr); grid-template-rows: auto 1fr; grid-template-areas: "head chart" "kpis chart"; align-items: start; } }
+  #pf-holdings .pfa-sub { color: var(--pa-mute); font-size: 12px; margin: 0; }
+  #pf-holdings .pfa-eyebrow { font: 600 10px Inter, sans-serif; letter-spacing: .09em; text-transform: uppercase; color: var(--pa-mute); margin: 0 0 8px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  #pf-holdings .pfa-big { font-size: 34px; font-weight: 700; letter-spacing: -.01em; line-height: 1.1; color: var(--pa-ink); white-space: nowrap; }
+  #pf-holdings .pfa-chip { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; font: 600 10px Inter, sans-serif; letter-spacing: .05em; text-transform: uppercase; border: 1px solid var(--pa-line); color: var(--pa-soft); white-space: nowrap; }
+  #pf-holdings .pfa-ok { color: var(--pa-up); border-color: rgba(52,211,153,.4); background: rgba(52,211,153,.08); }
+  #pf-holdings .pfa-bad { color: var(--pa-down); border-color: rgba(251,113,133,.4); background: rgba(251,113,133,.08); }
+  #pf-holdings .pfa-amb { color: var(--pa-warn); border-color: rgba(251,191,36,.4); background: rgba(251,191,36,.08); }
+  #pf-holdings .pfa-neg { color: var(--pa-down); } #pf-holdings .pfa-pos { color: var(--pa-up); }
+  #pf-holdings .pfa-selpill { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 6px 0 12px; border-radius: 999px; border: 1px solid var(--pa-line); background: rgba(255,255,255,.05); color: var(--pa-soft); max-width: 100%; }
+  #pf-holdings .pfa-selpill select { background: transparent; border: 0; color: var(--pa-soft); font: 500 13px Inter, sans-serif; min-height: 44px !important; min-width: 0; max-width: 100%; padding: 0 4px; }
+  #pf-holdings .pfa-selpill select option { background: #14181C; }
+  #pf-holdings .pfa-kpis { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+  #pf-holdings .pfa-kpi { border: 1px solid var(--pa-line); border-radius: 14px; padding: 10px 12px; background: rgba(255,255,255,.035); min-width: 0; }
+  #pf-holdings .pfa-kpi small { display: block; color: var(--pa-mute); font-size: 11px; }
+  #pf-holdings .pfa-kpi b { display: block; font-size: 17px; margin-top: 2px; white-space: nowrap; color: var(--pa-ink); font-weight: 600; }
+  @media (max-width: 439px) { #pf-holdings .pfa-kpi b { font-size: 15px; } }
+  #pf-holdings .pfa-kpi b > span { display: block; white-space: normal; margin-top: 2px; }
+  #pf-holdings .pfa-ctl { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  #pf-holdings .pfa-seg { display: inline-flex; border: 1px solid var(--pa-line); border-radius: 999px; padding: 3px; gap: 2px; background: rgba(255,255,255,.03); }
+  #pf-holdings .pfa-seg button { border: 0; background: none; color: var(--pa-soft); min-height: 44px !important; min-width: 44px; padding: 0 12px; border-radius: 999px; font: 500 12px Inter, sans-serif; }
+  #pf-holdings .pfa-seg button[aria-pressed="true"] { background: rgba(255,255,255,.14); color: #fff; }
+  #pf-holdings .pfa-lchips { display: inline-flex; gap: 4px; flex-wrap: wrap; }
+  #pf-holdings .pfa-lchips button { min-height: 44px !important; padding: 0 10px; border-radius: 999px; border: 1px solid var(--pa-line); background: rgba(255,255,255,.04); color: var(--pa-mute); font: 500 12px Inter, sans-serif; display: inline-flex; align-items: center; gap: 2px; }
+  #pf-holdings .pfa-lchips button[aria-pressed="true"] { color: var(--pa-ink); border-color: rgba(255,255,255,.28); background: rgba(255,255,255,.1); }
+  #pf-holdings .pfa-lchips button:disabled { opacity: .4; }
+  #pf-holdings .pfa-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; flex: none; }
+  #pf-holdings .pfa-chartbox { position: relative; height: 210px; margin-top: 8px; }
+  @media (min-width: 768px) { #pf-holdings .pfa-chartbox { height: 270px; } }
+  #pf-holdings .pfa-chartbox.chart-fs-host { padding-top: 0; }
+  #pf-holdings .pfa-chartbox > .chart-fs-btn { top: calc(100% + 4px); right: 0; width: 44px; height: 44px; }
+  #pf-holdings .pfa-legend { padding-right: 52px; min-height: 44px; }
+  #pf-holdings .ux-more { min-height: 44px; }
+  #pf-holdings .pfa-selpill { padding: 0 6px 0 12px; min-height: 46px; }
+  #pf-holdings .pfa-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: var(--pa-soft); margin-top: 6px; align-items: center; }
+  #pf-holdings .pfa-projrow { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 10px; padding: 10px 12px; border-radius: 14px; background: rgba(255,255,255,.04); border: 1px solid var(--pa-line); font-size: 13px; color: var(--pa-ink); }
+  #pf-holdings .pfa-link { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; color: #C4B5FD; font-size: 13px; background: none; border: 0; padding: 0; }
+  #pf-holdings .pfa-btn2 { min-height: 44px; padding: 0 16px; border-radius: 12px; border: 1px solid var(--pa-line); background: rgba(255,255,255,.05); color: var(--pa-ink); font: 500 13px Inter, sans-serif; }
+  #pf-holdings .pfa-skel { height: 14px; border-radius: 7px; background: linear-gradient(90deg,rgba(255,255,255,.05),rgba(255,255,255,.12),rgba(255,255,255,.05)); margin: 8px 0; }
+  #pf-holdings .pfa-cols { display: grid; gap: 0 12px; }
+  @media (min-width: 768px) { #pf-holdings .pfa-cols { grid-template-columns: minmax(0,1.25fr) minmax(0,1fr); align-items: start; } }
+  #pf-holdings .pfa-cols > * { min-width: 0; }
+  #pf-holdings .pfa-coin { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font: 700 10px Inter, sans-serif; letter-spacing: -.02em; color: #fff; flex: none; }
+  #pf-holdings .pfa-crow { border-top: 1px solid rgba(255,255,255,.06); } #pf-holdings .pfa-crow:first-child { border-top: 0; }
+  #pf-holdings .pfa-crow > summary { list-style: none; cursor: pointer; padding: 12px 0; display: block; min-height: 44px; }
+  #pf-holdings .pfa-crow > summary::-webkit-details-marker { display: none; }
+  #pf-holdings .pfa-crow-top { display: grid; grid-template-columns: 32px minmax(0,1fr) auto; gap: 10px; align-items: center; }
+  #pf-holdings .pfa-crow-top b { color: var(--pa-ink); font-weight: 600; }
+  #pf-holdings .pfa-r { text-align: right; }
+  #pf-holdings .pfa-cbar { margin: 10px 0 0 42px; }
+  #pf-holdings .pfa-ctrack { position: relative; height: 8px; border-radius: 99px; background: rgba(255,255,255,.08); }
+  #pf-holdings .pfa-cgap { position: absolute; top: 0; bottom: 0; border-radius: 99px; }
+  #pf-holdings .pfa-cgap.dn { background: linear-gradient(90deg,rgba(251,113,133,.9),rgba(251,113,133,.35)); }
+  #pf-holdings .pfa-cgap.up { background: linear-gradient(90deg,rgba(52,211,153,.35),rgba(52,211,153,.9)); }
+  #pf-holdings .pfa-cnow { position: absolute; top: -4px; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; background: #F5F7FF; border: 3px solid #0B0D1A; }
+  #pf-holdings .pfa-cavg { position: absolute; top: -6px; width: 3px; height: 20px; margin-left: -1.5px; border-radius: 2px; background: #C4B5FD; }
+  #pf-holdings .pfa-clabels, #pf-holdings .pfa-crow-foot, #pf-holdings .pfa-sig-h, #pf-holdings .pfa-sig-f { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--pa-mute); margin-top: 6px; }
+  #pf-holdings .pfa-clabels b, #pf-holdings .pfa-crow-foot b { color: var(--pa-soft); font-weight: 500; }
+  #pf-holdings .pfa-crow-foot { margin-left: 42px; }
+  #pf-holdings .pfa-crow-more { padding: 0 0 12px 42px; font-size: 12px; color: var(--pa-mute); }
+  #pf-holdings .pfa-sig { margin-top: 12px; }
+  #pf-holdings .pfa-sig-h { color: var(--pa-ink); font-size: 13px; align-items: center; margin: 0 0 6px; flex-wrap: wrap; }
+  #pf-holdings .pfa-sig-f { font-size: 10.5px; margin-top: 4px; }
+  #pf-holdings .pfa-strack { position: relative; height: 8px; border-radius: 99px; background: linear-gradient(90deg,#FB7185 0%,#FB7185 40%,#FBBF24 50%,#34D399 60%,#34D399 100%); opacity: .85; }
+  #pf-holdings .pfa-strack::before, #pf-holdings .pfa-strack::after { content: ""; position: absolute; top: -3px; height: 14px; border-left: 1px solid rgba(11,13,26,.9); }
+  #pf-holdings .pfa-strack::before { left: 45%; } #pf-holdings .pfa-strack::after { left: 55%; }
+  #pf-holdings .pfa-strack.bottom { background: linear-gradient(90deg,rgba(167,139,250,.25),#A78BFA); }
+  #pf-holdings .pfa-strack.bottom::before, #pf-holdings .pfa-strack.bottom::after { display: none; }
+  #pf-holdings .pfa-strack.none { background: rgba(255,255,255,.08); }
+  #pf-holdings .pfa-smark { position: absolute; top: -5px; width: 18px; height: 18px; margin-left: -9px; border-radius: 50%; background: #F5F7FF; border: 3px solid #0B0D1A; box-shadow: 0 0 0 1px rgba(255,255,255,.3); }
+  #pf-holdings details.pfa-more { margin-bottom: 12px; }
+  #pf-holdings details.pfa-more > summary { cursor: pointer; list-style: none; display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border: 1px solid rgba(255,255,255,.14); border-radius: 12px; background: rgba(255,255,255,.06); font-size: 12px; color: var(--pa-soft); }
+  #pf-holdings details.pfa-more > summary::-webkit-details-marker { display: none; }
+  #pf-holdings details.pfa-more > summary::after { content: "＋"; margin-left: 10px; color: #A78BFA; }
+  #pf-holdings details.pfa-more[open] > summary::after { content: "−"; }
+  #pf-holdings details.pfa-more > section { margin-top: 12px; }
+  #pf-holdings .pfa-note { border-radius: 14px; }
+  #pf-holdings .mono { font-family: 'JetBrains Mono', ui-monospace, monospace; }
 /* ---- QUI-17 Aurora · Decision screen (scoped to #view-decision; owner-approved design 4 Dec 2026) ---- */
 #view-decision .aur{--t1:#F5F7FF;--t2:#C4C9E0;--t3:#9399B8;--up:#34D399;--down:#FB7185;--flat:#A5B4FC;--card:rgba(255,255,255,.06);--card2:rgba(255,255,255,.045);--bd:rgba(255,255,255,.12);
   --grad:linear-gradient(135deg,#A78BFA 0%,#60A5FA 50%,#34D399 100%);--warn:#FCD34D;position:relative;max-width:760px;margin:0 auto;color:var(--t1);font:15px/1.5 Inter,system-ui,sans-serif;
@@ -1257,17 +1343,37 @@
 
   <div id="view-portfolio" class="hidden">
 
+    <!-- QUI-18 PR 5a: Holdings in the Aurora style (approved mockup 2 at 861e2bc). Order: hero (value, chart with the
+         7-day projection, KPIs), backup note, issues, your coins, market signals, BTC forecast vs actual (collapsed). -->
     <div id="pf-holdings">
-      <section id="mpSection" class="hidden mb-4" aria-labelledby="mpTitle" data-ux-fold="off"><div id="mpBody"></div></section>
       <div id="pfHoldEmpty" class="hidden rounded-2xl border border-[#3B494C] bg-[#14181C] p-5 mb-6 text-center"></div>
-      <div class="flex items-center gap-2 mb-3 flex-wrap"><label class="flex flex-col gap-0.5 min-w-0 w-64 max-w-full"><span class="text-[12px] text-[#98A4A8]">View</span><select id="pfAccountFilter" class="bg-[#0B0E11] border border-[#3B494C] rounded-md px-2 py-1.5 text-xs min-w-0 w-full"></select></label></div>
-      <div id="pfKpis" class="grid grid-cols-2 lg:grid-cols-4 gap-2 mb-3 text-xs"></div>
+      <section id="pfHero" class="pfa-card pfa-hero" aria-label="Portfolio value" data-ux-fold="off">
+        <div class="pfa-hero-head">
+          <label class="pfa-selpill"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">account_balance</span><select id="pfAccountFilter" aria-label="View"></select></label>
+          <div id="pfHeroValue" class="mt-2.5" role="status"></div>
+        </div>
+        <div class="pfa-hero-chart">
+          <div class="pfa-ctl"><div id="pfValuePresets" role="group" aria-label="Time range" class="pfa-seg"></div><div id="pfLineToggles" role="group" aria-label="Projection lines" class="pfa-lchips"></div></div>
+          <div class="pfa-chartbox"><canvas id="pfValueChart" role="img" aria-label="Portfolio value from the first position to today, then the projected range for the next 7 days"></canvas></div>
+          <div id="pfValueLegend" class="pfa-legend"></div>
+          <div id="pfProjRow"></div>
+          <p id="pfValueNote" class="pfa-sub mt-2"></p>
+        </div>
+        <div id="pfKpis" class="pfa-kpis"></div>
+      </section>
       <div id="pfBackupNote" class="mb-3 text-xs"></div>
-      <div id="pfProjKpis" class="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-3 text-xs"></div>
       <ul id="pfIssues" class="space-y-1 text-[12px] mb-3"></ul>
-      <section class="rounded-2xl border border-[#3B494C] bg-[#14181C] p-4 sm:p-5 mb-6" aria-labelledby="pfValueTitle"><div class="flex items-center justify-between flex-wrap gap-2 mb-1"><h3 id="pfValueTitle" class="text-sm font-semibold">Value history</h3><div id="pfValuePresets" role="group" aria-label="Time range" class="flex gap-1 bg-[#0B0E11] border border-[#3B494C] rounded-lg p-1"></div></div>
-          <p id="pfValueNote" class="text-[12px] text-[#98A4A8] mb-2"></p><div class="relative h-[260px]"><canvas id="pfValueChart" role="img" aria-label="Portfolio value over time, recorded on this device"></canvas></div></section>
-      <section class="rounded-2xl border border-[#3B494C] bg-[#14181C] p-4 sm:p-5 mb-6" aria-labelledby="pfBtcTitle">
+      <div class="pfa-cols">
+        <div>
+          <section id="pfCoinsSec" class="pfa-card" aria-labelledby="pfPosTitle" data-ux-fold="off"><h3 id="pfPosTitle">Your coins <span id="pfCoinsSub" class="pfa-sub font-normal"></span></h3>
+            <div id="pfCoins"></div>
+            <p class="pfa-sub mt-2">Average-cost method. Fees paid in the price currency are part of the cost; a fee paid in the asset reduces the quantity. Internal transfers move quantity and cost between accounts without a buy or a sell. A cost recorded in another currency without an FX rate stays in that currency and is never converted with a guessed rate. Tap a coin for its quantity, locked-in gain / loss and accounts.</p>
+          </section>
+        </div>
+        <div>
+          <section id="mpSection" class="hidden pfa-card" aria-labelledby="mpTitle" data-ux-fold="off"><div id="mpBody"></div></section>
+          <details class="pfa-more" id="pfBtcDetails"><summary>BTC: forecast vs actual</summary>
+      <section class="rounded-2xl border border-[#3B494C] bg-[#14181C] p-4 sm:p-5" aria-labelledby="pfBtcTitle" data-ux-fold="off">
         <div class="flex items-center justify-between flex-wrap gap-3 mb-2"><h3 id="pfBtcTitle" class="text-sm font-semibold">BTC: forecast vs actual <span class="text-xs font-normal text-[#98A4A8]">· 24 h forecasts, live BTC price, same chart as Sentiment V2 › Price models</span></h3>
           <div id="pfBtcPeriods" role="group" aria-label="Period" class="flex gap-1 bg-[#0B0E11] border border-[#3B494C] rounded-lg p-1"></div></div>
         <p id="pfBtcNote" class="text-[12px] text-[#98A4A8] mb-2"></p>
@@ -1275,14 +1381,8 @@
           <p id="pfBtcEmpty" class="hidden absolute inset-0 items-center justify-center text-sm text-[#BAC9CD] text-center px-6"></p></div>
       <div id="pfBtcLegend" class="fl-legend flex items-center gap-x-3 gap-y-1.5 flex-wrap text-[12px] text-[#BAC9CD] mt-2" role="list" aria-label="Chart legend"></div>
       </section>
-      <section class="rounded-2xl border border-[#3B494C] bg-[#14181C] p-4 sm:p-5 mb-6" aria-labelledby="pfPosTitle"><h3 id="pfPosTitle" class="text-sm font-semibold mb-2">Holdings</h3>
-        <div id="pfPosCards" class="sm:hidden space-y-3"></div>
-        <div class="overflow-x-auto hidden sm:block"><table class="w-full text-xs"><thead class="text-left text-[#98A4A8]"><tr><th class="py-1 px-2 font-normal ">Asset</th><th class="py-1 px-2 font-normal text-right">Quantity</th><th class="py-1 px-2 font-normal text-right">Price</th><th class="py-1 px-2 font-normal text-right">Value</th><th class="py-1 px-2 font-normal text-right">Avg cost</th><th class="py-1 px-2 font-normal text-right">Invested</th><th class="py-1 px-2 font-normal text-right">Paper P&amp;L</th><th class="py-1 px-2 font-normal text-right">Locked-in P&amp;L</th></tr></thead><tbody id="pfPositions"></tbody></table></div>
-        <p class="text-[12px] text-[#98A4A8] mt-2">Average-cost method. Fees paid in the price currency are part of the cost; a fee paid in the asset reduces the quantity. Internal transfers move quantity and cost between accounts without a buy or a sell. A cost recorded in another currency without an FX rate stays in that currency and is never converted with a guessed rate.</p>
-      </section>
-      <div>
-        <section class="rounded-2xl border border-[#3B494C] bg-[#14181C] p-4 sm:p-5 mb-6" aria-labelledby="pfAllocTitle"><h3 id="pfAllocTitle" class="text-sm font-semibold mb-1">Allocation</h3><p id="pfAllocNote" class="text-[12px] text-[#98A4A8] mb-2"></p>
-          <div class="relative h-[240px]"><canvas id="pfAllocChart" role="img" aria-label="Allocation of priced holdings by market value"></canvas></div></section>
+          </details>
+        </div>
       </div>
     </div>
 
@@ -3297,6 +3397,69 @@ function pfDailyHistory(store, dailyPrices, toDay){
     if(!m.positions.some((p) => p.qty > PF_EPS && !pfIsFiat(p.asset))) continue;
     out.push({ ts: ms + 12 * 3600000, totalUsd: m.totals.valueUsd.value, complete: m.totals.valueUsd.complete,
       costUsd: m.totals.costUsd.value, costComplete: m.totals.costUsd.complete, source: 'daily' });   // QUI-18 P1-b: cost basis per day (display only)
+  }
+  return out;
+}
+// ---- QUI-18 PR 5a · Holdings (Aurora, approved mockup 2 at 861e2bc). Pure display models: every figure comes from
+// pfCompute positions, pfDailyHistory rows and the projection models (pjChartSeries / pjTileModel, OD-15/OD-16).
+// Nothing here computes a new price, cost, value or projection. A missing input is null, never zero. ----
+// Break-even move: the same formula and text as Planning's "Move needed" column.
+function pfBeMove(avgCostUsd, price){ return avgCostUsd === null || avgCostUsd === undefined || price === null || price === undefined || !(price > 0) || !(avgCostUsd > 0) ? null : (avgCostUsd / price - 1) * 100; }
+function pfBeMoveText(v){ return v === null || v === undefined ? '—' : (v >= 0 ? '+' : '') + v.toFixed(1) + '%'; }
+// One row per held coin: value, gain / loss, share of value, the price vs average-cost bar and the break-even move.
+// Bar positions are % of a scale that ends 8% above the larger of the two prices (display only).
+function pfCoinRows(positions, accounts){
+  const held = (positions || []).filter((p) => Math.abs(p.qty) > PF_EPS && !pfIsFiat(p.asset));
+  const tv = held.reduce((s, p) => s + (p.valueUsd > 0 ? p.valueUsd : 0), 0);
+  return held.map((p) => {
+    const price = p.price === null || p.price === undefined ? null : p.price, avg = p.avgCostUsd === null || p.avgCostUsd === undefined ? null : p.avgCostUsd;
+    const hi = Math.max(price || 0, avg || 0) * 1.08, pos = (v) => (v === null || !(hi > 0) ? null : v / hi * 100);
+    return { asset: p.asset, qty: p.qty, price, valueUsd: p.valueUsd, avgCostUsd: avg, costUsd: p.costUsd, costByCcy: p.costByCcy || {},
+      unrealizedUsd: p.unrealizedUsd, realizedUsd: p.realizedUsd,
+      pnlPct: p.unrealizedUsd !== null && p.costUsd !== null && p.costUsd > 0 ? p.unrealizedUsd / p.costUsd * 100 : null,
+      share: tv > 0 && p.valueUsd > 0 ? p.valueUsd / tv : null,
+      beMove: pfBeMove(avg, price),
+      bar: { now: pos(price), avg: pos(avg), up: price !== null && avg !== null ? price >= avg : null },
+      accounts: (accounts || []).map((a) => ({ name: a.name, qty: (a.positions.find((x) => x.asset === p.asset) || {}).qty || 0 })).filter((a) => Math.abs(a.qty) > PF_EPS) };
+  });
+}
+// Hero chart x-axis: the history window takes the first 76% of the width and the next 7 days the rest, so the short
+// projection stays readable next to a long history (display only; tooltips show the real date).
+var PF_HERO_SPLIT = 0.76, PF_HERO_FUTURE_MS = 7 * 86400000, PF_GAP_MS = 3 * 86400000;
+function pfHeroAxis(from, now, withFuture){
+  const span = Math.max(1, now - from), end = now + PF_HERO_FUTURE_MS, split = withFuture ? PF_HERO_SPLIT : 1;
+  const u = (t) => (t <= now ? (t - from) / span * split : split + (t - now) / PF_HERO_FUTURE_MS * (1 - split));
+  const t = (x) => (x <= split ? from + x / split * span : now + (x - split) / (1 - split) * PF_HERO_FUTURE_MS);
+  return { from, now, end: withFuture ? end : now, split, u, t };
+}
+// Value and invested series for the hero chart. A partial day keeps its real subtotal (hollow point, dashed segments
+// next to it); a day whose total is unavailable has no point; points more than 3 days apart are not joined.
+// The invested line uses only days whose cost basis is complete (a break otherwise), and today's cost basis if complete.
+function pfHeroSeries(points, axis, todayCost){
+  const pts = (points || []).filter((p) => p && Number.isFinite(p.ts) && Number.isFinite(p.totalUsd) && p.ts >= axis.from && p.ts <= axis.now);
+  const value = pts.map((p, i) => ({ x: axis.u(p.ts), y: p.totalUsd, ts: p.ts, partial: p.complete === false, gapBefore: i > 0 && p.ts - pts[i - 1].ts > PF_GAP_MS, live: p.source !== 'daily' }));
+  const invested = []; let last = null;
+  for(const p of pts){
+    if(!('costUsd' in p)) continue;                                   // live points carry no cost; today's is added below
+    const ok = p.costComplete === true && Number.isFinite(p.costUsd);
+    invested.push({ x: axis.u(p.ts), y: ok ? p.costUsd : null, ts: p.ts }); last = p.ts;
+  }
+  if(todayCost && todayCost.complete && Number.isFinite(todayCost.value) && (last === null || last < axis.now)) invested.push({ x: axis.u(axis.now), y: todayCost.value, ts: axis.now });
+  return { value, invested, partialDays: value.filter((p) => p.partial).length };
+}
+// Projection cone per line (P10–P90 and median at today, +1 day and +7 days) from pjChartSeries (OD-15/OD-16).
+function pfHeroCones(series, axis, keys){
+  if(!series) return {};
+  const out = {};
+  for(const k of keys || []){
+    const L = series.lines[k]; if(!L) continue;
+    const b = (h) => series.bands.find((x) => x.k === k && x.h === h);
+    const b1 = b(1), b7 = b(7); if(!b1 || !b7) continue;
+    const xs = [axis.u(axis.now), axis.u(axis.now + 86400000), axis.u(axis.now + 7 * 86400000)];
+    out[k] = { median: [{ x: xs[0], y: series.nowValue }, { x: xs[1], y: b1.p50 }, { x: xs[2], y: b7.p50 }],
+      upper: [{ x: xs[0], y: series.nowValue }, { x: xs[1], y: b1.p90 }, { x: xs[2], y: b7.p90 }],
+      lower: [{ x: xs[0], y: series.nowValue }, { x: xs[1], y: b1.p10 }, { x: xs[2], y: b7.p10 }],
+      p7: { p10: b7.p10, p50: b7.p50, p90: b7.p90 } };
   }
   return out;
 }
@@ -7185,137 +7348,167 @@ function renderPortfolio(){
   if(tab === 'transactions') renderPfTransactions(m);
   if(tab === 'planning') renderPfPlanning(m);
 }
-// Phone holdings tiles (owner request 2026-11-21): icon, asset and quantity; value with paper P&L and % of invested;
-// then price, avg cost, invested and locked-in P&L in one row. The chevron expands the share of holdings and, in the
-// consolidated view, which accounts hold the asset. Desktop keeps the table. Figures are the same as the table's.
-var PF_ASSET_ICON = { BTC: ['#F7931A', '₿'], ETH: ['#627EEA', 'Ξ'], LINK: ['#2A5ADA', '⬡'], SOL: ['#9945FF', 'S'], HYPE: ['#0FB5A6', 'H'], USDC: ['#2775CA', '$'], USDT: ['#26A17B', '₮'] };
-function pfAssetIcon(a){
-  const ic = PF_ASSET_ICON[a] || ['#3B494C', String(a || '?').slice(0, 1)];
-  return `<span class="shrink-0 w-9 h-9 min-[400px]:w-10 min-[400px]:h-10 rounded-full flex items-center justify-center text-white text-lg font-bold" style="background:${ic[0]}" aria-hidden="true">${esc(ic[1])}</span>`;
-}
-function pfPosCardsModel(positions, accounts){
-  const held = positions.filter(p => Math.abs(p.qty) > PF_EPS);
-  const tv = held.reduce((s, p) => s + (p.valueUsd > 0 ? p.valueUsd : 0), 0);
-  return held.map(p => ({
-    asset: p.asset, qty: p.qty, price: p.price, valueUsd: p.valueUsd, avgCostUsd: p.avgCostUsd, costUsd: p.costUsd, costByCcy: p.costByCcy,
-    unrealizedUsd: p.unrealizedUsd, realizedUsd: p.realizedUsd,
-    pnlPct: p.unrealizedUsd !== null && p.costUsd !== null && p.costUsd > 0 ? p.unrealizedUsd / p.costUsd * 100 : null,
-    share: tv > 0 && p.valueUsd > 0 ? p.valueUsd / tv : null,
-    accounts: (accounts || []).map(a => ({ name: a.name, qty: (a.positions.find(x => x.asset === p.asset) || {}).qty || 0 })).filter(a => Math.abs(a.qty) > PF_EPS),
-  }));
-}
-function renderPfPosCards(positions, A, m, extra){
-  const host = document.getElementById('pfPosCards'); if(!host) return;
-  if(!pfLoad().txs.length){ host.innerHTML = `<p class="py-2 text-[#BAC9CD] text-xs">${chip('EMPTY', 'neutral')} No transactions yet. Add one in <button type="button" class="underline hover:text-[#00E0FF]" onclick="goRoute('portfolio/transactions')">Transactions</button>.</p>`; return; }
-  const cards = pfPosCardsModel(positions, A ? null : m.accounts);
-  const cell = (k, v, last) => `<div class="min-w-0 ${last ? '' : 'min-[400px]:border-r border-[#3B494C]/70 min-[400px]:pr-1.5'}"><p class="text-[11px] leading-tight text-[#98A4A8] whitespace-nowrap">${k}</p><p class="text-[12.5px] leading-tight tabular-nums text-[#E6E8EC] mt-1 whitespace-nowrap">${v}</p></div>`;
-  const pill = (c) => {
-    if(c.unrealizedUsd === null) return '<span class="block text-[12px] text-[#98A4A8]">P&amp;L unknown</span>';
-    const up = c.unrealizedUsd >= 0;
-    return `<span class="inline-block mt-1 rounded-lg min-[400px]:rounded-full px-1.5 min-[400px]:px-2 py-0.5 text-[11px] min-[400px]:text-[12px] tabular-nums min-[400px]:whitespace-nowrap ${up ? 'bg-[#4AE176]/15 text-[#4AE176]' : 'bg-[#FF8A80]/15 text-[#FF8A80]'}">${up ? '+' : ''}${pfMoney(c.unrealizedUsd)}${c.pnlPct === null ? '' : ` (${up ? '+' : '−'}${Math.abs(c.pnlPct).toFixed(2)}%)`}</span>`;
-  };
-  const invested = (c) => c.costUsd === null ? (Object.entries(c.costByCcy || {}).filter(([, v]) => Math.abs(v) > 1e-9).map(([k, v]) => esc(k) + ' ' + v.toFixed(2)).join(' + ') || '—') : pfMoney(c.costUsd);
-  const html = cards.map((c, i) => `<article class="pf-pos-card rounded-2xl border border-[#3B494C] bg-[#0B0E11] p-3" data-asset="${esc(c.asset)}">
-      <button type="button" class="w-full flex items-center gap-2 min-[400px]:gap-2.5 text-left" aria-expanded="false" aria-controls="pfPosMore${i}" onclick="pfTogglePosCard(this)">
-        ${pfAssetIcon(c.asset)}
-        <span class="shrink-0"><span class="block font-semibold text-[#E6E8EC] text-base">${esc(c.asset)}</span><span class="block text-[11px] min-[400px]:text-[12.5px] tabular-nums text-[#BAC9CD] whitespace-nowrap">${pfQty(c.qty)}</span></span>
-        <span class="text-right border-l border-[#3B494C]/70 pl-2 min-w-0 flex-1"><span class="block font-semibold tabular-nums text-[#E6E8EC] text-lg">${pfMoney(c.valueUsd)}</span>${pill(c)}</span>
-        <span class="material-symbols-outlined text-[#98A4A8] transition-transform shrink-0" aria-hidden="true">chevron_right</span>
-      </button>
-      <div class="grid grid-cols-2 min-[400px]:grid-cols-4 gap-x-1.5 gap-y-2 mt-3">
-        ${cell('Price', c.price === null ? '—' : pfMoney(c.price, c.price < 10 ? 4 : 2))}
-        ${cell('Avg cost', c.avgCostUsd === null ? (c.qty > 0 ? 'FX missing' : '—') : pfMoney(c.avgCostUsd, c.avgCostUsd < 10 ? 4 : 2))}
-        ${cell('Invested', invested(c))}
-        ${cell('Locked-in P&amp;L', pfSigned(c.realizedUsd), true)}
-      </div>
-      <div id="pfPosMore${i}" class="hidden mt-2 pt-2 border-t border-[#3B494C]/70 text-[12px] text-[#BAC9CD]">${c.share === null ? 'No market value yet.' : `${(c.share * 100).toFixed(1)}% of the holdings value.`}${c.accounts.length ? `<br>Held in: ${c.accounts.map(a => esc(a.name) + ' ' + pfQty(a.qty)).join(' · ')}` : ''}</div>
-    </article>`).join('');
-  const interest = extra && extra.iEur > 0 ? `<article class="rounded-2xl border border-[#3B494C] bg-[#0B0E11] p-3 flex items-center gap-3">${pfAssetIcon('€')}<span class="flex-1 min-w-0"><span class="block font-semibold text-[#E6E8EC]">EUR interest</span><span class="block text-[12px] text-[#98A4A8]">Neverless savings interest (V1 accrual)</span></span><span class="text-right font-mono-data"><span class="block text-[#E6E8EC] font-semibold">${extra.iUsd === null ? '—' : pfMoney(extra.iUsd)}</span><span class="block text-[12px] text-[#98A4A8]">€${extra.iEur.toFixed(2)}</span></span></article>` : '';
-  host.innerHTML = (html + interest) || '<p class="py-2 text-[#BAC9CD] text-xs">No holdings in this account.</p>';
-}
-function pfTogglePosCard(btn){
-  const more = document.getElementById(btn.getAttribute('aria-controls')); if(!more) return;
-  const open = !more.classList.toggle('hidden');
-  btn.setAttribute('aria-expanded', String(open));
-  const ic = btn.querySelector('.material-symbols-outlined'); if(ic) ic.style.transform = open ? 'rotate(90deg)' : '';
-}
+// ---- QUI-18 PR 5a · Holdings (Aurora). Display only: the figures are pfCompute's (KPIs, coins), pfValueSeries' (history,
+// with the P1-b cost basis per day) and the projection copy's models (pjModels → pjChartSeries / pjTileModel, OD-15/16).
+var PF_COIN_COLORS = { LINK: '#2A5ADA', BTC: '#F7931A', ETH: '#C4B5FD', SOL: '#9945FF', HYPE: '#0FB5A6', USDC: '#2775CA', USDT: '#26A17B' };
+var PF_HERO_LINES = [['neutral', 'Neutral'], ['v2', 'V2'], ['v1', 'V1']];
+var PF_HERO_COLORS = { neutral: '#94A3B8', v2: '#60A5FA', v1: '#F59E0B' };   // P5: V1 amber, V2 blue, as in Comparison
+var PF_HERO_PRESETS = ['7D', '1M', 'ALL'];
+var PF_PRICE_STALE_MS = 30 * 60000;
+function pfFmtK(v){ return (v < 0 ? '−$' : '$') + (Math.abs(v) >= 1000 ? (Math.abs(v) / 1000).toFixed(1) + 'k' : Math.round(Math.abs(v))); }
+function pfFmtDay(ts){ return new Date(ts).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }); }
+function pfPx(v){ return v === null || v === undefined ? '—' : pfMoney(v, v < 10 ? 4 : 2); }
+function pfCoinIcon(a){ return `<span class="pfa-coin" style="background:${PF_COIN_COLORS[a] || '#3B494C'}" aria-hidden="true">${esc(String(a).slice(0, 4))}</span>`; }
 function renderPfHoldings(m){
-  pfToggleEmpty('pfHoldEmpty', 'pf-holdings', !pfLoad().txs.length, 'Your portfolio is empty', 'Add an account and your first buy, or import a statement. Everything stays in this browser.');
+  const s = pfLoad();
+  pfToggleEmpty('pfHoldEmpty', 'pf-holdings', !s.txs.length, 'Your portfolio is empty', 'Add an account and your first buy, or import a statement. Everything stays in this browser.');
   const sel = document.getElementById('pfAccountFilter');
-  const accs = pfLoad().accounts;
-  sel.innerHTML = '<option value="">All accounts (consolidated)</option>' + accs.map(a => `<option value="${esc(a.id)}"${a.id === _pf.account ? ' selected' : ''}>${esc(a.name)}</option>`).join('');
+  sel.innerHTML = '<option value="">All accounts (consolidated)</option>' + s.accounts.map(a => `<option value="${esc(a.id)}"${a.id === _pf.account ? ' selected' : ''}>${esc(a.name)}</option>`).join('');
   sel.onchange = () => { _pf.account = sel.value; renderPortfolio(); };
   const A = _pf.account ? m.accounts.find(a => a.id === _pf.account) : null;
   const positions = A ? A.positions : m.positions;
   // Cash (dry powder) is meaningful only when cash movements are recorded (deposits/withdrawals); otherwise it would only
   // show the total spent as a negative balance.
-  const revd = new Set(pfLoad().txs.filter(x => x.type === 'reversal').map(x => x.reverses_id));
-  const hasCash = pfLoad().txs.some(x => (x.type === 'deposit' || x.type === 'withdrawal') && !revd.has(x.id));
-  const t = m.totals, today = new Date().toISOString().slice(0, 10), iEur = pfLoad().v1InterestEur ? pfV1InterestAt(pfLoad().v1InterestEur, today) : 0, iUsd = pfInterestUsd(today);
-  const kpi = (k, v, sub) => `<div class="rounded-lg border border-[#3B494C] bg-[#0B0E11] p-2.5"><p class="text-[12px] uppercase tracking-wide text-[#98A4A8]">${k}</p><p class="font-mono-data text-[#E6E8EC] text-base mt-0.5">${v}</p>${sub ? `<p class="text-[12px] text-[#98A4A8] mt-0.5">${sub}</p>` : ''}</div>`;
-  // Same cards for one account as for the whole portfolio, computed from that account's positions only; the Neverless
-  // savings interest counts in the Neverless account (where V1 earns it).
+  const revd = new Set(s.txs.filter(x => x.type === 'reversal').map(x => x.reverses_id));
+  const hasCash = s.txs.some(x => (x.type === 'deposit' || x.type === 'withdrawal') && !revd.has(x.id));
+  const t = m.totals, today = new Date().toISOString().slice(0, 10), iEur = s.v1InterestEur ? pfV1InterestAt(s.v1InterestEur, today) : 0, iUsd = pfInterestUsd(today);
+  // Same figures for one account as for the whole portfolio, from that account's positions only; the Neverless savings
+  // interest counts in the Neverless account (where V1 earns it).
   const sumOf = (ps, k) => { let v = 0, ok = true; for(const p of ps){ if(Math.abs(p.qty) <= PF_EPS && k !== 'realizedUsd') continue; if(p[k] === null) ok = false; else v += p[k]; } return { value: v, complete: ok }; };
   const T = A ? { valueUsd: sumOf(A.positions, 'valueUsd'), costUsd: sumOf(A.positions, 'costUsd'), unrealizedUsd: sumOf(A.positions, 'unrealizedUsd'), realizedUsd: sumOf(A.positions, 'realizedUsd') } : t;
   const intHere = !A || A.name.toLowerCase() === 'neverless', iEurH = intHere ? iEur : 0, iUsdH = intHere ? iUsd : 0;
   _pf.liveAccountValue = A ? (T.valueUsd.complete && iUsdH !== null ? T.valueUsd.value + (iUsdH || 0) : null) : null;
-  const cashCard = (cash, cu) => kpi(A ? 'Cash in account' : 'Cash ready to invest', cu.complete ? pfMoney(cu.usd) : 'partial', (Object.entries(cash).filter(([, v]) => Math.abs(v) > 1e-9).map(([c, v]) => esc(c) + ' ' + v.toFixed(2)).join(' · ') || 'none') + ' · uninvested cash: deposits − buys + sells');
-  renderMarketPulse(!!A); renderPfProjTiles(!!A); renderPfBtc(); renderPfBackupNote();
-  document.getElementById('pfKpis').innerHTML = !pfLoad().txs.length ? '' :
-      kpi('Market value', pfMoney(T.valueUsd.value + (iUsdH || 0)) + pfPartial({ complete: T.valueUsd.complete && iUsdH !== null }), (A ? esc(A.name) + ' · ' : '') + (iEurH > 0 ? `current prices + Neverless interest €${iEurH.toFixed(2)} (V1 accrual)` : 'current prices')) +
-      kpi('Amount invested', pfKpiAmount(pfMoney(T.costUsd.value), T.costUsd), 'what was paid for what is still held') +
-      kpi('Paper gain / loss', pfKpiAmount(pfSigned(T.unrealizedUsd.value === null ? null : T.unrealizedUsd.value + (iUsdH || 0)), { complete: T.unrealizedUsd.complete && iUsdH !== null, value: T.unrealizedUsd.value }), iEurH > 0 ? 'market movement + Neverless interest (as V1)' : 'market movement on holdings') +
-      kpi('Locked-in gain / loss', pfSigned(T.realizedUsd.value) + pfPartial(T.realizedUsd), 'from sells, after fees') +
-      (hasCash ? (A ? cashCard(A.cash, A.cashUsd) : cashCard(t.cash, t.cashUsd)) : '');
+  renderMarketPulse(!!A); renderPfBtc(); renderPfBackupNote();
+  const now = Date.now();
+  // ---- hero: value, gain / loss, price state ----
+  const pState = _pf.pricesErr ? 'error' : !_pf.prices ? 'loading' : now - _pf.pricesAt > PF_PRICE_STALE_MS ? 'stale' : 'ok';
+  const vDone = T.valueUsd.complete && iUsdH !== null, value = T.valueUsd.value + (iUsdH || 0);
+  const unreal = T.unrealizedUsd.value === null ? null : T.unrealizedUsd.value + (iUsdH || 0), uDone = T.unrealizedUsd.complete && iUsdH !== null;
+  const hhmm = (ts) => new Date(ts).toISOString().slice(11, 16) + ' UTC';
+  const chipP = { ok: `<span class="pfa-chip pfa-ok">Prices live · ${hhmm(_pf.pricesAt || now)}</span>`, stale: `<span class="pfa-chip pfa-amb">Prices ${opsAgeText(_pf.pricesAt, now)} old</span>`,
+    error: '<span class="pfa-chip pfa-bad">Prices not available</span>', loading: '<span class="pfa-chip">Loading prices…</span>' }[pState];
+  const pnlLine = unreal === null || !T.costUsd.complete ? `<p class="pfa-sub mt-1">Paper gain / loss: ${pfKpiAmount(pfSigned(unreal), { complete: uDone && T.costUsd.complete, value: unreal })}</p>`
+    : `<p class="pfa-sub mt-1"><span class="font-mono-data ${unreal >= 0 ? 'pfa-pos' : 'pfa-neg'}">${unreal >= 0 ? '+' : ''}${pfMoney(unreal)}${T.costUsd.value > 0 ? ` (${unreal >= 0 ? '+' : '−'}${Math.abs(unreal / T.costUsd.value * 100).toFixed(2)}%)` : ''}</span>${uDone ? '' : pfPartial({ complete: false })} paper gain / loss on ${pfMoney(T.costUsd.value)} invested${iEurH > 0 ? ` · includes Neverless interest €${iEurH.toFixed(2)} (V1 accrual)` : ''}</p>`;
+  document.getElementById('pfHeroValue').innerHTML = !s.txs.length ? '' : `<p class="pfa-eyebrow">Market value · ${A ? esc(A.name) : 'all accounts'} ${chipP}</p>`
+    + (pState === 'loading' ? '<div class="pfa-skel" style="width:60%;height:30px"></div><div class="pfa-skel" style="width:80%"></div>'
+      : `<div class="pfa-big font-mono-data" data-pf-value>${!vDone && !(value > 0) ? '—' : pfMoney(value)}</div>${vDone || !(value > 0) ? '' : `<p class="pfa-sub mt-1">${pfPartial({ complete: false })} some holdings have no price yet: this total covers only the priced ones.</p>`}`
+        + (pState === 'error' ? `<p class="pfa-sub mt-1">The price source did not answer (${esc(_pf.pricesErr)}). Quantities and costs are shown; values need a price. Nothing is shown as $0.</p>` : pnlLine)
+        + (pState === 'stale' ? `<p class="pfa-sub mt-1">Last price update ${hhmm(_pf.pricesAt)}. Values use those prices until the next update.</p>` : ''));
+  const kpi = (k, v, sub) => `<div class="pfa-kpi"><small>${k}</small><b class="font-mono-data">${v}</b>${sub ? `<small>${sub}</small>` : ''}</div>`;
+  const cashKpi = (cash, cu) => kpi(A ? 'Cash in account' : 'Cash ready to invest', cu.complete ? pfMoney(cu.usd) : 'partial', (Object.entries(cash).filter(([, v]) => Math.abs(v) > 1e-9).map(([c, v]) => esc(c) + ' ' + v.toFixed(2)).join(' · ') || 'none') + ', uninvested');
+  document.getElementById('pfKpis').innerHTML = !s.txs.length ? '' :
+    kpi('Invested', pfKpiAmount(pfMoney(T.costUsd.value), T.costUsd), 'still held') +
+    kpi('Paper gain / loss', pfKpiAmount(pfSigned(unreal), { complete: uDone, value: T.unrealizedUsd.value }), iEurH > 0 ? 'market + interest' : 'market movement') +
+    kpi('Locked-in gain / loss', pfSigned(T.realizedUsd.value) + pfPartial(T.realizedUsd), 'from sells, after fees') +
+    (hasCash ? (A ? cashKpi(A.cash, A.cashUsd) : cashKpi(t.cash, t.cashUsd)) : '');
   const neg = hasCash ? Object.entries(A ? A.cash : t.cash).filter(([, v]) => v < -1e-9) : [];
   document.getElementById('pfIssues').innerHTML = (neg.length ? `<li>${chip('CASH', 'warn')} Buys exceed recorded deposits in ${neg.map(([c]) => esc(c)).join(', ')}: record deposits to track cash; holdings and P&L are unaffected.</li>` : '') +
     m.issues.slice(0, 12).map(i => `<li>${chip(i.code.replace(/_/g, ' ').toUpperCase(), i.code === 'fx_missing' || i.code === 'reward_no_price' || i.code === 'in_transit' ? 'warn' : 'bad')} <span class="text-[#BAC9CD]">${esc(i.text)}</span></li>`).join('') +
     (m.issues.length > 12 ? `<li class="text-[#98A4A8]">…and ${m.issues.length - 12} more.</li>` : '');
-  const body = document.getElementById('pfPositions');
-  if(!pfLoad().txs.length){ body.innerHTML = `<tr><td colspan="8" class="py-4 px-2 text-[#BAC9CD]">${chip('EMPTY', 'neutral')} No transactions yet. Add an account and a transaction in <button type="button" class="underline hover:text-[#00E0FF]" onclick="goRoute('portfolio/transactions')">Transactions</button>, or import a CSV or your V1 backup there.</td></tr>`; }
-  else body.innerHTML = positions.map(p => `<tr class="border-t border-[#3B494C]/60"><td class="py-1.5 px-2 font-semibold">${esc(p.asset)}</td><td class="px-2 font-mono-data text-right">${pfQty(p.qty)}</td>
-    <td class="px-2 font-mono-data text-right">${p.price === null ? '—' : pfMoney(p.price, p.price < 10 ? 4 : 2)}</td><td class="px-2 font-mono-data text-right">${pfMoney(p.valueUsd)}</td>
-    <td class="px-2 font-mono-data text-right">${p.avgCostUsd === null ? (p.qty > 0 ? '<span class="text-[#98A4A8]">FX missing</span>' : '—') : pfMoney(p.avgCostUsd, p.avgCostUsd < 10 ? 4 : 2)}</td>
-    <td class="px-2 font-mono-data text-right">${p.costUsd === null ? Object.entries(p.costByCcy).filter(([, v]) => Math.abs(v) > 1e-9).map(([c, v]) => esc(c) + ' ' + v.toFixed(2)).join(' + ') : pfMoney(p.costUsd)}</td>
-    <td class="px-2 font-mono-data text-right">${pfSigned(p.unrealizedUsd)}</td><td class="px-2 font-mono-data text-right">${pfSigned(p.realizedUsd)}</td></tr>`).join('')
-    + (iEurH > 0 ? `<tr class="border-t border-[#3B494C]/60"><td class="py-1.5 px-2 font-semibold">EUR interest</td><td class="px-2 font-mono-data text-right">€${iEur.toFixed(2)}</td><td class="px-2 text-right text-[#98A4A8]">EUR/USD ${pfNum(_pf.fxNow) ? _pf.fxNow.toFixed(4) : '—'}</td><td class="px-2 font-mono-data text-right">${iUsd === null ? '—' : pfMoney(iUsd)}</td><td colspan="4" class="px-2 text-[12px] text-[#98A4A8]">Neverless savings interest, accrued daily as V1 does (V1's series, then ~€${(pfV1InterestAt(pfLoad().v1InterestEur, today) - pfV1InterestAt(pfLoad().v1InterestEur, new Date(Date.now() - 86400000).toISOString().slice(0, 10))).toFixed(4)}/day)</td></tr>` : '')
-    || '<tr><td colspan="8" class="py-3 px-2 text-[#BAC9CD]">No holdings in this account.</td></tr>';
-  renderPfPosCards(positions, A, m, { iEur: iEurH, iUsd: iUsdH });
-  // Allocation (static: full screen, no time presets) and value history (time-based: presets + full screen).
-  const alloc = A ? (() => { const h = A.positions.filter(p => p.valueUsd > 0), tv = h.reduce((s, p) => s + p.valueUsd, 0); return tv > 0 ? h.map(p => ({ asset: p.asset, valueUsd: p.valueUsd, share: p.valueUsd / tv })) : []; })() : m.allocation;
-  document.getElementById('pfAllocNote').textContent = alloc.length ? alloc.map(a => `${a.asset} ${(a.share * 100).toFixed(1)}%`).join(' · ') + (alloc.length && alloc[0].share > 0.5 ? ' · concentration: one asset is over half the portfolio' : '') : 'No priced holdings to allocate.';
-  const palette = ['#00E0FF', '#A78BFA', '#F59E0B', '#22C55E', '#F472B6', '#3B82F6', '#EF4444', '#94A3B8'];
-  const adata = { labels: alloc.map(a => a.asset), datasets: [{ data: alloc.map(a => +(a.share * 100).toFixed(2)), backgroundColor: alloc.map((_, i) => palette[i % palette.length]), borderColor: '#191C1F' }] };
-  if(_pf.alloc){ _pf.alloc.data = adata; _pf.alloc.update(); }
-  else { _pf.alloc = new Chart(document.getElementById('pfAllocChart').getContext('2d'), { type: 'doughnut', data: adata, options: { responsive: true, maintainAspectRatio: false, animation: false,
-    plugins: { legend: { position: 'right', labels: { color: '#BAC9CD', font: { size: 10 }, boxWidth: 10 } }, tooltip: { callbacks: { label: i => `${i.label}: ${i.parsed}%` } } } } });
-    enableChartFullscreen('pfAllocChart', () => _pf.alloc); }
-  buildPresetTabs('pfValuePresets', _pf.range, k => { _pf.range = k; renderPortfolio(); });
-  const now = Date.now(), clip = clipSeries(pfValueSeries(A ? A.id : null, _pf.liveAccountValue), 'ts', _pf.range, now);
-  const sv = pfLoad(), hl = sv.dailyPricesHl || {};
-  document.getElementById('pfValueNote').textContent = (coverageNote(clip.coverage, _pf.range, now) || '') + ' One point per UTC day: the ledger\'s holdings at the end of the day × that day\'s price'
-    + (sv.dailyPricesV1 ? ' (V1\'s embedded prices for the days V1 covers, Hyperliquid daily closes otherwise)' : ' (Hyperliquid daily closes)') + '; today: live prices. Hollow = a price was missing that day. '
+  // ---- your coins: one compact row per coin; quantity, locked-in and accounts behind the tap ----
+  const rows = pfCoinRows(positions, A ? null : m.accounts);
+  const big = rows.find(r => r.share !== null && r.share > 0.5);
+  document.getElementById('pfCoinsSub').textContent = rows.length ? `· ${rows.length} coin${rows.length === 1 ? '' : 's'}${big ? ' · ' + big.asset + ' is over half the value' : ''}` : '';
+  const invested = (r) => r.costUsd === null ? (Object.entries(r.costByCcy).filter(([, v]) => Math.abs(v) > 1e-9).map(([k, v]) => esc(k) + ' ' + v.toFixed(2)).join(' + ') || '—') : pfMoney(r.costUsd);
+  const coinRow = (r) => { const np = r.price === null, b = r.bar, lo = Math.min(b.now ?? 0, b.avg ?? 0), hi = Math.max(b.now ?? 0, b.avg ?? 0);
+    const pnl = np ? '<span class="pfa-chip">no price</span>' : r.unrealizedUsd === null ? '<span class="pfa-chip">P&amp;L unknown</span>'
+      : `<span class="pfa-chip ${r.unrealizedUsd >= 0 ? 'pfa-ok' : 'pfa-bad'} font-mono-data">${r.unrealizedUsd >= 0 ? '+' : ''}${pfMoney(r.unrealizedUsd)}${r.pnlPct === null ? '' : ' · ' + (r.pnlPct >= 0 ? '+' : '−') + Math.abs(r.pnlPct).toFixed(2) + '%'}</span>`;
+    return `<details class="pfa-crow" data-asset="${esc(r.asset)}"><summary>
+      <div class="pfa-crow-top">${pfCoinIcon(r.asset)}<div class="min-w-0"><b>${esc(r.asset)}</b><div class="pfa-sub">${r.share === null ? (np ? 'share needs a price' : 'no market value') : (r.share * 100).toFixed(0) + '% of value'}</div></div>
+        <div class="pfa-r"><b class="font-mono-data" data-coin-value>${np ? '—' : pfMoney(r.valueUsd)}</b><div>${pnl}</div></div></div>
+      <div class="pfa-cbar" role="img" aria-label="${esc(r.asset)}: price ${np ? 'not available' : pfPx(r.price)} against average cost ${r.avgCostUsd === null ? 'unknown' : pfPx(r.avgCostUsd)}">
+        <div class="pfa-ctrack">${b.now !== null && b.avg !== null ? `<div class="pfa-cgap ${b.up ? 'up' : 'dn'}" style="left:${lo.toFixed(1)}%;width:${(hi - lo).toFixed(1)}%"></div>` : ''}${b.now !== null ? `<div class="pfa-cnow" style="left:${b.now.toFixed(1)}%"></div>` : ''}${b.avg !== null ? `<div class="pfa-cavg" style="left:${b.avg.toFixed(1)}%"></div>` : ''}</div>
+        <div class="pfa-clabels"><span>Now <b class="font-mono-data">${pfPx(r.price)}</b></span><span>Avg cost <b class="font-mono-data">${r.avgCostUsd === null ? (r.qty > 0 ? 'FX missing' : '—') : pfPx(r.avgCostUsd)}</b></span></div></div>
+      <div class="pfa-crow-foot"><span>Invested <b class="font-mono-data">${invested(r)}</b></span><span>${r.beMove === null ? '' : 'Break-even <b class="font-mono-data">' + pfBeMoveText(r.beMove) + '</b>'}</span></div></summary>
+      <div class="pfa-crow-more">Quantity <span class="font-mono-data text-[#C4C9E0]">${pfQty(r.qty)}</span> · locked-in ${pfSigned(r.realizedUsd)}${r.accounts.length ? ' · held in: ' + r.accounts.map(a => esc(a.name) + ' ' + pfQty(a.qty)).join(' · ') : ''}</div></details>`; };
+  const interestRow = iEurH > 0 ? `<div class="pfa-crow py-3"><div class="pfa-crow-top"><span class="pfa-coin" style="background:#334155" aria-hidden="true">EUR</span><div class="min-w-0"><b>EUR interest</b><div class="pfa-sub">Neverless savings interest (V1 accrual) · €${iEurH.toFixed(2)}</div></div><div class="pfa-r"><b class="font-mono-data">${iUsdH === null ? '—' : pfMoney(iUsdH)}</b></div></div></div>` : '';
+  document.getElementById('pfCoins').innerHTML = !s.txs.length ? '' : (rows.map(coinRow).join('') + interestRow) || '<p class="pfa-sub py-2">No holdings in this account.</p>';
+  // ---- hero chart: value history (P1), invested line (P1-b), projection cone for the next 7 days (OD-15/16) ----
+  if(!PF_HERO_PRESETS.includes(_pf.range)) _pf.range = 'ALL';
+  buildPresetTabs('pfValuePresets', _pf.range, k => { _pf.range = k; renderPortfolio(); }, PF_HERO_PRESETS);
+  const series = pfValueSeries(A ? A.id : null, _pf.liveAccountValue), firstTs = series.length ? Math.min(...series.map(p => p.ts)) : null;
+  const pr = chartPreset(_pf.range), from = pr.ms === Infinity ? (firstTs !== null ? Math.min(firstTs, now - 86400000) : now - 86400000) : now - pr.ms;
+  const copy = !A && s.txs.length ? pjLoadCopy() : null;
+  if(copy) pjLoad(false);
+  const models = copy && _pf.prices && !_pf.pricesErr ? pjModels() : null, pjSer = models ? pjChartSeries([], now, models) : null;
+  if(!_pf.pjLines) _pf.pjLines = ['neutral', 'v2'];
+  const ax = pfHeroAxis(from, now, !A), hs = pfHeroSeries(series, ax, { value: T.costUsd.value, complete: T.costUsd.complete });
+  const cones = pjSer ? pfHeroCones(pjSer, ax, _pf.pjLines) : {};
+  const tg = document.getElementById('pfLineToggles');
+  tg.innerHTML = A ? '' : PF_HERO_LINES.map(([k, l]) => `<button type="button" data-pj-line="${k}" aria-pressed="${_pf.pjLines.includes(k)}"${pjSer ? '' : ' disabled'}><span class="pfa-dot" style="background:${PF_HERO_COLORS[k]}"></span>${l}</button>`).join('');
+  tg.querySelectorAll('button').forEach(b => { b.onclick = () => { const k = b.dataset.pjLine; _pf.pjLines = _pf.pjLines.includes(k) ? _pf.pjLines.filter(x => x !== k) : _pf.pjLines.concat([k]); renderPortfolio(); }; });
+  const zone = A ? null : _pf.pricesErr ? 'no prices' : !copy ? 'no copy' : !pjSer ? (_pj.err && _pj.err.length ? 'unavailable' : 'loading') : null;
+  _pf.hero = { ax, zone };
+  const lastIdx = hs.value.length && hs.value[hs.value.length - 1].live ? hs.value.length - 1 : -1, lastPt = hs.value.length - 1, grad = (c) => { const ca = c.chart.chartArea; if(!ca) return '#60A5FA'; const g = c.chart.ctx.createLinearGradient(ca.left, 0, ca.right, 0); g.addColorStop(0, '#A78BFA'); g.addColorStop(.6, '#60A5FA'); g.addColorStop(1, '#34D399'); return g; };
+  const fillG = (c) => { const ca = c.chart.chartArea; if(!ca) return 'rgba(96,165,250,.15)'; const g = c.chart.ctx.createLinearGradient(0, ca.top, 0, ca.bottom); g.addColorStop(0, 'rgba(96,165,250,.32)'); g.addColorStop(1, 'rgba(96,165,250,0)'); return g; };
+  const lonely = hs.value.map((p, i) => (i === 0 || p.gapBefore) && (i === lastPt || hs.value[i + 1].gapBefore));
+  const ds = [{ label: 'Value', data: hs.value, borderColor: grad, backgroundColor: fillG, fill: 'start', borderWidth: 2.4, tension: 0, order: 1,
+    pointRadius: hs.value.map((p, i) => (i === lastIdx ? 4.5 : p.partial ? 3 : lonely[i] ? 2.5 : 0)), pointHoverRadius: 4,
+    pointBackgroundColor: hs.value.map((p, i) => (i === lastIdx ? '#34D399' : p.partial ? 'rgba(0,0,0,0)' : '#60A5FA')),
+    pointBorderColor: hs.value.map((p, i) => (i === lastIdx ? '#0B0D1A' : p.partial ? '#C4C9E0' : '#60A5FA')), pointBorderWidth: hs.value.map((p, i) => (i === lastIdx ? 2 : 1.5)),
+    segment: { borderColor: c => (c.p1.raw.gapBefore ? 'transparent' : c.p0.raw.partial || c.p1.raw.partial ? '#9399B8' : undefined),
+      borderDash: c => (c.p0.raw.partial || c.p1.raw.partial ? [2, 4] : undefined), backgroundColor: c => (c.p1.raw.gapBefore ? 'transparent' : undefined) } }];
+  if(hs.invested.some(p => p.y !== null)) ds.push({ label: 'Invested', data: hs.invested, borderColor: 'rgba(245,247,255,.55)', borderDash: [6, 4], borderWidth: 1.4, stepped: 'after', pointRadius: 0, pointHoverRadius: 3, spanGaps: false, fill: false, order: 2 });
+  for(const k of _pf.pjLines){ const c = cones[k]; if(!c) continue;
+    ds.push({ label: k + ':p90', data: c.upper, borderWidth: 0, pointRadius: 0, pointHoverRadius: 0, fill: false, order: 5 });
+    ds.push({ label: k + ':p10', data: c.lower, borderWidth: 0, pointRadius: 0, pointHoverRadius: 0, fill: '-1', backgroundColor: PF_HERO_COLORS[k] + (k === 'neutral' ? '29' : '1A'), order: 5 });
+    ds.push({ label: k, data: c.median, borderColor: PF_HERO_COLORS[k], borderDash: [4, 3], borderWidth: 1.8, pointRadius: 0, pointHoverRadius: 3, fill: false, order: 3 }); }
+  const lineName = { neutral: 'Neutral', v2: 'Sentiment V2', v1: 'Sentiment V1' };
+  const tipLabel = (it) => { const d = it.dataset.label, r = it.raw;
+    if(d === 'Value') return 'Value ' + pfMoney(r.y) + (r.partial ? ' (some prices missing: priced holdings only)' : '');
+    if(d === 'Invested') return 'Invested ' + pfMoney(r.y);
+    if(d.includes(':')) return null;
+    return lineName[d] + ' median ' + pfMoney(r.y, 0); };
+  // y range from the plotted values (as the mockup: 3% below, 2% above), so the line never starts at $0
+  const ys = ds.flatMap(d => d.data.map(p => p.y)).filter(Number.isFinite), yMin = ys.length ? Math.min(...ys) * 0.97 : undefined, yMax = ys.length ? Math.max(...ys) * 1.02 : undefined;
+  if(_pf.chart){ _pf.chart.data = { datasets: ds }; _pf.chart.options.scales.y.min = yMin; _pf.chart.options.scales.y.max = yMax; _pf.chart.update(); }
+  else {
+    const tick = { color: '#9399B8', font: { family: 'Inter, sans-serif', size: 10 } };
+    const zonePlugin = { id: 'pfaZone', beforeDatasetsDraw(chart){ const h = _pf.hero; if(!h || h.ax.split >= 1) return; const { ctx, chartArea: ca, scales: { x } } = chart; const x0 = x.getPixelForValue(h.ax.split);
+      ctx.save(); ctx.fillStyle = 'rgba(255,255,255,.035)'; ctx.fillRect(x0, ca.top, ca.right - x0, ca.bottom - ca.top);
+      ctx.strokeStyle = 'rgba(255,255,255,.25)'; ctx.setLineDash([2, 3]); ctx.beginPath(); ctx.moveTo(x0, ca.top); ctx.lineTo(x0, ca.bottom); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = '#9399B8'; ctx.font = '10px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('next 7 days', (x0 + ca.right) / 2, ca.top + 11);
+      if(h.zone){ ctx.fillText(h.zone, (x0 + ca.right) / 2, (ca.top + ca.bottom) / 2); } ctx.restore(); } };
+    _pf.chart = new Chart(document.getElementById('pfValueChart').getContext('2d'), { type: 'line', data: { datasets: ds }, plugins: [zonePlugin], options: { responsive: true, maintainAspectRatio: false, animation: false, parsing: false,
+      interaction: { mode: 'nearest', axis: 'x', intersect: false },
+      scales: { x: { type: 'linear', min: 0, max: 1, grid: { display: false }, border: { display: false },
+          afterBuildTicks: (sc) => { const h = _pf.hero; if(!h) return; sc.ticks = (h.ax.split < 1 ? [0, h.ax.split / 2, h.ax.split, 1] : [0, .5, 1]).map(v => ({ value: v })); },
+          ticks: { ...tick, autoSkip: false, maxRotation: 0, align: 'inner', callback: (v) => { const h = _pf.hero; if(!h) return ''; if(Math.abs(v - h.ax.split) < 1e-9) return 'today'; if(v >= 1 - 1e-9 && h.ax.split < 1) return '+7 d'; return pfFmtDay(h.ax.t(v)); } } },
+        y: { position: 'right', min: yMin, max: yMax, afterBuildTicks: (sc) => { if(Number.isFinite(sc.min) && Number.isFinite(sc.max)) sc.ticks = [.15, .5, .85].map(f => ({ value: sc.min + (sc.max - sc.min) * f })); }, grid: { color: 'rgba(255,255,255,.06)' }, border: { display: false }, ticks: { ...tick, maxTicksLimit: 4, callback: v => pfFmtK(Number(v)) } } },
+      plugins: { legend: { display: false }, tooltip: { backgroundColor: 'rgba(20,22,40,.95)', borderColor: 'rgba(255,255,255,.18)', borderWidth: 1, cornerRadius: 10, displayColors: false,
+        filter: (it) => !String(it.dataset.label).includes(':'),
+        callbacks: { title: (it) => { if(!it.length) return ''; const r = it[0].raw, h = _pf.hero; return pfFmtDay(r.ts !== undefined ? r.ts : h.ax.t(r.x)); }, label: tipLabel } } } } });
+    enableChartFullscreen('pfValueChart', () => _pf.chart);
+  }
+  // legend, projection summary and the method note
+  document.getElementById('pfValueLegend').innerHTML = !s.txs.length ? '' : `<span><span class="pfa-dot" style="background:linear-gradient(90deg,#A78BFA,#34D399)"></span>Value</span>`
+    + (ds.some(d => d.label === 'Invested') ? '<span><span class="pfa-dot" style="background:transparent;border:1.5px dashed #F5F7FF"></span>Invested</span>' : '')
+    + (hs.partialDays ? '<span><span class="pfa-dot" style="background:transparent;border:1.5px solid #C4C9E0"></span>Some prices missing</span>' : '')
+    + _pf.pjLines.filter(k => cones[k]).map(k => `<span><span class="pfa-dot" style="background:${PF_HERO_COLORS[k]}"></span>${lineName[k]}${k === 'v1' ? ' <span class="v1-badge">V1 input</span>' : ''}</span>`).join('')
+    + (Object.keys(cones).length ? '<span class="pfa-sub">cone = P10–P90</span>' : '');
+  const pv = document.getElementById('pfProjRow');
+  if(!s.txs.length) pv.innerHTML = '';
+  else if(A) pv.innerHTML = '<div class="pfa-projrow"><span class="pfa-sub">The projection covers the whole portfolio only: choose All accounts to see it.</span></div>';
+  else if(_pf.pricesErr) pv.innerHTML = '<div class="pfa-projrow"><span class="pfa-sub">No projection: it needs today\'s prices.</span></div>';
+  else if(!copy) pv.innerHTML = '<div class="pfa-projrow"><span class="pfa-sub">Projection needs a copy of your portfolio (kept apart from your accounting).</span><button type="button" class="pfa-btn2" onclick="pjCopyNow(); renderPortfolio();">Create copy</button></div>';
+  else if(!pjSer) pv.innerHTML = `<div class="pfa-projrow"><span class="pfa-sub">${_pj.err && _pj.err.length ? 'Projection unavailable: ' + esc(_pj.err.join(' · ')) : 'Loading the projection…'}</span></div>`;
+  else {
+    const c7 = pfHeroCones(pjSer, ax, ['neutral', 'v2']), N = c7.neutral.p7, V = c7.v2.p7, tl = pjTileModel(models, 7), d = V.p50 - pjSer.nowValue;
+    const changed = s.txs.length !== copy.source_rows;
+    pv.innerHTML = `<div class="pfa-projrow" data-pf-proj><span><span class="pfa-sub">In 7 days · Neutral</span><br><b class="font-mono-data">${pfMoney(N.p10, 0)} – ${pfMoney(N.p90, 0)}</b> <span class="pfa-sub font-mono-data">median ${pfMoney(N.p50, 0)}</span></span>
+      <span class="text-right"><span class="pfa-sub">Sentiment V2</span><br><b class="font-mono-data">${pfMoney(V.p50, 0)}</b> <span class="font-mono-data text-[12px] ${d >= 0 ? 'pfa-pos' : 'pfa-neg'}">${Math.abs(d) < 0.5 ? '±$0' : (d >= 0 ? '+' : '−') + pfMoney(Math.abs(d), 0)}</span>${tl && tl.v2.state !== 'ok' ? `<br><span class="pfa-sub">= Neutral: ${tl.v2.state === 'insufficient' ? 'not enough history yet' : tl.v2.state === 'stale' ? 'reading too old' : 'no reading yet'}</span>` : ''}</span></div>
+      <p class="pfa-sub mt-1.5" style="font-size:11px">From the projection copy (made ${esc(fmtUtc(copy.copied_at))})${changed ? ' · <span class="text-[#FBBF24]">the portfolio changed since: refresh the copy in Projection</span>' : ''}${tl && tl.disagree ? ' · ' + chip('V1/V2 DISAGREE', 'warn') : ''}. A model with strong assumptions: not a forecast and not advice.</p>
+      <button type="button" class="pfa-link" onclick="goRoute('portfolio/projection')">Projection details <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chevron_right</span></button>`;
+  }
+  const clip = clipSeries(series, 'ts', _pf.range, now), hl = s.dailyPricesHl || {};
+  document.getElementById('pfValueNote').textContent = !s.txs.length ? '' : (coverageNote(clip.coverage, _pf.range, now) || '') + ' One point per UTC day: the ledger\'s holdings at the end of the day × that day\'s price'
+    + (s.dailyPricesV1 ? ' (V1\'s embedded prices for the days V1 covers, Hyperliquid daily closes otherwise)' : ' (Hyperliquid daily closes)') + '; today: live prices. A hollow point and a dotted line mark a day with a missing price: that day shows only the priced holdings. '
     + (hl.errors && hl.errors.length ? 'Price history unavailable for ' + hl.errors.join(', ') + '. ' : '') + (A ? 'This account only.' : '');
-  // Points more than 3 days apart are not joined (no line across a period without data); an isolated point keeps a dot.
-  const PF_GAP_MS = 3 * 86400000, gapAt = (i) => i > 0 && clip.points[i].ts - clip.points[i - 1].ts > PF_GAP_MS;
-  const lonely = clip.points.map((p, i) => (i === 0 || gapAt(i)) && (i === clip.points.length - 1 || gapAt(i + 1)));
-  const vdata = { datasets: [{ label: 'Portfolio value (USD)', data: clip.points.map(p => ({ x: p.ts, y: p.totalUsd })), borderColor: '#00E0FF', backgroundColor: '#00E0FF',
-    pointRadius: clip.points.map((p, i) => (clip.points.length <= 60 || lonely[i] ? 2.5 : 0)), borderWidth: 2, tension: 0, pointBackgroundColor: clip.points.map(p => (p.complete ? '#00E0FF' : 'rgba(0,0,0,0)')),
-    segment: { borderColor: c => (c.p1.parsed.x - c.p0.parsed.x > PF_GAP_MS ? 'transparent' : undefined) } }] };
-  // The axis spans the chosen window (All: from the first snapshot), so a single point is not stretched to milliseconds.
-  const win = chartPreset(_pf.range), xMin = win.ms === Infinity ? (clip.coverage.firstTs !== null ? Math.min(clip.coverage.firstTs, now - 3600000) : now - 86400000) : now - win.ms;
-  if(_pf.chart){ _pf.chart.data = vdata; _pf.chart.options.scales.x.min = xMin; _pf.chart.options.scales.x.max = now; _pf.chart.update(); }
-  else { const tick = { color: '#BAC9CD', font: { family: 'monospace', size: 10 } };
-    _pf.chart = new Chart(document.getElementById('pfValueChart').getContext('2d'), { type: 'line', data: vdata, options: { responsive: true, maintainAspectRatio: false, animation: false,
-      scales: { x: { type: 'time', min: xMin, max: now, ticks: { ...tick, maxRotation: 0, maxTicksLimit: 6 }, grid: { color: 'rgba(59,73,76,0.4)' }, title: { display: true, text: 'local time', color: '#8A9599', font: { size: 10 } } },
-        y: { ticks: { ...tick, callback: v => '$' + Number(v).toLocaleString('en-US') }, grid: { color: 'rgba(59,73,76,0.4)' } } },
-      plugins: { legend: { display: false }, tooltip: { callbacks: { title: it => it.length ? fmtUtc(it[0].parsed.x) : '', label: it => pfMoney(it.parsed.y) + (it.raw && clip.points[it.dataIndex] && !clip.points[it.dataIndex].complete ? ' (partial: some prices missing)' : '') } } } } });
-    enableChartFullscreen('pfValueChart', () => _pf.chart); }
 }
 // Shared preset buttons (24H / 7D / 1M / All) for charts drawn from local data.
-function buildPresetTabs(hostId, current, onPick){
+function buildPresetTabs(hostId, current, onPick, keys){
   const host = document.getElementById(hostId); if(!host) return;
-  host.innerHTML = CHART_PRESETS.map(p => `<button type="button" data-k="${p.key}" aria-pressed="${p.key === current}" class="px-2.5 py-1 rounded-md text-xs font-semibold transition-colors ${p.key === current ? 'bg-[#00E0FF] text-[#0B0E11]' : 'text-[#BAC9CD] hover:text-[#E6E8EC]'}">${p.label}</button>`).join('');
+  host.innerHTML = CHART_PRESETS.filter(p => !keys || keys.includes(p.key)).map(p => `<button type="button" data-k="${p.key}" aria-pressed="${p.key === current}" class="px-2.5 py-1 rounded-md text-xs font-semibold transition-colors ${p.key === current ? 'bg-[#00E0FF] text-[#0B0E11]' : 'text-[#BAC9CD] hover:text-[#E6E8EC]'}">${p.label}</button>`).join('');
   host.querySelectorAll('button').forEach(b => { b.onclick = () => onPick(b.dataset.k); });
 }
 function pfTypeLabel(t){ return { buy: 'Buy', sell: 'Sell', deposit: 'Deposit', withdrawal: 'Withdrawal', transfer_out: 'Transfer out', transfer_in: 'Transfer in', reward: 'Reward', fee: 'Fee', reversal: 'Reversal' }[t] || t; }
@@ -7613,7 +7806,8 @@ function renderPfBackupNote(){
   const host = document.getElementById('pfBackupNote'); if(!host) return;
   const n = pfLoad().txs.length, last = pfLastBackup();
   const due = n > 0 && (!last || Date.now() - last > PF_BACKUP_REMIND_DAYS * 86400000);
-  host.innerHTML = !due ? '' : `<div class="rounded-lg border border-[#FBBF24]/40 bg-[#FBBF24]/10 p-3 flex items-center justify-between gap-3 flex-wrap"><span class="text-[#E6E8EC]">${chip('BACKUP', 'warn')} ${last ? 'Last full backup ' + Math.floor((Date.now() - last) / 86400000) + ' days ago.' : 'No full backup made on this device yet.'} Your portfolio is stored only in this browser: clearing site data or changing device loses it.</span><button type="button" class="px-3 rounded-lg border border-[#FBBF24] text-[#FBBF24] font-semibold min-h-[40px]" onclick="pfExportEncrypted()">Back up now</button></div>`;
+  // QUI-18 PR 5a: Aurora note (mockup 2); same text, same action
+  host.innerHTML = !due ? '' : `<div class="rounded-[14px] border border-[#FBBF24]/35 bg-[#FBBF24]/[.07] px-3 py-2.5 flex items-center justify-between gap-3 flex-wrap"><span class="flex gap-2.5 items-start min-w-0 flex-1 text-[12px] text-[#C4C9E0]"><span class="material-symbols-outlined text-[20px] text-[#FBBF24]" aria-hidden="true">backup</span><span><b class="text-[#F5F7FF] font-semibold">${last ? 'Last full backup ' + Math.floor((Date.now() - last) / 86400000) + ' days ago.' : 'No full backup made on this device yet.'}</b> Your portfolio is stored only in this browser: clearing site data or changing device loses it.</span></span><button type="button" class="px-3.5 rounded-xl border border-white/15 bg-white/5 text-[#C4B5FD] text-[13px] font-semibold min-h-[44px]" onclick="pfExportEncrypted()">Back up now</button></div>`;
 }
 function pfB64(u8){ let s = ''; for(const b of u8) s += String.fromCharCode(b); return btoa(s); }
 function pfUnB64(t){ const s = atob(t), u = new Uint8Array(s.length); for(let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; }
@@ -7646,7 +7840,7 @@ function pfOnboardingHtml(title, text){
 function pfToggleEmpty(boxId, wrapId, empty, title, text){
   const box = document.getElementById(boxId), wrap = document.getElementById(wrapId); if(!box || !wrap) return;
   box.classList.toggle('hidden', !empty); if(empty && !box.innerHTML) box.innerHTML = pfOnboardingHtml(title, text);
-  for(const el of wrap.children) if(el !== box && el.id !== 'pfProjKpis') el.classList.toggle('pf-empty-hide', empty);
+  for(const el of wrap.children) if(el !== box) el.classList.toggle('pf-empty-hide', empty);
 }
 function renderPfPlanning(m){
   const held = m.positions.filter(p => p.qty > PF_EPS);
@@ -8007,8 +8201,9 @@ function renderSv3Simple(){
     ${BG_ATTR}`;
   gmSeg(document.getElementById('sv3SimpleRange'), CHART_PRESETS, _sv3.range, (v) => { _sv3.range = v; loadSv3Chart(false); });
 }
-// ---- Market Pulse (top of Portfolio › Holdings, 2026-11-22). V1 and V2: score, class, gauge and their own 24 h projected
-// portfolio value (pj-0.1 1-day median on the projection copy); V1's Market Bottom; AI Proposal = mean of the two. ----
+// ---- Market Pulse render (Portfolio › Holdings; shown as "Market signals" below the hero since QUI-18 PR 5a). V1 and V2:
+// score and class, and their own 24 h projected portfolio value (pj-0.1 1-day median on the projection copy); V1's Market
+// Bottom; AI Proposal = mean of the two. ----
 var _mp = { bottom: null, bottomAt: 0, busy: false, ccy: null };
 function mpCcy(){ if(_mp.ccy) return _mp.ccy; let c = null; try{ c = localStorage.getItem('cpv2_mp_ccy'); }catch(_e){ c = null; } return (_mp.ccy = c === 'EUR' ? 'EUR' : 'USD'); }
 function mpSetCcy(c){ _mp.ccy = c === 'EUR' ? 'EUR' : 'USD'; try{ localStorage.setItem('cpv2_mp_ccy', _mp.ccy); }catch(_e){ /* per-viewer convenience only */ } renderMarketPulse(_mp.lastFiltered); }
@@ -8057,80 +8252,40 @@ function renderMarketPulse(accountFiltered){
   const cov = M && M.sim ? mpCoverage(pfCompute(copy, _pf.prices, _pf.fxNow).positions.filter((p) => !pfIsFiat(p.asset) && p.qty > 1e-12 && p.price > 0).map((p) => ({ asset: p.asset, qty: p.qty, price: p.price })), M.sim.fixedAssets) : null;
   const btcLive = _pf.prices ? pfNum(_pf.prices.BTC) : null;
   const bottom = mpBottomModel(_mp.bottom, _pj.daily && _pj.daily.BTC ? mpTrend30(pjCloses(_pj.daily.BTC, new Date(now).toISOString().slice(0, 10)), btcLive) : null, now);
-  const card = 'rounded-2xl border border-[#3B494C] bg-[#14181C]';
-  const muted = (t) => `<p class="text-[12px] text-[#98A4A8] leading-snug">${t}</p>`;
+  // QUI-18 PR 5a: Market signals (approved mockup 2, option A). Same model as before; V2, V1 and market bottom on one-scale
+  // bars (45 / 55 cuts), the AI proposal as one line. Market bottom is its own scale (bottom potential), not sentiment.
   const age = (ts) => opsAgeText(ts, now);
-  const sentCard = (name, s, p, gid) => {
-    const cls = s.available ? s.cls : null;
-    return `<div class="${card} p-3 min-w-0 flex flex-col" data-mp="${gid}">
-      <div class="flex items-start justify-between gap-1"><p class="text-[12px] font-semibold tracking-wide text-[#BAC9CD] uppercase pt-0.5">${name} sentiment</p>
-        ${mpGaugeSvg(s.available ? s.score : null, name + ' sentiment ' + (s.available ? Math.round(s.score) + ' of 100' : 'unavailable'), 'mpG' + gid)}</div>
-      <p class="leading-none whitespace-nowrap -mt-1"><span class="font-mono-data text-[28px] min-[400px]:text-[34px] font-bold" style="color:${cls ? { good: '#4AE176', bad: '#FF8A80', warn: '#FBBF24' }[cls.tone] : '#98A4A8'}" data-mp-score>${s.available ? Math.round(s.score) : '—'}</span><span class="text-[#98A4A8] text-[13px]"> /100</span></p>
-      <div class="mt-1.5" data-mp-class>${cls ? mpPill((cls.tone === 'good' ? '▲ ' : cls.tone === 'bad' ? '▼ ' : '● ') + cls.label, cls.tone) : mpPill('UNAVAILABLE', 'neutral')}</div>
-      ${s.available ? muted(`${s.stale ? '<span class="text-[#FBBF24]">stale</span> · ' : ''}reading ${age(s.ts)}`) : muted(esc(s.reason))}
-      <div class="border-t border-[#3B494C] mt-2 pt-2 flex-1">
-        <p class="text-[11px] font-semibold tracking-wide text-[#98A4A8] uppercase leading-tight">24h portfolio projection</p>
-        ${p.available ? `<p class="font-mono-data text-[20px] min-[400px]:text-[24px] font-bold text-[#E6E8EC] whitespace-nowrap mt-0.5" data-mp-proj>${mpMoney(p.value, ccy, fx)}</p>
-          <div class="mt-1">${mpChangePill(p.change, ccy, fx)}</div>${p.baselineOnly ? muted('= market baseline: too little ' + name + ' history') : ''}`
-          : `<p class="font-mono-data text-[20px] font-bold text-[#98A4A8] mt-0.5" data-mp-proj>—</p>${muted(esc(p.reason))}`}
-      </div></div>`;
+  const toneC = { good: 'pfa-ok', bad: 'pfa-bad', warn: 'pfa-amb' };
+  const sig = (id, label, badge, s, kind) => {
+    const ok = s.available, v = ok ? Math.round(s.score) : null, bot = kind === 'bottom';
+    const chipT = bot ? (ok ? esc(s.stage) : 'Unavailable') : ok && s.cls ? s.cls.label : 'Unavailable', tone = ok ? toneC[bot ? s.tone : s.cls && s.cls.tone] || '' : '';
+    const ageT = ok ? (s.stale ? '<span class="text-[#FBBF24]">stale</span> · ' : '') + (bot ? 'logged by V1 ' : 'reading ') + age(s.ts) : esc(s.reason);
+    return `<div class="pfa-sig" data-mp="${id}"><div class="pfa-sig-h"><span${bot ? ' data-mp-btitle' : ''}>${label} ${badge}</span><span class="inline-flex items-center gap-1.5 flex-wrap justify-end"><span class="whitespace-nowrap"><b class="font-mono-data" ${bot ? 'data-mp-bottom' : 'data-mp-score'}>${ok ? v : '—'}</b><span class="pfa-sub">/100</span></span> <span class="pfa-chip ${tone}" style="white-space:normal"${bot ? ' data-mp-stage' : ' data-mp-class'}>${chipT}</span></span></div>
+      <div class="pfa-strack${bot ? ' bottom' : ''}${ok ? '' : ' none'}" role="img" aria-label="${bot ? 'Bottom potential' : label} ${ok ? v + ' of 100' : 'unavailable'}">${ok ? `<div class="pfa-smark" style="left:${v}%"></div>` : ''}</div>
+      <div class="pfa-sig-f"><span>${bot ? 'low potential' : 'bearish'}</span><span class="text-center">${ageT}</span><span class="text-right">${bot ? 'high potential' : 'bullish'}</span></div></div>`;
   };
-  const bar = bottom.available ? { good: '#4AE176', warn: '#FBBF24', bad: '#FF8A80' }[bottom.tone] : '#3B494C';
+  const V1B = '<span class="v1-badge">V1 input</span>';
+  const proj = (p) => (p.available ? mpMoney(p.value, ccy, fx) + (p.baselineOnly ? ' (= market baseline)' : '') : '—');
+  const ch = avg.available ? avg.change : null;
   host.innerHTML = `
-    <div class="flex items-center justify-between gap-2 mb-2 flex-wrap">
-      <h2 id="mpTitle" class="text-[15px] font-bold tracking-wide text-[#E6E8EC] flex items-center gap-2"><span class="text-[#4AE176]" aria-hidden="true">▮▮▮</span>MARKET PULSE</h2>
-      <div class="flex items-center gap-2">${mpPill('⏱ 24H HORIZON', 'good')}
-        <div class="inline-flex rounded-lg border border-[#3B494C] p-0.5" role="group" aria-label="Currency">${['USD', 'EUR'].map((c) => `<button type="button" data-mp-ccy="${c}" aria-pressed="${c === ccy}" class="px-2.5 min-h-[32px] rounded-md text-[12px] font-semibold ${c === ccy ? 'bg-[#E6E8EC] text-[#0B0E11]' : 'text-[#BAC9CD]'}" onclick="mpSetCcy('${c}')">${c}</button>`).join('')}</div></div></div>
-    ${ccy === 'EUR' && !(fx > 0) ? `<p class="text-[12px] text-[#FBBF24] mb-2">EUR rate unavailable: amounts are not shown rather than left in USD.</p>` : ''}
-    <div class="grid grid-cols-2 gap-2">${sentCard('V1', s1, p1, '1')}${sentCard('V2', s2, p2, '2')}</div>
-    <div class="${card} p-3 mt-2" data-mp="bottom">
-      <p class="text-[12px] font-semibold tracking-wide text-[#BAC9CD] uppercase" data-mp-btitle>Market bottom <span class="normal-case font-normal text-[#98A4A8]">· V1</span></p>
-      <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5 mt-1">
-        <p class="leading-none whitespace-nowrap"><span class="font-mono-data text-[30px] font-bold" style="color:${bottom.available ? bar : '#98A4A8'}" data-mp-bottom>${bottom.available ? bottom.score : '—'}</span><span class="text-[#98A4A8] text-[13px]"> /100</span></p>
-        <div class="min-w-0 max-w-full" data-mp-stage>${bottom.available ? mpPill(esc(bottom.stage).toUpperCase(), bottom.tone, 'whitespace-normal max-w-full') : mpPill('UNAVAILABLE', 'neutral')}</div></div>
-      <div class="mt-2 h-2 rounded-full bg-[#0B0E11] border border-[#3B494C] overflow-hidden" role="progressbar" aria-label="Bottom potential" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${bottom.available ? bottom.score : ''}"><div class="h-full rounded-full" style="width:${bottom.available ? bottom.score : 0}%;background:${bar}"></div></div>
-      ${bottom.available ? muted(`Bottom potential, not a confirmed low${bottom.trendKnown ? '' : ' · 30-day trend unavailable'} · ${bottom.stale ? '<span class="text-[#FBBF24]">stale</span> · ' : ''}logged by V1 ${age(bottom.ts)}`) : muted(esc(bottom.reason))}
-    </div>
-    <div class="rounded-2xl border border-[#4AE176]/60 bg-[#0F1A14] p-3 mt-2 shadow-[0_0_18px_rgba(74,225,118,.12)]" data-mp="ai">
-      <p class="text-[13px] font-bold tracking-wide text-[#E6E8EC] flex items-center gap-1.5"><span class="text-[#4AE176]" aria-hidden="true">✦</span>AI PROPOSAL</p>
-      <div class="rounded-xl border border-[#3B494C] bg-[#0B0E11] mt-2 p-3 text-center">
-        <p class="text-[11px] font-semibold tracking-wide text-[#98A4A8] uppercase">24h average projected portfolio value</p>
-        ${avg.available ? `<p class="font-mono-data text-[34px] min-[400px]:text-[40px] font-bold text-[#4AE176] leading-tight whitespace-nowrap" data-mp-avg>${mpMoney(avg.value, ccy, fx)}</p>
-          <div class="mt-1">${mpChangePill(avg.change, ccy, fx)}</div>
-          <p class="text-[12px] text-[#BAC9CD] mt-1.5">Average of V1 and V2 projections · now ${mpMoney(tile.nowValue, ccy, fx)}</p>${avg.baselineOnly ? muted('One model equals the market baseline (too little history).') : ''}`
-          : `<p class="font-mono-data text-[34px] font-bold text-[#98A4A8]" data-mp-avg>—</p><p class="text-[12px] text-[#BAC9CD] mt-1">Unavailable: ${esc(avg.reason)}</p>`}
-      </div>
-      <p class="text-[12px] text-[#98A4A8] mt-2 leading-snug" data-mp-meta>${[
-        'Model projection, not advice',
-        _pf.pricesAt ? 'prices ' + age(_pf.pricesAt) : null,
-        cov ? `${cov.modelledAssets} of ${cov.assets} assets modelled${cov.share !== null && cov.share < 0.999 ? ` (${Math.round(cov.share * 100)}% of value; ${esc(cov.fixed.join(', '))} held at today's price)` : ''}` : null,
-        copy ? `projection copy ${age(typeof copy.copied_at === 'number' ? copy.copied_at : (Date.parse(copy.copied_at) || null))}` : null,
-      ].filter(Boolean).join(' · ')}${copyStale ? ` · <span class="text-[#FBBF24]">portfolio changed since the copy: <button type="button" class="underline" onclick="goRoute('portfolio/projection')">refresh</button></span>` : ''}</p>
-    </div>`;
-}
-// ---- Holdings: projected value tiles (owner request 2026-11-21, OD-16). Computed from the projection COPY (OD-15),
-// whole portfolio only; HYPE / SOL and every other held asset are in the total (through their beta to BTC, or held at
-// today's price when they have no price history). ----
-function renderPfProjTiles(accountFiltered){
-  const host = document.getElementById('pfProjKpis');
-  if(accountFiltered || !pfLoad().txs.length){ host.innerHTML = ''; return; }
-  const copy = pjLoadCopy();
-  const box = (inner) => `<div class="rounded-lg border border-[#3B494C] bg-[#0B0E11] p-2.5">${inner}</div>`;
-  if(!copy){ host.innerHTML = box(`<p class="text-[12px] uppercase tracking-wide text-[#98A4A8]">Projected value · 1 and 7 days</p><p class="text-[#BAC9CD] mt-1">Create the projection copy in <button type="button" class="underline text-[#00E0FF]" onclick="goRoute('portfolio/projection')">Projection</button> to see V1 and V2 projections here.</p>`); return; }
-  pjLoad(false);
-  const models = _pf.prices && !_pf.pricesErr ? pjModels() : null;
-  const stale = pfLoad().txs.length !== copy.source_rows;
-  const stTxt = (x) => (x.state === 'ok' ? '' : `<span class="block font-sans text-[12px] text-[#98A4A8]">= Neutral: ${x.state === 'insufficient' ? 'not enough history yet' : x.state === 'stale' ? 'reading too old' : 'no reading yet'}</span>`);
-  const delta = (v, base) => { const d = v - base; return `<span class="${d >= 0 ? 'text-[#4AE176]' : 'text-[#FF8A80]'} text-[12px]">${d >= 0 ? '+' : '−'}${pfMoney(Math.abs(d))}</span>`; };
-  host.innerHTML = PJ_HORIZONS.map((H) => {
-    const t = models ? pjTileModel(models, H) : null;
-    if(!t) return box(`<p class="text-[12px] uppercase tracking-wide text-[#98A4A8]">Projected value · ${H === 1 ? '1 day' : H + ' days'}</p><p class="text-[#BAC9CD] mt-1">${_pj.err.length ? 'Unavailable: ' + esc(_pj.err.join(' · ')) : 'Loading…'}</p>`);
-    return box(`<p class="text-[12px] uppercase tracking-wide text-[#98A4A8]">Projected value · ${H === 1 ? '1 day' : H + ' days'} <span class="normal-case">(median)</span></p>
-      <div class="mt-1 grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 items-baseline">
-        <span style="color:${PJ_COLORS.v2}" class="font-semibold">V2</span><span class="font-mono-data text-[#E6E8EC] text-base">${pfMoney(t.v2.p50)} ${delta(t.v2.p50, t.nowValue)}${stTxt(t.v2)}</span>
-        <span style="color:${PJ_COLORS.v1}" class="font-semibold">V1</span><span class="font-mono-data text-[#E6E8EC] text-base">${pfMoney(t.v1.p50)} ${delta(t.v1.p50, t.nowValue)}${stTxt(t.v1)}</span></div>
-      <p class="text-[12px] text-[#98A4A8] mt-1">P10–P90 · V2 ${pfMoney(t.v2.p10, 0)}–${pfMoney(t.v2.p90, 0)} · V1 ${pfMoney(t.v1.p10, 0)}–${pfMoney(t.v1.p90, 0)} · Neutral median ${pfMoney(t.neutral, 0)}${t.disagree ? ' · ' + chip('V1/V2 DISAGREE', 'warn') : ''}</p>`);
-  }).join('') + `<p class="sm:col-span-2 text-[12px] text-[#98A4A8]">From the projection copy made ${esc(fmtUtc(copy.copied_at))}${stale ? ' · <span class="text-[#FBBF24]">the portfolio changed since: refresh the copy in Projection</span>' : ''} · all held assets included · research stage, not a forecast or advice · <button type="button" class="underline" onclick="goRoute('portfolio/projection')">details</button></p>`;
+    <div class="pfa-ctl"><h3 id="mpTitle" class="!mb-0">Market signals</h3><span class="pfa-sub">24 h</span></div>
+    ${ccy === 'EUR' && !(fx > 0) ? `<p class="text-[12px] text-[#FBBF24] mt-2">EUR rate unavailable: amounts are not shown rather than left in USD.</p>` : ''}
+    ${sig('2', 'V2 sentiment', '', s2, 'v2')}
+    ${sig('1', 'V1 sentiment', V1B, s1, 'v1')}
+    ${sig('bottom', 'Market bottom', V1B, bottom.available ? bottom : { available: false, reason: bottom.reason }, 'bottom')}
+    <div class="pfa-projrow" data-mp="ai"><span class="min-w-0"><span class="pfa-sub">AI proposal · 24 h · average of V1 and V2</span><br>
+      ${avg.available ? `<b class="font-mono-data" data-mp-avg>${mpMoney(avg.value, ccy, fx)}</b> <span class="font-mono-data text-[12px] ${ch && ch.abs >= 0 ? 'pfa-pos' : 'pfa-neg'}">${ch ? mpSigned(ch.abs, ccy, fx) + ' (' + mpPct(ch.pct) + ')' : '—'}</span>`
+        : `<b class="font-mono-data" data-mp-avg>—</b> <span class="pfa-sub">Unavailable: ${esc(avg.reason)}</span>`}
+      <br><span class="pfa-sub">V1 <span class="font-mono-data" data-mp-proj="1">${proj(p1)}</span> · V2 <span class="font-mono-data" data-mp-proj="2">${proj(p2)}</span>${tile ? ' · now ' + mpMoney(tile.nowValue, ccy, fx) : ''}</span></span>
+      <div class="pfa-seg" role="group" aria-label="Currency">${['USD', 'EUR'].map((c) => `<button type="button" data-mp-ccy="${c}" aria-pressed="${c === ccy}" onclick="mpSetCcy('${c}')">${c}</button>`).join('')}</div></div>
+    ${!p1.available || !p2.available ? `<p class="pfa-sub mt-1.5">${!p1.available ? 'V1 projection: ' + esc(p1.reason) : ''}${!p1.available && !p2.available ? ' · ' : ''}${!p2.available ? 'V2 projection: ' + esc(p2.reason) : ''}</p>` : ''}
+    <p class="pfa-sub mt-1.5" style="font-size:11px" data-mp-meta>${[
+      'Market bottom = bottom potential, not a confirmed low' + (bottom.available && !bottom.trendKnown ? ' (30-day trend unavailable)' : ''),
+      'Model projection, not advice',
+      _pf.pricesAt ? 'prices ' + age(_pf.pricesAt) : null,
+      cov ? `${cov.modelledAssets} of ${cov.assets} assets modelled${cov.share !== null && cov.share < 0.999 ? ` (${Math.round(cov.share * 100)}% of value; ${esc(cov.fixed.join(', '))} held at today's price)` : ''}` : null,
+      copy ? `projection copy ${age(typeof copy.copied_at === 'number' ? copy.copied_at : (Date.parse(copy.copied_at) || null))}` : null,
+    ].filter(Boolean).join(' · ')}${copyStale ? ` · <span class="text-[#FBBF24]">portfolio changed since the copy: <button type="button" class="underline" onclick="goRoute('portfolio/projection')">refresh</button></span>` : ''}.</p>`;
 }
 // ---- Live BTC price for the forecast-vs-actual charts + Portfolio auto-refresh (2026-11-22). Free public Hyperliquid
 // endpoints only (no Worker, no D1, no AI). Runs only while the page is visible and a view that uses it is on screen. ----

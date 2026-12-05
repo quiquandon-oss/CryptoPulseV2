@@ -8,7 +8,7 @@ import vm from 'node:vm';
 const SRC = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const a = SRC.indexOf('// ---- BEGIN view-model helpers'), b = SRC.indexOf('// ---- END view-model helpers ----');
 const ctx = vm.createContext({});
-vm.runInContext(SRC.slice(a, b) + '\nthis.api = { pfDailyHistory, pfCompute };', ctx);
+vm.runInContext(SRC.slice(a, b) + '\nthis.api = { pfDailyHistory, pfCompute, pfBeMove, pfBeMoveText, pfCoinRows, pfHeroAxis, pfHeroSeries, pfHeroCones, pjChartSeries, PF_GAP_MS };', ctx);
 const H = ctx.api;
 const plain = (v) => JSON.parse(JSON.stringify(v));
 const D = (d) => Date.parse(d + 'T00:00:00Z');
@@ -46,4 +46,65 @@ test('P1-b: a reversal voids its buy in the cost basis on every day', () => {
   const s = { ...STORE, txs: [...STORE.txs.slice(0, 2), { id: 'rv', type: 'reversal', reverses_id: 't2', ts: D('2026-07-10') }] };
   const h = plain(H.pfDailyHistory(s, PRICES, '2026-07-02'));
   assert.deepEqual(h.map((x) => [x.totalUsd, x.costUsd, x.costComplete]), [[910, 900, true], [790, 900, true]]);
+});
+
+// ---- PR 5a display helpers ----
+test('break-even move: same formula and text as Planning\'s "Move needed" column; unknown is "—"', () => {
+  const planning = (avg, price) => (price === null || avg === null ? '—' : ((avg / price - 1) * 100 >= 0 ? '+' : '') + ((avg / price - 1) * 100).toFixed(1) + '%');   // index.html renderPfPlanning
+  for (const [avg, price] of [[13.52, 8.5924], [97216.21, 60034.5], [2224.88, 1683.25], [50, 60], [10, 10]]) assert.equal(H.pfBeMoveText(H.pfBeMove(avg, price)), planning(avg, price));
+  assert.equal(H.pfBeMoveText(H.pfBeMove(null, 10)), '—');
+  assert.equal(H.pfBeMoveText(H.pfBeMove(10, null)), '—');
+  assert.equal(H.pfBeMoveText(H.pfBeMove(10, 0)), '—');
+});
+
+test('coin rows: figures are pfCompute\'s; share of value; bar markers; a missing price is never zero', () => {
+  const m = H.pfCompute(STORE, { BTC: 60000, ETH: 2100 }, 1.1);
+  const rows = plain(H.pfCoinRows(m.positions, m.accounts));
+  const btc = rows.find((r) => r.asset === 'BTC'), p = m.positions.find((x) => x.asset === 'BTC');
+  assert.equal(btc.valueUsd, p.valueUsd); assert.equal(btc.avgCostUsd, p.avgCostUsd); assert.equal(btc.costUsd, p.costUsd); assert.equal(btc.unrealizedUsd, p.unrealizedUsd);
+  assert.equal(btc.pnlPct, p.unrealizedUsd / p.costUsd * 100);
+  assert.ok(Math.abs(rows.reduce((s, r) => s + (r.share || 0), 0) - 1) < 1e-9);
+  assert.equal(btc.bar.up, false); assert.ok(btc.bar.now < btc.bar.avg && btc.bar.avg < 100);
+  const eth = rows.find((r) => r.asset === 'ETH');
+  assert.equal(eth.avgCostUsd, null, 'EUR buy without FX: average cost unknown'); assert.equal(eth.beMove, null); assert.equal(eth.bar.avg, null);
+  const np = plain(H.pfCoinRows(H.pfCompute(STORE, {}, null).positions, []));
+  assert.ok(np.every((r) => r.price === null && r.share === null && r.bar.now === null));
+  assert.ok(np.every((r) => r.valueUsd === null), 'no price: no value, not $0');
+});
+
+test('hero series: partial day keeps its subtotal; total unavailable = no point; >3-day gap not joined; invested only when complete', () => {
+  const now = D('2026-07-20'), ax = H.pfHeroAxis(D('2026-07-01'), now, true);
+  const pts = [
+    { ts: D('2026-07-01') + 12 * 3600000, totalUsd: 1000, complete: true, costUsd: 900, costComplete: true },
+    { ts: D('2026-07-02') + 12 * 3600000, totalUsd: 400, complete: false, costUsd: 900, costComplete: true },     // partial subtotal
+    { ts: D('2026-07-03') + 12 * 3600000, totalUsd: null, complete: false, costUsd: 900, costComplete: true },    // total unavailable
+    { ts: D('2026-07-09') + 12 * 3600000, totalUsd: 1100, complete: true, costUsd: 1700, costComplete: false },   // 7 days later; cost unknown
+    { ts: now - 1000, totalUsd: 1200, complete: true }].map((p) => ('costUsd' in p ? { ...p, source: 'daily' } : p));                                                          // live point (no cost)
+  const hs = plain(H.pfHeroSeries(pts, ax, { value: 1700, complete: true }));
+  assert.deepEqual(hs.value.map((p) => [p.y, p.partial, p.gapBefore]), [[1000, false, false], [400, true, false], [1100, false, true], [1200, false, true]]);
+  assert.equal(hs.partialDays, 1);
+  assert.deepEqual(hs.value.map((p) => p.live), [false, false, false, true], 'only the live point is today\'s');
+  assert.deepEqual(hs.invested.map((p) => p.y), [900, 900, null, 1700]);   // the day without a total has no point at all
+  assert.ok(hs.value.every((p) => p.x >= 0 && p.x <= ax.split));
+  assert.equal(H.pfHeroSeries(pts, ax, { value: 1700, complete: false }).invested.length, 3, 'incomplete cost today: no invested point today');
+});
+
+test('hero axis: history in the first 76%, the next 7 days in the rest; inverse maps back to the date', () => {
+  const now = D('2026-07-31'), ax = H.pfHeroAxis(D('2026-07-01'), now, true);
+  assert.equal(ax.u(D('2026-07-01')), 0); assert.equal(ax.u(now), 0.76); assert.ok(Math.abs(ax.u(now + 7 * 86400000) - 1) < 1e-12);
+  for (const t of [D('2026-07-10'), now + 3 * 86400000]) assert.ok(Math.abs(ax.t(ax.u(t)) - t) < 1);
+  const flat = H.pfHeroAxis(D('2026-07-01'), now, false); assert.equal(flat.u(now), 1); assert.equal(flat.end, now);
+});
+
+test('hero cones: the projection models\' own P10 / median / P90 at +1 and +7 days, starting at today\'s projected value', () => {
+  const L = (a, b, c) => ({ p10: a, p50: b, p90: c });
+  const sim = (k) => ({ sim: { nowValue: 1000, lines: { neutral: L(900 * k, 1000, 1100 * k), v1: L(890, 995, 1090), v2: L(880, 990, 1080), v2r: L(900, 1000, 1100) } } });
+  const now = D('2026-07-31'), ser = H.pjChartSeries([], now, { 1: sim(1), 7: sim(0.9) }), ax = H.pfHeroAxis(D('2026-07-01'), now, true);
+  const c = plain(H.pfHeroCones(ser, ax, ['neutral', 'v2']));
+  assert.deepEqual(Object.keys(c), ['neutral', 'v2']);
+  assert.deepEqual(c.neutral.upper.map((p) => p.y), [1000, 1100, 990]);
+  assert.deepEqual(c.neutral.lower.map((p) => p.y), [1000, 900, 810]);
+  assert.deepEqual(c.v2.median.map((p) => p.y), [1000, 990, 990]);
+  assert.deepEqual(c.v2.p7, { p10: 880, p50: 990, p90: 1080 });
+  assert.deepEqual(plain(H.pfHeroCones(null, ax, ['neutral'])), {});
 });

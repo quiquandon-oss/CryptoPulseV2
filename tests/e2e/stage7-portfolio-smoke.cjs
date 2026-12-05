@@ -30,7 +30,7 @@ async function mock(ctx){
   await p.goto(BASE + '#portfolio'); await p.waitForTimeout(2500);
   ok(p.url().endsWith('#portfolio/holdings'), 'Portfolio opens on Holdings');
   ok((await p.$$eval('#areaTabs [role=tab]', (b) => b.map((x) => x.textContent.trim()).join('|'))) === 'Holdings|Transactions|Planning|Projection', 'Portfolio tabs');
-  ok(/No transactions yet/.test(await p.textContent('#pfPositions')), 'empty state, nothing invented');
+  ok(/Your portfolio is empty/.test(await p.textContent('#pfHoldEmpty')) && (await p.textContent('#pfCoins')).trim() === '' && (await p.textContent('#pfKpis')).trim() === '', 'empty state, nothing invented');
   await p.click('#areaTabs [data-route="portfolio/transactions"]'); await p.waitForTimeout(400);
   for (const [n, k] of [['Exchange', 'exchange'], ['Wallet', 'wallet']]) { await p.fill('#pfAccName', n); await p.selectOption('#pfAccKind', k); await p.click('#pfAccAdd'); await p.waitForTimeout(150); }
   ok((await p.textContent('#pfAccountsList')).includes('Wallet'), 'two accounts added');
@@ -71,18 +71,20 @@ async function mock(ctx){
   ok(out.split('\n')[0].startsWith('date,account,type,asset,qty') && out.includes('transfer_out') && out.includes('reversal'), 'CSV export contains the full ledger incl. transfers and reversal');
   // holdings
   await p.click('#areaTabs [data-route="portfolio/holdings"]'); await p.waitForTimeout(800);
-  const pos = (await p.textContent('#pfPositions')).replace(/\s+/g, ' ');
-  ok(/BTC\s*0\.1009/.test(pos), 'BTC consolidated qty 0.1 − 0.0001 network fee + 0.001 reward = 0.1009: ' + pos.slice(0, 80));
-  const ethCost = /ETH\s*0\.5 \$3,000\.00\$1,500\.00 \$([\d,.]+)/.exec(pos);
+  const pos = (await p.textContent('#pfCoins')).replace(/\s+/g, ' ');
+  const btcRow = (await p.textContent('#pfCoins [data-asset="BTC"]')).replace(/\s+/g, ' ');
+  ok(/Quantity 0\.1009/.test(btcRow), 'BTC consolidated qty 0.1 − 0.0001 network fee + 0.001 reward = 0.1009: ' + btcRow.slice(0, 80));
+  const ethRow = (await p.textContent('#pfCoins [data-asset="ETH"]')).replace(/\s+/g, ' ');
+  const ethCost = /\$1,500\.00/.test(ethRow) && /Quantity 0\.5\b/.test(ethRow) && /Avg cost \$([\d,.]+)/.exec(ethRow);
   ok(ethCost && !/FX missing/.test(pos), 'V1 EUR buy now costed in USD with the ECB rate of 2026-03-02 (avg $' + (ethCost && ethCost[1]) + ')');
   ok(/1 with the ECB reference rate/.test(await p.textContent('#pfPriceNote')) && /1 with your own rate|0 with your own rate/.test(await p.textContent('#pfPriceNote')), 'FX provenance counted (own / ECB / missing)');
   ok(!/999/.test(pos), 'reversed buy not counted');
   ok(!/FX MISSING/.test(await p.textContent('#pfIssues')), 'no FX issue left once ECB rates are stored');
   ok((await p.$eval('#pfValuePresets [aria-pressed="true"]', (b) => b.textContent.trim())) === 'All', 'value chart presets default All (owner exception to OD-08, 2026-11-20)');
-  ok(await p.$('#pfValueChartFsBtn') && await p.$('#pfAllocChartFsBtn'), 'value and allocation charts have full screen');
+  ok(await p.$('#pfValueChartFsBtn') && !(await p.$('#pfAllocChart')), 'the value chart has full screen; no allocation chart (QUI-18 PR 5a: share is in each coin row)');
   // OD-17: secondary tiles start folded; open them before interacting
   await p.evaluate(() => document.querySelectorAll('#pf-holdings .ux-card.ux-folded > .ux-fold-btn').forEach((b) => b.click())); await p.waitForTimeout(300);
-  await p.click('#pfAllocChartFsBtn'); await p.waitForTimeout(250); ok((await p.getAttribute('#pfAllocChartFsBtn', 'aria-pressed')) === 'true', 'allocation full screen'); await p.keyboard.press('Escape'); await p.waitForTimeout(200);
+  await p.click('#pfValueChartFsBtn'); await p.waitForTimeout(250); ok((await p.getAttribute('#pfValueChartFsBtn', 'aria-pressed')) === 'true', 'value chart full screen'); await p.keyboard.press('Escape'); await p.waitForTimeout(200);
   await p.screenshot({ path: (process.env.SMOKE_OUT || os.tmpdir()) + '/pf-holdings.png', fullPage: true });
   // planning
   await p.click('#areaTabs [data-route="portfolio/planning"]'); await p.waitForTimeout(400);

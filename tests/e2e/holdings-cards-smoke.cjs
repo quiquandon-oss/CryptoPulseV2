@@ -1,7 +1,6 @@
-// Browser test of the phone Holdings tiles (owner request 2026-11-21) with synthetic data only; every external call is
-// answered from fixtures. Phone: one tile per held asset (icon, quantity, value, paper P&L with % of invested, then
-// price / avg cost / invested / locked-in P&L), the chevron expands share and accounts, no horizontal overflow.
-// Desktop: the table stays and the tiles are hidden.
+// Browser test of the Holdings coin rows (QUI-18 PR 5a, approved mockup 2 "Coins A") with synthetic data only; every
+// external call is answered from fixtures. One row per held coin: value, gain / loss with % of invested, share, the price
+// vs average-cost bar, invested and break-even; tap for quantity, locked-in gain / loss and accounts. Same rows on desktop.
 // Run: node tests/e2e/holdings-cards-smoke.cjs <page-url>   (SMOKE_SHOT=file.png saves the phone screenshot)
 const { chromium, devices } = require('playwright');
 const BASE = process.argv[2] || 'http://127.0.0.1:8765/index.html';
@@ -27,51 +26,53 @@ async function mock(ctx){
 }
 (async () => {
   const browser = await chromium.launch();
+  const rowsOf = (pg) => pg.$$eval('#pfCoins .pfa-crow[data-asset]', (c) => c.map((x) => ({ asset: x.dataset.asset, text: x.querySelector('summary').textContent.replace(/\s+/g, ' ').trim(), visible: !!x.offsetParent })));
   // phone
   const ctx = await browser.newContext({ ...devices['Pixel 7'] }); await mock(ctx);
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
   await p.goto(BASE + '#portfolio/holdings');
-  await p.waitForFunction(() => document.querySelectorAll('#pfPosCards .pf-pos-card').length > 0 && !/\$0\.00/.test(document.querySelector('#pfPosCards').textContent), null, { timeout: 15000 }).catch(() => {});
-  const cards = await p.$$eval('#pfPosCards .pf-pos-card', (c) => c.map((x) => ({ asset: x.dataset.asset, text: x.textContent.replace(/\s+/g, ' ').trim(), visible: !!x.offsetParent })));
-  ok(cards.length === 3 && cards.every((c) => c.visible), `phone: one visible tile per held asset (${cards.map((c) => c.asset).join(',')})`);
-  ok(await p.$eval('#pfPositions', (t) => !t.closest('table').offsetParent), 'phone: the desktop table is hidden');
-  const link = (cards.find((c) => c.asset === 'LINK') || {}).text || '';
-  const row = await p.$eval('#pfPosCards .pf-pos-card[data-asset="LINK"] .grid', (g) => [...g.children].map((c) => [...c.children].map((x) => x.textContent.trim()).join('=')).join('|'));
-  ok(/LINK ?155\.05630506/.test(link) && /\$1,332\.3\d/.test(link), `phone: LINK tile shows quantity and value (${link.slice(0, 60)})`);
-  ok(/−\$764\.\d\d \(−36\.4\d%\)/.test(link), `phone: paper P&L with % of invested (${(link.match(/−\$[\d.,]+ \([^)]*\)/) || [''])[0]})`);
-  ok(/^Price=\$8\.5924\|Avg cost=\$13\.5\d+\|Invested=\$2,096\.\d\d\|Locked-in P&L=\+\$0\.00$/.test(row), `phone: price, avg cost, invested and locked-in P&L row (${row})`);
-  ok(await p.$$eval('#pfPosCards .pf-pos-card', (c) => c.every((x) => x.querySelector('span[aria-hidden="true"]'))), 'phone: every tile has an asset icon');
-  const btc = p.locator('#pfPosCards .pf-pos-card[data-asset="BTC"] button[aria-expanded]');
-  await btc.click();
-  ok((await btc.getAttribute('aria-expanded')) === 'true', 'phone: chevron expands the tile');
-  const more = await p.$eval('#pfPosCards .pf-pos-card[data-asset="BTC"] [id^="pfPosMore"]', (d) => (d.offsetParent ? d.textContent : ''));
-  ok(/% of the holdings value/.test(more) && /Exchange 0\.01/.test(more) && /Wallet 0\.01048294/.test(more), `phone: expanded tile shows share and accounts (${more.trim()})`);
-  await btc.click();
-  ok((await btc.getAttribute('aria-expanded')) === 'false', 'phone: chevron collapses the tile');
+  await p.waitForFunction(() => document.querySelectorAll('#pfCoins .pfa-crow[data-asset]').length === 3 && /\$1,332/.test(document.querySelector('#pfCoins').textContent), null, { timeout: 15000 }).catch(() => {});
+  const rows = await rowsOf(p);
+  ok(rows.length === 3 && rows.every((c) => c.visible), `phone: one visible row per held coin (${rows.map((c) => c.asset).join(',')})`);
+  const link = (rows.find((c) => c.asset === 'LINK') || {}).text || '';
+  ok(/\$1,332\.3\d/.test(link) && /51% of value/.test(link), `phone: LINK row shows value and share (${link.slice(0, 70)})`);
+  ok(/−\$764\.\d\d · −36\.4\d%/.test(link), `phone: gain / loss with % of invested (${(link.match(/−\$[\d.,]+ · [^ ]+/) || [''])[0]})`);
+  ok(/Now \$8\.5924/.test(link) && /Avg cost \$13\.5\d/.test(link) && /Invested \$2,096\.\d\d/.test(link) && /Break-even \+57\.3%/.test(link), `phone: price vs average cost, invested and break-even (${link.slice(70)})`);
+  const bar = await p.$eval('#pfCoins [data-asset="LINK"] .pfa-ctrack', (t) => ({ now: parseFloat(t.querySelector('.pfa-cnow').style.left), avg: parseFloat(t.querySelector('.pfa-cavg').style.left), gap: !!t.querySelector('.pfa-cgap.dn') }));
+  ok(bar.now < bar.avg && bar.gap, `phone: the bar puts today's price left of the average cost, loss gap shown (${JSON.stringify(bar)})`);
+  ok(await p.$$eval('#pfCoins .pfa-crow[data-asset]', (c) => c.every((x) => x.querySelector('.pfa-coin'))), 'phone: every row has a coin icon');
+  const btc = p.locator('#pfCoins [data-asset="BTC"]');
+  await btc.locator('summary').click();
+  ok(await btc.evaluate((d) => d.open), 'phone: tapping a row opens its detail');
+  const more = await btc.locator('.pfa-crow-more').innerText();
+  ok(/Quantity 0\.02048294/.test(more) && /Exchange 0\.01/.test(more) && /Wallet 0\.01048294/.test(more) && /locked-in \+\$0\.00/.test(more), `phone: detail shows quantity, locked-in and accounts (${more.trim()})`);
+  await btc.locator('summary').click();
+  ok(!(await btc.evaluate((d) => d.open)), 'phone: tapping again closes it');
   ok(await p.evaluate(() => document.documentElement.scrollWidth - innerWidth) <= 1, 'phone: no horizontal page overflow');
-  if(process.env.SMOKE_SHOT) await p.locator('#pfPosCards').screenshot({ path: process.env.SMOKE_SHOT });
+  if(process.env.SMOKE_SHOT) await p.locator('#pfCoinsSec').screenshot({ path: process.env.SMOKE_SHOT });
   ok(errs.length === 0, 'phone: no page errors ' + errs.join(' | '));
   await ctx.close();
-  // narrow phone (360 px): nothing is cut off or overflows its tile
-  const nctx = await browser.newContext({ viewport: { width: 360, height: 780 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }); await mock(nctx);
-  const n = await nctx.newPage();
-  await n.goto(BASE + '#portfolio/holdings');
-  await n.waitForFunction(() => document.querySelectorAll('#pfPosCards .pf-pos-card').length === 3, null, { timeout: 15000 }).catch(() => {});
-  const over = await n.$$eval('#pfPosCards .pf-pos-card', (c) => c.filter((x) => x.scrollWidth > x.clientWidth + 1 || [...x.querySelectorAll('p, span')].some((e) => e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflow !== 'visible')).map((x) => x.dataset.asset));
-  const rect = await n.$$eval('#pfPosCards .pf-pos-card', (c) => c.map((x) => { const r = x.getBoundingClientRect(); return [...x.querySelectorAll('*')].every((e) => { const q = e.getBoundingClientRect(); return q.width === 0 || (q.left >= r.left - 1 && q.right <= r.right + 1); }); }));
-  // no two text boxes of the tile header overlap (quantity vs value / P&L pill)
-  const clash = await n.$$eval('#pfPosCards .pf-pos-card > button', (bs) => bs.filter((b) => { const [left, right] = [b.children[1], b.children[2]].map((e) => e.getBoundingClientRect()); return left.right > right.left + 1; }).length);
-  ok(clash === 0, `360 px: quantity and value columns do not overlap (${clash} tiles)`);
-  ok(over.length === 0 && rect.every(Boolean), `360 px: every value fits inside its tile (${over.join(',') || 'ok'} / ${rect.join(',')})`);
-  ok(await n.evaluate(() => document.documentElement.scrollWidth - innerWidth) <= 1, '360 px: no horizontal page overflow');
-  if(process.env.SMOKE_SHOT) await n.locator('#pfPosCards').screenshot({ path: process.env.SMOKE_SHOT.replace(/\.png$/, '-360.png') });
-  await nctx.close();
-  // desktop
+  // narrow phone (320 and 360 px): nothing is cut off or overflows its row
+  for(const w of [320, 360]){
+    const nctx = await browser.newContext({ viewport: { width: w, height: 780 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true }); await mock(nctx);
+    const n = await nctx.newPage();
+    await n.goto(BASE + '#portfolio/holdings');
+    await n.waitForFunction(() => document.querySelectorAll('#pfCoins .pfa-crow[data-asset]').length === 3, null, { timeout: 15000 }).catch(() => {});
+    const out = await n.$$eval('#pfCoins .pfa-crow[data-asset]', (c) => c.filter((x) => { const r = x.getBoundingClientRect(); return [...x.querySelectorAll('summary *')].some((e) => { const q = e.getBoundingClientRect(); return q.width > 0 && (q.left < r.left - 1 || q.right > r.right + 1) || (e.tagName === 'B' && e.scrollWidth > e.clientWidth + 1); }); }).map((x) => x.dataset.asset));
+    ok(out.length === 0, `${w} px: every figure fits inside its row (${out.join(',') || 'ok'})`);
+    const clash = await n.$$eval('#pfCoins .pfa-crow-top', (t) => t.filter((x) => { const [l, r] = [x.children[1], x.children[2]].map((e) => e.getBoundingClientRect()); return l.right > r.left + 1; }).length);
+    ok(clash === 0, `${w} px: name and value columns do not overlap (${clash} rows)`);
+    ok(await n.evaluate(() => document.documentElement.scrollWidth - innerWidth) <= 1, `${w} px: no horizontal page overflow`);
+    if(process.env.SMOKE_SHOT) await n.locator('#pfCoinsSec').screenshot({ path: process.env.SMOKE_SHOT.replace(/\.png$/, `-${w}.png`) });
+    await nctx.close();
+  }
+  // desktop: the same rows (one design at every width), no table
   const dctx = await browser.newContext({ viewport: { width: 1280, height: 900 } }); await mock(dctx);
   const d = await dctx.newPage(); const derrs = []; d.on('pageerror', (e) => derrs.push(e.message));
-  await d.goto(BASE + '#portfolio/holdings'); await d.waitForTimeout(2000);
-  ok(await d.$eval('#pfPositions', (t) => !!t.closest('table').offsetParent) && (await d.$$eval('#pfPositions tr', (r) => r.length)) === 3, 'desktop: the table is shown with 3 rows');
-  ok(await d.$eval('#pfPosCards', (h) => !h.offsetParent), 'desktop: the phone tiles are hidden');
+  await d.goto(BASE + '#portfolio/holdings'); await d.waitForTimeout(2500);
+  const drows = await rowsOf(d);
+  ok(drows.length === 3 && drows.every((r) => r.visible), 'desktop: the same three coin rows are shown');
+  ok(!(await d.$('#pfPositions')) && !(await d.$('#pfAllocChart')), 'desktop: the old table and allocation chart are gone');
   ok(derrs.length === 0, 'desktop: no page errors ' + derrs.join(' | '));
   await browser.close();
   console.log(res.join('\n'));

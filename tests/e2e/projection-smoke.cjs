@@ -34,7 +34,13 @@ async function mock(ctx){
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
   p.on('dialog', (d) => d.accept());   // the "Refresh copy" confirmation
   await p.goto(BASE + '#portfolio/projection'); await p.waitForTimeout(1500);
-  ok((await p.$$eval('#areaTabs [role=tab]', (b) => b.map((x) => x.textContent.trim()).join('|'))) === 'Holdings|Transactions|Planning|Projection', 'Projection tab present');
+  // QUI-18 PR 5b: no Projection tab; the old link opens Holdings with Projection details open
+  ok((await p.$$eval('#areaTabs [role=tab]', (b) => b.map((x) => x.textContent.trim()).join('|'))) === 'Holdings|Capital|Planning', 'tabs: Holdings | Capital | Planning (no Projection tab)');
+  ok(await p.evaluate(() => location.hash) === '#portfolio/holdings', '#portfolio/projection resolves to #portfolio/holdings');
+  ok(await p.evaluate(() => document.getElementById('pfProjectionDetails').open && !document.getElementById('pf-holdings').classList.contains('hidden')), 'the old Projection link opens Holdings › Projection details');
+  ok(await p.evaluate(() => ['pjChart', 'pjChartPresets', 'pjChartNote', 'pjChartEmpty', 'pjHorizonBtns', 'pjAnswer', 'pjTable', 'pjNotes', 'pjEval', 'pjCopyCard', 'pjCopyBtn', 'pjCopyNote']
+    .every((id) => document.querySelectorAll('#' + id).length === 1 && document.getElementById('pfProjectionDetails').contains(document.getElementById(id)))), 'every projection element exists once, inside Projection details');
+  ok(await p.evaluate(() => !document.getElementById('pf-projection')), 'no separate projection panel');
   ok(/No copy yet/.test(await p.textContent('#pjCopyNote')), 'no copy: explained, nothing projected');
   ok(await p.evaluate(() => document.getElementById('pjCopyCard').open), 'no copy: the copy card (bottom) is open');
   ok(await p.evaluate(() => { const c = document.getElementById('pjCopyCard'); return !!(c.compareDocumentPosition(document.getElementById('pjEval')) & Node.DOCUMENT_POSITION_PRECEDING); }), 'copy card is below the projection and the test');
@@ -52,7 +58,11 @@ async function mock(ctx){
   ok(await p.evaluate(() => document.getElementById('pjChartEmpty').classList.contains('hidden') && !!Chart.getChart('pjChart')), 'projection chart drawn');
   ok(await p.evaluate(() => Chart.getChart('pjChart').data.datasets.length === 9), 'chart: value + 4 lines + 4 bands');
   await p.reload(); await p.waitForTimeout(2500);
+  ok(await p.evaluate(() => !document.getElementById('pfProjectionDetails').open), 'Projection details is collapsed by default on Holdings');
+  await p.click('#pfProjectionDetails > summary'); await p.waitForTimeout(800);
+  ok(/projected between/.test(await p.textContent('#pjAnswer')), 'opening Projection details renders the projection');
   ok(await p.evaluate(() => !document.getElementById('pjCopyCard').open), 'with a copy, the copy card is folded');
+  await p.click('#pfProjectionDetails > summary'); await p.waitForTimeout(200);
   // Holdings (QUI-18 PR 5a): the hero chart carries the 1 and 7 day cone; the summary row replaces the projection tiles
   await p.click('#areaTabs [data-route="portfolio/holdings"]'); await p.waitForTimeout(2500);
   const row = await p.textContent('#pfProjRow');
@@ -65,12 +75,14 @@ async function mock(ctx){
   const pj = await p.evaluate(() => { const t = pjTileModel(pjModels(), 7), d = Chart.getChart('pfValueChart').data.datasets.find((x) => x.label === 'v2'); return [t.v2.p50, d.data[2].y]; });
   ok(Math.abs(pj[0] - pj[1]) < 1e-6, 'hero cone uses the projection model\'s own 7-day V2 median (' + pj.map((x) => x.toFixed(2)).join(' = ') + ')');
   ok(!!(await p.$('#pfBtcChart')) && !/Loading/.test(await p.textContent('#pfBtcNote')), 'holdings: BTC forecast vs actual section rendered');
-  await p.click('#areaTabs [data-route="portfolio/projection"]'); await p.waitForTimeout(800);
+  await p.click('#pfProjRow .pfa-link'); await p.waitForTimeout(800);
+  ok(await p.evaluate(() => document.getElementById('pfProjectionDetails').open && location.hash === '#portfolio/holdings'), 'the hero\'s "Projection details" link opens the section in place');
   await p.click('#pjHorizonBtns button[data-h="1"]'); await p.waitForTimeout(300);
   ok(/In 1 day/.test(await p.textContent('#pjAnswer')), '1-day horizon');
   // the ledger grows -> the copy is flagged out of date; "Refresh copy" replaces it
   await p.evaluate(() => { const s = JSON.parse(localStorage.getItem('cpv2_portfolio_v1')); s.txs.push({ id: 't4', account_id: 'a1', ts: Date.now() - 86400000, type: 'buy', asset: 'BTC', qty: 0.1, price: 65000, price_ccy: 'USD' }); localStorage.setItem('cpv2_portfolio_v1', JSON.stringify(s)); });
   await p.reload(); await p.waitForTimeout(2500);
+  await p.click('#pfProjectionDetails > summary'); await p.waitForTimeout(800);
   ok(/refresh the copy/.test(await p.textContent('#pjCopyNote')), 'stale copy flagged');
   await p.click('#pjCopyCard summary'); await p.click('#pjCopyBtn'); await p.waitForTimeout(2500);
   ok(/from 4 ledger rows/.test(await p.textContent('#pjCopyNote')), 'copy refreshed');
@@ -79,6 +91,7 @@ async function mock(ctx){
   const q = await phone.newPage(); await q.goto(BASE + '#portfolio/projection'); await q.waitForTimeout(1500);
   await q.evaluate((s) => localStorage.setItem('cpv2_portfolio_projection_v1', JSON.stringify({ version: 1, kind: 'projection_copy', copied_at: Date.now(), source_rows: 3, accounts: s.accounts, txs: s.txs, fxRates: null })), store);
   await q.reload(); await q.waitForTimeout(3000);
+  await q.click('#pfProjectionDetails > summary'); await q.waitForTimeout(1500);
   ok(/projected between/.test(await q.textContent('#pjAnswer')), 'phone: projection shown');
   ok(await q.evaluate(() => document.documentElement.scrollWidth - innerWidth) <= 1, 'phone: no horizontal page overflow');
   if(process.env.SHOT) await q.screenshot({ path: process.env.SHOT, fullPage: true });

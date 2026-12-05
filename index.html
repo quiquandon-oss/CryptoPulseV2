@@ -177,92 +177,163 @@
   #view-cmc.mode-detailed > .mk-simple, #view-sv3.mode-detailed > .mk-simple { display: none !important; }
   .bg-info > summary { list-style: none; } .bg-info > summary::-webkit-details-marker { display: none; }
 
-  /* ---- QUI-18 PR 5a · Portfolio › Holdings (Aurora, approved mockup 2 at 861e2bc). Scoped to #pf-holdings. Display only. ---- */
-  #pf-holdings { --pa-ink: #F5F7FF; --pa-mute: #9399B8; --pa-soft: #C4C9E0; --pa-line: rgba(255,255,255,.12); --pa-card: rgba(255,255,255,.055);
+  /* ---- QUI-18 PR 5a · Portfolio › Holdings (Aurora, approved mockup 2 at 861e2bc). Scoped to the Portfolio panels (Holdings; Capital and Planning since PR 5b). Display only. ---- */
+  :is(#pf-holdings, #pf-transactions, #pf-planning) { --pa-ink: #F5F7FF; --pa-mute: #9399B8; --pa-soft: #C4C9E0; --pa-line: rgba(255,255,255,.12); --pa-card: rgba(255,255,255,.055);
     --pa-grad: linear-gradient(135deg,#A78BFA 0%,#60A5FA 50%,#34D399 100%); --pa-up: #34D399; --pa-down: #FB7185; --pa-warn: #FBBF24; }
-  #pf-holdings .pfa-card { background: var(--pa-card); border: 1px solid var(--pa-line); border-radius: 18px; padding: 16px; margin-bottom: 12px; box-shadow: 0 10px 32px rgba(0,0,0,.2); min-width: 0; }
-  #pf-holdings .pfa-card h3 { font-size: 15px; font-weight: 600; color: var(--pa-ink); margin: 0 0 4px; }
-  #pf-holdings .pfa-hero { background: linear-gradient(135deg,rgba(167,139,250,.16),rgba(96,165,250,.10) 55%,rgba(52,211,153,.10)); display: grid; gap: 14px;
+  :is(#pf-holdings, #pf-transactions, #pf-planning) .pfa-card { background: var(--pa-card); border: 1px solid var(--pa-line); border-radius: 18px; padding: 16px; margin-bottom: 12px; box-shadow: 0 10px 32px rgba(0,0,0,.2); min-width: 0; }
+  :is(#pf-holdings, #pf-transactions, #pf-planning) .pfa-card h3 { font-size: 15px; font-weight: 600; color: var(--pa-ink); margin: 0 0 4px; }
+  :is(#pf-holdings, #pf-transactions, #pf-planning) .pfa-hero { background: linear-gradient(135deg,rgba(167,139,250,.16),rgba(96,165,250,.10) 55%,rgba(52,211,153,.10)); display: grid; gap: 14px;
     grid-template-columns: minmax(0,1fr); grid-template-areas: "head" "chart" "kpis"; }
-  #pf-holdings .pfa-hero-head { grid-area: head; min-width: 0; } #pf-holdings .pfa-hero-chart { grid-area: chart; min-width: 0; } #pf-holdings #pfKpis { grid-area: kpis; }
-  @media (min-width: 768px) { #pf-holdings .pfa-hero { grid-template-columns: minmax(0,1fr) minmax(0,1.35fr); grid-template-rows: auto 1fr; grid-template-areas: "head chart" "kpis chart"; align-items: start; } }
-  #pf-holdings .pfa-sub { color: var(--pa-mute); font-size: 12px; margin: 0; }
-  #pf-holdings .pfa-eyebrow { font: 600 10px Inter, sans-serif; letter-spacing: .09em; text-transform: uppercase; color: var(--pa-mute); margin: 0 0 8px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  #pf-holdings .pfa-big { font-size: 34px; font-weight: 700; letter-spacing: -.01em; line-height: 1.1; color: var(--pa-ink); white-space: nowrap; }
-  #pf-holdings .pfa-chip { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; font: 600 10px Inter, sans-serif; letter-spacing: .05em; text-transform: uppercase; border: 1px solid var(--pa-line); color: var(--pa-soft); white-space: nowrap; }
-  #pf-holdings .pfa-ok { color: var(--pa-up); border-color: rgba(52,211,153,.4); background: rgba(52,211,153,.08); }
-  #pf-holdings .pfa-bad { color: var(--pa-down); border-color: rgba(251,113,133,.4); background: rgba(251,113,133,.08); }
-  #pf-holdings .pfa-amb { color: var(--pa-warn); border-color: rgba(251,191,36,.4); background: rgba(251,191,36,.08); }
-  #pf-holdings .pfa-neg { color: var(--pa-down); } #pf-holdings .pfa-pos { color: var(--pa-up); }
-  #pf-holdings .pfa-selpill { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 6px 0 12px; border-radius: 999px; border: 1px solid var(--pa-line); background: rgba(255,255,255,.05); color: var(--pa-soft); max-width: 100%; }
-  #pf-holdings .pfa-selpill select { background: transparent; border: 0; color: var(--pa-soft); font: 500 13px Inter, sans-serif; min-height: 44px !important; min-width: 0; max-width: 100%; padding: 0 4px; }
-  #pf-holdings .pfa-selpill select option { background: #14181C; }
-  #pf-holdings .pfa-kpis { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
-  #pf-holdings .pfa-kpi { border: 1px solid var(--pa-line); border-radius: 14px; padding: 10px 12px; background: rgba(255,255,255,.035); min-width: 0; }
-  #pf-holdings .pfa-kpi small { display: block; color: var(--pa-mute); font-size: 11px; }
-  #pf-holdings .pfa-kpi b { display: block; font-size: 17px; margin-top: 2px; white-space: nowrap; color: var(--pa-ink); font-weight: 600; }
-  @media (max-width: 439px) { #pf-holdings .pfa-kpi b { font-size: 15px; } }
-  #pf-holdings .pfa-kpi b > span { display: block; white-space: normal; margin-top: 2px; }
-  #pf-holdings .pfa-ctl { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-  #pf-holdings .pfa-seg { display: inline-flex; border: 1px solid var(--pa-line); border-radius: 999px; padding: 3px; gap: 2px; background: rgba(255,255,255,.03); }
-  #pf-holdings .pfa-seg button { border: 0; background: none; color: var(--pa-soft); min-height: 44px !important; min-width: 44px; padding: 0 12px; border-radius: 999px; font: 500 12px Inter, sans-serif; }
-  #pf-holdings .pfa-seg button[aria-pressed="true"] { background: rgba(255,255,255,.14); color: #fff; }
-  #pf-holdings .pfa-lchips { display: inline-flex; gap: 4px; flex-wrap: wrap; }
-  #pf-holdings .pfa-lchips button { min-height: 44px !important; padding: 0 10px; border-radius: 999px; border: 1px solid var(--pa-line); background: rgba(255,255,255,.04); color: var(--pa-mute); font: 500 12px Inter, sans-serif; display: inline-flex; align-items: center; gap: 2px; }
-  #pf-holdings .pfa-lchips button[aria-pressed="true"] { color: var(--pa-ink); border-color: rgba(255,255,255,.28); background: rgba(255,255,255,.1); }
-  #pf-holdings .pfa-lchips button:disabled { opacity: .4; }
-  #pf-holdings .pfa-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; flex: none; }
-  #pf-holdings .pfa-chartbox { position: relative; height: 210px; margin-top: 8px; }
-  @media (min-width: 768px) { #pf-holdings .pfa-chartbox { height: 270px; } }
-  #pf-holdings .pfa-chartbox.chart-fs-host { padding-top: 0; }
-  #pf-holdings .pfa-chartbox > .chart-fs-btn { top: calc(100% + 4px); right: 0; width: 44px; height: 44px; }
-  #pf-holdings .pfa-legend { padding-right: 52px; min-height: 44px; }
-  #pf-holdings .ux-more { min-height: 44px; }
-  #pf-holdings .pfa-selpill { padding: 0 6px 0 12px; min-height: 46px; }
-  #pf-holdings .pfa-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: var(--pa-soft); margin-top: 6px; align-items: center; }
-  #pf-holdings .pfa-projrow { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 10px; padding: 10px 12px; border-radius: 14px; background: rgba(255,255,255,.04); border: 1px solid var(--pa-line); font-size: 13px; color: var(--pa-ink); }
-  #pf-holdings .pfa-link { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; color: #C4B5FD; font-size: 13px; background: none; border: 0; padding: 0; }
-  #pf-holdings .pfa-btn2 { min-height: 44px; padding: 0 16px; border-radius: 12px; border: 1px solid var(--pa-line); background: rgba(255,255,255,.05); color: var(--pa-ink); font: 500 13px Inter, sans-serif; }
-  #pf-holdings .pfa-skel { height: 14px; border-radius: 7px; background: linear-gradient(90deg,rgba(255,255,255,.05),rgba(255,255,255,.12),rgba(255,255,255,.05)); margin: 8px 0; }
-  #pf-holdings .pfa-cols { display: grid; gap: 0 12px; }
-  @media (min-width: 768px) { #pf-holdings .pfa-cols { grid-template-columns: minmax(0,1.25fr) minmax(0,1fr); align-items: start; } }
-  #pf-holdings .pfa-cols > * { min-width: 0; }
-  #pf-holdings .pfa-coin { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font: 700 10px Inter, sans-serif; letter-spacing: -.02em; color: #fff; flex: none; }
-  #pf-holdings .pfa-crow { border-top: 1px solid rgba(255,255,255,.06); } #pf-holdings .pfa-crow:first-child { border-top: 0; }
-  #pf-holdings .pfa-crow > summary { list-style: none; cursor: pointer; padding: 12px 0; display: block; min-height: 44px; }
-  #pf-holdings .pfa-crow > summary::-webkit-details-marker { display: none; }
-  #pf-holdings .pfa-crow-top { display: grid; grid-template-columns: 32px minmax(0,1fr) auto; gap: 10px; align-items: center; }
-  #pf-holdings .pfa-crow-top b { color: var(--pa-ink); font-weight: 600; }
-  #pf-holdings .pfa-r { text-align: right; }
-  #pf-holdings .pfa-cbar { margin: 10px 0 0 42px; }
-  #pf-holdings .pfa-ctrack { position: relative; height: 8px; border-radius: 99px; background: rgba(255,255,255,.08); }
-  #pf-holdings .pfa-cgap { position: absolute; top: 0; bottom: 0; border-radius: 99px; }
-  #pf-holdings .pfa-cgap.dn { background: linear-gradient(90deg,rgba(251,113,133,.9),rgba(251,113,133,.35)); }
-  #pf-holdings .pfa-cgap.up { background: linear-gradient(90deg,rgba(52,211,153,.35),rgba(52,211,153,.9)); }
-  #pf-holdings .pfa-cnow { position: absolute; top: -4px; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; background: #F5F7FF; border: 3px solid #0B0D1A; }
-  #pf-holdings .pfa-cavg { position: absolute; top: -6px; width: 3px; height: 20px; margin-left: -1.5px; border-radius: 2px; background: #C4B5FD; }
-  #pf-holdings .pfa-clabels, #pf-holdings .pfa-crow-foot, #pf-holdings .pfa-sig-h, #pf-holdings .pfa-sig-f { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--pa-mute); margin-top: 6px; }
-  #pf-holdings .pfa-clabels b, #pf-holdings .pfa-crow-foot b { color: var(--pa-soft); font-weight: 500; }
-  #pf-holdings .pfa-crow-foot { margin-left: 42px; }
-  #pf-holdings .pfa-crow-more { padding: 0 0 12px 42px; font-size: 12px; color: var(--pa-mute); }
-  #pf-holdings .pfa-sig { margin-top: 12px; }
-  #pf-holdings .pfa-sig-h { color: var(--pa-ink); font-size: 13px; align-items: center; margin: 0 0 6px; flex-wrap: wrap; }
-  #pf-holdings .pfa-sig-f { font-size: 10.5px; margin-top: 4px; }
-  #pf-holdings .pfa-strack { position: relative; height: 8px; border-radius: 99px; background: linear-gradient(90deg,#FB7185 0%,#FB7185 40%,#FBBF24 50%,#34D399 60%,#34D399 100%); opacity: .85; }
-  #pf-holdings .pfa-strack::before, #pf-holdings .pfa-strack::after { content: ""; position: absolute; top: -3px; height: 14px; border-left: 1px solid rgba(11,13,26,.9); }
-  #pf-holdings .pfa-strack::before { left: 45%; } #pf-holdings .pfa-strack::after { left: 55%; }
-  #pf-holdings .pfa-strack.bottom { background: linear-gradient(90deg,rgba(167,139,250,.25),#A78BFA); }
-  #pf-holdings .pfa-strack.bottom::before, #pf-holdings .pfa-strack.bottom::after { display: none; }
-  #pf-holdings .pfa-strack.none { background: rgba(255,255,255,.08); }
-  #pf-holdings .pfa-smark { position: absolute; top: -5px; width: 18px; height: 18px; margin-left: -9px; border-radius: 50%; background: #F5F7FF; border: 3px solid #0B0D1A; box-shadow: 0 0 0 1px rgba(255,255,255,.3); }
-  #pf-holdings details.pfa-more { margin-bottom: 12px; }
-  #pf-holdings details.pfa-more > summary { cursor: pointer; list-style: none; display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border: 1px solid rgba(255,255,255,.14); border-radius: 12px; background: rgba(255,255,255,.06); font-size: 12px; color: var(--pa-soft); }
-  #pf-holdings details.pfa-more > summary::-webkit-details-marker { display: none; }
-  #pf-holdings details.pfa-more > summary::after { content: "＋"; margin-left: 10px; color: #A78BFA; }
-  #pf-holdings details.pfa-more[open] > summary::after { content: "−"; }
-  #pf-holdings details.pfa-more > section { margin-top: 12px; }
-  #pf-holdings .pfa-note { border-radius: 14px; }
-  #pf-holdings .mono { font-family: 'JetBrains Mono', ui-monospace, monospace; }
+  :is(#pf-holdings, #pf-transactions, #pf-planning) .pfa-hero-head { grid-area: head; min-width: 0; } :is(#pf-holdings, #pf-transactions, #pf-planning) .pfa-hero-chart { grid-area: chart; min-width: 0; } :is(#pf-holdings, #pf-transactions, #pf-planning) #pfKpis { grid-area: kpis; }
+  @media (min-width: 768px) { :is(#pf-holdings, #pf-transactions, #pf-planning) .pfa-hero { grid-template-columns: minmax(0,1fr) minmax(0,1.35fr); grid-template-rows: auto 1fr; grid-template-areas: "head chart" "kpis chart"; align-items: start; } }
+  :is(#pf-holdings, #pf-transactions, #pf-planning) .pfa-sub { color: var(--pa-mute); font-size: 12px; margin: 0; }
+  :is(#pf-holdings, #pf-transactions, #pf-planning) .pfa-eyebrow { font: 600 10px Inter, sans-serif; letter-spacing: .09em; text-transform: uppercase; color: var(--pa-mute); margin: 0 0 8px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  :is(#pf-holdings, #pf-transactions, #pf-planning) .pfa-big { font-size: 34px; font-weight: 700; letter-spacing: -.01em; line-height: 1.1; color: var(--pa-ink); white-space: nowrap; }
+  :is(#pf-holdings, #pf-transactions, #pf-planning) .pfa-chip { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; font: 600 10px Inter, sans-serif; letter-spacing: .05em; text-transform: uppercase; border: 1px solid var(--pa-line); color: var(--pa-soft); white-space: nowrap; }
+  :is(#pf-holdings, #pf-transactions, #pf-planning) .pfa-ok { color: var(--pa-up); border-color: rgba(52,211,153,.4); background: rgba(52,211,153,.08); }
+  :is(#pf-holdings, #pf-transactions, #pf-planning) .pfa-bad { color: var(--pa-down); border-color: rgba(251,113,133,.4); background: rgba(251,113,133,.08); }
+  :is(#pf-holdings, #pf-transactions, #pf-planning) .pfa-amb { color: var(--pa-warn); border-color: rgba(251,191,36,.4); background: rgba(251,191,36,.08); }
+  :is(#pf-holdings, #pf-transactions, #pf-planning) .pfa-neg { color: var(--pa-down); } :is(#pf-holdings, #pf-transactions, #pf-planning) .pfa-pos { color: var(--pa-up); }
+  :is(#pf-holdings, #pf-transactions, #pf-planning) .pfa-selpill { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 6px 0 12px; border-radius: 999px; border: 1px solid var(--pa-line); background: rgba(255,255,255,.05); color: var(--pa-soft); max-width: 100%; }
+  :is(#pf-holdings, #pf-transactions, #pf-planning) .pfa-selpill select { background: transparent; border: 0; color: var(--pa-soft); font: 500 13px Inter, sans-serif; min-height: 44px !important; min-width: 0; max-width: 100%; padding: 0 4px; }
+  :is(#pf-holdings, #pf-transactions, #pf-planning) .pfa-selpill select option { background: #14181C; }
+  :is(#pf-holdings, #pf-transactions, #pf-planning) .pfa-kpis { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+  :is(#pf-holdings, #pf-transactions, #pf-planning) .pfa-kpi { border: 1px solid var(--pa-line); border-radius: 14px; padding: 10px 12px; background: rgba(255,255,255,.035); min-width: 0; }
+  :is(#pf-holdings, #pf-transactions, #pf-planning) .pfa-kpi small { display: block; color: var(--pa-mute); font-size: 11px; }
+  :is(#pf-holdings, #pf-transactions, #pf-planning) .pfa-kpi b { display: block; font-size: 17px; margin-top: 2px; white-space: nowrap; color: var(--pa-ink); font-weight: 600; }
+  @media (max-width: 439px) { :is(#pf-holdings, #pf-transactions, #pf-planning) .pfa-kpi b { font-size: 15px; } }
+  :is(#pf-holdings, #pf-transactions, #pf-planning) .pfa-kpi b > span { display: block; white-space: normal; margin-top: 2px; }
+  :is(#pf-holdings, #pf-transactions, #pf-planning) .pfa-ctl { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  :is(#pf-holdings, #pf-transactions, #pf-planning) .pfa-seg { display: inline-flex; border: 1px solid var(--pa-line); border-radius: 999px; padding: 3px; gap: 2px; background: rgba(255,255,255,.03); }
+  :is(#pf-holdings, #pf-transactions, #pf-planning) .pfa-seg button { border: 0; background: none; color: var(--pa-soft); min-height: 44px !important; min-width: 44px; padding: 0 12px; border-radius: 999px; font: 500 12px Inter, sans-serif; }
+  :is(#pf-holdings, #pf-transactions, #pf-planning) .pfa-seg button[aria-pressed="true"] { background: rgba(255,255,255,.14); color: #fff; }
+  :is(#pf-holdings, #pf-transactions, #pf-planning) .pfa-lchips { display: inline-flex; gap: 4px; flex-wrap: wrap; }
+  :is(#pf-holdings, #pf-transactions, #pf-planning) .pfa-lchips button { min-height: 44px !important; padding: 0 10px; border-radius: 999px; border: 1px solid var(--pa-line); background: rgba(255,255,255,.04); color: var(--pa-mute); font: 500 12px Inter, sans-serif; display: inline-flex; align-items: center; gap: 2px; }
+  :is(#pf-holdings, #pf-transactions, #pf-planning) .pfa-lchips button[aria-pressed="true"] { color: var(--pa-ink); border-color: rgba(255,255,255,.28); background: rgba(255,255,255,.1); }
+  :is(#pf-holdings, #pf-transactions, #pf-planning) .pfa-lchips button:disabled { opacity: .4; }
+  :is(#pf-holdings, #pf-transactions, #pf-planning) .pfa-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; flex: none; }
+  :is(#pf-holdings, #pf-transactions, #pf-planning) .pfa-chartbox { position: relative; height: 210px; margin-top: 8px; }
+  @media (min-width: 768px) { :is(#pf-holdings, #pf-transactions, #pf-planning) .pfa-chartbox { height: 270px; } }
+  :is(#pf-holdings, #pf-transactions, #pf-planning) .pfa-chartbox.chart-fs-host { padding-top: 0; }
+  :is(#pf-holdings, #pf-transactions, #pf-planning) .pfa-chartbox > .chart-fs-btn { top: calc(100% + 4px); right: 0; width: 44px; height: 44px; }
+  :is(#pf-holdings, #pf-transactions, #pf-planning) .pfa-legend { padding-right: 52px; min-height: 44px; }
+  :is(#pf-holdings, #pf-transactions, #pf-planning) .ux-more { min-height: 44px; }
+  :is(#pf-holdings, #pf-transactions, #pf-planning) .pfa-selpill { padding: 0 6px 0 12px; min-height: 46px; }
+  :is(#pf-holdings, #pf-transactions, #pf-planning) .pfa-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: var(--pa-soft); margin-top: 6px; align-items: center; }
+  :is(#pf-holdings, #pf-transactions, #pf-planning) .pfa-projrow { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 10px; padding: 10px 12px; border-radius: 14px; background: rgba(255,255,255,.04); border: 1px solid var(--pa-line); font-size: 13px; color: var(--pa-ink); }
+  :is(#pf-holdings, #pf-transactions, #pf-planning) .pfa-link { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; color: #C4B5FD; font-size: 13px; background: none; border: 0; padding: 0; }
+  :is(#pf-holdings, #pf-transactions, #pf-planning) .pfa-btn2 { min-height: 44px; padding: 0 16px; border-radius: 12px; border: 1px solid var(--pa-line); background: rgba(255,255,255,.05); color: var(--pa-ink); font: 500 13px Inter, sans-serif; }
+  :is(#pf-holdings, #pf-transactions, #pf-planning) .pfa-skel { height: 14px; border-radius: 7px; background: linear-gradient(90deg,rgba(255,255,255,.05),rgba(255,255,255,.12),rgba(255,255,255,.05)); margin: 8px 0; }
+  :is(#pf-holdings, #pf-transactions, #pf-planning) .pfa-cols { display: grid; gap: 0 12px; }
+  @media (min-width: 768px) { :is(#pf-holdings, #pf-transactions, #pf-planning) .pfa-cols { grid-template-columns: minmax(0,1.25fr) minmax(0,1fr); align-items: start; } }
+  :is(#pf-holdings, #pf-transactions, #pf-planning) .pfa-cols > * { min-width: 0; }
+  :is(#pf-holdings, #pf-transactions, #pf-planning) .pfa-coin { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font: 700 10px Inter, sans-serif; letter-spacing: -.02em; color: #fff; flex: none; }
+  :is(#pf-holdings, #pf-transactions, #pf-planning) .pfa-crow { border-top: 1px solid rgba(255,255,255,.06); } :is(#pf-holdings, #pf-transactions, #pf-planning) .pfa-crow:first-child { border-top: 0; }
+  :is(#pf-holdings, #pf-transactions, #pf-planning) .pfa-crow > summary { list-style: none; cursor: pointer; padding: 12px 0; display: block; min-height: 44px; }
+  :is(#pf-holdings, #pf-transactions, #pf-planning) .pfa-crow > summary::-webkit-details-marker { display: none; }
+  :is(#pf-holdings, #pf-transactions, #pf-planning) .pfa-crow-top { display: grid; grid-template-columns: 32px minmax(0,1fr) auto; gap: 10px; align-items: center; }
+  :is(#pf-holdings, #pf-transactions, #pf-planning) .pfa-crow-top b { color: var(--pa-ink); font-weight: 600; }
+  :is(#pf-holdings, #pf-transactions, #pf-planning) .pfa-r { text-align: right; }
+  :is(#pf-holdings, #pf-transactions, #pf-planning) .pfa-cbar { margin: 10px 0 0 42px; }
+  :is(#pf-holdings, #pf-transactions, #pf-planning) .pfa-ctrack { position: relative; height: 8px; border-radius: 99px; background: rgba(255,255,255,.08); }
+  :is(#pf-holdings, #pf-transactions, #pf-planning) .pfa-cgap { position: absolute; top: 0; bottom: 0; border-radius: 99px; }
+  :is(#pf-holdings, #pf-transactions, #pf-planning) .pfa-cgap.dn { background: linear-gradient(90deg,rgba(251,113,133,.9),rgba(251,113,133,.35)); }
+  :is(#pf-holdings, #pf-transactions, #pf-planning) .pfa-cgap.up { background: linear-gradient(90deg,rgba(52,211,153,.35),rgba(52,211,153,.9)); }
+  :is(#pf-holdings, #pf-transactions, #pf-planning) .pfa-cnow { position: absolute; top: -4px; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; background: #F5F7FF; border: 3px solid #0B0D1A; }
+  :is(#pf-holdings, #pf-transactions, #pf-planning) .pfa-cavg { position: absolute; top: -6px; width: 3px; height: 20px; margin-left: -1.5px; border-radius: 2px; background: #C4B5FD; }
+  :is(#pf-holdings, #pf-transactions, #pf-planning) .pfa-clabels, :is(#pf-holdings, #pf-transactions, #pf-planning) .pfa-crow-foot, :is(#pf-holdings, #pf-transactions, #pf-planning) .pfa-sig-h, :is(#pf-holdings, #pf-transactions, #pf-planning) .pfa-sig-f { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--pa-mute); margin-top: 6px; }
+  :is(#pf-holdings, #pf-transactions, #pf-planning) .pfa-clabels b, :is(#pf-holdings, #pf-transactions, #pf-planning) .pfa-crow-foot b { color: var(--pa-soft); font-weight: 500; }
+  :is(#pf-holdings, #pf-transactions, #pf-planning) .pfa-crow-foot { margin-left: 42px; }
+  :is(#pf-holdings, #pf-transactions, #pf-planning) .pfa-crow-more { padding: 0 0 12px 42px; font-size: 12px; color: var(--pa-mute); }
+  :is(#pf-holdings, #pf-transactions, #pf-planning) .pfa-sig { margin-top: 12px; }
+  :is(#pf-holdings, #pf-transactions, #pf-planning) .pfa-sig-h { color: var(--pa-ink); font-size: 13px; align-items: center; margin: 0 0 6px; flex-wrap: wrap; }
+  :is(#pf-holdings, #pf-transactions, #pf-planning) .pfa-sig-f { font-size: 10.5px; margin-top: 4px; }
+  :is(#pf-holdings, #pf-transactions, #pf-planning) .pfa-strack { position: relative; height: 8px; border-radius: 99px; background: linear-gradient(90deg,#FB7185 0%,#FB7185 40%,#FBBF24 50%,#34D399 60%,#34D399 100%); opacity: .85; }
+  :is(#pf-holdings, #pf-transactions, #pf-planning) .pfa-strack::before, :is(#pf-holdings, #pf-transactions, #pf-planning) .pfa-strack::after { content: ""; position: absolute; top: -3px; height: 14px; border-left: 1px solid rgba(11,13,26,.9); }
+  :is(#pf-holdings, #pf-transactions, #pf-planning) .pfa-strack::before { left: 45%; } :is(#pf-holdings, #pf-transactions, #pf-planning) .pfa-strack::after { left: 55%; }
+  :is(#pf-holdings, #pf-transactions, #pf-planning) .pfa-strack.bottom { background: linear-gradient(90deg,rgba(167,139,250,.25),#A78BFA); }
+  :is(#pf-holdings, #pf-transactions, #pf-planning) .pfa-strack.bottom::before, :is(#pf-holdings, #pf-transactions, #pf-planning) .pfa-strack.bottom::after { display: none; }
+  :is(#pf-holdings, #pf-transactions, #pf-planning) .pfa-strack.none { background: rgba(255,255,255,.08); }
+  :is(#pf-holdings, #pf-transactions, #pf-planning) .pfa-smark { position: absolute; top: -5px; width: 18px; height: 18px; margin-left: -9px; border-radius: 50%; background: #F5F7FF; border: 3px solid #0B0D1A; box-shadow: 0 0 0 1px rgba(255,255,255,.3); }
+  :is(#pf-holdings, #pf-transactions, #pf-planning) details.pfa-more { margin-bottom: 12px; }
+  :is(#pf-holdings, #pf-transactions, #pf-planning) details.pfa-more > summary { cursor: pointer; list-style: none; display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border: 1px solid rgba(255,255,255,.14); border-radius: 12px; background: rgba(255,255,255,.06); font-size: 12px; color: var(--pa-soft); }
+  :is(#pf-holdings, #pf-transactions, #pf-planning) details.pfa-more > summary::-webkit-details-marker { display: none; }
+  :is(#pf-holdings, #pf-transactions, #pf-planning) details.pfa-more > summary::after { content: "＋"; margin-left: 10px; color: #A78BFA; }
+  :is(#pf-holdings, #pf-transactions, #pf-planning) details.pfa-more[open] > summary::after { content: "−"; }
+  :is(#pf-holdings, #pf-transactions, #pf-planning) details.pfa-more > section { margin-top: 12px; }
+  :is(#pf-holdings, #pf-transactions, #pf-planning) .pfa-note { border-radius: 14px; }
+  :is(#pf-holdings, #pf-transactions, #pf-planning) .mono { font-family: 'JetBrains Mono', ui-monospace, monospace; }
+  /* QUI-18 PR 5b · Projection details on Holdings: the moved projection controls get 44 px touch targets (CSS only) */
+  #pfProjectionDetails button, #pfProjectionDetails details > summary { min-height: 44px !important; min-width: 44px; }   /* beats the phone [role=group] > button 40 px rule */
+  #pfProjectionDetails details > summary { display: flex; align-items: center; }
+  #pfProjectionDetails #pjHorizonBtns button { padding: 0 12px; }
+  /* QUI-18 PR 5b · Planning (approved mockup 2) */
+  #pf-planning .pfp-hero { background: linear-gradient(135deg,rgba(167,139,250,.16),rgba(96,165,250,.10) 55%,rgba(52,211,153,.10)); }
+  #pf-planning .pfp-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid rgba(255,255,255,.06); font-size: 13px; color: var(--pa-soft); }
+  #pf-planning .pfp-out { margin-top: 10px; padding: 10px 12px; border-radius: 14px; background: rgba(255,255,255,.04); border: 1px solid var(--pa-line); font-size: 13px; }
+  /* phones: plan, break-even, scenarios, narrative (mockup order); desktop: plan and scenarios left, break-even right */
+  #pf-planning .pfp-cols { display: grid; gap: 0 12px; grid-template-areas: "plan" "be" "sc" "narr"; grid-template-columns: minmax(0,1fr); }
+  @media (min-width: 1024px) { #pf-planning .pfp-cols { grid-template-columns: minmax(0,1fr) minmax(0,1fr); grid-template-areas: "plan be" "sc be" "narr be"; align-items: start; grid-template-rows: auto auto 1fr; } }
+  #pf-planning input#pfDryAmount { min-height: 44px; font-size: 15px; width: 100%; }
+  #pf-planning .pfp-sel { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  #pf-planning .pfp-be { padding: 12px 0; border-top: 1px solid rgba(255,255,255,.06); } #pf-planning .pfp-be:first-of-type { border-top: 0; }
+  #pf-planning .pfp-prob { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 6px; margin-top: 10px; }
+  #pf-planning .pfp-prob > div { border: 1px solid var(--pa-line); border-radius: 10px; padding: 6px 4px; text-align: center; background: rgba(255,255,255,.03); }
+  #pf-planning .pfp-prob small { display: block; color: var(--pa-mute); font-size: 10.5px; } #pf-planning .pfp-prob b { font-size: 13px; }
+  #pf-planning .pfp-bars { position: relative; display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); gap: 6px; height: 220px; margin-top: 14px; padding-bottom: 40px; align-items: end; }
+  #pf-planning .pfp-b { position: relative; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; min-width: 0; }
+  #pf-planning .pfp-fill { width: 100%; border-radius: 10px 10px 4px 4px; background: linear-gradient(180deg,rgba(251,113,133,.75),rgba(251,113,133,.25)); min-height: 2px; }
+  #pf-planning .pfp-fill.up { background: linear-gradient(180deg,rgba(52,211,153,.9),rgba(52,211,153,.3)); } #pf-planning .pfp-fill.now { outline: 2px solid rgba(255,255,255,.5); }
+  #pf-planning .pfp-v { font-size: 10.5px; color: var(--pa-soft); margin-bottom: 3px; white-space: nowrap; }
+  #pf-planning .pfp-m { position: absolute; bottom: -20px; font-size: 12px; color: var(--pa-ink); } #pf-planning .pfp-p { position: absolute; bottom: -36px; font-size: 10.5px; white-space: nowrap; }
+  #pf-planning .pfp-line { position: absolute; left: 0; right: 0; border-top: 1.5px dashed rgba(255,255,255,.6); z-index: 2; margin-bottom: 40px; pointer-events: none; }
+  #pf-planning .pfp-line span { position: absolute; left: 0; top: -16px; font-size: 10.5px; color: var(--pa-soft); background: rgba(11,13,26,.8); padding: 0 4px; border-radius: 4px; }
+  #pf-planning .ph-only { display: none; } #pf-planning .dsk-only { display: inline; }
+  @media (max-width: 639px) { #pf-planning .ph-only { display: inline; } #pf-planning .dsk-only { display: none; } }
+  #pf-planning details.pfa-more { margin-bottom: 12px; display: block; } #pf-planning details.pfa-more > section { margin-top: 12px; }
+  /* QUI-18 PR 5b · Capital (approved mockup 2) */
+  #pf-transactions .pfc-imp-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  #pf-transactions .pfc-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 18px; border-radius: 12px; border: 0; background: var(--pa-grad); color: #fff; font: 600 13px Inter, sans-serif; cursor: pointer; }
+  #pf-transactions .pfc-chips, #pf-transactions .pfc-acts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  #pf-transactions .pfc-acts .pfa-btn2 { font-size: 12.5px; padding: 0 12px; }
+  #pf-transactions .pfc-k3 { grid-template-columns: repeat(3,minmax(0,1fr)); margin-top: 8px; }
+  @media (max-width: 439px) { #pf-transactions .pfc-k3 { gap: 6px; } #pf-transactions .pfc-k3 .pfa-kpi { padding: 8px; } #pf-transactions .pfc-k3 .pfa-kpi b { font-size: 13.5px; letter-spacing: -.02em; } }
+  @media (max-width: 359px) { #pf-transactions .pfc-k3 { grid-template-columns: repeat(2,minmax(0,1fr)); } #pf-transactions .pfc-k3 .pfa-kpi:nth-child(3) { grid-column: 1 / -1; } }
+  #pf-transactions .pfc-segrow { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin: 4px 0 12px; }
+  #pf-transactions .pfc-grid { display: grid; gap: 0 12px; }
+  @media (min-width: 1024px) { #pf-transactions .pfc-grid { grid-template-columns: repeat(2,minmax(0,1fr)); align-items: start; } }
+  #pf-transactions .pfc-ccard .pfa-crow-top { grid-template-columns: 40px minmax(0,1fr) auto; }
+  #pf-transactions .pfc-ccard .pfa-coin { width: 40px; height: 40px; font-size: 11px; }
+  #pf-transactions .pfc-cact { display: flex; gap: 8px; margin-top: 12px; } #pf-transactions .pfc-grow { flex: 1; }
+  #pf-transactions .pfc-cact .pfa-btn2 { white-space: nowrap; padding: 0 10px; display: inline-flex; align-items: center; justify-content: center; gap: 2px; }
+  #pf-transactions .pfc-add { display: inline-flex; align-items: center; gap: 4px; padding: 0 16px; }
+  #pf-transactions .pfc-txt { margin-top: 12px; border-top: 1px solid rgba(255,255,255,.08); }
+  #pf-transactions .pfc-txh, #pf-transactions .pfc-txr > summary { display: grid; grid-template-columns: minmax(0,1.15fr) auto minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr); gap: 6px; align-items: center; font-size: 12px; }
+  #pf-transactions .pfc-txh { color: var(--pa-mute); font-size: 10.5px; text-transform: uppercase; letter-spacing: .06em; padding: 8px 0; }
+  #pf-transactions .pfc-txr { border-top: 1px solid rgba(255,255,255,.06); }
+  #pf-transactions .pfc-txr > summary { list-style: none; cursor: pointer; min-height: 44px; color: var(--pa-soft); }
+  #pf-transactions .pfc-txr > summary::-webkit-details-marker { display: none; }
+  #pf-transactions .pfc-txr .d { color: var(--pa-mute); } #pf-transactions .pfc-txr .v { color: var(--pa-ink); }
+  #pf-transactions .pfc-txr.rev > summary { opacity: .55; }
+  #pf-transactions .pfc-txx { padding: 0 0 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12px; color: var(--pa-mute); }
+  #pf-transactions .pfc-txx > span { min-width: 0; overflow-wrap: anywhere; }
+  #pf-transactions .ph-only { display: none; }
+  @media (max-width: 439px) {
+    #pf-transactions .pfc-txh { display: none; }
+    #pf-transactions .pfc-txr > summary { grid-template-columns: minmax(0,1fr) auto; grid-template-areas: "d v" "c p"; row-gap: 2px; padding: 8px 0; }
+    #pf-transactions .pfc-txr > summary > span:nth-child(1) { grid-area: d; } #pf-transactions .pfc-txr > summary > span:nth-child(2) { display: none; }
+    #pf-transactions .pfc-txr > summary > span:nth-child(3) { grid-area: c; text-align: left; }
+    #pf-transactions .pfc-txr > summary > span:nth-child(4) { grid-area: p; color: var(--pa-mute); } #pf-transactions .pfc-txr > summary > span:nth-child(5) { grid-area: v; font-weight: 600; }
+    #pf-transactions .pfc-txr > summary > span:nth-child(1)::after { content: attr(data-t); margin-left: 8px; font: 600 10px Inter, sans-serif; letter-spacing: .05em; text-transform: uppercase; color: var(--pa-up); }
+    #pf-transactions .ph-only { display: inline; }
+  }
+  #pf-transactions details.pfa-more { margin-bottom: 12px; display: block; }
+  #pf-transactions details.pfa-more > section, #pf-transactions details.pfa-more > div { margin-top: 12px; }
+  #pf-transactions .pfc-sheetbg { position: fixed; inset: 0; background: rgba(5,6,14,.6); z-index: 60; }
+  #pf-transactions .pfc-sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 61; max-height: 86vh; overflow: auto; background: #141628; border-top-left-radius: 22px; border-top-right-radius: 22px; border: 1px solid var(--pa-line); padding: 10px 16px calc(16px + env(safe-area-inset-bottom)); }
+  @media (min-width: 768px) { #pf-transactions .pfc-sheet { left: 50%; right: auto; bottom: auto; top: 50%; transform: translate(-50%,-50%); width: 560px; border-radius: 22px; } }
+  #pf-transactions .pfc-grab { width: 40px; height: 4px; border-radius: 2px; background: rgba(255,255,255,.25); margin: 0 auto 10px; }
+  #pf-transactions .pfc-sheet input, #pf-transactions .pfc-sheet select, #pf-transactions details.pfa-more input, #pf-transactions details.pfa-more select { min-height: 44px; font-size: 14px; }
 /* ---- QUI-17 Aurora · Decision screen (scoped to #view-decision; owner-approved design 4 Dec 2026) ---- */
 #view-decision .aur{--t1:#F5F7FF;--t2:#C4C9E0;--t3:#9399B8;--up:#34D399;--down:#FB7185;--flat:#A5B4FC;--card:rgba(255,255,255,.06);--card2:rgba(255,255,255,.045);--bd:rgba(255,255,255,.12);
   --grad:linear-gradient(135deg,#A78BFA 0%,#60A5FA 50%,#34D399 100%);--warn:#FCD34D;position:relative;max-width:760px;margin:0 auto;color:var(--t1);font:15px/1.5 Inter,system-ui,sans-serif;
@@ -1372,86 +1443,31 @@
         </div>
         <div>
           <section id="mpSection" class="hidden pfa-card" aria-labelledby="mpTitle" data-ux-fold="off"><div id="mpBody"></div></section>
-          <details class="pfa-more" id="pfBtcDetails"><summary>BTC: forecast vs actual</summary>
-      <section class="rounded-2xl border border-[#3B494C] bg-[#14181C] p-4 sm:p-5" aria-labelledby="pfBtcTitle" data-ux-fold="off">
-        <div class="flex items-center justify-between flex-wrap gap-3 mb-2"><h3 id="pfBtcTitle" class="text-sm font-semibold">BTC: forecast vs actual <span class="text-xs font-normal text-[#98A4A8]">· 24 h forecasts, live BTC price, same chart as Sentiment V2 › Price models</span></h3>
-          <div id="pfBtcPeriods" role="group" aria-label="Period" class="flex gap-1 bg-[#0B0E11] border border-[#3B494C] rounded-lg p-1"></div></div>
-        <p id="pfBtcNote" class="text-[12px] text-[#98A4A8] mb-2"></p>
-        <div class="relative h-[300px] sm:h-[360px]"><canvas id="pfBtcChart" role="img" aria-label="BTC actual price with each TimesFM and Chronos-2 24 hour forecast from its origin to its target, and the actual price at each target"></canvas>
-          <p id="pfBtcEmpty" class="hidden absolute inset-0 items-center justify-center text-sm text-[#BAC9CD] text-center px-6"></p></div>
-      <div id="pfBtcLegend" class="fl-legend flex items-center gap-x-3 gap-y-1.5 flex-wrap text-[12px] text-[#BAC9CD] mt-2" role="list" aria-label="Chart legend"></div>
-      </section>
-          </details>
-        </div>
-      </div>
-    </div>
-
-    <div id="pf-transactions" class="hidden">
-      <section class="rounded-2xl border border-[#3B494C] bg-[#14181C] p-4 sm:p-5 mb-6" aria-labelledby="pfLedgerTitle"><h3 id="pfLedgerTitle" class="text-sm font-semibold mb-1">Ledger</h3><p id="pfLedgerCount" class="text-[12px] text-[#98A4A8] mb-2"></p>
-        <div class="overflow-x-auto max-h-[520px] overflow-y-auto"><table class="w-full text-xs"><thead class="text-left text-[#98A4A8]"><tr><th class="py-1 px-2 font-normal ">Date (UTC)</th><th class="py-1 px-2 font-normal ">Type</th><th class="py-1 px-2 font-normal ">Account</th><th class="py-1 px-2 font-normal ">Asset · qty</th><th class="py-1 px-2 font-normal ">Price · fee · FX</th><th class="py-1 px-2 font-normal ">Note</th><th class="py-1 px-2 font-normal "></th></tr></thead><tbody id="pfLedger"></tbody></table></div>
-      </section>
-      <button type="button" id="pfFab" onclick="pfFabAdd()" aria-label="Add a transaction"><span class="material-symbols-outlined" aria-hidden="true">add</span>Add</button>
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <section class="rounded-2xl border border-[#3B494C] bg-[#14181C] p-4 sm:p-5 mb-6" aria-labelledby="pfAccTitle"><h3 id="pfAccTitle" class="text-sm font-semibold mb-2">Accounts</h3>
-          <ul id="pfAccountsList" class="text-xs space-y-0.5 mb-3"></ul>
-          <div class="grid grid-cols-2 gap-2"><label class="flex flex-col gap-0.5 min-w-0 col-span-2"><span class="text-[12px] text-[#98A4A8]">Name</span><input id="pfAccName" maxlength="40" class="bg-[#0B0E11] border border-[#3B494C] rounded-md px-2 py-1.5 text-xs min-w-0 w-full" placeholder="e.g. Revolut"></label><label class="flex flex-col gap-0.5 min-w-0 "><span class="text-[12px] text-[#98A4A8]">Kind</span><select id="pfAccKind" class="bg-[#0B0E11] border border-[#3B494C] rounded-md px-2 py-1.5 text-xs min-w-0 w-full"><option>exchange</option><option>wallet</option><option>bank</option></select></label><label class="flex flex-col gap-0.5 min-w-0 "><span class="text-[12px] text-[#98A4A8]">Base currency</span><select id="pfAccCcy" class="bg-[#0B0E11] border border-[#3B494C] rounded-md px-2 py-1.5 text-xs min-w-0 w-full"><option>USD</option><option>EUR</option><option>GBP</option><option>CHF</option></select></label></div>
-          <button type="button" id="pfAccAdd" class="mt-2 px-3 py-1.5 rounded-lg bg-[#00E0FF] text-[#0B0E11] text-xs font-semibold">Add account</button><p id="pfAccMsg" class="text-[12px] mt-1"></p>
-        </section>
-        <section class="rounded-2xl border border-[#3B494C] bg-[#14181C] p-4 sm:p-5 mb-6 lg:col-span-2" aria-labelledby="pfTxTitle"><h3 id="pfTxTitle" class="text-sm font-semibold mb-2">Add a transaction <span class="text-[#98A4A8] font-normal text-[12px]">(rows are never edited; use Reverse to correct)</span></h3>
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-            <label class="flex flex-col gap-0.5 min-w-0 "><span class="text-[12px] text-[#98A4A8]">Account</span><select id="pfTxAccount" class="bg-[#0B0E11] border border-[#3B494C] rounded-md px-2 py-1.5 text-xs min-w-0 w-full"></select></label><label class="flex flex-col gap-0.5 min-w-0 "><span class="text-[12px] text-[#98A4A8]">Type</span><select id="pfTxType" class="bg-[#0B0E11] border border-[#3B494C] rounded-md px-2 py-1.5 text-xs min-w-0 w-full"><option value="buy">Buy</option><option value="sell">Sell</option><option value="deposit">Deposit (cash)</option><option value="withdrawal">Withdrawal (cash)</option><option value="reward">Reward / staking</option><option value="fee">Fee</option></select></label>
-            <label class="flex flex-col gap-0.5 min-w-0 "><span class="text-[12px] text-[#98A4A8]">Date and time (UTC)</span><input id="pfTxDate" type="datetime-local" class="bg-[#0B0E11] border border-[#3B494C] rounded-md px-2 py-1.5 text-xs min-w-0 w-full"></label><label class="flex flex-col gap-0.5 min-w-0"><span id="pfTxAssetLabel" class="text-[12px] text-[#98A4A8]">Asset</span><input id="pfTxAsset" maxlength="10" class="bg-[#0B0E11] border border-[#3B494C] rounded-md px-2 py-1.5 text-xs min-w-0 w-full uppercase" placeholder="BTC"></label>
-            <label class="flex flex-col gap-0.5 min-w-0"><span id="pfTxQtyLabel" class="text-[12px] text-[#98A4A8]">Quantity</span><input id="pfTxQty" inputmode="decimal" class="bg-[#0B0E11] border border-[#3B494C] rounded-md px-2 py-1.5 text-xs min-w-0 w-full"></label>
-            <div id="pfFieldPrice" class="contents"><label class="flex flex-col gap-0.5 min-w-0 "><span class="text-[12px] text-[#98A4A8]">Price per unit</span><input id="pfTxPrice" inputmode="decimal" class="bg-[#0B0E11] border border-[#3B494C] rounded-md px-2 py-1.5 text-xs min-w-0 w-full"></label><label class="flex flex-col gap-0.5 min-w-0 "><span class="text-[12px] text-[#98A4A8]">Price currency</span><select id="pfTxPriceCcy" class="bg-[#0B0E11] border border-[#3B494C] rounded-md px-2 py-1.5 text-xs min-w-0 w-full"><option>USD</option><option>EUR</option><option>GBP</option><option>CHF</option></select></label><label class="flex flex-col gap-0.5 min-w-0 "><span class="text-[12px] text-[#98A4A8]">FX to USD (if not USD)</span><input id="pfTxFx" inputmode="decimal" class="bg-[#0B0E11] border border-[#3B494C] rounded-md px-2 py-1.5 text-xs min-w-0 w-full" placeholder="e.g. 1.0812"></label></div>
-            <div id="pfFieldFee" class="contents"><label class="flex flex-col gap-0.5 min-w-0 "><span class="text-[12px] text-[#98A4A8]">Fee</span><input id="pfTxFee" inputmode="decimal" class="bg-[#0B0E11] border border-[#3B494C] rounded-md px-2 py-1.5 text-xs min-w-0 w-full"></label><label class="flex flex-col gap-0.5 min-w-0 "><span class="text-[12px] text-[#98A4A8]">Fee currency</span><input id="pfTxFeeCcy" maxlength="10" class="bg-[#0B0E11] border border-[#3B494C] rounded-md px-2 py-1.5 text-xs min-w-0 w-full uppercase" placeholder="price ccy or asset"></label></div>
-            <label class="flex flex-col gap-0.5 min-w-0 col-span-2"><span class="text-[12px] text-[#98A4A8]">Note</span><input id="pfTxNote" maxlength="200" class="bg-[#0B0E11] border border-[#3B494C] rounded-md px-2 py-1.5 text-xs min-w-0 w-full"></label>
-          </div>
-          <button type="button" id="pfTxAdd" class="mt-2 px-3 py-1.5 rounded-lg bg-[#00E0FF] text-[#0B0E11] text-xs font-semibold">Add transaction</button><p id="pfTxMsg" class="text-[12px] mt-1"></p>
-          <h4 class="text-xs font-semibold mt-4 mb-2">Transfer between my accounts</h4>
-          <div class="grid grid-cols-2 sm:grid-cols-6 gap-2"><label class="flex flex-col gap-0.5 min-w-0 "><span class="text-[12px] text-[#98A4A8]">From</span><select id="pfTrFrom" class="bg-[#0B0E11] border border-[#3B494C] rounded-md px-2 py-1.5 text-xs min-w-0 w-full"></select></label><label class="flex flex-col gap-0.5 min-w-0 "><span class="text-[12px] text-[#98A4A8]">To</span><select id="pfTrTo" class="bg-[#0B0E11] border border-[#3B494C] rounded-md px-2 py-1.5 text-xs min-w-0 w-full"></select></label><label class="flex flex-col gap-0.5 min-w-0 "><span class="text-[12px] text-[#98A4A8]">Asset</span><input id="pfTrAsset" maxlength="10" class="bg-[#0B0E11] border border-[#3B494C] rounded-md px-2 py-1.5 text-xs min-w-0 w-full uppercase" placeholder="BTC"></label><label class="flex flex-col gap-0.5 min-w-0 "><span class="text-[12px] text-[#98A4A8]">Sent</span><input id="pfTrSent" inputmode="decimal" class="bg-[#0B0E11] border border-[#3B494C] rounded-md px-2 py-1.5 text-xs min-w-0 w-full"></label><label class="flex flex-col gap-0.5 min-w-0 "><span class="text-[12px] text-[#98A4A8]">Received (if less: network fee)</span><input id="pfTrRecv" inputmode="decimal" class="bg-[#0B0E11] border border-[#3B494C] rounded-md px-2 py-1.5 text-xs min-w-0 w-full"></label><label class="flex flex-col gap-0.5 min-w-0 "><span class="text-[12px] text-[#98A4A8]">Date (UTC)</span><input id="pfTrDate" type="datetime-local" class="bg-[#0B0E11] border border-[#3B494C] rounded-md px-2 py-1.5 text-xs min-w-0 w-full"></label></div>
-          <button type="button" id="pfTrAdd" class="mt-2 px-3 py-1.5 rounded-lg border border-[#00E0FF] text-[#00E0FF] text-xs font-semibold">Record transfer</button><p id="pfTrMsg" class="text-[12px] mt-1"></p>
-        </section>
-      </div>
-      <section class="rounded-2xl border border-[#3B494C] bg-[#14181C] p-4 sm:p-5 mb-6" aria-labelledby="pfIoTitle"><h3 id="pfIoTitle" class="text-sm font-semibold mb-2">Import and export</h3>
-        <div class="flex flex-wrap gap-2 text-xs">
-          <button type="button" id="pfExportCsv" class="px-3 py-1.5 rounded-lg border border-[#3B494C] hover:border-[#00E0FF]">Export CSV</button>
-          <button type="button" id="pfExportJson" class="px-3 py-1.5 rounded-lg border border-[#3B494C] hover:border-[#00E0FF]">Export full backup (JSON)</button>
-          <button type="button" id="pfExportEnc" class="px-3 py-1.5 rounded-lg border border-[#3B494C] hover:border-[#00E0FF]">Export password-protected backup</button>
-          <label class="px-3 py-1.5 rounded-lg border border-[#3B494C] hover:border-[#00E0FF] cursor-pointer">Import CSV / XLSX / JSON…<input id="pfImportFile" type="file" accept=".csv,.xlsx,.json,text/csv,application/json,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" class="hidden"></label>
-          <button type="button" id="pfImportV1" class="px-3 py-1.5 rounded-lg border border-[#3B494C] hover:border-[#00E0FF]">Import from V1 backup</button>
-          <button type="button" id="pfImportV1Embedded" class="px-3 py-1.5 rounded-lg border border-[#3B494C] hover:border-[#00E0FF]">Import V1 embedded data</button>
-          <button type="button" id="pfV1Check" class="px-3 py-1.5 rounded-lg border border-[#00E0FF] text-[#00E0FF]">Check against V1</button>
-          <button type="button" id="pfFxFetch" class="px-3 py-1.5 rounded-lg border border-[#3B494C] hover:border-[#00E0FF]">Fetch ECB reference rates</button>
-        </div>
-        <p class="text-[12px] text-[#98A4A8] mt-2"><b>Same portfolio as V1:</b> 1) "Import from V1 backup" (what V1 already holds) and "Import V1 embedded data" (the starting transactions, Neverless interest and daily prices built into the V1 page), then 2) your Revolut and Neverless statements (CSV or XLSX, as exported for V1). They are read with V1's rules (BTC, ETH, SOL, LINK, HYPE; staking and Neverless deposits at zero cost; Neverless rows up to V1's 11 Apr 2026 starting balance skipped), and rows already in the ledger are skipped, so files can be re-imported safely.</p><p class="text-[12px] text-[#98A4A8] mt-1">Generic CSV columns: <span class="font-mono-data">date, account, type, asset, qty, price, price_ccy, fee, fee_ccy, fx_to_usd, transfer_id, note</span> (dates in UTC). Every row is validated; duplicates (same account, time, type, asset, quantity and price) are skipped; new account names are created only after you confirm. A full JSON backup restores into an empty portfolio only. "Import from V1" reads V1's stored backup once (buys and sells; V1 records EUR prices without an FX rate, so their USD cost stays unknown until you add rates).</p>
-        <p id="pfFxMsg" class="text-[12px] mt-2"></p>
-        <div id="pfV1CheckOut" class="text-[12px] mt-2"></div><p id="pfImportMsg" class="text-[12px] mt-2"></p><ul id="pfImportRuns" class="text-[12px] text-[#BAC9CD] mt-1 space-y-0.5"></ul>
-      </section>
-    </div>
-
-    <div id="pf-projection" class="hidden">
-      <section class="rounded-2xl border border-[#3B494C] bg-[#14181C] p-4 sm:p-5 mb-6" aria-labelledby="pjChartTitle">
+          <!-- QUI-18 PR 5b: the Projection tab is not shown (Olivier, P5). Its complete content (IDs unchanged) sits here, collapsed;
+               renderProjection() runs when it opens. #portfolio/projection opens it. -->
+          <details class="pfa-more" id="pfProjectionDetails"><summary>Projection details</summary>
+      <section class="pfa-card" data-ux-fold="off" aria-labelledby="pjChartTitle">
         <div class="flex items-center justify-between flex-wrap gap-3 mb-2"><h3 id="pjChartTitle" class="text-sm font-semibold">Portfolio: value and projection</h3>
           <div id="pjChartPresets" role="group" aria-label="Time range" class="flex gap-1 bg-[#0B0E11] border border-[#3B494C] rounded-lg p-1"></div></div>
         <div class="flex items-center gap-3 flex-wrap text-[12px] text-[#BAC9CD] mb-2" aria-hidden="true">
           <span class="flex items-center gap-1.5"><span class="inline-block w-4 h-0.5" style="background:#E1E2E7"></span>Value</span>
           <span class="flex items-center gap-1.5"><span class="inline-block w-4 border-t-2 border-dashed" style="border-color:#94A3B8"></span>Neutral</span>
           <span class="flex items-center gap-1.5"><span class="inline-block w-4 border-t-2 border-dashed" style="border-color:#FBBF24"></span>Sentiment V1</span>
-          <span class="flex items-center gap-1.5"><span class="inline-block w-4 border-t-2 border-dashed" style="border-color:#00E0FF"></span>Sentiment V2</span>
+          <span class="flex items-center gap-1.5"><span class="inline-block w-4 border-t-2 border-dashed" style="border-color:#60A5FA"></span>Sentiment V2</span>
           <span class="flex items-center gap-1.5"><span class="inline-block w-4 border-t-2 border-dashed" style="border-color:#A78BFA"></span>V2 research</span>
           <span class="text-[#98A4A8]">bar = P10–P90 at 1 and 7 days</span></div>
         <p id="pjChartNote" class="text-[12px] text-[#98A4A8] mb-2"></p>
         <div class="relative h-[300px] sm:h-[400px]"><canvas id="pjChart" role="img" aria-label="Value of the projection portfolio over time, with each line's median projection to 1 and 7 days and its P10 to P90 range"></canvas>
           <p id="pjChartEmpty" class="hidden absolute inset-0 items-center justify-center text-sm text-[#BAC9CD] text-center px-6"></p></div>
       </section>
-      <section class="rounded-2xl border border-[#3B494C] bg-[#14181C] p-4 sm:p-5 mb-6" aria-labelledby="pjProjTitle">
+      <section class="pfa-card" data-ux-fold="off" aria-labelledby="pjProjTitle">
         <div class="flex items-center justify-between gap-2 flex-wrap"><h3 id="pjProjTitle" class="text-sm font-semibold">Projected value by sentiment</h3>
           <div class="flex gap-1" role="group" aria-label="Horizon" id="pjHorizonBtns"></div></div>
         <p id="pjAnswer" class="text-xs text-[#E6E8EC] mt-2" role="status">Loading…</p>
         <div id="pjTable" class="overflow-x-auto text-xs mt-2"></div>
         <p id="pjNotes" class="text-[12px] text-[#98A4A8] mt-2"></p>
       </section>
-      <section class="rounded-2xl border border-[#3B494C] bg-[#14181C] p-4 sm:p-5 mb-6" aria-labelledby="pjEvalTitle">
+      <section class="pfa-card" data-ux-fold="off" aria-labelledby="pjEvalTitle">
         <h3 id="pjEvalTitle" class="text-sm font-semibold mb-1">Does sentiment help? <span class="text-xs font-normal text-[#BAC9CD]">· walk-forward test on BTC</span></h3>
         <div id="pjEval" class="overflow-x-auto text-xs" role="status"></div>
         <p class="text-[12px] text-[#98A4A8] mt-2">Each past day is projected using only outcomes known on that day, then scored against what BTC did (pinball loss of P10/P50/P90; lower is better). Skill = improvement over Neutral on the same days. A line counts as better only with at least 30 independent windows and a skill of +2% or more (rule fixed before the first result, docs/PORTFOLIO_PROJECTION.md).</p>
@@ -1468,26 +1484,104 @@
         <div class="mt-2"><button type="button" id="pjCopyBtn" class="px-3 py-1.5 rounded-lg border border-[#00E0FF] text-[#00E0FF] text-xs font-semibold">Create copy</button>
           <p id="pjCopyNote" class="text-[12px] text-[#98A4A8] mt-2" role="status"></p></div>
       </details>
+          </details>
+          <details class="pfa-more" id="pfBtcDetails"><summary>BTC: forecast vs actual</summary>
+      <section class="rounded-2xl border border-[#3B494C] bg-[#14181C] p-4 sm:p-5" aria-labelledby="pfBtcTitle" data-ux-fold="off">
+        <div class="flex items-center justify-between flex-wrap gap-3 mb-2"><h3 id="pfBtcTitle" class="text-sm font-semibold">BTC: forecast vs actual <span class="text-xs font-normal text-[#98A4A8]">· 24 h forecasts, live BTC price, same chart as Sentiment V2 › Price models</span></h3>
+          <div id="pfBtcPeriods" role="group" aria-label="Period" class="flex gap-1 bg-[#0B0E11] border border-[#3B494C] rounded-lg p-1"></div></div>
+        <p id="pfBtcNote" class="text-[12px] text-[#98A4A8] mb-2"></p>
+        <div class="relative h-[300px] sm:h-[360px]"><canvas id="pfBtcChart" role="img" aria-label="BTC actual price with each TimesFM and Chronos-2 24 hour forecast from its origin to its target, and the actual price at each target"></canvas>
+          <p id="pfBtcEmpty" class="hidden absolute inset-0 items-center justify-center text-sm text-[#BAC9CD] text-center px-6"></p></div>
+      <div id="pfBtcLegend" class="fl-legend flex items-center gap-x-3 gap-y-1.5 flex-wrap text-[12px] text-[#BAC9CD] mt-2" role="list" aria-label="Chart legend"></div>
+      </section>
+          </details>
+        </div>
+      </div>
     </div>
 
+    <!-- QUI-18 PR 5b: Portfolio › Capital (route portfolio/capital; panel ID kept for the existing handlers). Approved mockup 2:
+         imports on top, total capital deployed, By coin | All · date order, cash, accounts and transfers collapsed, Add as a sheet.
+         Every handler and field ID is the existing one; the ledger stays append-only. -->
+    <div id="pf-transactions" class="hidden">
+      <section class="pfa-card" aria-labelledby="pfIoTitle" data-ux-fold="off">
+        <div class="pfc-imp-row"><div class="min-w-0"><h3 id="pfIoTitle">Import statements</h3><p class="pfa-sub">Revolut, Neverless (CSV or XLSX), generic CSV and JSON backups. Rows already in the ledger are skipped.</p></div>
+          <label class="pfc-btn"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">upload_file</span>Upload CSV / XLSX / JSON<input id="pfImportFile" type="file" accept=".csv,.xlsx,.json,text/csv,application/json,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" class="hidden"></label></div>
+        <div class="pfc-chips"><span class="pfa-chip">Revolut</span><span class="pfa-chip">Neverless</span><span class="pfa-chip">Generic CSV</span><span class="pfa-chip">JSON backup</span></div>
+        <p id="pfImportMsg" class="text-[12px] mt-2"></p><ul id="pfImportRuns" class="text-[12px] text-[#BAC9CD] mt-1 space-y-0.5"></ul>
+        <details class="pfa-more" id="pfIoMore" style="margin:8px 0 0"><summary>More import and export</summary><div>
+          <div class="pfc-acts"><button type="button" id="pfExportCsv" class="pfa-btn2">Export CSV</button><button type="button" id="pfExportJson" class="pfa-btn2">Full backup (JSON)</button><button type="button" id="pfExportEnc" class="pfa-btn2">Password-protected backup</button><button type="button" id="pfFxFetch" class="pfa-btn2">Fetch ECB rates</button></div>
+          <p class="pfa-eyebrow" style="margin:12px 0 0">From V1 <span class="pfa-chip pfa-amb">V1 input</span></p>
+          <div class="pfc-acts" style="margin-top:6px"><button type="button" id="pfImportV1" class="pfa-btn2">Import from V1 backup</button><button type="button" id="pfImportV1Embedded" class="pfa-btn2">Import V1 embedded data</button><button type="button" id="pfV1Check" class="pfa-btn2">Check against V1</button></div>
+          <p class="text-[12px] text-[#98A4A8] mt-2"><b>Same portfolio as V1:</b> 1) "Import from V1 backup" (what V1 already holds) and "Import V1 embedded data" (the starting transactions, Neverless interest and daily prices built into the V1 page), then 2) your Revolut and Neverless statements (CSV or XLSX, as exported for V1). They are read with V1's rules (BTC, ETH, SOL, LINK, HYPE; staking and Neverless deposits at zero cost; Neverless rows up to V1's 11 Apr 2026 starting balance skipped), and rows already in the ledger are skipped, so files can be re-imported safely.</p><p class="text-[12px] text-[#98A4A8] mt-1">Generic CSV columns: <span class="font-mono-data">date, account, type, asset, qty, price, price_ccy, fee, fee_ccy, fx_to_usd, transfer_id, note</span> (dates in UTC). Every row is validated; duplicates (same account, time, type, asset, quantity and price) are skipped; new account names are created only after you confirm. A full JSON backup restores into an empty portfolio only. "Import from V1" reads V1's stored backup once (buys and sells; V1 records EUR prices without an FX rate, so their USD cost stays unknown until you add rates).</p>
+          <p id="pfFxMsg" class="text-[12px] mt-2"></p><div id="pfV1CheckOut" class="text-[12px] mt-2"></div>
+        </div></details>
+      </section>
+      <section class="pfa-card" aria-labelledby="pfLedgerTitle" data-ux-fold="off"><h3 id="pfLedgerTitle">Total capital deployed</h3>
+        <div id="pfCapKpis" class="pfa-kpis pfc-k3"></div><p id="pfLedgerCount" class="pfa-sub mt-2"></p></section>
+      <div class="pfc-segrow"><div id="pfCapSeg" class="pfa-seg" role="group" aria-label="Group transactions"></div>
+        <button type="button" class="pfc-btn pfc-add" onclick="pfOpenAdd()"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>Add</button></div>
+      <div id="pfLedger"></div>
+      <details class="pfa-more" id="pfAccDetails"><summary id="pfAccSummary">Accounts</summary>
+        <section class="pfa-card" aria-labelledby="pfAccTitle" data-ux-fold="off"><h3 id="pfAccTitle">Accounts</h3>
+          <ul id="pfAccountsList" class="text-xs space-y-0.5 mb-3"></ul>
+          <div class="grid grid-cols-2 gap-2"><label class="flex flex-col gap-0.5 min-w-0 col-span-2"><span class="text-[12px] text-[#98A4A8]">Name</span><input id="pfAccName" maxlength="40" class="bg-[#0B0E11] border border-[#3B494C] rounded-md px-2 py-1.5 text-xs min-w-0 w-full" placeholder="e.g. Revolut"></label><label class="flex flex-col gap-0.5 min-w-0 "><span class="text-[12px] text-[#98A4A8]">Kind</span><select id="pfAccKind" class="bg-[#0B0E11] border border-[#3B494C] rounded-md px-2 py-1.5 text-xs min-w-0 w-full"><option>exchange</option><option>wallet</option><option>bank</option></select></label><label class="flex flex-col gap-0.5 min-w-0 "><span class="text-[12px] text-[#98A4A8]">Base currency</span><select id="pfAccCcy" class="bg-[#0B0E11] border border-[#3B494C] rounded-md px-2 py-1.5 text-xs min-w-0 w-full"><option>USD</option><option>EUR</option><option>GBP</option><option>CHF</option></select></label></div>
+          <button type="button" id="pfAccAdd" class="pfc-btn mt-2">Add account</button><p id="pfAccMsg" class="text-[12px] mt-1"></p>
+        </section>
+      </details>
+      <details class="pfa-more" id="pfTrDetails"><summary>Transfer between my accounts</summary>
+        <section class="pfa-card" aria-labelledby="pfTrTitle" data-ux-fold="off"><h3 id="pfTrTitle">Transfer between my accounts</h3><p class="pfa-sub mb-2">Moves quantity and cost between your own accounts; a smaller amount received records the network fee.</p>
+          <div class="grid grid-cols-2 sm:grid-cols-6 gap-2"><label class="flex flex-col gap-0.5 min-w-0 "><span class="text-[12px] text-[#98A4A8]">From</span><select id="pfTrFrom" class="bg-[#0B0E11] border border-[#3B494C] rounded-md px-2 py-1.5 text-xs min-w-0 w-full"></select></label><label class="flex flex-col gap-0.5 min-w-0 "><span class="text-[12px] text-[#98A4A8]">To</span><select id="pfTrTo" class="bg-[#0B0E11] border border-[#3B494C] rounded-md px-2 py-1.5 text-xs min-w-0 w-full"></select></label><label class="flex flex-col gap-0.5 min-w-0 "><span class="text-[12px] text-[#98A4A8]">Asset</span><input id="pfTrAsset" maxlength="10" class="bg-[#0B0E11] border border-[#3B494C] rounded-md px-2 py-1.5 text-xs min-w-0 w-full uppercase" placeholder="BTC"></label><label class="flex flex-col gap-0.5 min-w-0 "><span class="text-[12px] text-[#98A4A8]">Sent</span><input id="pfTrSent" inputmode="decimal" class="bg-[#0B0E11] border border-[#3B494C] rounded-md px-2 py-1.5 text-xs min-w-0 w-full"></label><label class="flex flex-col gap-0.5 min-w-0 "><span class="text-[12px] text-[#98A4A8]">Received (if less: network fee)</span><input id="pfTrRecv" inputmode="decimal" class="bg-[#0B0E11] border border-[#3B494C] rounded-md px-2 py-1.5 text-xs min-w-0 w-full"></label><label class="flex flex-col gap-0.5 min-w-0 "><span class="text-[12px] text-[#98A4A8]">Date (UTC)</span><input id="pfTrDate" type="datetime-local" class="bg-[#0B0E11] border border-[#3B494C] rounded-md px-2 py-1.5 text-xs min-w-0 w-full"></label></div>
+          <button type="button" id="pfTrAdd" class="pfc-btn mt-2">Record transfer</button><p id="pfTrMsg" class="text-[12px] mt-1"></p>
+        </section>
+      </details>
+      <div id="pfAddSheet" class="hidden"><div class="pfc-sheetbg" onclick="pfCloseAdd()"></div>
+        <section class="pfc-sheet" role="dialog" aria-modal="true" aria-labelledby="pfTxTitle" data-ux-fold="off"><div class="pfc-grab"></div>
+          <h3 id="pfTxTitle">Add a transaction <span id="pfTxFor" class="pfa-sub font-normal"></span></h3><p class="pfa-sub mb-2">Rows are never edited; use Reverse to correct.</p>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <label class="flex flex-col gap-0.5 min-w-0 "><span class="text-[12px] text-[#98A4A8]">Account</span><select id="pfTxAccount" class="bg-[#0B0E11] border border-[#3B494C] rounded-md px-2 py-1.5 text-xs min-w-0 w-full"></select></label><label class="flex flex-col gap-0.5 min-w-0 "><span class="text-[12px] text-[#98A4A8]">Type</span><select id="pfTxType" class="bg-[#0B0E11] border border-[#3B494C] rounded-md px-2 py-1.5 text-xs min-w-0 w-full"><option value="buy">Buy</option><option value="sell">Sell</option><option value="deposit">Deposit (cash)</option><option value="withdrawal">Withdrawal (cash)</option><option value="reward">Reward / staking</option><option value="fee">Fee</option></select></label>
+            <label class="flex flex-col gap-0.5 min-w-0 "><span class="text-[12px] text-[#98A4A8]">Date and time (UTC)</span><input id="pfTxDate" type="datetime-local" class="bg-[#0B0E11] border border-[#3B494C] rounded-md px-2 py-1.5 text-xs min-w-0 w-full"></label><label class="flex flex-col gap-0.5 min-w-0"><span id="pfTxAssetLabel" class="text-[12px] text-[#98A4A8]">Asset</span><input id="pfTxAsset" maxlength="10" class="bg-[#0B0E11] border border-[#3B494C] rounded-md px-2 py-1.5 text-xs min-w-0 w-full uppercase" placeholder="BTC"></label>
+            <label class="flex flex-col gap-0.5 min-w-0"><span id="pfTxQtyLabel" class="text-[12px] text-[#98A4A8]">Quantity</span><input id="pfTxQty" inputmode="decimal" class="bg-[#0B0E11] border border-[#3B494C] rounded-md px-2 py-1.5 text-xs min-w-0 w-full"></label>
+            <div id="pfFieldPrice" class="contents"><label class="flex flex-col gap-0.5 min-w-0 "><span class="text-[12px] text-[#98A4A8]">Price per unit</span><input id="pfTxPrice" inputmode="decimal" class="bg-[#0B0E11] border border-[#3B494C] rounded-md px-2 py-1.5 text-xs min-w-0 w-full"></label><label class="flex flex-col gap-0.5 min-w-0 "><span class="text-[12px] text-[#98A4A8]">Price currency</span><select id="pfTxPriceCcy" class="bg-[#0B0E11] border border-[#3B494C] rounded-md px-2 py-1.5 text-xs min-w-0 w-full"><option>USD</option><option>EUR</option><option>GBP</option><option>CHF</option></select></label><label class="flex flex-col gap-0.5 min-w-0 "><span class="text-[12px] text-[#98A4A8]">FX to USD (if not USD)</span><input id="pfTxFx" inputmode="decimal" class="bg-[#0B0E11] border border-[#3B494C] rounded-md px-2 py-1.5 text-xs min-w-0 w-full" placeholder="e.g. 1.0812"></label></div>
+            <div id="pfFieldFee" class="contents"><label class="flex flex-col gap-0.5 min-w-0 "><span class="text-[12px] text-[#98A4A8]">Fee</span><input id="pfTxFee" inputmode="decimal" class="bg-[#0B0E11] border border-[#3B494C] rounded-md px-2 py-1.5 text-xs min-w-0 w-full"></label><label class="flex flex-col gap-0.5 min-w-0 "><span class="text-[12px] text-[#98A4A8]">Fee currency</span><input id="pfTxFeeCcy" maxlength="10" class="bg-[#0B0E11] border border-[#3B494C] rounded-md px-2 py-1.5 text-xs min-w-0 w-full uppercase" placeholder="price ccy or asset"></label></div>
+            <label class="flex flex-col gap-0.5 min-w-0 col-span-2"><span class="text-[12px] text-[#98A4A8]">Note</span><input id="pfTxNote" maxlength="200" class="bg-[#0B0E11] border border-[#3B494C] rounded-md px-2 py-1.5 text-xs min-w-0 w-full"></label>
+          </div>
+          <div class="pfc-cact"><button type="button" id="pfTxAdd" class="pfc-btn pfc-grow">Add transaction</button><button type="button" class="pfa-btn2" onclick="pfCloseAdd()">Done</button></div><p id="pfTxMsg" class="text-[12px] mt-1"></p>
+          
+        </section></div>
+      <button type="button" id="pfFab" onclick="pfFabAdd()" aria-label="Add a transaction"><span class="material-symbols-outlined" aria-hidden="true">add</span>Add</button>
+    </div>
+
+    <!-- QUI-18 PR 5b: Portfolio › Planning (approved mockup 2): plan a purchase first, break-even per coin (V1's chances),
+         scenarios as bars against the cost basis, the narrative collapsed last. Figures: pfDryPowder, breakEvenTable, pfScenario. -->
     <div id="pf-planning" class="hidden">
       <div id="pfPlanEmpty" class="hidden rounded-2xl border border-[#3B494C] bg-[#14181C] p-5 mb-6 text-center"></div>
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <section class="rounded-2xl border border-[#3B494C] bg-[#14181C] p-4 sm:p-5 mb-6" aria-labelledby="pfDryTitle"><h3 id="pfDryTitle" class="text-sm font-semibold mb-1">Plan a purchase</h3>
-          <p id="pfCashLine" class="text-[12px] text-[#98A4A8] mb-2"></p>
-          <div class="grid grid-cols-2 gap-2"><label class="flex flex-col gap-0.5 min-w-0 "><span class="text-[12px] text-[#98A4A8]">Asset</span><select id="pfDryAsset" class="bg-[#0B0E11] border border-[#3B494C] rounded-md px-2 py-1.5 text-xs min-w-0 w-full"></select></label><label class="flex flex-col gap-0.5 min-w-0 "><span class="text-[12px] text-[#98A4A8]">Amount to deploy (USD)</span><input id="pfDryAmount" inputmode="decimal" class="bg-[#0B0E11] border border-[#3B494C] rounded-md px-2 py-1.5 text-xs min-w-0 w-full" placeholder="1000"></label></div>
-          <p id="pfDryOut" class="text-xs mt-2 text-[#BAC9CD]" role="status"></p><p class="text-[12px] text-[#98A4A8] mt-1">Same rule as V1: the amount buys at the current price and is blended into the average cost.</p></section>
-        <section class="rounded-2xl border border-[#3B494C] bg-[#14181C] p-4 sm:p-5 mb-6" aria-labelledby="pfBeTitle"><h3 id="pfBeTitle" class="text-sm font-semibold mb-1">Break-even prices</h3>
-          <div class="overflow-x-auto"><table class="w-full text-xs"><thead class="text-left text-[#98A4A8]"><tr><th class="py-1 px-2 font-normal ">Asset</th><th class="py-1 px-2 font-normal text-right">Break-even (avg cost)</th><th class="py-1 px-2 font-normal text-right">Price now</th><th class="py-1 px-2 font-normal text-right">Move needed</th></tr></thead><tbody id="pfBreakEven"></tbody></table></div>
-          <h4 class="text-xs font-semibold mt-3 mb-1">Break-even probability <span class="text-[#98A4A8] font-normal">· V1's log-normal model</span></h4>
-          <div id="pfBeProb" class="overflow-x-auto text-xs" role="status"></div>
-          <p class="text-[12px] text-[#98A4A8] mt-1">Chance that the price is at or above your break-even at each horizon, assuming log-normal prices with a fixed expected return (V1's 2019–2024 calibration) and volatility from daily closes since 2026-04-11 (● live, ○ calibration fallback under 30 closes). A model with strong assumptions, not a forecast and not advice. Same formula and parameters as V1.</p></section>
-        <section class="rounded-2xl border border-[#3B494C] bg-[#14181C] p-4 sm:p-5 mb-6" aria-labelledby="pfScTitle"><h3 id="pfScTitle" class="text-sm font-semibold mb-1">Scenarios</h3><p class="text-[12px] text-[#98A4A8] mb-2">Assumption: every held asset moves by the same percentage from today's price. An illustration, not a forecast.</p>
-          <div class="overflow-x-auto"><table class="w-full text-xs"><thead class="text-left text-[#98A4A8]"><tr><th class="py-1 px-2 font-normal ">Move</th><th class="py-1 px-2 font-normal text-right">Portfolio value</th><th class="py-1 px-2 font-normal text-right">P&amp;L vs cost basis</th></tr></thead><tbody id="pfScenarios"></tbody></table></div></section>
-        <section class="rounded-2xl border border-[#3B494C] bg-[#14181C] p-4 sm:p-5 mb-6" aria-labelledby="pfNarrTitle"><h3 id="pfNarrTitle" class="text-sm font-semibold mb-1">Narrative <span class="text-[#BAC9CD] font-normal text-xs">· Gemini via V1</span></h3>
+      <div class="pfp-cols">
+        <section class="pfa-card pfp-hero" style="grid-area:plan" aria-labelledby="pfDryTitle" data-ux-fold="off"><h3 id="pfDryTitle">Plan a purchase</h3>
+          <p class="pfa-sub">The amount buys at today's price and is blended into the average cost (same rule as V1).</p>
+          <div id="pfDryCoins" class="pfa-seg mt-2.5" role="group" aria-label="Coin"></div>
+          <select id="pfDryAsset" class="pfp-sel" aria-hidden="true" tabindex="-1"></select>
+          <label class="block mt-2.5"><span class="pfa-sub">Amount to deploy (USD)</span><input id="pfDryAmount" inputmode="decimal" class="bg-[#0B0E11] border border-[#3B494C] rounded-xl px-3 mt-1 font-mono-data" placeholder="e.g. 500"></label>
+          <div id="pfDryChips" class="pfa-lchips mt-2"></div>
+          <p id="pfCashLine" class="pfa-sub mt-2"></p>
+          <div id="pfDryOut" class="pfp-out" role="status"></div>
+          <p class="pfa-sub mt-1.5" style="font-size:11px">A calculation on today's price, not advice.</p></section>
+        <section class="pfa-card" style="grid-area:be" aria-labelledby="pfBeTitle" data-ux-fold="off"><h3 id="pfBeTitle">Break-even per coin</h3>
+          <p class="pfa-sub">Price each coin needs to get back to its average cost, and the chance of reaching it <span class="pfa-chip pfa-amb">V1 input</span></p>
+          <div id="pfBreakEven"></div>
+          <p id="pfBeFoot" class="pfa-sub mt-2" style="font-size:11px"></p>
+          <details class="pfa-more" id="pfBeDetails" style="margin:10px 0 0"><summary>Probability table · σ, μ and portfolio</summary><div class="mt-2.5">
+            <div id="pfBeProb" class="overflow-x-auto text-xs" role="status"></div>
+            <p class="text-[12px] text-[#98A4A8] mt-1">Chance that the price is at or above your break-even at each horizon, assuming log-normal prices with a fixed expected return (V1's 2019–2024 calibration) and volatility from daily closes since 2026-04-11 (● live, ○ calibration fallback under 30 closes). A model with strong assumptions, not a forecast and not advice. Same formula and parameters as V1.</p></div></details></section>
+        <section class="pfa-card" style="grid-area:sc" aria-labelledby="pfScTitle" data-ux-fold="off"><h3 id="pfScTitle">Scenarios</h3>
+          <p id="pfScNote" class="pfa-sub"></p>
+          <div id="pfScenarios"></div>
+          <p class="pfa-sub mt-2" style="font-size:11px">Every held coin moves by the same percentage from today's price. An illustration, not a forecast. 0% = today.</p></section>
+        <details class="pfa-more" id="pfNarrDetails" style="grid-area:narr"><summary>Narrative · Gemini via V1</summary>
+          <section class="pfa-card" aria-labelledby="pfNarrTitle" data-ux-fold="off"><h3 id="pfNarrTitle">Narrative <span class="pfa-sub font-normal">· Gemini via V1</span> <span class="pfa-chip pfa-amb">V1 input</span></h3>
           <p class="text-[12px] text-[#98A4A8] mb-2">The V1 Narrative capability: Gemini's own read of 2–3 medium/long-term themes for your holdings. Runs only when you click, through V1's existing route and free Gemini quota; only holding weights are sent.</p>
           <button type="button" id="pfNarrativeBtn" class="px-4 py-2 rounded-xl border border-[#00E0FF] text-[#00E0FF] text-sm font-semibold disabled:opacity-40 min-h-[44px]">Ask for the narrative</button>
           <div id="pfNarrativeOut" class="text-xs mt-2" role="status"></div></section>
+        </details>
       </div>
     </div>
     <details class="rounded-2xl border border-[#3B494C] bg-[#14181C] p-4 sm:p-5 mb-6"><summary class="cursor-pointer text-sm font-semibold text-[#BAC9CD]">About this portfolio <span class="text-xs font-normal text-[#98A4A8]">· storage, prices, currency conversion</span></summary><div class="mt-2">
@@ -2327,10 +2421,10 @@ function coverageNote(coverage, key, now){
 var AREAS = [
   { key: 'portfolio', label: 'Portfolio', icon: 'account_balance_wallet', tabs: [
     { key: 'holdings', label: 'Holdings', views: ['portfolio'] },
-    { key: 'transactions', label: 'Transactions', views: ['portfolio'] },
-    { key: 'planning', label: 'Planning', views: ['portfolio'] },
-    // OD-15: projections run on a separate COPY of the ledger; the accounting tabs above never read sentiment
-    { key: 'projection', label: 'Projection', views: ['portfolio'] }] },
+    // QUI-18 PR 5b (Olivier, P2/P5): "Transactions" is now "Capital"; Projection is not a tab (Holdings › Projection details).
+    // OD-15 is unchanged: projections run on a separate COPY of the ledger; the accounting tabs never read sentiment.
+    { key: 'capital', label: 'Capital', views: ['portfolio'] },
+    { key: 'planning', label: 'Planning', views: ['portfolio'] }] },
   // Sentiment V2: the V2 sentiment score and its evidence, the GLM evidence layer, and the price-only forecast models
   // (TimesFM, Chronos) that feed GLM.
   // QUI-12 PR-1: the seven tabs are shown in four groups (Overview, Forecasts, Analysis, Validation). Display order and
@@ -2362,6 +2456,8 @@ var AREAS = [
 var MOBILE_PRIMARY_AREAS = ['portfolio', 'sentiment-v2', 'market'];
 // Old links keep working.
 var LEGACY_ROUTES = { forecast: 'sentiment-v2/aurora-forecast',
+  // QUI-18 PR 5b: old Portfolio links keep working (exact keys, no prefix redirect)
+  'portfolio/transactions': 'portfolio/capital', 'portfolio/projection': 'portfolio/holdings',
   sentiment: 'sentiment-v2/aurora-forecast', 'sentiment-v2/overview': 'sentiment-v2/aurora-forecast', 'sentiment-v2/forecast': 'sentiment-v2/aurora-forecast',
   'sentiment-v2/technical': 'sentiment-v2/aurora-forecast', 'sentiment-v2/evidence': 'sentiment-v2/aurora-forecast', glm: 'sentiment-v2/aurora-forecast',
   'sentiment-v2/v2forecast': 'sentiment-v2/aurora-learning', 'sentiment-v2/challenger': 'sentiment-v2/aurora-learning', 'sentiment-v2/decisions': 'sentiment-v2/decision',
@@ -3464,6 +3560,50 @@ function pfHeroCones(series, axis, keys){
   }
   return out;
 }
+// QUI-18 PR 5b · Capital: the ledger grouped for display (pure; the ledger itself is not changed).
+// `all` = every row, newest first (the ledger's existing order). A reversal row joins the group of the row it reverses;
+// deposits and withdrawals form the CASH group; every other row is grouped by its asset. Nothing is dropped.
+function pfLedgerView(txs){
+  const all = (Array.isArray(txs) ? txs : []).filter(Boolean).slice().sort((a, b) => (b.ts - a.ts) || ((b.created_at || 0) - (a.created_at || 0)));
+  const byId = new Map(all.map((t) => [t.id, t]));
+  const reversed = new Set(all.filter((t) => t.type === 'reversal').map((t) => t.reverses_id));
+  const key = (t, depth) => { if(!t) return 'OTHER'; if(t.type === 'reversal') return depth > 5 ? 'OTHER' : key(byId.get(t.reverses_id), depth + 1);
+    if(t.type === 'deposit' || t.type === 'withdrawal') return 'CASH'; return String(t.asset || '').trim().toUpperCase() || 'OTHER'; };
+  const groups = {};
+  for(const t of all){ const k = key(t, 0); (groups[k] = groups[k] || []).push(t); }
+  return { all, groups, byId, reversed: [...reversed] };
+}
+// Active buys: buy rows not reversed (reversal rows and reversed buys do not count).
+function pfActiveBuys(rows, reversedIds){ const r = new Set(reversedIds || []); return (rows || []).filter((t) => t && t.type === 'buy' && !r.has(t.id)).length; }
+// QUI-18 PR 5b · Planning (pure, display only). The planner figures are pfDryPowder's; the break-even move uses the same
+// formula and text as the "Move needed" column (pfBeMove): before = old average, after = (r.newAvg / price - 1) × 100.
+function pfPlanResult(position, amountUsd){
+  const p = position; if(!p) return { state: 'none' };
+  if(p.price === null || p.price === undefined || !(p.price > 0)) return { state: 'noprice' };
+  const r = pfDryPowder(p, amountUsd, p.price);
+  if(r && r.unknown) return { state: 'unknown' };
+  if(!r) return { state: 'none' };
+  const hi = Math.max(p.price, r.oldAvg || 0, r.newAvg || 0) * 1.08, pos = (v) => (v > 0 && hi > 0 ? v / hi * 100 : null);
+  return { state: amountUsd > 0 ? 'ok' : 'noamount', r, price: p.price, beBefore: pfBeMove(r.oldAvg, p.price), beAfter: pfBeMove(r.newAvg, p.price),
+    bar: { now: pos(p.price), avg: pos(r.oldAvg), newAvg: amountUsd > 0 ? pos(r.newAvg) : null } };
+}
+// Scenarios as bars: pfScenario's outputs for the six approved moves, the cost basis line, and the portfolio break-even
+// move, shown only when cost and value are both complete and the value is positive.
+var PF_SCENARIO_PCTS = [-50, -25, 0, 25, 50, 100];
+function pfScenarioBars(positions, totals){
+  const rows = PF_SCENARIO_PCTS.map((pct) => pfScenario(positions, pct));
+  const cost = totals && totals.costUsd && totals.costUsd.complete && totals.costUsd.value > 0 ? totals.costUsd.value : null;
+  const valOk = totals && totals.valueUsd && totals.valueUsd.complete && totals.valueUsd.value > 0, value = valOk ? totals.valueUsd.value : null;
+  const max = Math.max(cost || 0, ...rows.map((r) => r.valueUsd || 0)) * 1.05;
+  const be = cost !== null && value !== null ? (cost <= value ? { above: true, pct: null } : { above: false, pct: (cost / value - 1) * 100 }) : null;
+  return { rows: rows.map((r) => ({ ...r, h: max > 0 ? r.valueUsd / max * 100 : 0 })), cost, costPos: cost !== null && max > 0 ? cost / max * 100 : null, breakEven: be };
+}
+// Short amounts for the scenario bars on phones ($1.3k, −$2.9k); the exact value stays in the label.
+function pfShortUsd(v, signed){
+  if(v === null || v === undefined || !isFinite(v)) return '—';
+  const a = Math.abs(v), sg = v < 0 ? '−' : signed && v > 0 ? '+' : '';
+  return sg + '$' + (a >= 1e6 ? (a / 1e6).toFixed(1) + 'M' : a >= 1000 ? (a / 1000).toFixed(1) + 'k' : Math.round(a));
+}
 // Hyperliquid daily candles ([{t: open ms, c: close}]) → {YYYY-MM-DD: close} (the day's closing price).
 function pfCandlesToDaily(candles){
   const o = {}; for(const c of Array.isArray(candles) ? candles : []){ const t = pfNum(c && c.t), v = pfNum(c && c.c); if(t !== null && v !== null && v > 0) o[new Date(t).toISOString().slice(0, 10)] = v; }
@@ -3622,14 +3762,14 @@ var UX_CAPTIONS = {
 var UX_FOLD_VIEWS = {
   'view-comparison': ['#0', 'cmpSecA'], 'view-forecast': ['#0', 'flMainTitle'], 'view-lab': ['labCompareCard', 'selectedModelCard'],
   'view-v2forecast': ['#0', 'sv2fResearchCard', '#2', '#3', 'sv2fChartSection'], 'view-dashboard': ['overviewCard', 'predictionCard', 'predictionEmpty', 'chartSection'], 'view-experiments': ['#0'], 'view-glm': ['glmPanel'],
-  // Portfolio › Transactions: the ledger stays open; the entry forms (accounts, add, transfer, import) fold to their titles
+  // Portfolio › Capital (panel #pf-transactions): the ledger stays open; the entry forms (accounts, add, transfer, import) fold to their titles
   'pf-transactions': ['pfLedgerTitle'],
   // OD-17: collapsible tiles on the remaining screens; the answer stays open, details fold to a one-line summary
-  'pf-holdings': ['pfPosTitle', 'pfValueTitle', 'pfBtcTitle'], 'pf-planning': ['pfBeTitle'], 'pf-projection': ['pjChartTitle', 'pjProjTitle'],
+  'pf-holdings': ['pfPosTitle', 'pfValueTitle', 'pfBtcTitle'], 'pf-planning': ['pfBeTitle'],   // Projection details: its cards never fold (data-ux-fold="off")
   'view-sentiment-v1': ['#0'], 'view-alerts': ['#0'], 'view-history': ['historyRecapCard']
 };
 // views whose cards sit inside layout wrappers (grids): their nested sections fold too
-var UX_FOLD_NESTED = ['pf-holdings', 'pf-planning', 'pf-projection', 'view-dashboard'];
+var UX_FOLD_NESTED = ['pf-holdings', 'pf-planning', 'view-dashboard'];
 // plain one-line summaries shown on folded tiles, keyed by the card heading id
 var UX_SUMMARIES = {
   pfAllocTitle: 'How your money is split between coins.', pfBtcTitle: 'What the price models predicted for BTC, and what happened.',
@@ -3822,7 +3962,7 @@ function pjModel(input){
 }
 // Chart series for Portfolio › Projection (and its Holdings tiles): value history, then each line's median from now to
 // the 1-day and 7-day targets, and its P10–P90 bar at each target (bars offset a little per line so they don't overlap).
-var PJ_COLORS = { neutral: '#94A3B8', v1: '#FBBF24', v2: '#00E0FF', v2r: '#A78BFA' };
+var PJ_COLORS = { neutral: '#94A3B8', v1: '#FBBF24', v2: '#60A5FA', v2r: '#A78BFA' };   // QUI-18 P5 (Olivier): V1 amber, V2 blue, as in Comparison and the Holdings hero
 function pjChartSeries(history, now, models){
   const H1 = models && models[1], H7 = models && models[7];
   if(!H1 || !H1.sim || !H7 || !H7.sim) return null;
@@ -7325,13 +7465,8 @@ async function loadPortfolio(force){
   if(activeView === 'portfolio') renderPortfolio();
   if(await pfLoadDailyPrices(force) && activeView === 'portfolio') renderPortfolio();
 }
-// Phones: the floating "+ Add" button brings the add form into view (accounts first when none exists).
-function pfFabAdd(){
-  const target = document.getElementById(pfLoad().accounts.length ? 'pfTxTitle' : 'pfAccTitle'); if(!target) return;
-  const card = target.closest('section'); if(card && card.classList.contains('ux-folded')){ const b = card.querySelector(':scope > .ux-fold-btn'); if(b) b.click(); }
-  card.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  setTimeout(() => { const f = card.querySelector('select, input'); if(f) f.focus({ preventScroll: true }); }, 350);
-}
+// Phones: the floating "+ Add" button opens the Add sheet (the accounts form first when none exists).
+function pfFabAdd(){ pfOpenAdd(); }
 function pfView(){ return _route.tab || 'holdings'; }
 function renderPortfolio(){
   const s = pfLoad(), m = pfCompute(s, _pf.prices, _pf.fxNow), tab = pfView();
@@ -7341,13 +7476,31 @@ function renderPortfolio(){
     : `Stored only in this browser (same model as V1; no server copy). ${s.txs.length} ledger row${s.txs.length === 1 ? '' : 's'} · ${s.accounts.length} account${s.accounts.length === 1 ? '' : 's'}. Export regularly: clearing site data deletes the ledger.`;
   const priceLine = _pf.pricesErr ? `${chip('PRICES UNAVAILABLE', 'bad')} ${esc(_pf.pricesErr)}: values are not shown rather than guessed.` :
     _pf.prices ? `Prices: Hyperliquid mid prices (USD), fetched ${esc(fmtUtc(_pf.pricesAt))}.` : 'Loading prices…';
-  const fxLine = m.fxUse.ecb || m.fxUse.manual || m.fxUse.missing ? ` · Currency conversion: ${m.fxUse.manual} with your own rate, ${m.fxUse.ecb} with the ECB reference rate${m.fxSource ? ' (fetched ' + esc(fmtUtc(m.fxSource.fetchedAt)) + ')' : ''}, ${m.fxUse.missing} missing${m.fxUse.missing ? ' (<button type="button" class="underline" onclick="goRoute(\'portfolio/transactions\')">fetch ECB rates</button>)' : ''}.` : '';
+  const fxLine = m.fxUse.ecb || m.fxUse.manual || m.fxUse.missing ? ` · Currency conversion: ${m.fxUse.manual} with your own rate, ${m.fxUse.ecb} with the ECB reference rate${m.fxSource ? ' (fetched ' + esc(fmtUtc(m.fxSource.fetchedAt)) + ')' : ''}, ${m.fxUse.missing} missing${m.fxUse.missing ? ' (<button type="button" class="underline" onclick="goRoute(\'portfolio/capital\')">fetch ECB rates</button>)' : ''}.` : '';
   document.getElementById('pfPriceNote').innerHTML = priceLine + fxLine + (_pf.fxNow ? ` · EUR/USD ${_pf.fxNow.toFixed(4)} (ECB via Frankfurter${_pf.fxDate ? ', ' + esc(_pf.fxDate) : ''}), used only to show cash held in EUR.` : _pf.fxErr ? ' · EUR/USD unavailable: EUR cash is not converted.' : '');
-  for(const k of ['holdings', 'transactions', 'planning', 'projection']) document.getElementById('pf-' + k).classList.toggle('hidden', k !== tab);
-  if(tab === 'projection'){ renderProjection(); return; }
-  if(tab === 'holdings') renderPfHoldings(m);
-  if(tab === 'transactions') renderPfTransactions(m);
+  // QUI-18 PR 5b: route "capital" shows the panel #pf-transactions (ID kept: the import, backup and form handlers use it)
+  const panel = tab === 'capital' ? 'transactions' : tab;
+  for(const k of ['holdings', 'transactions', 'planning']) document.getElementById('pf-' + k).classList.toggle('hidden', k !== panel);
+  if(tab === 'holdings'){
+    renderPfHoldings(m);
+    pfBindProjectionDetails();
+    if(_route.legacy === 'portfolio/projection' && !_route.pjOpened){ _route.pjOpened = true; pfOpenProjection(); }
+    else if(document.getElementById('pfProjectionDetails').open) renderProjection();   // re-render only while it is open
+  }
+  if(tab === 'capital') renderPfTransactions(m);
   if(tab === 'planning') renderPfPlanning(m);
+}
+// QUI-18 PR 5b: Projection details (collapsed on Holdings). Opening it renders the existing projection (renderProjection);
+// the projection loaders, models and copy are unchanged.
+function pfBindProjectionDetails(){
+  const d = document.getElementById('pfProjectionDetails'); if(!d || d.dataset.bound) return;
+  d.dataset.bound = '1'; d.addEventListener('toggle', () => { if(d.open) renderProjection(); });
+}
+function pfOpenProjection(){
+  const d = document.getElementById('pfProjectionDetails'); if(!d) return;
+  pfBindProjectionDetails();
+  if(d.open) renderProjection(); else d.open = true;   // the toggle event renders it
+  setTimeout(() => d.scrollIntoView({ block: 'start' }), 60);   // after goRoute's scroll to the top
 }
 // ---- QUI-18 PR 5a · Holdings (Aurora). Display only: the figures are pfCompute's (KPIs, coins), pfValueSeries' (history,
 // with the P1-b cost basis per day) and the projection copy's models (pjModels → pjChartSeries / pjTileModel, OD-15/16).
@@ -7499,7 +7652,7 @@ function renderPfHoldings(m){
     pv.innerHTML = `<div class="pfa-projrow" data-pf-proj><span><span class="pfa-sub">In 7 days · Neutral</span><br><b class="font-mono-data">${pfMoney(N.p10, 0)} – ${pfMoney(N.p90, 0)}</b> <span class="pfa-sub font-mono-data">median ${pfMoney(N.p50, 0)}</span></span>
       <span class="text-right"><span class="pfa-sub">Sentiment V2</span><br><b class="font-mono-data">${pfMoney(V.p50, 0)}</b> <span class="font-mono-data text-[12px] ${d >= 0 ? 'pfa-pos' : 'pfa-neg'}">${Math.abs(d) < 0.5 ? '±$0' : (d >= 0 ? '+' : '−') + pfMoney(Math.abs(d), 0)}</span>${tl && tl.v2.state !== 'ok' ? `<br><span class="pfa-sub">= Neutral: ${tl.v2.state === 'insufficient' ? 'not enough history yet' : tl.v2.state === 'stale' ? 'reading too old' : 'no reading yet'}</span>` : ''}</span></div>
       <p class="pfa-sub mt-1.5" style="font-size:11px">From the projection copy (made ${esc(fmtUtc(copy.copied_at))})${changed ? ' · <span class="text-[#FBBF24]">the portfolio changed since: refresh the copy in Projection</span>' : ''}${tl && tl.disagree ? ' · ' + chip('V1/V2 DISAGREE', 'warn') : ''}. A model with strong assumptions: not a forecast and not advice.</p>
-      <button type="button" class="pfa-link" onclick="goRoute('portfolio/projection')">Projection details <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chevron_right</span></button>`;
+      <button type="button" class="pfa-link" onclick="pfOpenProjection()">Projection details <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chevron_right</span></button>`;
   }
   const clip = clipSeries(series, 'ts', _pf.range, now), hl = s.dailyPricesHl || {};
   document.getElementById('pfValueNote').textContent = !s.txs.length ? '' : (coverageNote(clip.coverage, _pf.range, now) || '') + ' One point per UTC day: the ledger\'s holdings at the end of the day × that day\'s price'
@@ -7513,24 +7666,89 @@ function buildPresetTabs(hostId, current, onPick, keys){
   host.querySelectorAll('button').forEach(b => { b.onclick = () => onPick(b.dataset.k); });
 }
 function pfTypeLabel(t){ return { buy: 'Buy', sell: 'Sell', deposit: 'Deposit', withdrawal: 'Withdrawal', transfer_out: 'Transfer out', transfer_in: 'Transfer in', reward: 'Reward', fee: 'Fee', reversal: 'Reversal' }[t] || t; }
+// QUI-18 PR 5b · Capital (approved mockup 2). Display only: the figures are pfCompute's; the rows are the ledger's, grouped by
+// pfLedgerView; Add opens the existing form (pfSubmitTx); Reverse appends the existing reversal row (pfAppend). Nothing is edited or deleted.
+var PF_COIN_NAMES = { BTC: 'Bitcoin', ETH: 'Ethereum', LINK: 'Chainlink', SOL: 'Solana', HYPE: 'Hyperliquid', USDC: 'USD Coin', USDT: 'Tether' };
+function pfCapAmount(v, ccy){ if(v === null || v === undefined || !isFinite(v)) return '—'; if(!ccy || ccy === 'USD') return pfMoney(v);
+  return (v < 0 ? '−' : '') + Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ' + esc(ccy); }
+function pfCapPrice(p, ccy){ if(p === null || p === undefined || !isFinite(p)) return ''; const d = Math.abs(p) < 1 ? 6 : Math.abs(p) < 100 ? 4 : 2;
+  const n = (+p).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: d }); return !ccy || ccy === 'USD' ? '$' + n : n + ' ' + esc(ccy); }
+function pfCapRow(t, V, name, withAsset){
+  const rev = V.reversed.includes(t.id), d = new Date(t.ts), date = isFinite(d) ? d.toISOString().slice(0, 10).split('-').reverse().join('/') : '—';
+  const asset = esc(String(t.asset || '').toUpperCase()), type = pfTypeLabel(t.type);
+  const orig = t.type === 'reversal' ? V.byId.get(t.reverses_id) : null;
+  const cash = t.type === 'deposit' || t.type === 'withdrawal';
+  const qty = t.type === 'reversal' ? '' : t.qty !== undefined && t.qty !== null ? (cash ? pfCapAmount(+t.qty, '').replace('$', '') : pfQty(t.qty)) : '';
+  const hasPrice = t.price !== null && t.price !== undefined && t.price !== '' && isFinite(t.price);
+  const value = t.type === 'reversal' ? '' : cash ? pfCapAmount(+t.qty, String(t.asset || '').toUpperCase()) : hasPrice && isFinite(t.qty) ? pfCapAmount(t.qty * t.price, t.price_ccy || 'USD') : '—';
+  const label = `${type}${withAsset && asset ? ' · ' + asset : ''}${rev ? ' · reversed' : ''}`;
+  const chipK = t.type === 'buy' || t.type === 'deposit' || t.type === 'reward' || t.type === 'transfer_in' ? 'pfa-ok' : t.type === 'reversal' ? 'pfa-amb' : '';
+  const detail = [t.type === 'reversal' ? `Reverses the ${orig ? esc(pfTypeLabel(orig.type).toLowerCase()) + (orig.asset ? ' of ' + esc(String(orig.asset).toUpperCase()) : '') + ' dated ' + esc(new Date(orig.ts).toISOString().slice(0, 10)) : 'row ' + esc(String(t.reverses_id).slice(0, 8))}` : 'Account ' + esc(name(t.account_id)),
+    isFinite(d) ? esc(d.toISOString().slice(0, 16).replace('T', ' ')) + ' UTC' : '',
+    t.fee ? 'fee ' + esc(String(t.fee)) + ' ' + esc(t.fee_ccy || t.price_ccy || '') : '',
+    t.fx_to_usd ? 'FX ' + esc(String(t.fx_to_usd)) : '', t.transfer_id ? 'transfer ' + esc(String(t.transfer_id).slice(0, 8)) : '',
+    t.note ? esc(t.note) : ''].filter(Boolean).join(' · ');
+  const action = t.type === 'reversal' ? '' : rev ? '<span class="pfa-chip">Reversed</span>' : `<button type="button" class="pfa-btn2" data-rev="${esc(t.id)}">Reverse</button>`;
+  return `<details class="pfc-txr${rev ? ' rev' : ''}" data-tx="${esc(t.id)}"><summary role="row"><span class="font-mono-data d" data-t="${esc(label)}">${date}</span>`
+    + `<span><span class="pfa-chip ${chipK}">${esc(type)}</span>${rev ? ' <span class="pfa-chip">Reversed</span>' : ''}${withAsset && asset ? ` <b style="font-size:12px">${asset}</b>` : ''}</span>`
+    + `<span class="font-mono-data pfa-r">${qty}${qty && asset && !cash ? `<span class="ph-only"> ${asset}</span>` : ''}${t.type === 'reversal' ? '<span class="ph-only">Reversal</span>' : ''}</span>`
+    + `<span class="font-mono-data pfa-r">${hasPrice && !cash ? '<span class="ph-only">@ </span>' + pfCapPrice(+t.price, t.price_ccy || 'USD') : ''}</span>`
+    + `<span class="font-mono-data pfa-r v">${value}</span></summary><div class="pfc-txx"><span>${detail}</span>${action}</div></details>`;
+}
+function pfCapTable(rows, V, name, withAsset, label){
+  return `<div class="pfc-txt" role="table" aria-label="${esc(label)}"><div class="pfc-txh" role="row"><span>Date</span><span>Type</span><span class="pfa-r">${withAsset ? 'Quantity' : 'Coins'}</span><span class="pfa-r">Price</span><span class="pfa-r">Value</span></div>`
+    + (rows.length ? rows.map((t) => pfCapRow(t, V, name, withAsset)).join('') : '<p class="pfa-sub py-3">No transactions yet.</p>') + '</div>';
+}
 function renderPfTransactions(m){
   const s = pfLoad();
   const accOpts = s.accounts.map(a => `<option value="${esc(a.id)}">${esc(a.name)}</option>`).join('');
   document.getElementById('pfTxAccount').innerHTML = accOpts || '<option value="">Add an account first</option>';
   document.getElementById('pfTrFrom').innerHTML = accOpts; document.getElementById('pfTrTo').innerHTML = accOpts;
   document.getElementById('pfAccountsList').innerHTML = s.accounts.map(a => `<li>${esc(a.name)} <span class="text-[#98A4A8]">· ${esc(a.kind)} · ${esc(a.base_ccy || 'USD')}</span></li>`).join('') || '<li class="text-[#98A4A8]">No accounts yet.</li>';
-  const reversed = new Set(s.txs.filter(t => t.type === 'reversal').map(t => t.reverses_id));
-  const name = id => (s.accounts.find(a => a.id === id) || {}).name || '—';
-  const rows = s.txs.slice().sort((a, b) => (b.ts - a.ts) || (b.created_at - a.created_at));
-  document.getElementById('pfLedgerCount').textContent = `${s.txs.length} row${s.txs.length === 1 ? '' : 's'} (append-only; ${reversed.size} reversed). Newest first.`;
-  document.getElementById('pfLedger').innerHTML = rows.map(t => { const isRev = reversed.has(t.id);
-    return `<tr class="border-t border-[#3B494C]/60 align-top ${isRev ? 'opacity-50' : ''}"><td class="py-1 px-2 font-mono-data whitespace-nowrap">${esc(new Date(t.ts).toISOString().slice(0, 16).replace('T', ' '))}</td>
-    <td class="px-2">${esc(pfTypeLabel(t.type))}${isRev ? ' ' + chip('REVERSED', 'neutral') : ''}</td><td class="px-2">${t.type === 'reversal' ? '<span class="text-[#98A4A8]">of ' + esc(String(t.reverses_id).slice(0, 8)) + '</span>' : esc(name(t.account_id))}</td>
-    <td class="px-2 font-mono-data">${esc(t.asset || '')} ${t.qty !== undefined && t.qty !== null ? pfQty(t.qty) : ''}</td>
-    <td class="px-2 font-mono-data">${t.price !== null && t.price !== undefined ? esc(String(t.price)) + ' ' + esc(t.price_ccy || '') : ''}${t.fee ? '<br><span class="text-[#98A4A8]">fee ' + esc(String(t.fee)) + ' ' + esc(t.fee_ccy || t.price_ccy || '') + '</span>' : ''}${t.fx_to_usd ? '<br><span class="text-[#98A4A8]">FX ' + esc(String(t.fx_to_usd)) + '</span>' : ''}${t.transfer_id ? '<br><span class="text-[#98A4A8]">transfer ' + esc(t.transfer_id) + '</span>' : ''}</td>
-    <td class="px-2 text-[#98A4A8]">${esc(t.note || '')}</td>
-    <td class="px-2">${t.type !== 'reversal' && !isRev ? `<button type="button" data-rev="${esc(t.id)}" class="text-[13px] px-3 min-h-[40px] rounded-lg border border-[#3B494C] text-[#BAC9CD] hover:text-[#FF8A80]">Reverse</button>` : ''}</td></tr>`; }).join('') || '<tr><td colspan="7" class="py-3 px-2 text-[#BAC9CD]">No transactions yet.</td></tr>';
-  document.querySelectorAll('#pfLedger [data-rev]').forEach(b => { b.onclick = () => {
+  document.getElementById('pfAccSummary').textContent = `Accounts · ${s.accounts.length}`;
+  if(!s.accounts.length) document.getElementById('pfAccDetails').open = true;   // the first step: add an account
+  const V = pfLedgerView(s.txs), name = id => (s.accounts.find(a => a.id === id) || {}).name || '—';
+  // ---- total capital deployed: pfCompute's totals (+ the Neverless savings interest, as on Holdings) ----
+  const T = m.totals, today = new Date().toISOString().slice(0, 10), iUsd = pfInterestUsd(today);
+  const vDone = T.valueUsd.complete && iUsd !== null, value = T.valueUsd.value + (iUsd || 0);
+  const unreal = T.unrealizedUsd.value === null ? null : T.unrealizedUsd.value + (iUsd || 0), uDone = T.unrealizedUsd.complete && iUsd !== null;
+  const pct = unreal !== null && uDone && T.costUsd.complete && T.costUsd.value > 0 ? unreal / T.costUsd.value * 100 : null;
+  const kpi = (k, v, sub) => `<div class="pfa-kpi"><small>${k}</small><b class="font-mono-data">${v}</b>${sub ? `<small>${sub}</small>` : ''}</div>`;
+  document.getElementById('pfCapKpis').innerHTML = !s.txs.length ? '<p class="pfa-sub" style="grid-column:1/-1">Nothing invested yet. Import a statement or add a transaction.</p>' :
+    kpi('Invested', pfKpiAmount(pfMoney(T.costUsd.value), T.costUsd)) +
+    kpi('Now worth', pfKpiAmount(pfMoney(value), { complete: vDone, value: T.valueUsd.value })) +
+    kpi('Total gain / loss', pfKpiAmount(pfSigned(unreal), { complete: uDone, value: T.unrealizedUsd.value }), pct === null ? '' : `<span class="font-mono-data ${pct >= 0 ? 'pfa-pos' : 'pfa-neg'}">${pct >= 0 ? '+' : '−'}${Math.abs(pct).toFixed(2)}%</span>`);
+  const hasCash = s.txs.some(x => (x.type === 'deposit' || x.type === 'withdrawal') && !V.reversed.includes(x.id));
+  document.getElementById('pfLedgerCount').innerHTML = (hasCash ? `Cash ready to invest <span class="font-mono-data">${T.cashUsd.complete ? pfMoney(T.cashUsd.usd) : '— (partial)'}</span> · ` : '')
+    + `${s.txs.length} transaction${s.txs.length === 1 ? '' : 's'}, ${V.reversed.length} reversed · append-only`;
+  // ---- By coin | All · date order ----
+  const view = _pf.capView === 'all' ? 'all' : 'coin';
+  const seg = document.getElementById('pfCapSeg');
+  seg.innerHTML = [['coin', 'By coin'], ['all', 'All · date order']].map(([k, l]) => `<button type="button" data-cap-view="${k}" aria-pressed="${k === view}">${l}</button>`).join('');
+  seg.querySelectorAll('button').forEach(b => { b.onclick = () => { _pf.capView = b.dataset.capView; renderPortfolio(); }; });
+  const open = _pf.capOpen || (_pf.capOpen = new Set());
+  const posOf = (k) => m.positions.find(p => String(p.asset).toUpperCase() === k);
+  const keys = Object.keys(V.groups).filter(k => k !== 'CASH').sort((x, y) => { const a = posOf(x), b = posOf(y);
+    const va = a && a.valueUsd !== null ? a.valueUsd : -1, vb = b && b.valueUsd !== null ? b.valueUsd : -1; return (vb - va) || x.localeCompare(y); });
+  const card = (k) => { const rows = V.groups[k], p = posOf(k), isOpen = open.has(k), nb = pfActiveBuys(rows, V.reversed);
+    const pl = p && p.unrealizedUsd !== null && p.costUsd > 0 ? p.unrealizedUsd / p.costUsd * 100 : null, n = rows.length;
+    return `<section class="pfa-card pfc-ccard" aria-labelledby="pfCap-${esc(k)}" data-cap-asset="${esc(k)}" data-ux-fold="off">
+      <div class="pfa-crow-top"><span class="pfa-coin" style="background:${PF_COIN_COLORS[k] || '#3B494C'}" aria-hidden="true">${esc(k.slice(0, 4))}</span>
+        <div class="min-w-0"><h3 id="pfCap-${esc(k)}" style="margin:0">${esc(PF_COIN_NAMES[k] || k)}</h3><div class="pfa-sub font-mono-data">${p ? pfQty(p.qty) + ' ' + esc(k) + ' · ' : ''}<span data-cap-buys>${nb} buy${nb === 1 ? '' : 's'}</span></div></div>
+        ${pl === null ? '<span></span>' : `<span class="pfa-chip ${pl >= 0 ? 'pfa-ok' : 'pfa-bad'} font-mono-data" style="font-size:12px">${pl >= 0 ? '+' : '−'}${Math.abs(pl).toFixed(2)}%</span>`}</div>
+      <div class="pfa-kpis pfc-k3">${kpi('Invested', p ? pfMoney(p.costUsd) : '—')}${kpi('Now worth', p && p.valueUsd !== null ? pfMoney(p.valueUsd) : p && p.qty > PF_EPS ? '— <span class="text-[12px] text-[#FBBF24]">no price</span>' : '—')}${kpi('Gain / loss', p && p.unrealizedUsd !== null ? pfSigned(p.unrealizedUsd) : '—')}</div>
+      <div class="pfc-cact"><button type="button" class="pfa-btn2 pfc-grow" data-cap-toggle="${esc(k)}" aria-expanded="${isOpen}">${isOpen ? 'Hide' : 'Show'} ${n} transaction${n === 1 ? '' : 's'} <span class="material-symbols-outlined text-[18px]" aria-hidden="true">${isOpen ? 'expand_less' : 'expand_more'}</span></button>
+        <button type="button" class="pfc-btn pfc-add" data-cap-add="${esc(k)}" aria-label="Add a ${esc(k)} transaction"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>Add</button></div>
+      ${isOpen ? pfCapTable(rows, V, name, false, k + ' transactions') : ''}</section>`; };
+  const cashRows = V.groups.CASH || [];
+  const cashCard = cashRows.length ? `<section class="pfa-card" aria-labelledby="pfCapCash" data-ux-fold="off"><div class="pfa-crow-top"><span class="pfa-coin" style="background:#334155" aria-hidden="true">CASH</span><div class="min-w-0"><h3 id="pfCapCash" style="margin:0">Cash</h3><div class="pfa-sub">deposits and withdrawals · ${cashRows.length} row${cashRows.length === 1 ? '' : 's'}</div></div><span></span></div>${pfCapTable(cashRows, V, name, true, 'Cash transactions')}</section>` : '';
+  const list = document.getElementById('pfLedger');
+  list.innerHTML = view === 'all'
+    ? `<section class="pfa-card" aria-labelledby="pfCapAll" data-ux-fold="off"><h3 id="pfCapAll" style="margin:0">All transactions <span class="pfa-sub font-normal">· ${V.all.length} row${V.all.length === 1 ? '' : 's'}, newest first</span></h3>${pfCapTable(V.all, V, name, true, 'All transactions')}</section>`
+    : (keys.length ? `<div class="pfc-grid">${keys.map(card).join('')}</div>` : (s.txs.length ? '' : '<p class="pfa-sub mb-3">No transactions yet.</p>')) + cashCard;
+  list.querySelectorAll('[data-cap-toggle]').forEach(b => { b.onclick = () => { const k = b.dataset.capToggle; if(open.has(k)) open.delete(k); else open.add(k); renderPortfolio(); }; });
+  list.querySelectorAll('[data-cap-add]').forEach(b => { b.onclick = () => pfOpenAdd(b.dataset.capAdd); });
+  list.querySelectorAll('[data-rev]').forEach(b => { b.onclick = (ev) => { ev.preventDefault();
     if(!confirm('Add a reversal row for this transaction? The original stays in the ledger, marked reversed; to correct it, enter the right transaction afterwards.')) return;
     const err = pfAppend({ type: 'reversal', reverses_id: b.dataset.rev, ts: Date.now(), note: 'reversal' });
     pfMsg('pfTxMsg', err); renderPortfolio(); }; });
@@ -7538,6 +7756,18 @@ function renderPfTransactions(m){
   document.getElementById('pfImportRuns').innerHTML = runs.map(r => `<li>${esc(fmtUtc(r.created_at))} · ${esc(r.source)} · ${r.accepted} added, ${r.duplicates} duplicate, ${r.rejected} rejected</li>`).join('') || '<li class="text-[#98A4A8]">No imports yet.</li>';
   pfTypeFields();
 }
+// Add a transaction: the existing form (pfSubmitTx, same validation), shown as a sheet; "+ Add" on a coin preselects that coin.
+function pfOpenAdd(asset){
+  if(!pfLoad().accounts.length){ const d = document.getElementById('pfAccDetails'); d.open = true; setTimeout(() => d.scrollIntoView({ block: 'start' }), 30);
+    pfMsg('pfAccMsg', ['add an account first, then add the transaction']); return; }
+  if(asset){ document.getElementById('pfTxType').value = 'buy'; document.getElementById('pfTxAsset').value = asset; pfTypeFields(); }
+  document.getElementById('pfTxFor').textContent = asset ? '· ' + asset : '';
+  document.getElementById('pfTxMsg').innerHTML = '';
+  document.getElementById('pfAddSheet').classList.remove('hidden');
+  setTimeout(() => { const f = document.getElementById(asset ? 'pfTxQty' : 'pfTxAccount'); if(f) f.focus({ preventScroll: true }); }, 50);
+}
+function pfCloseAdd(){ document.getElementById('pfAddSheet').classList.add('hidden'); }
+document.addEventListener('keydown', (e) => { if(e.key === 'Escape' && !document.getElementById('pfAddSheet').classList.contains('hidden')) pfCloseAdd(); });
 function pfMsg(id, errs, okText){ const el = document.getElementById(id); el.innerHTML = errs && errs.length ? `${chip('NOT SAVED', 'bad')} ${errs.map(esc).join('; ')}` : okText ? `${chip('SAVED', 'good')} ${esc(okText)}` : ''; }
 function pfTypeFields(){
   const t = document.getElementById('pfTxType').value;
@@ -7836,7 +8066,7 @@ async function pfExportEncrypted(){
 // OD-17 empty states: one onboarding tile instead of empty charts and tables (nothing is computed differently).
 function pfOnboardingHtml(title, text){
   return `<span class="material-symbols-outlined text-[36px] text-[#00E0FF]" aria-hidden="true">account_balance_wallet</span><p class="text-base font-semibold text-[#E6E8EC] mt-2">${esc(title)}</p><p class="text-[13px] text-[#BAC9CD] mt-1 max-w-sm mx-auto">${esc(text)}</p>
-    <div class="flex gap-2 justify-center flex-wrap mt-4"><button type="button" class="px-4 rounded-xl bg-[#00E0FF] text-[#0B0E11] font-semibold text-sm min-h-[44px]" onclick="goRoute('portfolio/transactions')">Add an account</button><button type="button" class="px-4 rounded-xl border border-[#00E0FF] text-[#00E0FF] font-semibold text-sm min-h-[44px]" onclick="goRoute('portfolio/transactions'); setTimeout(() => { const c = document.getElementById('pfIoTitle'); const s = c && c.closest('section'); if(s && s.classList.contains('ux-folded')) s.querySelector(':scope > .ux-fold-btn').click(); if(s) s.scrollIntoView({ block: 'start' }); }, 300)">Import a file</button></div>`;
+    <div class="flex gap-2 justify-center flex-wrap mt-4"><button type="button" class="px-4 rounded-xl bg-[#00E0FF] text-[#0B0E11] font-semibold text-sm min-h-[44px]" onclick="goRoute('portfolio/capital')">Add an account</button><button type="button" class="px-4 rounded-xl border border-[#00E0FF] text-[#00E0FF] font-semibold text-sm min-h-[44px]" onclick="goRoute('portfolio/capital'); setTimeout(() => { const c = document.getElementById('pfIoTitle'); const s = c && c.closest('section'); if(s && s.classList.contains('ux-folded')) s.querySelector(':scope > .ux-fold-btn').click(); if(s) s.scrollIntoView({ block: 'start' }); }, 300)">Import a file</button></div>`;
 }
 function pfToggleEmpty(boxId, wrapId, empty, title, text){
   const box = document.getElementById(boxId), wrap = document.getElementById(wrapId); if(!box || !wrap) return;
@@ -7846,20 +8076,61 @@ function pfToggleEmpty(boxId, wrapId, empty, title, text){
 function renderPfPlanning(m){
   const held = m.positions.filter(p => p.qty > PF_EPS);
   pfToggleEmpty('pfPlanEmpty', 'pf-planning', !held.length, 'Nothing to plan yet', 'Add your first coins to see break-even prices, scenarios and purchase planning.');
+  const dp = (v) => (v !== null && v < 10 ? 4 : 2);
+  const bar = (b) => { if(!b || b.now === null) return ''; const ref = b.newAvg !== null && b.newAvg !== undefined ? b.newAvg : b.avg;
+    const l = ref === null ? b.now : Math.min(b.now, ref), r = ref === null ? b.now : Math.max(b.now, ref);
+    return `<div class="pfa-ctrack" style="margin-top:14px"><div class="pfa-cgap" style="left:${l}%;width:${r - l}%;background:linear-gradient(90deg,rgba(251,113,133,.9),rgba(251,113,133,.35))"></div>`
+      + (b.newAvg !== null && b.newAvg !== undefined && b.avg !== null ? `<div class="pfa-cavg" style="left:${b.avg}%;opacity:.35"></div>` : '') + (ref !== null ? `<div class="pfa-cavg" style="left:${ref}%"></div>` : '') + `<div class="pfa-cnow" style="left:${b.now}%"></div></div>`; };
+  // ---- 1. plan a purchase (pfDryPowder) ----
   const sel = document.getElementById('pfDryAsset'), prev = sel.value;
   sel.innerHTML = held.map(p => `<option value="${esc(p.asset)}"${p.asset === prev ? ' selected' : ''}>${esc(p.asset)}</option>`).join('') || '<option value="">No holdings</option>';
-  const runDry = () => { const p = held.find(x => x.asset === sel.value), amt = pfNum(document.getElementById('pfDryAmount').value) || 0;
-    const r = p ? pfDryPowder(p, amt, p.price) : null, el = document.getElementById('pfDryOut');
+  const coins = document.getElementById('pfDryCoins');
+  const cashOk = m.totals.cashUsd.complete && m.totals.cashUsd.usd > 0.005;
+  const runDry = () => { const p = held.find(x => x.asset === sel.value), amt = pfNum(document.getElementById('pfDryAmount').value) || 0, el = document.getElementById('pfDryOut');
+    coins.innerHTML = held.map(x => `<button type="button" data-dry-coin="${esc(x.asset)}" aria-pressed="${x.asset === sel.value}">${esc(x.asset)}</button>`).join('');
+    coins.querySelectorAll('button').forEach(b => { b.onclick = () => { sel.value = b.dataset.dryCoin; runDry(); }; });
+    const chips = [[100, '$100'], [500, '$500']].concat(cashOk ? [[Math.floor(m.totals.cashUsd.usd * 100) / 100, 'All cash · ' + pfMoney(Math.floor(m.totals.cashUsd.usd * 100) / 100)]] : []);
+    document.getElementById('pfDryChips').innerHTML = chips.map(([v, l]) => `<button type="button" data-dry-amt="${v}" aria-pressed="${Math.abs(amt - v) < 0.005}">${l}</button>`).join('');
+    document.querySelectorAll('#pfDryChips button').forEach(b => { b.onclick = () => { document.getElementById('pfDryAmount').value = b.dataset.dryAmt; runDry(); }; });
+    const R = pfPlanResult(p, amt);
     if(!p) el.textContent = 'Add holdings to use the planner.';
-    else if(p.price === null) el.textContent = 'No current price for ' + p.asset + ': the planner needs one.';
-    else if(r && r.unknown) el.textContent = 'The average cost of ' + p.asset + ' is unknown (FX missing on a transaction), so the effect cannot be computed.';
-    else el.innerHTML = amt > 0 ? `Average cost ${pfMoney(r.oldAvg)} → <b>${pfMoney(r.newAvg)}</b> (${r.shiftPct >= 0 ? '+' : ''}${r.shiftPct.toFixed(2)}%) · cost basis ${pfMoney(r.oldCost)} → ${pfMoney(r.newCost)} · buys ${pfQty(r.addQty)} ${esc(p.asset)} at ${pfMoney(p.price)}` : 'Enter an amount to see the effect on the average cost.'; };
+    else if(R.state === 'noprice') el.textContent = 'No current price for ' + p.asset + ': the planner needs one.';
+    else if(R.state === 'unknown') el.textContent = 'The average cost of ' + p.asset + ' is unknown (FX missing on a transaction), so the effect cannot be computed.';
+    else if(R.state !== 'ok') el.innerHTML = 'Enter an amount to see the effect on the average cost.' + bar(R.bar) + (R.bar ? `<div class="pfa-clabels"><span>Now <b class="font-mono-data">${pfMoney(p.price, dp(p.price))}</b></span><span>Avg cost <b class="font-mono-data">${R.r.oldAvg > 0 ? pfMoney(R.r.oldAvg, dp(R.r.oldAvg)) : '—'}</b></span></div>` : '');
+    else { const r = R.r;
+      el.innerHTML = `<div class="flex justify-between gap-2 flex-wrap"><span class="pfa-sub">Average cost</span><span>${r.oldAvg > 0 ? `<span class="font-mono-data pfa-sub" style="text-decoration:line-through">${pfMoney(r.oldAvg, dp(r.oldAvg))}</span> → ` : ''}<b class="font-mono-data">${pfMoney(r.newAvg, dp(r.newAvg))}</b> `
+        + `${r.oldAvg > 0 ? `<span class="pfa-chip ${r.shiftPct <= 0 ? 'pfa-ok' : 'pfa-amb'} font-mono-data" data-dry-shift>${r.shiftPct >= 0 ? '+' : '−'}${Math.abs(r.shiftPct).toFixed(2)}%</span>` : ''}</span></div>`
+        + bar(R.bar) + `<div class="pfa-clabels"><span>Now <b class="font-mono-data">${pfMoney(p.price, dp(p.price))}</b></span><span>New avg <b class="font-mono-data">${pfMoney(r.newAvg, dp(r.newAvg))}</b></span></div>`
+        + `<div class="pfp-row mt-1.5"><span>Break-even move</span><span class="font-mono-data">${R.beBefore === null ? '' : `<span class="pfa-sub">${pfBeMoveText(R.beBefore)}</span> → `}<b data-be-after>${pfBeMoveText(R.beAfter)}</b></span></div>`
+        + `<div class="pfp-row"><span>Buys</span><span class="font-mono-data">${pfQty(r.addQty)} ${esc(p.asset)} at ${pfMoney(p.price, dp(p.price))}</span></div>`
+        + `<div class="pfp-row"><span>Cost basis</span><span class="font-mono-data"><span class="pfa-sub">${pfMoney(r.oldCost)}</span> → ${pfMoney(r.newCost)}</span></div>`; } };
   sel.onchange = runDry; document.getElementById('pfDryAmount').oninput = runDry; runDry();
   document.getElementById('pfCashLine').innerHTML = `Cash recorded: ${Object.entries(m.totals.cash).filter(([, v]) => Math.abs(v) > 1e-9).map(([c, v]) => esc(c) + ' ' + v.toFixed(2)).join(' · ') || 'none'}${m.totals.cashUsd.complete ? ' ≈ ' + pfMoney(m.totals.cashUsd.usd) : ''}`;
-  document.getElementById('pfBreakEven').innerHTML = held.map(p => `<tr class="border-t border-[#3B494C]/60"><td class="py-1 px-2 font-semibold">${esc(p.asset)}</td><td class="px-2 font-mono-data text-right">${p.avgCostUsd === null ? 'unknown' : pfMoney(p.avgCostUsd, p.avgCostUsd < 10 ? 4 : 2)}</td><td class="px-2 font-mono-data text-right">${p.price === null ? '—' : pfMoney(p.price, p.price < 10 ? 4 : 2)}</td><td class="px-2 font-mono-data text-right">${p.price === null || p.avgCostUsd === null ? '—' : ((p.avgCostUsd / p.price - 1) * 100 >= 0 ? '+' : '') + ((p.avgCostUsd / p.price - 1) * 100).toFixed(1) + '%'}</td></tr>`).join('') || '<tr><td colspan="4" class="py-2 px-2 text-[#BAC9CD]">No holdings.</td></tr>';
-  renderPfBreakEvenProb(m);
-  document.getElementById('pfScenarios').innerHTML = [-50, -25, -10, 0, 10, 25, 50, 100].map(pct => { const r = pfScenario(m.positions, pct);
-    return `<tr class="border-t border-[#3B494C]/60"><td class="py-1 px-2 font-mono-data">${pct > 0 ? '+' : ''}${pct}%</td><td class="px-2 font-mono-data text-right">${pfMoney(r.valueUsd)}${r.complete ? '' : ' <span class="text-[12px] text-[#FBBF24]">partial</span>'}</td><td class="px-2 font-mono-data text-right">${pfSigned(r.pnlUsd)}</td></tr>`; }).join('');
+  // ---- 2. break-even per coin: the "Move needed" figure, the bar, and V1's chances (breakEvenTable; the full table is below) ----
+  renderPfBreakEvenProb(m);   // unchanged: the probability table, and it loads the price history
+  const T = _beHist.data && held.every(p => p.price === null || p.asset in _beHist.data) ? breakEvenTable(m.positions, _beHist.data) : null;
+  const cell = (v) => { const pct = Math.round(v * 100); return `<b class="font-mono-data ${pct >= 60 ? 'pfa-pos' : pct >= 30 ? '' : 'pfa-neg'}" style="${pct >= 30 && pct < 60 ? 'color:var(--pa-warn)' : ''}">${pct}%</b>`; };
+  document.getElementById('pfBreakEven').innerHTML = held.map(p => { const mv = pfBeMove(p.avgCostUsd, p.price), rows = pfCoinRows([p], null), b = rows[0] ? rows[0].bar : null;
+    const tr = T ? T.rows.find(r => r.asset === p.asset) : null;
+    const probs = tr && tr.probs ? `<div class="pfp-prob">${tr.probs.map(x => `<div><small>${esc(x.k)}</small>${cell(x.p)}</div>`).join('')}</div>`
+      : `<p class="pfa-sub mt-2">${p.price === null ? 'No current price: no chance computed.' : tr && tr.reason ? esc(tr.reason) : _beHist.err ? 'Price history unavailable: chances not shown.' : 'Loading daily price history…'}</p>`;
+    return `<div class="pfp-be" data-be-asset="${esc(p.asset)}"><div class="pfa-crow-top"><span class="pfa-coin" style="background:${PF_COIN_COLORS[p.asset] || '#3B494C'}" aria-hidden="true">${esc(String(p.asset).slice(0, 4))}</span>`
+      + `<div class="min-w-0"><b>${esc(p.asset)}</b> ${mv === null ? '<span class="pfa-sub">break-even unknown</span>' : mv <= 0 ? '<span class="pfa-sub">is at or above break-even</span>' : `<span class="pfa-sub">needs</span> <b class="font-mono-data pfa-neg" data-be-move>${pfBeMoveText(mv)}</b>`}</div>`
+      + `<div class="pfa-r font-mono-data"><span class="pfa-sub">break-even</span><br><b>${p.avgCostUsd === null ? 'unknown' : pfMoney(p.avgCostUsd, dp(p.avgCostUsd))}</b></div></div>`
+      + `<div style="margin-left:42px">${b ? bar({ now: b.now, avg: b.avg }) : ''}<div class="pfa-clabels"><span>Now <b class="font-mono-data">${p.price === null ? '—' : pfMoney(p.price, dp(p.price))}</b></span><span>Avg cost <b class="font-mono-data">${p.avgCostUsd === null ? '—' : pfMoney(p.avgCostUsd, dp(p.avgCostUsd))}</b></span></div>${probs}</div></div>`; }).join('');
+  const sig = T ? T.rows.filter(r => r.probs).map(r => `${esc(r.asset)} σ ${(r.sigma * 100).toFixed(0)}% ${r.isLive ? '●' : '○'} · μ ${(r.mu * 100).toFixed(0)}%`).join(' · ') : '';
+  document.getElementById('pfBeFoot').innerHTML = `Chance = V1's log-normal model: the price is at or above break-even at each horizon. ${sig ? sig + ' (● live volatility, ○ calibration fallback). ' : ''}Not a forecast and not advice.`;
+  // ---- 3. scenarios as bars against the cost basis (pfScenario) ----
+  const S = pfScenarioBars(m.positions, m.totals);
+  document.getElementById('pfScNote').innerHTML = S.cost === null ? 'Every held coin moves by the same %. The cost basis is incomplete, so no break-even line is drawn.'
+    : `Every held coin moves by the same %. The dashed line is your cost basis (<span class="font-mono-data">${pfMoney(S.cost)}</span>)${S.breakEven === null ? ': the portfolio break-even needs complete values.' : S.breakEven.above ? ': the portfolio is at or above break-even.' : `: the portfolio breaks even at <b class="font-mono-data" data-pf-be>+${S.breakEven.pct.toFixed(1)}%</b>.`}`;
+  document.getElementById('pfScenarios').innerHTML = `<div class="pfp-bars" role="img" aria-label="Portfolio value for moves from −50% to +100%${S.cost === null ? '' : ' against the cost basis ' + pfMoney(S.cost)}: ${S.rows.map(r => `${r.pct > 0 ? '+' : ''}${r.pct}% ${pfMoney(r.valueUsd)}${r.complete ? '' : ' (partial)'}, P&L ${r.pnlUsd === null ? 'unknown' : pfMoney(r.pnlUsd)}`).join('; ')}">`
+    + (S.costPos !== null ? `<div class="pfp-line" style="bottom:${S.costPos.toFixed(1)}%"><span>cost ${pfShortUsd(S.cost)}</span></div>` : '')
+    + S.rows.map(r => `<div class="pfp-b" data-sc="${r.pct}" title="${r.pct > 0 ? '+' : ''}${r.pct}%: ${pfMoney(r.valueUsd)}${r.complete ? '' : ' (partial)'} · P&L ${r.pnlUsd === null ? 'unknown' : pfMoney(r.pnlUsd)}">`
+      + `<div class="pfp-v font-mono-data"><span class="ph-only">${pfShortUsd(r.valueUsd)}</span><span class="dsk-only">${pfMoney(r.valueUsd, 0)}</span>${r.complete ? '' : '<span class="text-[#FBBF24]">*</span>'}</div>`
+      + `<div class="pfp-fill ${r.pnlUsd !== null && r.pnlUsd >= 0 ? 'up' : ''} ${r.pct === 0 ? 'now' : ''}" style="height:${r.h.toFixed(1)}%"></div>`
+      + `<div class="pfp-m font-mono-data">${r.pct > 0 ? '+' : ''}${r.pct}%</div><div class="pfp-p font-mono-data ${r.pnlUsd === null ? 'pfa-sub' : r.pnlUsd >= 0 ? 'pfa-pos' : 'pfa-neg'}" data-sc-pnl>${r.pnlUsd === null ? '—' : `<span class="ph-only">${pfShortUsd(r.pnlUsd, true)}</span><span class="dsk-only">${r.pnlUsd > 0 ? '+' : ''}${pfMoney(r.pnlUsd, 0)}</span>`}</div></div>`).join('')
+    + '</div>' + (S.rows.some(r => !r.complete) ? '<p class="pfa-sub mt-1" style="font-size:11px"><span class="text-[#FBBF24]">*</span> partial: some coins have no price; P&amp;L is shown only when every cost and price is known.</p>' : '');
   const n = _pf.narrative, out = document.getElementById('pfNarrativeOut');
   out.innerHTML = _pf.narrativeBusy ? 'Asking Gemini through V1…' : !n ? '' : n.error ? `${chip('UNAVAILABLE', 'bad')} ${esc(n.error)}` :
     `<p class="text-[12px] text-[#98A4A8] mb-1">Gemini (gemini-3.6-flash) via V1 · generated ${esc(fmtUtc(n.ts))} · an AI interpretation from the model's own knowledge, not a V2 score or advice. Sent: holding weights only.</p><p class="whitespace-pre-wrap text-[#E6E8EC]">${esc(n.analysis)}</p>`;
@@ -8286,7 +8557,7 @@ function renderMarketPulse(accountFiltered){
       _pf.pricesAt ? 'prices ' + age(_pf.pricesAt) : null,
       cov ? `${cov.modelledAssets} of ${cov.assets} assets modelled${cov.share !== null && cov.share < 0.999 ? ` (${Math.round(cov.share * 100)}% of value; ${esc(cov.fixed.join(', '))} held at today's price)` : ''}` : null,
       copy ? `projection copy ${age(typeof copy.copied_at === 'number' ? copy.copied_at : (Date.parse(copy.copied_at) || null))}` : null,
-    ].filter(Boolean).join(' · ')}${copyStale ? ` · <span class="text-[#FBBF24]">portfolio changed since the copy: <button type="button" class="underline" onclick="goRoute('portfolio/projection')">refresh</button></span>` : ''}.</p>`;
+    ].filter(Boolean).join(' · ')}${copyStale ? ` · <span class="text-[#FBBF24]">portfolio changed since the copy: <button type="button" class="underline" onclick="document.getElementById('pjCopyCard').open = true; pfOpenProjection()">refresh</button></span>` : ''}.</p>`;
 }
 // ---- Live BTC price for the forecast-vs-actual charts + Portfolio auto-refresh (2026-11-22). Free public Hyperliquid
 // endpoints only (no Worker, no D1, no AI). Runs only while the page is visible and a view that uses it is on screen. ----
@@ -8673,7 +8944,7 @@ function renderSettings(){
     group('Data', row('Data source', staging ? chip('STAGING', 'warn') : chip('PRODUCTION', 'good'), `Reading from <span class="font-mono-data break-all">${esc(WORKER_URL)}</span>`) +
       row('Time zone', esc(Intl.DateTimeFormat().resolvedOptions().timeZone || 'unknown'), 'Tables show UTC; chart axes use your device time.')) +
     group('Portfolio', row('Portfolio data', `${st.accounts.length} account${st.accounts.length === 1 ? '' : 's'} · ${st.txs.length} row${st.txs.length === 1 ? '' : 's'}`, 'Your ledger is stored only in this browser. Reporting currency: USD.') +
-      `<button type="button" class="w-full text-left px-3 py-3 border-t border-[#3B494C]/50 text-[14px] text-[#00E0FF]" onclick="goRoute('portfolio/transactions')">Export or import ›</button>`) +
+      `<button type="button" class="w-full text-left px-3 py-3 border-t border-[#3B494C]/50 text-[14px] text-[#00E0FF]" onclick="goRoute('portfolio/capital')">Export or import ›</button>`) +
     group('Charts and alerts', row('Charts', '24H first', 'Every chart opens on 24H and offers 7D, 1M and All. Use the corner button for full screen.') +
       `<button type="button" class="w-full text-left px-3 py-3 border-t border-[#3B494C]/50 text-[14px] text-[#00E0FF]" onclick="goRoute('alerts')">Alerts (set up in V1, shown here read-only) ›</button>`) +
     `<p class="text-[12px] text-[#98A4A8] px-1">Model weights, calibration, the AI evidence check and schedules are backend settings: they cannot be changed from this page.</p>` +

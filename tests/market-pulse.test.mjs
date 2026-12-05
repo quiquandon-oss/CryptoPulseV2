@@ -115,12 +115,14 @@ test('gauge: needle only with a score; accessible label', () => {
   assert.match(M.mpGaugeSvg(68, 'V2', 'g2'), /aria-label="V2"/);
 });
 
-test('page wiring: Market Pulse renders first on Holdings, reads only GET routes, no illustrative figures', () => {
-  assert.match(SRC, /renderMarketPulse\(!!A\); renderPfProjTiles\(!!A\)/);
-  const sec = SRC.indexOf('<section id="mpSection"'), kpis = SRC.indexOf('<div id="pfKpis"');
-  assert.ok(sec > 0 && sec < kpis);
-  const r = SRC.slice(SRC.indexOf('// ---- Market Pulse (top of Portfolio'), SRC.indexOf('// ---- Holdings: projected value tiles'));
+test('page wiring: Market signals sit below the hero on Holdings (QUI-18 PR 5a), read only GET routes, no illustrative figures', () => {
+  assert.match(SRC, /renderMarketPulse\(!!A\); renderPfBtc\(\)/);
+  const hero = SRC.indexOf('<section id="pfHero"'), kpis = SRC.indexOf('<div id="pfKpis"'), sec = SRC.indexOf('<section id="mpSection"');
+  assert.ok(hero > 0 && hero < kpis && kpis < sec);
+  const r = SRC.slice(SRC.indexOf('// ---- Market Pulse render (Portfolio'), SRC.indexOf('// ---- Live BTC price for the forecast-vs-actual charts'));
+  assert.ok(r.length > 1000);
   assert.doesNotMatch(r, /method:\s*'(POST|PUT|DELETE|PATCH)'/);
   assert.match(r, /\/api\/market-pulse\/bottom/);
   assert.doesNotMatch(r, /78%|Illustrative|confidence:/i);
+  assert.match(r, /mpClassify|s\.cls/);
 });

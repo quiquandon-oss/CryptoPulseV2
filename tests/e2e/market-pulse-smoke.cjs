@@ -1,4 +1,4 @@
-// Browser test of Market Pulse (top of Portfolio › Holdings, 2026-11-22) with synthetic data only: Hyperliquid prices and
+// Browser test of Market Pulse, shown as "Market signals" on Portfolio › Holdings (QUI-18 PR 5a layout; 2026-11-22 model) with synthetic data only: Hyperliquid prices and
 // candles, ECB rate, PulseWorkerV2 comparison / forecast-research / market-pulse bottom are all fixtures; V1 gets 404.
 // Run: node tests/e2e/market-pulse-smoke.cjs <page-url>
 const { chromium, devices } = require('playwright');
@@ -49,41 +49,43 @@ async function page(browser, o, ctxOpts, makeCopy = true){
   // ---------- phone, full data ----------
   for(const [label, opts] of [['412', { ...devices['Pixel 7'] }], ['360', { viewport: { width: 360, height: 780 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1 }]]){
     const p = await page(browser, {}, opts);
-    ok(await p.isVisible('#mpSection'), `${label}: Market Pulse visible on Holdings`);
-    ok(await p.evaluate(() => !!(document.getElementById('mpSection').compareDocumentPosition(document.getElementById('pfKpis')) & Node.DOCUMENT_POSITION_FOLLOWING)), `${label}: Market Pulse sits above the portfolio overview`);
+    ok(await p.isVisible('#mpSection'), `${label}: Market signals visible on Holdings`);
+    ok(await p.evaluate(() => !!(document.getElementById('pfKpis').compareDocumentPosition(document.getElementById('mpSection')) & Node.DOCUMENT_POSITION_FOLLOWING)), `${label}: Market signals sit below the portfolio hero (QUI-18 P1)`);
     const order = await p.$$eval('#mpBody [data-mp]', (e) => e.map((x) => x.dataset.mp).join('|'));
-    ok(order === '1|2|bottom|ai', `${label}: order V1, V2, Market Bottom, AI Proposal (${order})`);
-    const box = await p.evaluate(() => { const a = document.querySelector('[data-mp="1"]').getBoundingClientRect(), b = document.querySelector('[data-mp="2"]').getBoundingClientRect(); return { sameRow: Math.abs(a.top - b.top) < 2, aw: a.width }; });
-    ok(box.sameRow, `${label}: V1 and V2 side by side`);
+    ok(order === '2|1|bottom|ai', `${label}: order V2, V1, Market Bottom, AI Proposal (${order})`);
+    ok(/V1 input/.test(await p.innerText('[data-mp="1"]')) && /V1 input/.test(await p.innerText('[data-mp="bottom"]')) && !/V1 input/.test(await p.innerText('[data-mp="2"]')), `${label}: V1 and Market bottom carry the V1 input label`);
+    const mk = await p.$eval('[data-mp="2"] .pfa-smark', (e) => parseFloat(e.style.left));
+    ok(mk === 68, `${label}: V2 marker at 68 on the 0-100 bar (${mk})`);
     const v1 = await p.innerText('[data-mp="1"]'), v2 = await p.innerText('[data-mp="2"]');
-    ok(/32\s*\/100/.test(v1) && /BEARISH/.test(v1), `${label}: V1 32 BEARISH`);
-    ok(/68\s*\/100/.test(v2) && /BULLISH/.test(v2), `${label}: V2 68 BULLISH`);
-    const pr1 = num(await p.textContent('[data-mp="1"] [data-mp-proj]')), pr2 = num(await p.textContent('[data-mp="2"] [data-mp-proj]')), av = num(await p.textContent('[data-mp-avg]'));
+    ok(/32\s*\/100/.test(v1) && /BEARISH/i.test(v1), `${label}: V1 32 BEARISH`);
+    ok(/68\s*\/100/.test(v2) && /BULLISH/i.test(v2), `${label}: V2 68 BULLISH`);
+    const pr1 = num(await p.textContent('[data-mp-proj="1"]')), pr2 = num(await p.textContent('[data-mp-proj="2"]')), av = num(await p.textContent('[data-mp-avg]'));
     ok(pr1 > 30000 && pr2 > 30000, `${label}: V1 and V2 projections shown ($${pr1}, $${pr2})`);
     ok(Math.abs(av - (pr1 + pr2) / 2) <= 1, `${label}: AI Proposal = mean of the two (${av} vs ${(pr1 + pr2) / 2})`);
     const ai = await p.innerText('[data-mp="ai"]');
-    ok(/Average of V1 and V2 projections/.test(ai) && /[▲▼] [+−]\$[\d,]+ \([+−]\d+\.\d\d%\)/.test(ai), `${label}: AI change in $ and % and the average label`);
-    ok(/2 of 3 assets modelled/.test(ai) && /NEWT held at today's price/.test(ai), `${label}: coverage exposed (asset without history)`);
+    ok(/average of V1 and V2/.test(ai) && /[+−]\$[\d,]+ \([+−]\d+\.\d\d%\)/.test(ai), `${label}: AI change in $ and % and the average label`);
+    const meta = await p.innerText('[data-mp-meta]');
+    ok(/2 of 3 assets modelled/.test(meta) && /NEWT held at today's price/.test(meta), `${label}: coverage exposed (asset without history)`);
     const bt = await p.innerText('[data-mp="bottom"]');
-    ok(/82\s*\/100/.test(bt) && /(HIGH BOTTOM PROBABILITY|EARLY BOTTOM SETUP · PRICE STILL FALLING|EXTREME CAPITULATION)/.test(bt) && /not a confirmed low/.test(bt), `${label}: Market Bottom 82, V1 stage, caveat`);
+    ok(/82\s*\/100/.test(bt) && /(HIGH BOTTOM PROBABILITY|EARLY BOTTOM SETUP · PRICE STILL FALLING|EXTREME CAPITULATION)/i.test(bt) && /not a confirmed low/.test(meta), `${label}: Market Bottom 82, V1 stage, caveat`);
     ok(!/CONFIRMED\b(?! low)/.test(bt.replace('not a confirmed low', '')), `${label}: never says confirmed`);
     const over = await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     ok(over <= 1, `${label}: no horizontal overflow (${over}px)`);
-    const clipped = await p.evaluate(() => [...document.querySelectorAll('#mpBody [data-mp-proj], #mpBody [data-mp-avg], #mpBody [data-mp-score]')].filter((e) => e.scrollWidth > e.clientWidth + 1 || e.getBoundingClientRect().right > (e.closest('[data-mp]') || document.body).getBoundingClientRect().right + 1).length);
+    const clipped = await p.evaluate(() => [...document.querySelectorAll('#mpBody [data-mp-proj], #mpBody [data-mp-avg], #mpBody [data-mp-score]')].filter((e) => e.getBoundingClientRect().right > (e.closest('[data-mp]') || document.body).getBoundingClientRect().right + 1).length);
     ok(clipped === 0, `${label}: no value cut off (${clipped})`);
     const h = await p.evaluate(() => document.getElementById('mpSection').getBoundingClientRect().height);
     ok(h < 1000, `${label}: compact (${Math.round(h)} px tall)`);
     await p.screenshot({ path: `${OUT}/mp-${label}.png`, fullPage: false });
     if(label === '412'){
       await p.click('[data-mp-ccy="EUR"]'); await p.waitForTimeout(300);
-      const e1 = num(await p.textContent('[data-mp="1"] [data-mp-proj]')), ea = num(await p.textContent('[data-mp-avg]'));
+      const e1 = num(await p.textContent('[data-mp-proj="1"]')), ea = num(await p.textContent('[data-mp-avg]'));
       ok(/€/.test(await p.textContent('[data-mp-avg]')) && Math.abs(e1 - pr1 / 1.1) <= 1 && Math.abs(ea - av / 1.1) <= 1, `EUR: converted with the ECB rate (${e1} ≈ ${(pr1 / 1.1).toFixed(0)})`);
       await p.reload(); await p.waitForTimeout(3500);
       ok((await p.getAttribute('[data-mp-ccy="EUR"]', 'aria-pressed')) === 'true', 'EUR choice remembered');
       await p.click('[data-mp-ccy="USD"]'); await p.waitForTimeout(300);
       ok(/\$/.test(await p.textContent('[data-mp-avg]')), 'back to USD');
       // the rest of Holdings still works
-      ok((await p.$$eval('#pfPosCards > *', (c) => c.length)) >= 3 && /Market value/i.test(await p.innerText('#pfKpis')), 'holdings tiles and portfolio overview still render');
+      ok((await p.$$eval('#pfCoins .pfa-crow[data-asset]', (c) => c.length)) >= 3 && /Market value/i.test(await p.innerText('#pfHeroValue')) && /Invested/.test(await p.innerText('#pfKpis')), 'coin rows and portfolio hero still render');
     }
     ok(p.errs.length === 0, `${label}: no page errors ${p.errs.join(' | ')}`);
     await p.context().close();
@@ -96,19 +98,19 @@ async function page(browser, o, ctxOpts, makeCopy = true){
     await p.context().close(); }
   { const p = await page(browser, { v1AgeH: 40 }, { ...devices['Pixel 7'] });
     const v1 = await p.innerText('[data-mp="1"]');
-    ok(/stale/.test(v1) && /older than 36 h/.test(v1) && (await p.textContent('[data-mp="1"] [data-mp-proj]')).trim() === '—', 'stale V1: marked stale, no V1 projection');
+    ok(/stale/.test(v1) && /older than 36 h/.test(await p.innerText('#mpBody')) && (await p.textContent('[data-mp-proj="1"]')).trim() === '—', 'stale V1: marked stale, no V1 projection');
     ok((await p.textContent('[data-mp-avg]')).trim() === '—' && /V1 projection unavailable/.test(await p.innerText('[data-mp="ai"]')), 'stale V1: AI Proposal not fabricated');
     await p.context().close(); }
   { const p = await page(browser, { bottom: { ok: true, available: false, reason: 'V1 has not logged a bottom score recently' } }, { ...devices['Pixel 7'] });
     const bt = await p.innerText('[data-mp="bottom"]');
-    ok(/UNAVAILABLE/.test(bt) && /—/.test(bt) && !/\b0\s*\/100/.test(bt), 'bottom missing: unavailable, not 0');
+    ok(/UNAVAILABLE/i.test(bt) && /—/.test(bt) && !/\b0\s*\/100/.test(bt), 'bottom missing: unavailable, not 0');
     await p.context().close(); }
   { const p = await page(browser, { bottom: { ok: true, available: true, score: 45, ts: NOW - 50 * H, stale: true } }, { ...devices['Pixel 7'] });
     const bt = await p.innerText('[data-mp="bottom"]');
-    ok(/45\s*\/100/.test(bt) && /EARLY BOTTOM SETUP/.test(bt) && /stale/.test(bt), 'bottom 45 stale: Early Bottom Setup, marked stale');
+    ok(/45\s*\/100/.test(bt) && /EARLY BOTTOM SETUP/i.test(bt) && /stale/.test(bt), 'bottom 45 stale: Early Bottom Setup, marked stale');
     await p.context().close(); }
   { const p = await page(browser, { bottom: 'error', noFx: true }, { ...devices['Pixel 7'] });
-    ok(/UNAVAILABLE/.test(await p.innerText('[data-mp="bottom"]')), 'bottom API error: unavailable');
+    ok(/UNAVAILABLE/i.test(await p.innerText('[data-mp="bottom"]')), 'bottom API error: unavailable');
     await p.click('[data-mp-ccy="EUR"]'); await p.waitForTimeout(300);
     ok((await p.textContent('[data-mp-avg]')).trim() === '—' && /EUR rate unavailable/.test(await p.innerText('#mpBody')), 'EUR without a rate: not shown, explained');
     ok(p.errs.length === 0, 'degraded: no page errors');
@@ -118,9 +120,9 @@ async function page(browser, o, ctxOpts, makeCopy = true){
     const p = await page(browser, { falling: true }, opts);
     await p.addStyleTag({ content: '#mpSection{zoom:1.2}' });   // like a phone's larger text setting await p.waitForTimeout(300);
     const bt = await p.innerText('[data-mp="bottom"]');
-    ok(/EARLY BOTTOM SETUP · PRICE STILL FALLING/.test(bt), `${label}: V1 falling rule applied (${bt.replace(/\s+/g, ' ').slice(0, 80)})`);
+    ok(/EARLY BOTTOM SETUP · PRICE STILL FALLING/i.test(bt), `${label}: V1 falling rule applied (${bt.replace(/\s+/g, ' ').slice(0, 80)})`);
     const geo = await p.evaluate(() => { const r = (s) => document.querySelector(s).getBoundingClientRect(), card = r('[data-mp="bottom"]');
-      const t = r('[data-mp-btitle]'), sc = r('[data-mp-bottom]'), st = r('[data-mp-stage] > span');
+      const t = r('[data-mp-btitle]'), sc = r('[data-mp-bottom]'), st = r('[data-mp-stage]');
       const hit = (a, b) => a.left < b.right - 3 && b.left < a.right - 3 && a.top < b.bottom - 3 && b.top < a.bottom - 3;   // line boxes may touch
       return { overlap: hit(t, st) || hit(sc, st) || hit(t, sc), inside: st.right <= card.right + 1 && st.left >= card.left - 1, dbg: [t, sc, st, card].map((x) => [x.left, x.top, x.right, x.bottom].map(Math.round).join(',')).join(' / ') }; });
     ok(!geo.overlap && geo.inside, `${label}: title, score and stage do not overlap and stay inside the card ${geo.overlap || !geo.inside ? geo.dbg : ''}`);
@@ -132,7 +134,7 @@ async function page(browser, o, ctxOpts, makeCopy = true){
   }
   // ---------- desktop ----------
   { const p = await page(browser, {}, { viewport: { width: 1280, height: 900 } });
-    ok(await p.isVisible('#mpSection') && num(await p.textContent('[data-mp-avg]')) > 30000, 'desktop: Market Pulse with the AI Proposal');
+    ok(await p.isVisible('#mpSection') && num(await p.textContent('[data-mp-avg]')) > 30000, 'desktop: Market signals with the AI Proposal');
     await p.screenshot({ path: `${OUT}/mp-desktop.png` });
     ok(p.errs.length === 0, 'desktop: no page errors');
     await p.context().close(); }

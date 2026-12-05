@@ -117,9 +117,12 @@ test('auto-refresh wiring: visibility-aware 30 s tick, Holdings only, never whil
   assert.match(SRC, /interval: '5m'/);
 });
 
-test('Holdings layout (owner request 2026-11-22): value history and BTC forecast chart sit above the holdings table', () => {
+test('Holdings layout (QUI-18 PR 5a, approved mockup 2): hero with the value chart first, then coins, market signals, BTC chart collapsed', () => {
   const h = SRC.slice(SRC.indexOf('id="pf-holdings"'), SRC.indexOf('id="pf-transactions"'));
-  const at = (id) => h.indexOf(`aria-labelledby="${id}"`);
-  assert.ok(at('pfValueTitle') > 0 && at('pfValueTitle') < at('pfBtcTitle') && at('pfBtcTitle') < at('pfPosTitle') && at('pfPosTitle') < at('pfAllocTitle'));
-  assert.ok(h.indexOf('id="pfProjKpis"') < at('pfValueTitle'), 'values and projection tiles stay first');
+  const at = (s) => h.indexOf(s);
+  assert.ok(at('id="pfHero"') > 0 && at('id="pfHero"') < at('id="pfValueChart"') && at('id="pfValueChart"') < at('aria-labelledby="pfPosTitle"'));
+  assert.ok(at('aria-labelledby="pfPosTitle"') < at('id="mpSection"') && at('id="mpSection"') < at('id="pfBtcDetails"') && at('id="pfBtcDetails"') < at('aria-labelledby="pfBtcTitle"'));
+  assert.match(h, /<details class="pfa-more" id="pfBtcDetails"><summary>BTC: forecast vs actual<\/summary>/);
+  assert.equal(at('pfAllocTitle'), -1, 'no allocation chart: the share is in each coin row');
+  assert.equal(at('pfProjKpis'), -1, 'the projection tiles are replaced by the hero cone and summary');
 });

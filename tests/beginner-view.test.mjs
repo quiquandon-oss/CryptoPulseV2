@@ -127,7 +127,7 @@ test('page wiring: Simple is the default, both views carry the switch, nothing i
   assert.match(SRC, /function mktMode\(\)[^]*?return v === 'detailed' \? 'detailed' : 'simple';/);
   for (const id of ['gmModeBar', 'gmSimple', 'sv3ModeBar', 'sv3Simple']) assert.match(SRC, new RegExp(`id="${id}"`));
   assert.match(SRC, /#view-cmc\.mode-simple > \.mk-detail, #view-sv3\.mode-simple > \.mk-detail \{ display: none !important; \}/);
-  const r = SRC.slice(SRC.indexOf('// ---- Beginner view (OD-27): renderers'), SRC.indexOf('// ---- Market Pulse (top of Portfolio'));
+  const r = SRC.slice(SRC.indexOf('// ---- Beginner view (OD-27): renderers'), SRC.indexOf('// ---- Market Pulse render (Portfolio'));
   assert.doesNotMatch(r, /method:\s*'(POST|PUT|DELETE|PATCH)'/); assert.doesNotMatch(r, /fetch\(|getJson\(/);   // reads only what the detailed view already loaded
   assert.match(r, /CoinMarketCap\.com/); assert.match(r, /not affiliated/); assert.match(r, /not financial advice/);
   assert.match(r, /We do not claim V3 is more accurate/);

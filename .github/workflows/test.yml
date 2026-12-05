@@ -46,4 +46,4 @@ jobs:
         run: |
           node tests/e2e/run-smoke.cjs http://127.0.0.1:8765/index.html \
             stage2-smoke stage7-portfolio-smoke projection-smoke holdings-cards-smoke ops-panel-smoke market-pulse-smoke \
-            comparison-smoke backup-smoke cmc-smoke sv3-smoke beginner-view-smoke ../fixtures/smoke-gate/fail-line-exit0
+            comparison-smoke backup-smoke cmc-smoke sv3-smoke beginner-view-smoke

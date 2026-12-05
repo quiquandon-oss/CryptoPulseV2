@@ -134,6 +134,39 @@
   #view-cmc.mode-simple > .mk-detail, #view-sv3.mode-simple > .mk-detail { display: none !important; }
   #view-cmc.mode-detailed > .mk-simple, #view-sv3.mode-detailed > .mk-simple { display: none !important; }
   .bg-info > summary { list-style: none; } .bg-info > summary::-webkit-details-marker { display: none; }
+
+/* ---- QUI-17 Aurora · Decision screen (scoped to #view-decision; owner-approved design 4 Dec 2026) ---- */
+#view-decision .aur{--t1:#F5F7FF;--t2:#C4C9E0;--t3:#9399B8;--up:#34D399;--down:#FB7185;--flat:#A5B4FC;--card:rgba(255,255,255,.06);--card2:rgba(255,255,255,.045);--bd:rgba(255,255,255,.12);
+  --grad:linear-gradient(135deg,#A78BFA 0%,#60A5FA 50%,#34D399 100%);--warn:#FCD34D;position:relative;max-width:760px;margin:0 auto;color:var(--t1);font:15px/1.5 Inter,system-ui,sans-serif;
+  padding:4px 0 24px;isolation:isolate}
+#view-decision .aur::before{content:"";position:absolute;inset:-24px -16px;z-index:-1;border-radius:28px;background:radial-gradient(700px 400px at 10% 0%,rgba(124,58,237,.35),transparent 60%),radial-gradient(600px 400px at 100% 20%,rgba(14,165,233,.25),transparent 60%),radial-gradient(500px 300px at 50% 100%,rgba(16,185,129,.14),transparent 60%)}
+#view-decision .a-card{background:var(--card);border:1px solid var(--bd);border-radius:22px;padding:18px;box-shadow:0 10px 40px rgba(0,0,0,.35);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);margin-top:12px}
+#view-decision .a-eye{font:600 11px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--t3);margin:0 0 8px}
+#view-decision .a-hero{text-align:center;padding:22px 18px 18px;overflow:hidden}
+#view-decision .a-q{font-weight:600;color:var(--t2);margin:0}
+#view-decision .a-gauge{width:100%;max-width:320px;margin:6px auto -6px;display:block}
+#view-decision .a-val{font:700 64px/1 'Space Grotesk',Inter,sans-serif;letter-spacing:-.04em;margin-top:-62px}
+#view-decision .a-val small{font-size:28px;color:var(--t2);margin-left:2px}
+#view-decision .a-call{display:inline-flex;margin-top:10px;font:700 13px Inter,sans-serif;padding:6px 14px;border-radius:999px;color:var(--flat);background:rgba(165,180,252,.15)}
+#view-decision .a-meta{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin-top:12px;font-size:12px;color:var(--t3)}#view-decision .a-meta b{color:var(--t1);font-weight:600}
+#view-decision .a-caution{display:flex;gap:10px;background:rgba(252,211,77,.10);color:var(--warn);border:1px solid rgba(252,211,77,.3);border-radius:14px;padding:10px 12px;font-size:13px;margin-top:12px;text-align:left}
+#view-decision .a-chain{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:6px}
+#view-decision .a-node{background:var(--card2);border:1px solid var(--bd);border-radius:14px;padding:10px 8px;text-align:center}
+#view-decision .a-node .k{font-size:11px;color:var(--t3);font-weight:600}#view-decision .a-node .v{font:700 20px 'Space Grotesk',Inter,sans-serif;margin-top:2px}#view-decision .a-node .s{font-size:11px;color:var(--t3);line-height:1.3;margin-top:2px}
+#view-decision .a-node.final{background:var(--grad);border:0;color:#fff}#view-decision .a-node.final .k,#view-decision .a-node.final .s{color:rgba(255,255,255,.88)}
+#view-decision .a-arrow{align-self:center;color:var(--t3)}
+#view-decision .a-why{margin-top:12px;font-size:13px;color:var(--t2)}#view-decision .a-why b{color:var(--t1)}
+#view-decision .a-stamps{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin-top:10px;font-size:11px;color:var(--t3)}#view-decision .a-stamps b{color:var(--t2);font-weight:600}
+#view-decision .a-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}#view-decision .a-grid .a-card{margin-top:0}
+@media (max-width:420px){#view-decision .a-grid{grid-template-columns:1fr}}
+#view-decision .a-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+#view-decision .a-chip{white-space:nowrap;font:600 12px Inter,sans-serif;padding:6px 10px;border-radius:10px;background:rgba(255,255,255,.08);border:1px solid var(--bd);color:var(--t2)}
+#view-decision .a-chip.down{color:var(--down)}#view-decision .a-chip.up{color:var(--up)}#view-decision .a-chip.warn{color:var(--warn)}
+#view-decision details.a-dt{margin-top:12px}#view-decision details.a-dt>summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:12px;border:1px solid var(--bd);background:rgba(255,255,255,.08);font:600 13px Inter,sans-serif}
+#view-decision details.a-dt>summary::-webkit-details-marker{display:none}
+#view-decision .a-dtb{margin-top:10px;font-size:12px;color:var(--t2)}#view-decision .a-dtb table{width:100%;border-collapse:collapse;font:11px ui-monospace,monospace}
+#view-decision .a-dtb td{padding:4px 2px;border-bottom:1px solid var(--bd);text-align:right}#view-decision .a-dtb td:first-child{text-align:left}
+#view-decision .a-down{color:var(--down)}#view-decision .a-up{color:var(--up)}
 </style>
 </head>
 <body class="bg-[#0B0E11] text-[#E6E8EC] min-h-screen pb-24 md:pb-8">
@@ -572,6 +605,10 @@
   </div>
 
   <!-- Learning & Audit also holds the learning loop (moved here from Experiments). -->
+
+  <!-- QUI-17 Aurora · Decision (Sentiment V2 › Decision): the served BTC 24 h probability, how it was built (baseline -> GLM -> final),
+       its provenance and the market regime. Data: /predict, /api/glm/signals, /api/technical (display only). -->
+  <div id="view-decision" class="hidden"><div class="aur" id="aurDecision" aria-live="polite"><p class="text-[12px] text-[#BAC9CD]">Loading…</p></div></div>
 
   <!-- Sentiment V2: one graph comparing V1 sentiment, V2 sentiment and BTC price at the same timestamps
        (data: PulseWorkerV2 /api/sentiment-v2/comparison; spec docs/SENTIMENT_V2_BUILD_SPEC.md §7). -->
@@ -2036,6 +2073,7 @@ var AREAS = [
   // QUI-12 PR-1: the seven tabs are shown in four groups (Overview, Forecasts, Analysis, Validation). Display order and
   // group labels only: the route keys, the views and the default tab (overview, the first) do not change.
   { key: 'sentiment-v2', label: 'Sentiment V2', short: 'V2', icon: 'insights', tabs: [
+    { key: 'decision', label: 'Decision', group: 'Overview', views: ['decision'] },   // QUI-17 Aurora (owner-approved 4 Dec 2026)
     { key: 'overview', label: 'Overview', group: 'Overview', views: ['sentiment'] },
     { key: 'v2forecast', label: 'Forecast', group: 'Forecasts', views: ['v2forecast'] },
     { key: 'forecast', label: 'Price models', group: 'Forecasts', views: ['forecast'] },
@@ -2057,7 +2095,7 @@ var AREAS = [
 var MOBILE_PRIMARY_AREAS = ['portfolio', 'sentiment-v1', 'sentiment-v2', 'comparison'];
 // Old links keep working.
 var LEGACY_ROUTES = { overview: 'sentiment-v1/forecast', dashboard: 'sentiment-v1/forecast', lab: 'sentiment-v1/history', forecast: 'sentiment-v2/forecast',
-  sentiment: 'sentiment-v2', experiments: 'research', history: 'sentiment-v1/history', learning: 'sentiment-v1/history', 'sentiment-v2/model': 'sentiment-v1/history',
+  sentiment: 'sentiment-v2/overview', experiments: 'research', history: 'sentiment-v1/history', learning: 'sentiment-v1/history', 'sentiment-v2/model': 'sentiment-v1/history',
   'sentiment-v2/history': 'sentiment-v1/history', glm: 'sentiment-v2/evidence', trader: 'sentiment-v1/trader', 'sentiment-v2/trader': 'sentiment-v1/trader' };
 function allAreaViews(){ const out = []; for(const a of AREAS) for(const v of (a.tabs ? a.tabs.flatMap((t) => t.views) : a.views)) if(!out.includes(v)) out.push(v); return out; }
 function resolveRoute(hash){
@@ -4235,6 +4273,52 @@ function q11Boundaries(t0, from, to){
   for(let t = t0; t <= to && out.length < 60; t += H12) if(t >= from) out.push(t);
   return out;
 }
+// ---- QUI-17 Aurora · Decision screen (owner-approved design, 4 Dec 2026; reference mockups/qui17 on PR #88) ----
+// Pure view model: /predict (BTC 24 h, with glm and served_p_up), the latest /api/glm/signals row and the 4 h /api/technical
+// snapshot -> what the Decision screen shows. No probability is computed here: baseline, GLM delta and final come from the
+// Worker (headlineOf). Wording is neutral ("x% chance BTC is higher in 24 h"); NO_SIGNAL is "no directional view", never
+// bearish or bullish; the 0/1 -> calibrated replacement (QUI-13 decision C) is stated with the raw value kept for audit.
+const AUR_LANE_LABELS = { regime: 'Market regime', foufi: 'Foufi', macrogeo: 'Macro / geo', positioning: 'Positioning' };
+function auroraGlmReasonText(reason, mode){
+  if(mode && mode !== 'active') return 'shadow mode: not applied';
+  return ({ applied: 'applied', applied_no_flip_capped: 'applied, limited so it cannot cross 50%', applied_total_capped: 'applied, limited by the total cap',
+    no_signal: 'abstained: no eligible evidence', candidate_not_applied: 'candidate, not applied', no_lane_input: 'no input this tick' })[reason] || (reason ? String(reason).replace(/_/g, ' ') : 'not reported');
+}
+function auroraDecisionModel(pr, sig, tech, now){
+  if(!pr) return { state: 'loading' };
+  if(!pr.ok || !pr.data) return { state: 'error', note: pr.error || 'request failed' };
+  const d = pr.data;
+  if(d.status && d.status !== 'ok') return { state: 'unavailable', note: String(d.status).replace(/_/g, ' ') };
+  const h = headlineOf(d);
+  if(typeof h.pUp !== 'number' || !isFinite(h.pUp)) return { state: 'unavailable', note: 'no probability reported' };
+  const g = h.glm, L = g && g.lanes ? g.lanes : null;
+  const base = typeof h.basePUp === 'number' ? h.basePUp : null;
+  const delta = base == null ? null : Math.round((h.pUp - base) * 1000) / 1000;
+  const lanes = L && Array.isArray(L.lanes) ? L.lanes.filter((l) => l && l.validity === 'valid' && l.term).map((l) => ({ key: l.lane, label: AUR_LANE_LABELS[l.lane] || l.lane,
+    term: l.term, direction: l.direction, cell: l.cell || null })) : [];
+  const proposed = L && typeof L.total === 'number' ? L.total : null;
+  const s = sig && sig.ok && sig.data && Array.isArray(sig.data.signals) ? sig.data.signals[0] || null : null;
+  const noSignal = !s || s.direction === 'NO_SIGNAL' || !s.direction;
+  const t = tech && tech.ok && tech.data && tech.data.snapshot && tech.data.snapshot.status === 'ok' ? tech.data.snapshot : null;
+  const it = t && t.interpretation ? t.interpretation : null;
+  const stamps = [['Forecast origin', d.ts, 'kNN #' + (d.prediction_id ?? '—')], ['Published', d.snapshot_computed_ts ?? null, d.served_from === 'snapshot' ? 'scheduled run' : 'live read']];
+  if(s) stamps.push(['Evidence check', s.decision_cutoff_ts, noSignal ? 'no signal' : s.direction + ' ' + (s.strength || '')]);
+  if(t) stamps.push(['Technical', t.latest_close_ts, (t.latest_close_ts > d.ts ? 'after the forecast origin, context only' : '4 h candle close')]);
+  return { state: 'ok', pct: Math.round(h.pUp * 1000) / 10, final: h.pUp, base, delta, ts: d.ts, id: d.prediction_id ?? null, price: d.btc_price_now ?? null,
+    resolvesTs: typeof d.ts === 'number' ? d.ts + (d.horizon_hours || 24) * 3600000 : null,
+    rawExtreme: !!h.calibratedExtreme, raw: d.p_up, calibrated: d.calibrated_p_up, servedSource: h.servedSource, variant: h.variant, usingNonOriginal: h.usingNonOriginal,
+    glmMode: g ? g.mode : null, glmApplied: h.glmApplied, glmReason: g ? (L && L.reason ? L.reason : g.reason) : null,
+    glmText: g ? auroraGlmReasonText(L && L.reason ? L.reason : g.reason, g.mode) : 'GLM not reported on this forecast',
+    lanes, proposed, clipped: proposed != null && delta != null ? Math.round((proposed - delta) * 1000) / 1000 : null, flipCapped: !!(L && L.flip_capped),
+    signal: s ? { noSignal, direction: s.direction, strength: s.strength || null, status: s.run_status || null, cutoff: s.decision_cutoff_ts,
+      rationale: s.why && s.why.rationale ? s.why.rationale : null } : null,
+    regime: it ? { trend: it.trend.direction, strength: it.trend.strength, momentum: it.momentum.state, vol: it.volatility.regime,
+      rsi: t.values && typeof t.values.rsi14 === 'number' ? Math.round(t.values.rsi14) : null } : null,
+    caution: !!d.regime_anomaly, stamps,
+    audit: [['prediction_id', d.prediction_id], ['raw p_up (stored)', d.p_up], ['calibrated_p_up', d.calibrated_p_up], ['served_p_up', d.served_p_up ?? '—'],
+      ['served_p_up_source', d.served_p_up_source ?? '—'], ['GLM baseline_p_up', g ? g.baseline_p_up : '—'], ['GLM baseline_source', g ? g.baseline_source : '—'],
+      ['GLM reason', g ? (L && L.reason ? L.reason : g.reason) : '—'], ['GLM final_p_up', g ? g.final_p_up : '—'], ['rule_version', g ? g.rule_version : '—']] };
+}
 // ---- END view-model helpers ----
 
 // ---- Shared GET memo: one request per URL per minute, shared by every panel that needs it (several panels read
@@ -5600,6 +5684,56 @@ function renderQui11(){
     <div class="mt-3 text-[11px] text-[#98A4A8] leading-relaxed">${m.integrity.versionOk ? chip('VERSION OK', 'neutral') : chip('VERSION CHANGED', 'bad')}${m.gate ? ' ' + chip(m.gate.ok ? 'START RECORDED' : 'START NOT RECORDED', m.gate.ok ? 'neutral' : 'bad') + ' ' + esc(m.gate.text) + ' ·' : ''} Sentiment V2 ${esc(m.integrity.version)} · protocol ${esc(m.integrity.protocol)} · frozen text ${esc(m.integrity.sha)}… · pinned commit ${esc(m.integrity.commit)}… · ${m.pending} window(s) pending.
       Results (labels, P&amp;L against the baselines) are shown only after the reading at day 30 to 32. V2 impact: candidate for V2 only if validated.</div>`;
 }
+
+// ---- QUI-17 Aurora · Decision screen (render; the model is auroraDecisionModel in the view-model helpers) ----
+const _aur = { pr: null, sig: null, tech: null, at: 0, seq: 0 };
+function loadAuroraDecision(force){
+  if(!force && _aur.at && Date.now() - _aur.at < 60000){ renderAuroraDecision(); return; }
+  const seq = ++_aur.seq; _aur.at = Date.now();
+  Promise.all([getJson(WORKER_URL + '/predict'), getJson(WORKER_URL + '/api/glm/signals?horizon=24&limit=1'), getJson(WORKER_URL + '/api/technical?asset=BTC&tf=4h')])
+    .then(([pr, sig, tech]) => { if(seq !== _aur.seq) return; _aur.pr = pr; _aur.sig = sig; _aur.tech = tech; renderAuroraDecision(); });
+  renderAuroraDecision();
+}
+function aurGauge(base, final){
+  const cx = 160, cy = 160, r = 130, a = (v) => Math.PI * (1 - v), pt = (v) => [cx + r * Math.cos(a(v)), cy - r * Math.sin(a(v))];
+  const [x0, y0] = pt(0), [x1, y1] = pt(1), [bx, by] = pt(base == null ? final : base), [fx, fy] = pt(final);
+  return `<svg class="a-gauge" viewBox="0 0 320 180" aria-hidden="true"><defs><linearGradient id="aurgg" x1="0" x2="1"><stop offset="0" stop-color="#FB7185"/><stop offset=".5" stop-color="#A78BFA"/><stop offset="1" stop-color="#34D399"/></linearGradient></defs>
+    <path d="M${x0} ${y0} A${r} ${r} 0 0 1 ${x1} ${y1}" stroke="url(#aurgg)" stroke-width="16" fill="none" stroke-linecap="round" opacity=".9"/>
+    <line x1="${cx}" y1="${cy - r - 12}" x2="${cx}" y2="${cy - r + 12}" stroke="#9399B8" stroke-width="2"/>
+    <text x="${cx - r}" y="${cy + 20}" fill="#9399B8" font-size="11" text-anchor="middle">DOWN</text><text x="${cx + r}" y="${cy + 20}" fill="#9399B8" font-size="11" text-anchor="middle">UP</text>
+    <circle cx="${bx}" cy="${by}" r="9" fill="#070814" stroke="#F5F7FF" stroke-width="3"/><circle cx="${fx}" cy="${fy}" r="5" fill="#F5F7FF"/></svg>`;
+}
+function renderAuroraDecision(){
+  const el = document.getElementById('aurDecision'); if(!el) return;
+  const m = auroraDecisionModel(_aur.pr, _aur.sig, _aur.tech, Date.now());
+  if(m.state !== 'ok'){ el.innerHTML = `<div class="a-card"><p class="a-eye">BTC · 24 h</p><p>${m.state === 'loading' ? 'Loading…' : 'Forecast unavailable: ' + esc(m.note || '')}</p></div>`; return; }
+  const pct = (v, dp = 1) => (v == null ? '—' : (v * 100).toFixed(dp) + '%');
+  const pp = (v) => (v == null ? '—' : (v >= 0 ? '+' : '−') + Math.abs(v * 100).toFixed(1));
+  const usd = (v) => (v == null ? '—' : '$' + Math.round(v).toLocaleString('en-US'));
+  const dlt = m.delta == null ? 0 : m.delta;
+  const baseSub = m.rawExtreme ? `calibrated · raw ${pct(m.raw, 0)}` : m.usingNonOriginal ? 'selected variant' : 'kNN analogs';
+  const why = (m.rawExtreme ? `<b>Baseline ${pct(m.base)}:</b> every closest past day went ${m.raw === 0 ? 'down' : 'up'} (raw ${pct(m.raw, 0)}). 0% and 100% reads have not been reliable, so the calibrated value is served (decision C). The raw value is kept for audit.<br>` : '')
+    + `<b>GLM ${esc(m.glmText)}:</b> ` + (m.lanes.length ? m.lanes.map((l) => `${esc(l.label)} ${l.direction === 'DOWN' ? 'bearish' : l.direction === 'UP' ? 'bullish' : ''}${l.cell ? ' (' + esc(l.cell.replace(':', ', ')) + ')' : ''} proposed ${pp(l.term)} pts`).join('; ')
+      + (m.clipped ? `; ${pp(-m.clipped)} pts removed by the caps${m.flipCapped ? ' (cannot cross 50%)' : ''}` : '') + '.' : (m.glmApplied ? 'see the evidence check.' : 'no change to the baseline this tick.'));
+  const sig = m.signal ? (m.signal.noSignal ? `Latest evidence check: <b>no signal</b> (${esc(m.signal.status || 'no conclusion')}). GLM has no directional view from that run; this is never read as bearish or bullish.`
+    : `Latest evidence check: <b>${esc(m.signal.direction)}${m.signal.strength ? ' · ' + esc(m.signal.strength) : ''}</b>${m.signal.rationale ? ' — ' + esc(m.signal.rationale) : ''}`) : '';
+  const rg = m.regime, trendCls = rg ? (rg.trend === 'bearish' ? 'a-down' : rg.trend === 'bullish' ? 'a-up' : '') : '';
+  el.innerHTML = `<div class="a-card a-hero"><p class="a-q">BTC higher in 24 h?</p>${aurGauge(m.base, m.final)}
+      <div class="a-val">${m.pct.toFixed(1)}<small>%</small></div><div><span class="a-call">${m.pct.toFixed(1)}% chance BTC is higher in 24 h</span></div>
+      <div class="a-meta"><span>At forecast <b>${usd(m.price)}</b></span><span>Resolves <b>${esc(fmtUtc(m.resolvesTs))}</b></span><span>#<b>${esc(m.id)}</b></span></div>
+      ${m.caution ? '<div class="a-caution"><span>⚠</span><span>Today does not closely match any past day. The analogs behind this number are weaker than usual.</span></div>' : ''}</div>
+    <div class="a-card"><p class="a-eye">How we got this number</p>
+      <div class="a-chain"><div class="a-node"><div class="k">Baseline</div><div class="v">${pct(m.base)}</div><div class="s">${esc(baseSub)}</div></div><div class="a-arrow">→</div>
+        <div class="a-node"><div class="k">GLM</div><div class="v">${pp(dlt)}</div><div class="s">pts · ${esc(m.glmMode && m.glmMode !== 'active' ? 'shadow' : m.glmApplied ? 'applied' : 'no change')}</div></div><div class="a-arrow">→</div>
+        <div class="a-node final"><div class="k">Final</div><div class="v">${pct(m.final)}</div><div class="s">published</div></div></div>
+      <p class="a-why">${why}</p>${sig ? `<p class="a-why">${sig}</p>` : ''}
+      <div class="a-stamps">${m.stamps.map(([k, ts, note]) => `<span>${esc(k)}</span><b>${esc(ts == null ? '—' : fmtUtc(ts))}${note ? ' · ' + esc(note) : ''}</b>`).join('')}</div>
+      <details class="a-dt"><summary>Audit record of this number ›</summary><div class="a-dtb"><table>${m.audit.map(([k, v]) => `<tr><td>${esc(k)}</td><td>${esc(v == null ? '—' : v)}</td></tr>`).join('')}</table></div></details></div>
+    <div class="a-grid"><div class="a-card"><p class="a-eye">Market regime · 4 h</p>${rg ? `<p style="font:700 19px 'Space Grotesk',Inter,sans-serif;margin:0"><span class="${trendCls}">${esc(rg.trend.charAt(0).toUpperCase() + rg.trend.slice(1))}</span> · ${esc(rg.strength)}</p>
+        <div class="a-chips"><span class="a-chip">Momentum ${esc(String(rg.momentum).replace('_', ', '))}</span><span class="a-chip ${rg.vol === 'elevated' ? 'warn' : ''}">Volatility ${esc(rg.vol)}</span>${rg.rsi != null ? `<span class="a-chip">RSI ${rg.rsi}</span>` : ''}</div>` : '<p class="text-[12px]">Technical snapshot unavailable.</p>'}</div>
+      <div class="a-card"><p class="a-eye">Evidence lanes</p>${m.lanes.length ? m.lanes.map((l) => `<p style="margin:4px 0"><span class="${l.term < 0 ? 'a-down' : 'a-up'}">${pp(l.term)}</span> pts · ${esc(l.label)}</p>`).join('') : '<p class="text-[12px]">No lane contributed this tick.</p>'}
+        <p style="font-size:11px;color:var(--t3);margin-top:6px">Owner-selected weights, not validated.</p></div></div>`;
+}
 // Loads the data of whatever is on screen; force refetches (header refresh button).
 function loadActiveView(force){
   if (force) apiCacheClear();
@@ -5616,6 +5750,7 @@ function loadActiveView(force){
   if (on('glm')) { loadGlmEvaluation(force); loadGlmRuns(force); }
   if (on('technical')) loadTechnical(force);
   if (on('decisions')) loadDecisions(force);
+  if (on('decision')) loadAuroraDecision(force);
   if (on('sentiment-v1')) loadSentimentV1IfNeeded(force);
   if (on('comparison')) loadComparisonIfNeeded(force);
   if (on('cmc')) loadCmc(force);

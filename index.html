@@ -868,7 +868,8 @@
       <!-- Sentiment V2 › V2 Challenger (QUI-11): pre-registered challenger test. Read-only: current positions, counts and
            integrity only during the test (frozen protocol §15, A22, A28, O1); no P&L, hit rate or history before the reading. -->
       <div id="view-qui11" class="hidden">
-        <section class="rounded-2xl border border-[#3B494C] bg-[#14181C] p-4 sm:p-5 mb-6" aria-labelledby="q11Title">
+        <section class="al-card" aria-labelledby="q11Title">
+          <p class="al-eyebrow">V2 Challenger · QUI-11 frozen test · research only</p>
           <div class="flex items-start justify-between gap-3 flex-wrap">
             <div class="min-w-0">
               <h2 id="q11Title" class="text-sm font-semibold">V2 Challenger — Sentiment V2 (QUI-11)</h2>
@@ -5820,7 +5821,7 @@ function renderQui11(){
   const gateWarn = m.gate && !m.gate.ok ? `<div class="mt-3 text-[12px]">${chip('START NOT RECORDED', 'bad')} ${esc(m.gate.text)}</div>` : '';
   body.innerHTML = `
     <div class="flex items-baseline justify-between gap-2 flex-wrap"><div class="text-lg font-semibold font-mono-data">Day ${m.progress.day} of ${m.progress.days} · ${m.progress.windows}/${m.progress.total} windows</div></div>
-    <div class="mt-2 h-2 rounded bg-[#242A30]" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${m.progress.pct}" aria-label="Windows elapsed"><div class="h-2 rounded bg-[#00E0FF]" style="width:${m.progress.pct}%"></div></div>${gateWarn}
+    <div class="mt-2 h-2 rounded bg-[#242A30]" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${m.progress.pct}" aria-label="Windows elapsed"><div class="h-2 rounded" style="width:${m.progress.pct}%;background:linear-gradient(135deg,#A78BFA 0%,#60A5FA 50%,#34D399 100%)"></div></div>${gateWarn}
     <div class="mt-4 rounded-xl border border-[#3B494C] bg-[#0B0E11] p-3" id="q11Graph">
       <div class="flex items-baseline justify-between gap-2 flex-wrap text-[12px] mb-1"><span class="text-[#BAC9CD]">Score now <b class="font-mono-data text-[#E6E8EC]">${m.gauge.score == null ? '—' : m.gauge.score.toFixed(1)}</b></span><span style="color:${zc}">${esc(zt)}</span></div>
       ${q11ChartSvg(m, _q11.prices, q11ChartWidth())}

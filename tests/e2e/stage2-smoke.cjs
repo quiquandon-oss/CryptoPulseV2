@@ -40,7 +40,7 @@ const results = []; const ok = (c, m) => { results.push((c ? 'PASS ' : 'FAIL ') 
   await page.click('#rangeTabs [data-range="7D"]'); await page.waitForTimeout(200);
   ok((await page.getAttribute('#rangeTabs [data-range="7D"]', 'aria-pressed')) === 'true', 'switch to 7D stays selected');
   // each area
-  const areaViews = { portfolio: ['portfolio'], 'sentiment-v1': ['sentiment-v1'], 'sentiment-v2': ['sentiment'], comparison: ['comparison'], research: ['experiments'], alerts: ['alerts'], settings: ['settings'] };
+  const areaViews = { portfolio: ['portfolio'], 'sentiment-v1': ['sentiment-v1'], 'sentiment-v2': ['decision'], comparison: ['comparison'], research: ['experiments'], alerts: ['alerts'], settings: ['settings'] };
   for (const [a, v] of Object.entries(areaViews)) {
     await page.click(`#areaNavDesktop [data-area="${a}"]`); await page.waitForTimeout(a === 'sentiment-v1' || a === 'comparison' || a === 'sentiment-v2' ? 3500 : 1200);
     let vis = true; for (const x of v) vis = vis && await page.isVisible('#view-' + x);

@@ -1,0 +1,34 @@
+diff --git a/index.html b/index.html
+index <apply-against-pr5b-base>.. <new> 100644
+--- a/index.html
++++ b/index.html
+@@
+ var AREAS = [
+   { key: 'portfolio', label: 'Portfolio', icon: 'account_balance_wallet', tabs: [
+     { key: 'holdings', label: 'Holdings', views: ['portfolio'] },
+-    { key: 'transactions', label: 'Transactions', views: ['portfolio'] },
+-    { key: 'planning', label: 'Planning', views: ['portfolio'] },
+-    // OD-15: projections run on a separate COPY of the ledger; the accounting tabs above never read sentiment
+-    { key: 'projection', label: 'Projection', views: ['portfolio'] }] },
++    { key: 'capital', label: 'Capital', views: ['portfolio'] },
++    { key: 'planning', label: 'Planning', views: ['portfolio'] }] },
+@@
+ var LEGACY_ROUTES = { forecast: 'sentiment-v2/aurora-forecast',
++  // QUI-18 PR 5b: preserve old Portfolio URLs while canonicalising to the approved three-tab IA.
++  'portfolio/transactions': 'portfolio/capital',
++  'portfolio/projection': 'portfolio/holdings',
+   sentiment: 'sentiment-v2/aurora-forecast', 'sentiment-v2/overview': 'sentiment-v2/aurora-forecast', 'sentiment-v2/forecast': 'sentiment-v2/aurora-forecast',
+@@
+ function renderPortfolio(){
+   const s = pfLoad(), m = pfCompute(s, _pf.prices, _pf.fxNow), tab = pfView();
+@@
+-  for(const k of ['holdings', 'transactions', 'planning', 'projection']) document.getElementById('pf-' + k).classList.toggle('hidden', k !== tab);
+-  if(tab === 'projection'){ renderProjection(); return; }
++  // PR 5b: the route key is "capital"; retain the existing panel ID and renderer.
++  const panel = tab === 'capital' ? 'transactions' : tab;
++  for(const k of ['holdings', 'transactions', 'planning']) document.getElementById('pf-' + k).classList.toggle('hidden', k !== panel);
+   if(tab === 'holdings') renderPfHoldings(m);
+-  if(tab === 'transactions') renderPfTransactions(m);
++  if(tab === 'capital') renderPfTransactions(m);
+   if(tab === 'planning') renderPfPlanning(m);
+ }

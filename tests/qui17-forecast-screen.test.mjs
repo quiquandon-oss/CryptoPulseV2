@@ -62,3 +62,13 @@ test('Technical context does not describe ATR as a symmetric forecast range', ()
   assert.match(html, /\['trend','Trend'\],\['macd','MACD'\],\['momentum','Momentum'\],\['bb','%B'\]/);
   assert.match(html, /Bollinger %B: position within the band/);
 });
+
+// Regression guards (Claude verification of PR #91): the screen threw at load because the loader was missing, and the
+// now-line plugin was pushed into chart.config.plugins (read-only after creation in Chart.js), which also threw.
+test('qui17 forecast: loader defined, plugin registered, live refresh keeps the Aurora renderer', () => {
+  const src = html;
+  assert.match(src, /function loadAuroraForecast\(force\)/);
+  assert.doesNotMatch(src, /chart\.config\.plugins\.push/);
+  assert.match(src, /Chart\.register\(\{id:'aurForecastNow'/);
+  assert.doesNotMatch(src, /includes\('aur-forecast'\) && _fl\.data\) renderFlMain\(/);
+});

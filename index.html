@@ -176,6 +176,7 @@
 #view-aur-forecast .af-card{background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:14px;margin-top:12px;min-width:0}
 #view-aur-forecast .af-eyebrow{font:600 10px Inter,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:#9399B8;margin:0 0 8px}
 #view-aur-forecast .af-muted{color:#AEB5D0;font-size:12px}
+#view-aur-forecast .af-eyebrow.mt-3{margin-top:.9rem}
 #view-aur-forecast .af-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 #view-aur-forecast .af-metric{background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:10px;min-width:0}
 #view-aur-forecast .af-metric b{display:block;font:700 19px 'Space Grotesk',Inter,sans-serif;overflow-wrap:anywhere}
@@ -5890,10 +5891,23 @@ function renderAuroraForecast(){
     }
     chart.config.options.scales.y.position='right';
     chart.config.options.scales.y.ticks.callback=v=>'$'+Math.round(Number(v)/1000)+'k';
-    chart.config.plugins=chart.config.plugins||[];
-    chart.config.plugins.push({id:'aurForecastNow',beforeDatasetsDraw(c){const a=c.chartArea,x=c.scales.x;if(!a||!x)return;const px=x.getPixelForValue(now);if(px<a.left||px>a.right)return;const ctx=c.ctx;ctx.save();ctx.fillStyle='rgba(0,224,255,.045)';ctx.fillRect(px,a.top,a.right-px,a.bottom-a.top);ctx.restore();},afterDatasetsDraw(c){const a=c.chartArea,x=c.scales.x;if(!a||!x)return;const px=x.getPixelForValue(now);if(px<a.left||px>a.right)return;const ctx=c.ctx;ctx.save();ctx.strokeStyle='rgba(0,224,255,.65)';ctx.setLineDash([3,3]);ctx.beginPath();ctx.moveTo(px,a.top);ctx.lineTo(px,a.bottom);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#00E0FF';ctx.font='600 10px Inter,sans-serif';ctx.fillText('now',Math.min(px+4,a.right-24),a.top+11);ctx.restore();}});
+    // Chart.js exposes config.plugins read-only after creation: draw the now line through one registered plugin that
+    // only acts on the Forecast chart (chart.$aurNow set here).
+    if(!window._aurNowPluginRegistered && window.Chart){ Chart.register({id:'aurForecastNow',beforeDatasetsDraw(c){if(c.$aurNow==null)return;const now=c.$aurNow;const a=c.chartArea,x=c.scales.x;if(!a||!x)return;const px=x.getPixelForValue(now);if(px<a.left||px>a.right)return;const ctx=c.ctx;ctx.save();ctx.fillStyle='rgba(0,224,255,.045)';ctx.fillRect(px,a.top,a.right-px,a.bottom-a.top);ctx.restore();},afterDatasetsDraw(c){if(c.$aurNow==null)return;const now=c.$aurNow;const a=c.chartArea,x=c.scales.x;if(!a||!x)return;const px=x.getPixelForValue(now);if(px<a.left||px>a.right)return;const ctx=c.ctx;ctx.save();ctx.strokeStyle='rgba(0,224,255,.65)';ctx.setLineDash([3,3]);ctx.beginPath();ctx.moveTo(px,a.top);ctx.lineTo(px,a.bottom);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#00E0FF';ctx.font='600 10px Inter,sans-serif';ctx.fillText('now',Math.min(px+4,a.right-24),a.top+11);ctx.restore();}}); window._aurNowPluginRegistered=true; }
+    chart.$aurNow=now;
     chart.update('none');
   }
+}
+
+function loadAuroraForecast(force){
+  const seq=++_aurForecast.seq;
+  const work = _fl.data && !force && Date.now()-_fl.loadedAt<FL_REFRESH_MS ? Promise.resolve() : loadForecastLabIfNeeded(!!force);
+  liveTick(!!force);
+  if(force || !_aurForecast.tech || Date.now()-_aurForecast.techAt>60000){
+    _aurForecast.techAt=Date.now();
+    getJson(WORKER_URL+'/api/technical?asset=BTC&tf=4h').then(r=>{if(seq!==_aurForecast.seq)return;_aurForecast.tech=r;renderAuroraForecast();});
+  }
+  Promise.resolve(work).then(()=>{if(seq!==_aurForecast.seq)return;renderAuroraForecast();});
 }
 
 function aurGauge(base, final){
@@ -7825,7 +7839,8 @@ function liveTick(force){
     const typing = ae && /^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName);
     if(activeView === 'portfolio' && pfView() === 'holdings' && !typing) renderPortfolio();
     if(_route && _route.views && _route.views.includes('forecast') && _fl.data) renderFlMain(Date.now(), _fl.horizon);
-    if(_route && _route.views && _route.views.includes('aur-forecast') && _fl.data) renderFlMain(Date.now(),24,{chart:'afChart',empty:'afEmpty',note:'afChartNote',legend:'afLegend',period:_aurForecast.period});
+    // Aurora Forecast: re-render through its own renderer, so the right $k axis, legend chips, now line and live chip survive.
+    if(_route && _route.views && _route.views.includes('aur-forecast') && _fl.data) renderAuroraForecast();
     if(_route && _route.views && _route.views.includes('sv3') && _pfBtc.data) renderSv3Btc();
   });
 }

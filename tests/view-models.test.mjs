@@ -1628,15 +1628,16 @@ test('QUI-17 Aurora: Sentiment V2 exposes the four approved screens and preserve
 
 test('QUI-17 Aurora: areaTabsHtml renders four plain screen tabs', () => {
   const src = SRC.slice(SRC.indexOf('function areaTabsHtml('), SRC.indexOf('// ---- QUI-11 V2 Challenger: loader'));
-  const c = vm.createContext({ esc: (x) => String(x).replace(/[&<>\\"]/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\\"': '&quot;' })[m]) });
+  const c = vm.createContext({ esc: (x) => String(x) });
   vm.runInContext(src + '; this.areaTabsHtml = areaTabsHtml;', c);
   const html = c.areaTabsHtml(H.AREAS.find((x) => x.key === 'sentiment-v2'), 'aurora-forecast');
   assert.equal((html.match(/role="tab"/g) || []).length, 4);
   assert.doesNotMatch(html, /area-tab-group|area-tab-sep|aria-label=/, 'the Aurora row has no legacy group labels');
-  assert.match(html, /data-route="sentiment-v2\\/aurora-forecast" aria-selected="true"/);
-  assert.match(html, /data-route="sentiment-v2\\/aurora-learning" aria-selected="false"/);
+  assert.ok(html.includes('data-route="sentiment-v2/aurora-forecast" aria-selected="true"'));
+  assert.ok(html.includes('data-route="sentiment-v2/aurora-learning" aria-selected="false"'));
   const v1 = c.areaTabsHtml(H.AREAS.find((x) => x.key === 'sentiment-v1'), 'overview');
   assert.ok(!/area-tab-group|area-tab-sep|aria-label=|hover:bg-white|focus-visible/.test(v1), 'other areas render as before');
+});
 });
 
 test('headline (QUI-13 decision C): original model shows served_p_up; raw 0/1 stays visible as rawPUp', () => {

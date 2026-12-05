@@ -1623,23 +1623,20 @@ test('QUI-17 Aurora: Sentiment V2 exposes the four approved screens and preserve
   assert.equal(H.resolveRoute('#sentiment-v2/aurora-learning').view, 'aur-learning');
   assert.equal(H.resolveRoute('#sentiment-v2/aurora-learning').views.includes('qui11'), true, 'the existing QUI-11 view is nested in Learning');
   assert.equal(H.resolveRoute('#glm').canonical, 'sentiment-v2/aurora-forecast', 'legacy GLM destination is folded into Forecast');
-  for (const a of H.AREAS.filter((x) => x.key !== 'sentiment-v2' && a.tabs)) assert.ok(a.tabs.every((t) => !t.group), a.key + ': no groups');
+  for (const a of H.AREAS.filter((x) => x.key !== 'sentiment-v2' && x.tabs)) assert.ok(a.tabs.every((t) => !t.group), a.key + ': no groups');
 });
 
-test('qui12 pr1: areaTabsHtml labels, accessible names and ungrouped areas', () => {
+test('QUI-17 Aurora: areaTabsHtml renders four plain screen tabs', () => {
   const src = SRC.slice(SRC.indexOf('function areaTabsHtml('), SRC.indexOf('// ---- QUI-11 V2 Challenger: loader'));
-  const c = vm.createContext({ esc: (x) => String(x).replace(/[&<>"]/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[m]) });
+  const c = vm.createContext({ esc: (x) => String(x).replace(/[&<>\\"]/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\\"': '&quot;' })[m]) });
   vm.runInContext(src + '; this.areaTabsHtml = areaTabsHtml;', c);
-  const html = c.areaTabsHtml(H.AREAS.find((x) => x.key === 'sentiment-v2'), 'forecast');
-  assert.deepEqual([...html.matchAll(/area-tab-group[^>]*>([^<]+)</g)].map((m) => m[1]), ['Overview', 'Forecasts', 'Analysis', 'Validation'], 'QUI-17: the Overview group now has two tabs, so it is labelled');
-  assert.equal((html.match(/area-tab-sep/g) || []).length, 3);
-  assert.equal((html.match(/role="tab"/g) || []).length, 9);
-  assert.ok(/aria-hidden="true" class="area-tab-group/.test(html), 'group labels are hidden from the tablist');
-  assert.match(html, /data-route="sentiment-v2\/forecast" aria-selected="true" aria-label="Forecasts: Price models"/);
-  assert.match(html, /data-route="sentiment-v2\/overview" aria-selected="false" class=/, 'Overview: plain name');
-  assert.match(html, /text-\[#E6E8EC\]">Forecasts</, 'active group label emphasised');
+  const html = c.areaTabsHtml(H.AREAS.find((x) => x.key === 'sentiment-v2'), 'aurora-forecast');
+  assert.equal((html.match(/role="tab"/g) || []).length, 4);
+  assert.doesNotMatch(html, /area-tab-group|area-tab-sep|aria-label=/, 'the Aurora row has no legacy group labels');
+  assert.match(html, /data-route="sentiment-v2\\/aurora-forecast" aria-selected="true"/);
+  assert.match(html, /data-route="sentiment-v2\\/aurora-learning" aria-selected="false"/);
   const v1 = c.areaTabsHtml(H.AREAS.find((x) => x.key === 'sentiment-v1'), 'overview');
-  assert.ok(!/area-tab-group|area-tab-sep|aria-label=|hover:bg-white|focus-visible/.test(v1), 'ungrouped areas render as before');
+  assert.ok(!/area-tab-group|area-tab-sep|aria-label=|hover:bg-white|focus-visible/.test(v1), 'other areas render as before');
 });
 
 test('headline (QUI-13 decision C): original model shows served_p_up; raw 0/1 stays visible as rawPUp', () => {

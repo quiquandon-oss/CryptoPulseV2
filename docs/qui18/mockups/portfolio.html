@@ -134,6 +134,16 @@ nav.pill a[aria-current="page"]{background:var(--grad);color:#fff}
 .tbl td{text-align:right;padding:7px 4px;border-top:1px solid rgba(255,255,255,.06)}
 .skel{height:14px;border-radius:7px;background:linear-gradient(90deg,rgba(255,255,255,.05),rgba(255,255,255,.12),rgba(255,255,255,.05));margin:8px 0}
 .dsk-only{display:none}
+.heroc{display:grid;gap:14px}
+@media(min-width:768px){.heroc{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);align-items:start}.heroc .ph-only{display:none}}
+.hero-l,.hero-r{min-width:0}
+.heroc .chart{max-height:300px}
+@media(min-width:768px){.heroc .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.lchips{display:inline-flex;gap:4px;flex-wrap:wrap}
+.lchips button{min-height:44px;padding:0 10px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--mute);font:500 12px Inter;display:inline-flex;align-items:center;gap:2px}
+.lchips button[aria-pressed="true"]{color:var(--ink);border-color:rgba(255,255,255,.28);background:rgba(255,255,255,.1)}
+.lchips button:disabled{opacity:.4}
+.projrow{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid var(--line);font-size:13px}
 @media(min-width:768px){.dsk-only{display:revert}.ph-only{display:none}.cols{display:grid;grid-template-columns:1.25fr 1fr;gap:12px;align-items:start}.cols>*{min-width:0}}
 </style>
 </head>
@@ -207,36 +217,94 @@ const ASSETS = (st) => A.map(a => `<div class="asset" data-asset="${a.s}"><div c
     <div class="det"><span>Price <b class="mono">${st === 'error' || st === 'loading' ? '—' : a.p}</b></span><span>Avg cost <b class="mono">${a.avg}</b></span><span>Invested <b class="mono">${a.inv}</b></span><span>Locked-in <b class="mono">+$0.00</b></span></div></div>`).join('');
 const LINE = (pts, col, w = 340, h = 120) => { const xs = pts.map((_, i) => 8 + i * (w - 16) / (pts.length - 1)); const mn = Math.min(...pts), mx = Math.max(...pts);
   return `<polyline fill="none" stroke="${col}" stroke-width="2" points="${pts.map((v, i) => xs[i].toFixed(1) + ',' + (h - 14 - (v - mn) / (mx - mn || 1) * (h - 30)).toFixed(1)).join(' ')}"/>`; };
-const VALUE = [1200,1210,2950,2900,2930,2980,3010,3000,2990,2950,2900,2850,2800,2760,2700,2650,2616];
+// ---- Revised P1 (Olivier, 5 Dec): one modern portfolio chart in the hero card. History starts at the first position,
+// never at $0; a day with a missing price is dotted and labelled, never drawn as a value; the 1 and 7 day projection
+// (same source as today's OD-16 tiles: the projection copy, OD-15) continues the line as a P10–P90 cone.
+const DAYN = 86400000, TODAY = Date.UTC(2026, 11, 5), FIRST = TODAY - 60 * DAYN;
+const HIST = (() => { const out = []; for (let i = 0; i <= 60; i++) {
+  const inv = i < 10 ? 2096.36 : i < 11 ? 3068.52 : i < 20 ? 4087.64 : 4159.23;
+  const r = 1 - 0.371 * (i / 60) + 0.05 * Math.sin(i / 4.5) * (1 - i / 75) + 0.025 * Math.sin(i / 1.7);
+  out.push({ t: FIRST + i * DAYN, v: i === 60 ? 2616.15 : inv * r, partial: i === 33 || i === 34 }); } return out; })();
+const CONE = { neutral: { 1: [2520, 2614, 2712], 7: [2385, 2608, 2868] }, v2: { 1: [2509, 2603, 2701], 7: [2352, 2575, 2832] }, v1: { 1: [2515, 2609, 2707], 7: [2370, 2592, 2851] } };
+const fmtK = (v) => '$' + (v >= 1000 ? (v / 1000).toFixed(1) + 'k' : Math.round(v));
+const fmtD = (t) => new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+function PFCHART(st, opts = {}) {
+  const W = 360, H = 200, L = 6, R = 300, T = 12, B = 166, x1 = TODAY + 7 * DAYN;
+  const proj = st !== 'error' && st !== 'nocopy', lines = opts.lines || ['neutral', 'v2'];
+  const vals = HIST.map((p) => p.v).concat(opts.invested ? [4159.23, 2096.36] : []).concat(proj ? lines.flatMap((k) => [CONE[k][7][0], CONE[k][7][2]]) : []);
+  const lo = Math.min(...vals) * 0.97, hi = Math.max(...vals) * 1.02;
+  const SPLIT = L + 0.76 * (R - L), X = (t) => t <= TODAY ? L + (t - FIRST) / (TODAY - FIRST) * (SPLIT - L) : SPLIT + (t - TODAY) / (x1 - TODAY) * (R - SPLIT), Y = (v) => B - (v - lo) / (hi - lo) * (B - T);
+  // history: solid where complete, dotted across partial days (the partial value itself is not drawn as a point)
+  let solid = '', dotted = '';
+  for (let i = 1; i < HIST.length; i++) { const a = HIST[i - 1], b = HIST[i];
+    const seg = `M${X(a.t).toFixed(1)},${Y(a.partial ? HIST[32].v : a.v).toFixed(1)}L${X(b.t).toFixed(1)},${Y(b.partial ? HIST[35].v : b.v).toFixed(1)}`;
+    if (a.partial || b.partial) dotted += seg; else solid += seg; }
+  const full = HIST.filter((p) => !p.partial);
+  const area = `M${X(full[0].t)},${B} ` + full.map((p) => `L${X(p.t).toFixed(1)},${Y(p.v).toFixed(1)}`).join(' ') + ` L${X(TODAY)},${B} Z`;
+  const col = { neutral: '#94A3B8', v2: '#60A5FA', v1: '#F59E0B' };
+  const nowY = Y(2616.15);
+  const cone = (k) => { const c = CONE[k]; return `<path d="M${X(TODAY)},${nowY} L${X(TODAY + DAYN)},${Y(c[1][2])} L${X(TODAY + 7 * DAYN)},${Y(c[7][2])} L${X(TODAY + 7 * DAYN)},${Y(c[7][0])} L${X(TODAY + DAYN)},${Y(c[1][0])} Z" fill="${col[k]}" opacity="${k === 'neutral' ? .16 : .10}"/>
+    <path d="M${X(TODAY)},${nowY} L${X(TODAY + DAYN)},${Y(c[1][1])} L${X(TODAY + 7 * DAYN)},${Y(c[7][1])}" fill="none" stroke="${col[k]}" stroke-width="1.8" stroke-dasharray="4 3"/>`; };
+  const ticks = [lo + (hi - lo) * 0.15, lo + (hi - lo) * 0.5, lo + (hi - lo) * 0.85];
+  const scrub = HIST[22];
+  const svg = `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Portfolio value from the first position (${fmtD(FIRST)}) to today, then the projected range to 7 days">
+    <defs><linearGradient id="pfStroke" x1="0" x2="1"><stop offset="0" stop-color="#A78BFA"/><stop offset=".6" stop-color="#60A5FA"/><stop offset="1" stop-color="#34D399"/></linearGradient>
+      <linearGradient id="pfFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#60A5FA" stop-opacity=".35"/><stop offset="1" stop-color="#60A5FA" stop-opacity="0"/></linearGradient></defs>
+    ${ticks.map((v) => `<line x1="${L}" x2="${R}" y1="${Y(v)}" y2="${Y(v)}" stroke="rgba(255,255,255,.06)"/><text x="${R + 6}" y="${Y(v) + 3}">${fmtK(v)}</text>`).join('')}
+    <path d="${area}" fill="url(#pfFill)"/>
+    ${opts.invested ? `<path d="${HIST.map((p, i) => { const inv = i < 10 ? 2096.36 : i < 11 ? 3068.52 : i < 20 ? 4087.64 : 4159.23; return (i ? 'H' + X(p.t).toFixed(1) + 'V' : 'M' + X(p.t).toFixed(1) + ',') + Y(inv).toFixed(1); }).join('')}H${X(TODAY)}" fill="none" stroke="#F5F7FF" stroke-opacity=".55" stroke-width="1.4" stroke-dasharray="6 4"/>` : ''}
+    <path d="${solid}" fill="none" stroke="url(#pfStroke)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="${dotted}" fill="none" stroke="#9399B8" stroke-width="1.6" stroke-dasharray="1.5 3.5"/>
+    <rect x="${X(TODAY)}" y="${T}" width="${R - X(TODAY)}" height="${B - T}" fill="rgba(255,255,255,.035)"/>
+    <line x1="${X(TODAY)}" x2="${X(TODAY)}" y1="${T}" y2="${B}" stroke="rgba(255,255,255,.25)" stroke-dasharray="2 3"/>
+    <text x="${(X(TODAY) + R) / 2}" y="${T + 10}" text-anchor="middle">next 7 days</text>
+    ${proj ? lines.map(cone).join('') : st === 'nocopy' ? `<rect x="${X(TODAY) + 4}" y="${T + 18}" width="${R - X(TODAY) - 6}" height="${B - T - 36}" rx="8" fill="none" stroke="rgba(255,255,255,.22)" stroke-dasharray="3 3"/><text x="${X(TODAY) + 9}" y="${(T + B) / 2 + 3}">no copy</text>` : ''}
+    <circle cx="${X(TODAY)}" cy="${nowY}" r="4.5" fill="#34D399" stroke="#0B0D1A" stroke-width="2"/>
+    ${opts.scrub ? `<line x1="${X(scrub.t)}" x2="${X(scrub.t)}" y1="${T}" y2="${B}" stroke="rgba(255,255,255,.35)"/><circle cx="${X(scrub.t)}" cy="${Y(scrub.v)}" r="4" fill="#fff"/>
+      <rect x="${X(scrub.t) - 46}" y="${T - 2}" width="92" height="18" rx="9" fill="rgba(20,22,40,.95)" stroke="rgba(255,255,255,.18)"/><text x="${X(scrub.t)}" y="${T + 10}" text-anchor="middle" style="fill:#F5F7FF">${fmtD(scrub.t)} · $${Math.round(scrub.v).toLocaleString('en-US')}</text>` : ''}
+    <text x="${L}" y="${B + 16}">${fmtD(FIRST)} · first position</text><text x="${X(TODAY) - 3}" y="${B + 16}" text-anchor="end">today</text><text x="${R}" y="${B + 16}" text-anchor="end">+7 d</text>
+    <text x="${X(HIST[33].t)}" y="${B - 6}" text-anchor="middle">price missing</text></svg>`;
+  const legend = `<div class="legend" style="margin-top:6px"><span><span class="dot" style="background:linear-gradient(90deg,#A78BFA,#34D399)"></span>Value</span>${opts.invested ? '<span><span class="dot" style="background:transparent;border:1.5px dashed #F5F7FF"></span>Invested <span class="chip amb">P1-b</span></span>' : ''}
+    ${proj ? lines.map((k) => `<span><span class="dot" style="background:${col[k]}"></span>${{ neutral: 'Neutral', v2: 'Sentiment V2', v1: 'Sentiment V1' }[k]} ${k === 'v1' ? V1B : ''}</span>`).join('') + '<span class="sub">cone = P10–P90</span>' : ''}</div>`;
+  const toggles = `<div class="lchips" role="group" aria-label="Projection lines">${[['neutral', 'Neutral'], ['v2', 'V2'], ['v1', 'V1']].map(([k, l]) => `<button aria-pressed="${lines.includes(k)}" ${!proj ? 'disabled' : ''}><span class="dot" style="background:${col[k]}"></span>${l}</button>`).join('')}</div>`;
+  const projLine = st === 'nocopy' ? `<div class="projrow"><span class="sub">Projection needs a copy of your portfolio (kept apart from your accounting).</span><button class="btn2">Create copy</button></div>`
+    : st === 'error' ? `<div class="projrow"><span class="sub">No projection: it needs today's prices.</span></div>`
+    : `<div class="projrow"><span><span class="sub">In 7 days · Neutral</span><br><b class="mono">$2,385 – $2,868</b> <span class="sub mono">median $2,608</span></span>
+       <span style="text-align:right"><span class="sub">Sentiment V2</span><br><b class="mono">$2,575</b> <span class="neg mono" style="font-size:12px">−$33</span></span></div>
+       <p class="sub" style="font-size:11px">From the projection copy (updated 5 Dec). A model with strong assumptions: not a forecast and not advice.</p><a href="?tab=projection" style="display:inline-flex;align-items:center;gap:4px;min-height:44px;color:#C4B5FD;font-size:13px;text-decoration:none">Details in Projection <span class="ms" style="font-size:18px">chevron_right</span></a>`;
+  return { svg, legend, toggles, projLine };
+}
 
-const holdingsOk = (st) => `
-  <div class="cols"><div>
-  <div class="card hero">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px">
-      <button class="selpill" aria-label="View"><span class="ms">account_balance</span>All accounts (consolidated)<span class="ms">expand_more</span></button></div>
-    ${HERO[st] || HERO.ok}${KPIS(st)}
-    ${st === 'error' ? '' : ''}
+const holdingsOk = (st) => { const C = PFCHART(st, { invested: !q.get('noinv'), scrub: st === 'ok', lines: q.get('v1') ? ['neutral', 'v2', 'v1'] : ['neutral', 'v2'] }); return `
+  <div class="card hero heroc">
+    <div class="hero-l">
+      <button class="selpill" aria-label="View"><span class="ms">account_balance</span>All accounts (consolidated)<span class="ms">expand_more</span></button>
+      <div style="margin-top:10px">${HERO[st] || HERO.ok}</div>
+      <div class="dsk-only">${KPIS(st)}</div>
+    </div>
+    <div class="hero-r">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">${seg(['7D','1M','All'], 'All')}${C.toggles}</div>
+      ${st === 'loading' ? '<div class="skel" style="height:150px;margin-top:12px;border-radius:14px"></div>' : C.svg + C.legend}
+      ${st === 'loading' ? '' : C.projLine}
+    </div>
+    <div class="ph-only">${KPIS(st)}</div>
   </div>
   <div class="note warn"><span class="ms" style="color:var(--warn)">backup</span><span><b>No full backup made on this device.</b> Your portfolio is stored only in this browser. <a href="#" style="color:#C4B5FD">Back up now</a></span></div>
+  <div class="cols"><div>
   <section class="card sec" aria-labelledby="hTitle"><h2 id="hTitle">Holdings <span class="sub">· 3 coins · average-cost method</span></h2>${ASSETS(st)}
     <p class="eyebrow" style="margin-top:12px">Allocation by market value</p>
     ${st === 'error' || st === 'loading' ? '<p class="sub">Needs prices. Not shown.</p>' : `<div class="alloc" role="img" aria-label="Allocation: LINK 50.9%, BTC 47.0%, ETH 2.1%">${A.map(a => `<div style="width:${a.w}%;background:${a.c}"></div>`).join('')}</div>
     <div class="legend">${A.map(a => `<span><span class="dot" style="background:${a.c}"></span>${a.s} <span class="mono">${a.w.toFixed(1)}%</span></span>`).join('')}</div>`}
   </section>
   </div><div>
-  <section class="card" aria-labelledby="vTitle"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h2 id="vTitle">Value history</h2>${seg(['24H','7D','1M','All'], 'All')}</div>
-    <p class="sub">One point per UTC day: the ledger's holdings at the end of the day × that day's price.</p>
-    <svg class="chart" viewBox="0 0 340 120" role="img" aria-label="Portfolio value over time"><defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#A78BFA"/><stop offset=".5" stop-color="#60A5FA"/><stop offset="1" stop-color="#34D399"/></linearGradient></defs>
-      <line x1="8" x2="332" y1="106" y2="106" stroke="rgba(255,255,255,.08)"/>${LINE(VALUE, 'url(#g)')}<text x="8" y="118">Oct 2026</text><text x="290" y="118">5 Dec</text></svg></section>
   <section class="card" aria-labelledby="mpTitle"><h2 id="mpTitle">Market pulse <span class="sub">· 24 h, same data as today</span></h2>
     <div class="row"><span>V2 sentiment</span><span><b class="mono">27</b>/100 <span class="chip bad">Bearish</span></span></div>
     <div class="row"><span>V1 sentiment ${V1B}</span><span><b class="mono">35</b>/100 <span class="chip bad">Bearish</span></span></div>
     <div class="row"><span>Market bottom ${V1B}</span><span><b class="mono">88</b>/100 <span class="chip amb">Extreme capitulation</span></span></div>
-    <div class="row"><span>24 h projected value</span><span class="sub">Create the projection copy in <a href="?tab=projection" style="color:#C4B5FD">Projection</a></span></div>
     <details class="more"><summary>AI proposal</summary><div class="card sub">Unchanged content and data.</div></details></section>
   <details class="more"><summary>BTC: forecast vs actual</summary><div class="card sub">The same chart as Sentiment V2 › Price models, unchanged. Collapsed by default here.</div></details>
   <details class="more"><summary>About this portfolio</summary><div class="card sub">Storage, prices, currency conversion. Unchanged text.</div></details>
-  </div></div>`;
+  </div></div>`; };
 
 const EMPTY = `<div class="card hero" style="text-align:center;padding:28px 18px"><span class="ms" style="font-size:40px;color:#A78BFA">account_balance_wallet</span>
     <h1>Your portfolio is empty</h1><p class="sub">Add an account and a first transaction, or import a backup. Data stays in this browser.</p>

@@ -20,8 +20,8 @@ test('Forecast reuses the established TimesFM/Chronos renderer and does not repl
 });
 
 test('Forecast separates GLM evidence from numerical price forecasts', () => {
-  assert.match(html, /NO SIGNAL — no directional view\. This is not bearish or bullish\./);
-  assert.match(html, /The evidence interpretation is not a price forecast/);
+  assert.match(html, /NO SIGNAL — no directional view\. This is not bullish or bearish\./);
+  assert.match(html, /This evidence interpretation is separate from the numerical price forecasts/);
   assert.match(html, /served V2 probability, model weights or thresholds/);
 });
 
@@ -52,13 +52,13 @@ test('P4 technical panel shows four readings and the four existing chart views',
 test('Forecast chart retains interactive legend and right-side price axis', () => {
   assert.match(html, /af-legend-btn/);
   assert.match(html, /chart\.setDatasetVisibility/);
-  assert.match(html, /chart\.options\.scales\.y\.position='right'/);
+  assert.match(html, /chart\.config\.options\.scales\.y\.position='right'/);
   assert.match(html, /tooltip/);
 });
 
 test('Technical context does not describe ATR as a symmetric forecast range', () => {
-  assert.match(html, /Average true range share, not a symmetric forecast range/);
-  assert.match(html, /Technical readings are context, not proof of a reversal/);
+  assert.match(html, /ATR is average true range, not a symmetric forecast range/);
+  assert.match(html, /indicators are context and may be correlated/);
   assert.match(html, /\['trend','Trend'\],\['macd','MACD'\],\['momentum','Momentum'\],\['bb','%B'\]/);
   assert.match(html, /Bollinger %B: position within the band/);
 });

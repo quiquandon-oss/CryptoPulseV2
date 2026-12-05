@@ -24,13 +24,13 @@ header{position:sticky;top:0;z-index:20;backdrop-filter:blur(18px);-webkit-backd
 .crumb{color:var(--mute);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
 .icon-btn{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--soft);display:grid;place-items:center;flex:none}
 .areas{display:none;gap:4px;flex:1;justify-content:center}
-.areas a{color:var(--mute);text-decoration:none;padding:8px 12px;border-radius:999px;font-size:13px;display:flex;align-items:center;gap:6px;min-height:40px}
+.areas a{color:var(--mute);text-decoration:none;padding:0 12px;border-radius:999px;font-size:13px;display:flex;align-items:center;gap:6px;min-height:44px}
 .areas a[aria-current="page"]{background:var(--grad);color:#fff}
 @media(min-width:768px){.areas{display:flex}.crumb{display:none}}
 /* Area sub-tabs */
 .subtabs{max-width:1080px;margin:0 auto;display:flex;gap:6px;padding:10px 16px 4px;overflow-x:auto;scrollbar-width:none}
 .subtabs::-webkit-scrollbar{display:none}
-.subtabs a{flex:none;display:flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--soft);text-decoration:none;font-size:13px;white-space:nowrap}
+.subtabs a{flex:none;display:flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--soft);text-decoration:none;font-size:13px;white-space:nowrap}
 .subtabs a[aria-current="page"]{background:var(--grad);border-color:transparent;color:#fff;font-weight:600}
 .subtabs a .v1dot{width:6px;height:6px;border-radius:50%;background:var(--v1)}
 .subtabs a[aria-current="page"] .v1dot{background:#fff}
@@ -135,6 +135,21 @@ document.getElementById('moreBtn').onclick = (e) => { e.preventDefault(); docume
 
 const V1NOTE = (what) => `<div class="v1note"><span class="v1badge">V1 input</span><span>${what} Read it as research, not as a V2 decision.</span></div>`;
 
+
+// Foufi card (D5). States mirror foufiModel() on main: loading, ok (fresh), ok + stale (> FOUFI_STALE_HOURS = 36 h), empty, error.
+// Only 'ok' and not stale shows a "Fresh" chip. No state shows a value it does not have, and none shows 0 for missing data.
+const FOUFI = (st) => {
+  const head = (chip) => `<p class="eyebrow">Foufi Daily · Gemini summary of a video <span class="v1badge">V1 input</span> ${chip}</p>`;
+  const body = {
+    loading: head('<span class="chip neu">Loading…</span>') + '<p class="sub" role="status">Reading the latest digest from V1…</p>',
+    ok: head('<span class="chip ok">Fresh</span>') + `<h2>[latest video title]</h2><p class="sub">Published [date, time UTC] · market summary, 2 lines, then "More".</p>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><span class="chip ok">Macro: bullish</span><span class="chip neu">Micro: neutral</span><span class="chip bad">TradFi: bearish</span><span class="chip neu">BTC +1</span></div>`,
+    stale: head('<span class="chip amb">Stale · 52 h old</span>') + `<h2>[latest video title]</h2><p class="sub">Published [date] · older than 36 h. Shown for reference; V1 may not use it now.</p>`,
+    empty: head('<span class="chip neu">No digest</span>') + '<p class="sub">V1 has no Foufi digest yet.</p>',
+    error: head('<span class="chip bad">Not available</span>') + '<p class="sub">Foufi Daily could not be read from V1 (V1 Worker not reachable). No value is shown.</p>' };
+  return `<div class="card" style="padding:12px 14px" data-foufi-state="${st}">${body[st] || body.error}</div>`;
+};
+const FOUFI_STATES = () => `<details class="more" open><summary>Mockup only: all Foufi states</summary>${['loading','ok','stale','empty','error'].map(FOUFI).join('')}</details>`;
 const PAGES = {
 experiments: `
   <p class="eyebrow">Research · Experiments</p>
@@ -179,6 +194,7 @@ comparison: `
     <div class="row"><span>Forecast engine</span><span class="mono">45 % · 41–49 %</span></div>
     <div class="row"><span>Always "up"</span><span class="mono">40 % · 36–43 %</span></div>
     <div class="row"><span>Always "down"</span><span class="mono">60 % · 57–64 %</span></div></div></details>
+  <details class="more"><summary>V1 sentiment over time · proposal G2</summary><div class="card"><p class="eyebrow">Sentiment V1 · read-only <span class="v1badge">V1 input</span></p><p class="sub">The V1 score chart from the old V1 Overview, as PulseWorkerV2 reads it. Proposed home, pending Olivier (G2).</p></div></details>
   <details class="more"><summary>How this is decided</summary><div class="card sub">Definitions, windows and missing-data rules, unchanged from the current page.</div></details>`,
 
 'knn-forecast': `
@@ -186,10 +202,7 @@ comparison: `
   <h1>k-NN forecast engine</h1>
   <p class="sub">Chance of a positive return over the horizon. Runs on PulseWorkerV2; inputs are V1 sentiment (score, regime, bottom score). ETH uses technicals only.</p>
   ${V1NOTE('These forecasts use V1 sentiment as input.')}
-  <div class="card" style="padding:12px 14px"><p class="eyebrow">V1 regime snapshot · Foufi <span class="v1badge">V1 input</span></p>
-    <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap"><span class="stat" style="font-size:22px">—</span>
-    <span class="sub">V1 score · regime · updated time (placeholder values)</span><span class="chip ok">Fresh</span></div>
-    <p class="sub" style="margin-top:6px">Compact, secondary card (D5). Existing <span class="mono">loadFoufi</span> data path. Missing data shows "not available", never 0.</p></div>
+  ${FOUFI(q.get('foufi') || 'ok')}
   <div class="card"><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
     <div class="seg" role="group" aria-label="Asset"><button aria-pressed="true">BTC</button><button>LINK</button><button>ETH</button></div>
     <div class="seg" role="group" aria-label="Horizon"><button>12 h</button><button aria-pressed="true">24 h</button></div></div>
@@ -199,6 +212,7 @@ comparison: `
     </div></div>
   <div class="card"><p class="eyebrow">BTC · next 24 h</p><div style="display:flex;align-items:baseline;gap:10px"><span class="stat">54%</span><span class="sub">chance of a positive 24 h return</span></div>
     <p class="sub">AI evidence review: model 60 % → 54 % (−6 pts, signal capped at 0 pts).</p></div>
+  ${q.get('states') ? FOUFI_STATES() : ''}
   <details class="more"><summary>Similar days and price chart</summary><div class="card sub">Similar historical days, BTC price and past forecasts. Unchanged content.</div></details>
   <details class="more"><summary>Track record, data freshness, system health</summary><div class="card sub">Unchanged content, collapsed by default on phones.</div></details>`,
 

@@ -62,6 +62,11 @@ async function mock(ctx){
   const rv = await p.evaluate(() => { const r = [...document.querySelectorAll('[aria-labelledby="pfCapAll"] [data-tx]')]; const orig = r.find((x) => x.textContent.includes('$999'));
     return { rows: r.length, revBtn: !!orig.querySelector('[data-rev]'), marked: orig.classList.contains('rev'), reversal: r.some((x) => /Reverses the buy of ETH/.test(x.textContent)) }; });
   ok(rv.rows === 6 && !rv.revBtn && rv.marked && rv.reversal, 'reversed row: marked, no second Reverse; reversal row visible and explained ' + JSON.stringify(rv));
+  // ChatGPT ba6fe0a5: in All, each ledger row appears exactly once in the whole ledger area (no extra Cash card)
+  const once = await p.evaluate(() => { const ids = pfLoad().txs.map((t) => t.id), shown = [...document.querySelectorAll('#pfLedger [data-tx]')].map((r) => r.dataset.tx);
+    const cnt = (id) => shown.filter((x) => x === id).length;
+    return { ledger: ids.length, shown: shown.length, bad: ids.filter((id) => cnt(id) !== 1), extra: shown.filter((x) => !ids.includes(x)), types: [...new Set(pfLoad().txs.map((t) => t.type))].sort().join(','), cash: !!document.querySelector('#pfLedger [aria-labelledby="pfCapCash"]') }; });
+  ok(once.shown === once.ledger && !once.bad.length && !once.extra.length && !once.cash && /deposit/.test(once.types) && /reversal/.test(once.types), 'All view: every ledger ID exactly once, cash and reversals included, no Cash card ' + JSON.stringify(once));
   await p.click('[data-cap-view="coin"]'); await p.waitForTimeout(200);
   const eth = await p.evaluate(() => { const c = document.querySelector('[data-cap-asset="ETH"]'); return c ? c.querySelector('[data-cap-buys]').textContent.trim() : ''; });
   ok(eth === '0 buys', 'By coin: the reversed ETH buy is not counted (' + eth + ')');
@@ -136,6 +141,15 @@ async function mock(ctx){
   ok(/BTC/.test(await p.textContent('#pfDryAsset')), 'ledger persists across reload (browser storage)');
   ok(JSON.stringify(v1Calls.filter((c) => !c.startsWith('OPTIONS') && c !== 'GET /foufi-latest')) === JSON.stringify(['GET /txs-backup', 'POST /gemini-outlook']), 'V1 called exactly twice, both on clicks: ' + v1Calls.join(', '));
   ok(errs.length === 0, 'no page errors ' + errs.join(' | '));
+  // ChatGPT ba6fe0a5: a withdrawal and its reversal also appear exactly once in All (no extra Cash card)
+  const wr = await p.evaluate(() => { const dep = pfLoad().txs.find((t) => t.type === 'deposit');
+    const e1 = pfAppend({ type: 'withdrawal', account_id: dep.account_id, asset: dep.asset, qty: 1, ts: Date.now() - 1000 });
+    const w = pfLoad().txs.find((t) => t.type === 'withdrawal'); const e2 = w ? pfAppend({ type: 'reversal', reverses_id: w.id, ts: Date.now(), note: 'reversal' }) : ['no withdrawal'];
+    _pf.capView = 'all'; goRoute('portfolio/capital'); return e1.concat(e2); });
+  await p.waitForTimeout(200);
+  const once2 = await p.evaluate(() => { const ids = pfLoad().txs.map((t) => t.id), shown = [...document.querySelectorAll('#pfLedger [data-tx]')].map((r) => r.dataset.tx);
+    return { ledger: ids.length, shown: shown.length, bad: ids.filter((id) => shown.filter((x) => x === id).length !== 1), types: [...new Set(pfLoad().txs.map((t) => t.type))].sort().join(','), cash: !!document.querySelector('#pfLedger [aria-labelledby="pfCapCash"]') }; });
+  ok(!wr.length && once2.shown === once2.ledger && !once2.bad.length && !once2.cash && /deposit/.test(once2.types) && /withdrawal/.test(once2.types) && /reversal/.test(once2.types), 'All view with a withdrawal and its reversal: every ledger ID exactly once ' + JSON.stringify({ wr, ...once2 }));
   // phone layout
   const ph = await browser.newContext({ ...devices['iPhone 13'] }); await mock(ph);
   const q = await ph.newPage(); await q.goto(BASE + '#portfolio/transactions'); await q.waitForTimeout(1500);

@@ -7744,7 +7744,7 @@ function renderPfTransactions(m){
   const cashCard = cashRows.length ? `<section class="pfa-card" aria-labelledby="pfCapCash" data-ux-fold="off"><div class="pfa-crow-top"><span class="pfa-coin" style="background:#334155" aria-hidden="true">CASH</span><div class="min-w-0"><h3 id="pfCapCash" style="margin:0">Cash</h3><div class="pfa-sub">deposits and withdrawals · ${cashRows.length} row${cashRows.length === 1 ? '' : 's'}</div></div><span></span></div>${pfCapTable(cashRows, V, name, true, 'Cash transactions')}</section>` : '';
   const list = document.getElementById('pfLedger');
   list.innerHTML = view === 'all'
-    ? `<section class="pfa-card" aria-labelledby="pfCapAll" data-ux-fold="off"><h3 id="pfCapAll" style="margin:0">All transactions <span class="pfa-sub font-normal">· ${V.all.length} row${V.all.length === 1 ? '' : 's'}, newest first</span></h3>${pfCapTable(V.all, V, name, true, 'All transactions')}</section>` + cashCard
+    ? `<section class="pfa-card" aria-labelledby="pfCapAll" data-ux-fold="off"><h3 id="pfCapAll" style="margin:0">All transactions <span class="pfa-sub font-normal">· ${V.all.length} row${V.all.length === 1 ? '' : 's'}, newest first</span></h3>${pfCapTable(V.all, V, name, true, 'All transactions')}</section>`
     : (keys.length ? `<div class="pfc-grid">${keys.map(card).join('')}</div>` : (s.txs.length ? '' : '<p class="pfa-sub mb-3">No transactions yet.</p>')) + cashCard;
   list.querySelectorAll('[data-cap-toggle]').forEach(b => { b.onclick = () => { const k = b.dataset.capToggle; if(open.has(k)) open.delete(k); else open.add(k); renderPortfolio(); }; });
   list.querySelectorAll('[data-cap-add]').forEach(b => { b.onclick = () => pfOpenAdd(b.dataset.capAdd); });

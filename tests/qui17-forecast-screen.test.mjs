@@ -31,7 +31,7 @@ test('Forecast scorecard uses persisted resolved outcomes and warns about unmatc
 });
 
 test('Technical context does not describe ATR as a symmetric forecast range', () => {
-  assert.match(html, /Average true range as a share of price; not a symmetric forecast range/);
+  assert.match(html, /Average true range share, not a symmetric forecast range/);
   assert.match(html, /Technical readings are context, not proof of a reversal/);
   assert.match(html, /\['trend','Trend'\],\['macd','MACD'\],\['momentum','Momentum'\],\['bb','%B'\]/);
   assert.match(html, /Bollinger %B: position within the band/);

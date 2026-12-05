@@ -130,8 +130,10 @@ const results = []; const ok = (c, m) => { results.push((c ? 'PASS ' : 'FAIL ') 
   ok(await p.$eval('#areaNavMobile', (n) => getComputedStyle(n).borderRadius === '999px' && n.getBoundingClientRect().width <= 420),
     'phone: the Aurora pill bar applies outside V2');
   const vp = p.viewportSize(); await p.setViewportSize({ width: 320, height: vp.height }); await p.waitForTimeout(300);
+  // Force a wide fallback font so the result does not depend on whether Inter is installed (CI has no Inter).
+  await p.addStyleTag({ content: "#areaNavMobile > button > span:last-child { font-family: 'DejaVu Sans', sans-serif !important; }" });
   const cut = await p.$$eval('#areaNavMobile > button > span:last-child', (s) => s.filter((x) => x.scrollWidth > x.clientWidth).map((x) => x.textContent));
-  ok(cut.length === 0, 'phone 320: no bottom-bar label is cut (' + (cut.join(',') || 'none') + ')');
+  ok(cut.length === 0, 'phone 320 (wide fallback font): no bottom-bar label is cut (' + (cut.join(',') || 'none') + ')');
   await p.setViewportSize(vp); await p.waitForTimeout(300);
   await p.goto(BASE + '#sentiment-v1/forecast', { waitUntil: 'domcontentloaded' }); await p.waitForTimeout(3500);
   const ov2 = await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);

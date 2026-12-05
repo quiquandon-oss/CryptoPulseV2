@@ -27,9 +27,12 @@ test('Forecast scorecard uses persisted resolved outcomes and warns about unmatc
   assert.match(html, /status==='resolved' && r\.correct!==null/);
   assert.match(html, /Descriptive, not a head-to-head ranking/);
   assert.match(html, /95% interval/);
+  assert.match(html, /Last-tick persistence/);
 });
 
 test('Technical context does not describe ATR as a symmetric forecast range', () => {
   assert.match(html, /Average true range as a share of price; not a symmetric forecast range/);
   assert.match(html, /Technical readings are context, not proof of a reversal/);
+  assert.match(html, /\['trend','Trend'\],\['macd','MACD'\],\['momentum','Momentum'\],\['bb','%B'\]/);
+  assert.match(html, /Bollinger %B: position within the band/);
 });

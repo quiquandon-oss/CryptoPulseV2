@@ -1665,7 +1665,10 @@ test('qui17 aurora decision: decision C extreme, served value, GLM delta, no-fli
   const m = H.auroraDecisionModel(aurPredict(), aurSig(), aurTech, 0);
   assert.equal(m.state, 'ok');
   assert.deepEqual([m.pct, m.base, m.delta, m.rawExtreme, m.raw, m.calibrated], [50, 0.504, -0.004, true, 0, 0.504]);
-  assert.deepEqual([m.proposed, m.clipped, m.flipCapped], [-0.06, -0.056, true]);
+  assert.deepEqual([m.proposed, m.netApplied, m.flipCapped], [-0.06, -0.004, true]);
+  assert.equal(m.clipped, undefined, 'no cap-clipping amount is derived from proposed minus net change (QUI-17 review)');
+  assert.equal(m.clippedAvailable, false);
+  assert.ok(m.audit.some(([k, v]) => k === 'snapshot_computed_ts' && v === 1796418059199), 'raw snapshot timestamp kept');
   assert.deepEqual(plain(m.lanes), [{ key: 'regime', label: 'Market regime', term: -0.06, direction: 'DOWN', cell: 'down:elevated' }], 'only valid, non-zero lanes');
   assert.equal(m.glmText, 'applied, limited so it cannot cross 50%');
   assert.ok(m.audit.some(([k, v]) => k === 'raw p_up (stored)' && v === 0), 'raw value kept in the audit');
@@ -1677,7 +1680,9 @@ test('qui17 aurora decision: NO_SIGNAL is no directional view; timestamps label 
   assert.equal(m.signal.direction, 'NO_SIGNAL');
   const tech = m.stamps.find(([k]) => k === 'Technical');
   assert.match(tech[2], /after the forecast origin, context only/);
-  assert.deepEqual(plain(m.stamps.slice(0, 2).map(([k, t]) => [k, t])), [['Forecast origin', 1796418058046], ['Published', 1796418059199]]);
+  assert.deepEqual(plain(m.stamps.slice(0, 2).map(([k, t]) => [k, t])), [['Forecast origin', 1796418058046], ['Snapshot computed', 1796418059199]]);
+  assert.match(m.stamps[1][2], /recorded publication proxy/);
+  assert.ok(!m.stamps.some(([k]) => /^Published$/.test(k)), 'no claim of confirmed consumer availability');
   const dir = H.auroraDecisionModel(aurPredict(), aurSig({ direction: 'DOWN', strength: 'moderate', why: { rationale: 'Both models point down' } }), aurTech, 0);
   assert.deepEqual([dir.signal.noSignal, dir.signal.rationale], [false, 'Both models point down']);
 });

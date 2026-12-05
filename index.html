@@ -69,6 +69,8 @@
   #areaTabs .area-tab-group, #areaTabs .area-tab-sep { flex: 0 0 auto; }
   #areaTabs.ux-fade-r { -webkit-mask-image: linear-gradient(to right, #000 82%, transparent); mask-image: linear-gradient(to right, #000 82%, transparent); }
   #areaTabs.ux-fade-l.ux-fade-r { -webkit-mask-image: linear-gradient(to right, transparent, #000 12%, #000 82%, transparent); mask-image: linear-gradient(to right, transparent, #000 12%, #000 82%, transparent); }
+  #areaTabsMore { display: block; margin: -0.6rem 0 .75rem auto; padding: 0 .25rem; min-height: 32px !important; font-size: 12px; color: #00E0FF; background: none; border: 0; }
+  #areaTabsMore.hidden { display: none; }
   #areaTabs.ux-fade-l:not(.ux-fade-r) { -webkit-mask-image: linear-gradient(to right, transparent, #000 12%); mask-image: linear-gradient(to right, transparent, #000 12%); }
 
   /* ---- Design system (OD-17): tokens, type floor, tabular numbers, touch targets, safe areas, sheets, card tables ---- */
@@ -150,7 +152,9 @@
 #view-decision .a-call{display:inline-flex;margin-top:10px;font:700 13px Inter,sans-serif;padding:6px 14px;border-radius:999px;color:var(--flat);background:rgba(165,180,252,.15)}
 #view-decision .a-meta{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin-top:12px;font-size:12px;color:var(--t3)}#view-decision .a-meta b{color:var(--t1);font-weight:600}
 #view-decision .a-caution{display:flex;gap:10px;background:rgba(252,211,77,.10);color:var(--warn);border:1px solid rgba(252,211,77,.3);border-radius:14px;padding:10px 12px;font-size:13px;margin-top:12px;text-align:left}
-#view-decision .a-chain{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:6px}
+#view-decision .a-chain{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr);gap:6px}
+#view-decision .a-node{min-width:0}
+@media (max-width:359px){#view-decision .a-chain{gap:3px}#view-decision .a-chain .a-node{padding:8px 3px}#view-decision .a-chain .a-node .v{font-size:16px}}
 #view-decision .a-node{background:var(--card2);border:1px solid var(--bd);border-radius:14px;padding:10px 8px;text-align:center}
 #view-decision .a-node .k{font-size:11px;color:var(--t3);font-weight:600}#view-decision .a-node .v{font:700 20px 'Space Grotesk',Inter,sans-serif;margin-top:2px}#view-decision .a-node .s{font-size:11px;color:var(--t3);line-height:1.3;margin-top:2px}
 #view-decision .a-node.final{background:var(--grad);border:0;color:#fff}#view-decision .a-node.final .k,#view-decision .a-node.final .s{color:rgba(255,255,255,.88)}
@@ -195,6 +199,7 @@
        renderNav(); the same AREAS drive the phone bar and its "More" sheet. -->
   <nav id="areaNavDesktop" aria-label="Sections" class="hidden md:flex flex-wrap gap-1 bg-[#14181C] border border-[#3B494C] rounded-xl p-1 mb-3 w-fit max-w-full"></nav>
   <div id="areaTabs" role="tablist" aria-label="Sentiment V2 sections" class="hidden flex gap-1 bg-[#14181C] border border-[#3B494C] rounded-xl p-1 mb-4 w-fit max-w-full overflow-x-auto"></div>
+  <button type="button" id="areaTabsMore" class="hidden"></button>
 
   <!-- Coin selector: LINK added as a genuine second model, not a copy-paste
        of BTC — different data source, simpler self-bootstrapping technical
@@ -4301,7 +4306,7 @@ function auroraDecisionModel(pr, sig, tech, now){
   const noSignal = !s || s.direction === 'NO_SIGNAL' || !s.direction;
   const t = tech && tech.ok && tech.data && tech.data.snapshot && tech.data.snapshot.status === 'ok' ? tech.data.snapshot : null;
   const it = t && t.interpretation ? t.interpretation : null;
-  const stamps = [['Forecast origin', d.ts, 'kNN #' + (d.prediction_id ?? '—')], ['Published', d.snapshot_computed_ts ?? null, d.served_from === 'snapshot' ? 'scheduled run' : 'live read']];
+  const stamps = [['Forecast origin', d.ts, 'kNN #' + (d.prediction_id ?? '—')], ['Snapshot computed', d.snapshot_computed_ts ?? null, 'recorded publication proxy' + (d.served_from === 'snapshot' ? ', scheduled run' : ', live read')]];
   if(s) stamps.push(['Evidence check', s.decision_cutoff_ts, noSignal ? 'no signal' : s.direction + ' ' + (s.strength || '')]);
   if(t) stamps.push(['Technical', t.latest_close_ts, (t.latest_close_ts > d.ts ? 'after the forecast origin, context only' : '4 h candle close')]);
   return { state: 'ok', pct: Math.round(h.pUp * 1000) / 10, final: h.pUp, base, delta, ts: d.ts, id: d.prediction_id ?? null, price: d.btc_price_now ?? null,
@@ -4309,13 +4314,13 @@ function auroraDecisionModel(pr, sig, tech, now){
     rawExtreme: !!h.calibratedExtreme, raw: d.p_up, calibrated: d.calibrated_p_up, servedSource: h.servedSource, variant: h.variant, usingNonOriginal: h.usingNonOriginal,
     glmMode: g ? g.mode : null, glmApplied: h.glmApplied, glmReason: g ? (L && L.reason ? L.reason : g.reason) : null,
     glmText: g ? auroraGlmReasonText(L && L.reason ? L.reason : g.reason, g.mode) : 'GLM not reported on this forecast',
-    lanes, proposed, clipped: proposed != null && delta != null ? Math.round((proposed - delta) * 1000) / 1000 : null, flipCapped: !!(L && L.flip_capped),
+    lanes, proposed, netApplied: delta, clippedAvailable: false, flipCapped: !!(L && L.flip_capped),
     signal: s ? { noSignal, direction: s.direction, strength: s.strength || null, status: s.run_status || null, cutoff: s.decision_cutoff_ts,
       rationale: s.why && s.why.rationale ? s.why.rationale : null } : null,
     regime: it ? { trend: it.trend.direction, strength: it.trend.strength, momentum: it.momentum.state, vol: it.volatility.regime,
       rsi: t.values && typeof t.values.rsi14 === 'number' ? Math.round(t.values.rsi14) : null } : null,
     caution: !!d.regime_anomaly, stamps,
-    audit: [['prediction_id', d.prediction_id], ['raw p_up (stored)', d.p_up], ['calibrated_p_up', d.calibrated_p_up], ['served_p_up', d.served_p_up ?? '—'],
+    audit: [['prediction_id', d.prediction_id], ['prediction_ts', d.ts ?? '—'], ['snapshot_computed_ts', d.snapshot_computed_ts ?? '—'], ['raw p_up (stored)', d.p_up], ['calibrated_p_up', d.calibrated_p_up], ['served_p_up', d.served_p_up ?? '—'],
       ['served_p_up_source', d.served_p_up_source ?? '—'], ['GLM baseline_p_up', g ? g.baseline_p_up : '—'], ['GLM baseline_source', g ? g.baseline_source : '—'],
       ['GLM reason', g ? (L && L.reason ? L.reason : g.reason) : '—'], ['GLM final_p_up', g ? g.final_p_up : '—'], ['rule_version', g ? g.rule_version : '—']] };
 }
@@ -5710,11 +5715,10 @@ function renderAuroraDecision(){
   const pct = (v, dp = 1) => (v == null ? '—' : (v * 100).toFixed(dp) + '%');
   const pp = (v) => (v == null ? '—' : (v >= 0 ? '+' : '−') + Math.abs(v * 100).toFixed(1));
   const usd = (v) => (v == null ? '—' : '$' + Math.round(v).toLocaleString('en-US'));
-  const dlt = m.delta == null ? 0 : m.delta;
   const baseSub = m.rawExtreme ? `calibrated · raw ${pct(m.raw, 0)}` : m.usingNonOriginal ? 'selected variant' : 'kNN analogs';
   const why = (m.rawExtreme ? `<b>Baseline ${pct(m.base)}:</b> every closest past day went ${m.raw === 0 ? 'down' : 'up'} (raw ${pct(m.raw, 0)}). 0% and 100% reads have not been reliable, so the calibrated value is served (decision C). The raw value is kept for audit.<br>` : '')
     + `<b>GLM ${esc(m.glmText)}:</b> ` + (m.lanes.length ? m.lanes.map((l) => `${esc(l.label)} ${l.direction === 'DOWN' ? 'bearish' : l.direction === 'UP' ? 'bullish' : ''}${l.cell ? ' (' + esc(l.cell.replace(':', ', ')) + ')' : ''} proposed ${pp(l.term)} pts`).join('; ')
-      + (m.clipped ? `; ${pp(-m.clipped)} pts removed by the caps${m.flipCapped ? ' (cannot cross 50%)' : ''}` : '') + '.' : (m.glmApplied ? 'see the evidence check.' : 'no change to the baseline this tick.'));
+      + `. Net change applied to the baseline: ${m.delta == null ? 'not available' : pp(m.delta) + ' pts'}${m.flipCapped ? ' (no-flip limit active: cannot cross 50%)' : ''}. The Worker does not report a per-cap breakdown, so the amount removed by each cap is not shown.` : (m.glmApplied ? 'see the evidence check.' : 'no change to the baseline this tick.'));
   const sig = m.signal ? (m.signal.noSignal ? `Latest evidence check: <b>no signal</b> (${esc(m.signal.status || 'no conclusion')}). GLM has no directional view from that run; this is never read as bearish or bullish.`
     : `Latest evidence check: <b>${esc(m.signal.direction)}${m.signal.strength ? ' · ' + esc(m.signal.strength) : ''}</b>${m.signal.rationale ? ' — ' + esc(m.signal.rationale) : ''}`) : '';
   const rg = m.regime, trendCls = rg ? (rg.trend === 'bearish' ? 'a-down' : rg.trend === 'bullish' ? 'a-up' : '') : '';
@@ -5724,8 +5728,8 @@ function renderAuroraDecision(){
       ${m.caution ? '<div class="a-caution"><span>⚠</span><span>Today does not closely match any past day. The analogs behind this number are weaker than usual.</span></div>' : ''}</div>
     <div class="a-card"><p class="a-eye">How we got this number</p>
       <div class="a-chain"><div class="a-node"><div class="k">Baseline</div><div class="v">${pct(m.base)}</div><div class="s">${esc(baseSub)}</div></div><div class="a-arrow">→</div>
-        <div class="a-node"><div class="k">GLM</div><div class="v">${pp(dlt)}</div><div class="s">pts · ${esc(m.glmMode && m.glmMode !== 'active' ? 'shadow' : m.glmApplied ? 'applied' : 'no change')}</div></div><div class="a-arrow">→</div>
-        <div class="a-node final"><div class="k">Final</div><div class="v">${pct(m.final)}</div><div class="s">published</div></div></div>
+        <div class="a-node"><div class="k">GLM</div><div class="v">${m.delta == null ? '—' : pp(m.delta)}</div><div class="s">${m.delta == null ? 'not available' : 'pts net · ' + esc(m.glmMode && m.glmMode !== 'active' ? 'shadow' : m.glmApplied ? 'applied' : 'no change')}</div></div><div class="a-arrow">→</div>
+        <div class="a-node final"><div class="k">Final</div><div class="v">${pct(m.final)}</div><div class="s">served value</div></div></div>
       <p class="a-why">${why}</p>${sig ? `<p class="a-why">${sig}</p>` : ''}
       <div class="a-stamps">${m.stamps.map(([k, ts, note]) => `<span>${esc(k)}</span><b>${esc(ts == null ? '—' : fmtUtc(ts))}${note ? ' · ' + esc(note) : ''}</b>`).join('')}</div>
       <details class="a-dt"><summary>Audit record of this number ›</summary><div class="a-dtb"><table>${m.audit.map(([k, v]) => `<tr><td>${esc(k)}</td><td>${esc(v == null ? '—' : v)}</td></tr>`).join('')}</table></div></details></div>
@@ -9433,13 +9437,23 @@ function uxTabsFade(){
   const t = document.getElementById('areaTabs'); if(!t) return;
   const more = t.scrollWidth > t.clientWidth + 4 && t.scrollLeft + t.clientWidth < t.scrollWidth - 4;
   t.classList.toggle('ux-fade-r', more); t.classList.toggle('ux-fade-l', t.scrollLeft > 4);
+  // QUI-17 review: a clipped tab row alone does not tell the user more sections exist. Say how many are off screen.
+  const b = document.getElementById('areaTabsMore'); if(!b) return;
+  const tr = t.getBoundingClientRect();
+  const all = [...t.querySelectorAll('[role=tab]')];
+  const right = all.filter((x) => x.getBoundingClientRect().right > tr.right + 2).length;
+  const left = all.filter((x) => x.getBoundingClientRect().left < tr.left - 2).length;
+  const show = !t.classList.contains('hidden') && (right > 0 || left > 0);
+  b.classList.toggle('hidden', !show);
+  if(show){ b.textContent = right > 0 ? `${right} more section${right > 1 ? 's' : ''} — swipe or tap ›` : `‹ ${left} section${left > 1 ? 's' : ''} before — tap to go back`;
+    b.setAttribute('aria-label', b.textContent); b.onclick = () => { t.scrollBy({ left: right > 0 ? t.clientWidth * 0.7 : -t.scrollWidth, behavior: 'smooth' }); }; }
 }
 (function uxInit(){
   const run = () => { clearTimeout(_uxTimer); _uxTimer = setTimeout(uxEnhance, 60); };
   new MutationObserver(run).observe(document.body, { childList: true, subtree: true });
   const t = document.getElementById('areaTabs');
   if(t){ t.addEventListener('scroll', uxTabsFade, { passive: true }); window.addEventListener('resize', uxTabsFade);
-    new MutationObserver(() => { const on = t.querySelector('[aria-selected="true"]'); if(on) on.scrollIntoView({ block: 'nearest', inline: 'center' }); uxTabsFade(); }).observe(t, { childList: true }); }
+    new MutationObserver(() => { const on = t.querySelector('[aria-selected="true"]'); if(on) on.scrollIntoView({ block: 'nearest', inline: 'center' }); uxTabsFade(); requestAnimationFrame(uxTabsFade); }).observe(t, { childList: true }); }
   run();
 })();
 </script>

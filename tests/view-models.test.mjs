@@ -746,7 +746,7 @@ test('navigation (owner restructure 2026-11-21): Portfolio first; Sentiment V1 a
   // The k-NN forecast engine and its Model Challenger use V1 sentiment as input (worker.js runPrediction reads V1 history),
   // so they are under Sentiment V1; Sentiment V2 keeps the V2 score, its evidence/GLM and the price-only models.
   assert.deepEqual(tabs('sentiment-v1'), [['overview', ['sentiment-v1']], ['forecast', ['dashboard']], ['history', ['history', 'lab']], ['trader', ['trader']]]);
-  assert.deepEqual(tabs('sentiment-v2'), [['decision', ['decision']], ['aurora-forecast', ['aur-forecast']], ['overview', ['sentiment']], ['v2forecast', ['v2forecast']], ['forecast', ['forecast']], ['technical', ['technical']], ['decisions', ['decisions']], ['evidence', ['glm']], ['challenger', ['qui11']]]); // display order: QUI-12 PR-1 groups
+  assert.deepEqual(tabs('sentiment-v2'), [['decision', ['decision']], ['aurora-forecast', ['aur-forecast']], ['aurora-learning', ['aur-learning', 'qui11']], ['aur-more', ['aur-more']]]); // QUI-17 Aurora four-screen IA
   assert.ok(!H.AREAS.some((a) => /lab|learning/i.test(a.label)), 'no Lab or Learning area');
   assert.doesNotMatch(SRC, />Forecasting Lab</, 'no Forecasting Lab heading or nav label');
   assert.deepEqual(plain(H.MOBILE_PRIMARY_AREAS), ['portfolio', 'sentiment-v1', 'sentiment-v2', 'comparison']);

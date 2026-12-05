@@ -113,6 +113,23 @@ async function common(p, name, errs) {
             const hs = await p.$$eval('#cmpAssets button, #cmpHorizons button, #cmpPresets button', (bs) => bs.map((x) => Math.round(x.getBoundingClientRect().height)));
             const ov = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
             ok(hs.length === 10 && Math.min(...hs) >= 44 && ov <= 1, `${tag} ${w}px: Asset / Horizon / Window selectors are 44 px touch targets (min ${Math.min(...hs)} px), no overflow`);
+            // ChatGPT 1e306db9: at the true end of the page the last visible content (graph, tables and the opened
+            // collapsed sections included) ends above the fixed bottom bar and is not covered.
+            for (const open of [false, true]) {
+              await p.evaluate((open) => { for (const d of document.querySelectorAll('#view-comparison details, #v1Details')) d.open = open; }, open); await p.waitForTimeout(400);
+              await p.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight)); await p.waitForTimeout(300);
+              const end = await p.evaluate(() => {
+                const nav = document.getElementById('areaNavMobile').getBoundingClientRect().top;
+                const vis = [...document.querySelectorAll('#view-comparison *, #view-sentiment-v1 *')].filter((x) => x.checkVisibility() && x.getBoundingClientRect().height > 0);
+                const last = vis.reduce((a, x) => (x.getBoundingClientRect().bottom > a.getBoundingClientRect().bottom ? x : a));
+                const r = last.getBoundingClientRect(), t = document.elementFromPoint(r.left + r.width / 2, r.bottom - 2);
+                return { bottom: Math.round(r.bottom), nav: Math.round(nav), covered: !!t && !(last === t || last.contains(t) || t.contains(last)),
+                  atEnd: Math.abs(scrollY + innerHeight - document.documentElement.scrollHeight) <= 2, ov: document.documentElement.scrollWidth - innerWidth };
+              });
+              ok(end.atEnd && end.bottom <= end.nav && !end.covered && end.ov <= 1,
+                `${tag} ${w}px${open ? ' (collapsed sections open)' : ''}: page end clears the bottom bar (last content ${end.bottom} px, bar ${end.nav} px), not covered, no overflow`);
+            }
+            await p.evaluate(() => { for (const d of document.querySelectorAll('#view-comparison details, #v1Details')) d.open = false; window.scrollTo(0, 0); });
           }
           await p.setViewportSize(vp); await p.waitForTimeout(300);
         }

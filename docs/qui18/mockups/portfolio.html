@@ -139,6 +139,28 @@ nav.pill a[aria-current="page"]{background:var(--grad);color:#fff}
 .hero-l,.hero-r{min-width:0}
 .heroc .chart{max-height:300px}
 @media(min-width:768px){.heroc .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.crow{border-top:1px solid rgba(255,255,255,.06)}.crow:first-of-type{border-top:0}
+.crow>summary{list-style:none;cursor:pointer;padding:12px 0;display:block}.crow>summary::-webkit-details-marker{display:none}
+.crow-top{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:10px;align-items:center}
+.coin.sm{width:32px;height:32px;font-size:9px}
+.crow-top .r{text-align:right}
+.cbar{margin:10px 0 0 42px}
+.ctrack{position:relative;height:8px;border-radius:99px;background:rgba(255,255,255,.08)}
+.cgap{position:absolute;top:0;bottom:0;border-radius:99px}.cgap.dn{background:linear-gradient(90deg,rgba(251,113,133,.9),rgba(251,113,133,.35))}.cgap.up{background:linear-gradient(90deg,rgba(52,211,153,.35),rgba(52,211,153,.9))}
+.cnow{position:absolute;top:-4px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:#F5F7FF;border:3px solid #0B0D1A}
+.cavg{position:absolute;top:-6px;width:3px;height:20px;margin-left:-1.5px;border-radius:2px;background:#C4B5FD}
+.clabels,.crow-foot,.sig-h,.sig-f{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--mute);margin-top:6px}
+.clabels b,.crow-foot b{color:var(--soft);font-weight:500}
+.crow-foot{margin-left:42px}
+.tmap{display:flex;gap:6px;height:270px;margin-top:8px}.tcol{display:flex;flex-direction:column;gap:6px;min-width:0}
+.tile{border-radius:14px;padding:8px 10px;display:flex;flex-direction:column;gap:2px;min-width:0;min-height:0;overflow:hidden;font-size:12px;border:1px solid rgba(255,255,255,.08)}
+.tile .tv{font-size:18px;font-weight:700}
+.sig{margin-top:12px}.sig-h{color:var(--ink);font-size:13px;align-items:center;margin:0 0 6px}.sig-f{font-size:10.5px;margin-top:4px}
+.strack{position:relative;height:8px;border-radius:99px;background:linear-gradient(90deg,#FB7185 0%,#FB7185 40%,#FBBF24 50%,#34D399 60%,#34D399 100%);opacity:.85}
+.strack:before,.strack:after{content:"";position:absolute;top:-3px;height:14px;border-left:1px solid rgba(11,13,26,.9)}.strack:before{left:45%}.strack:after{left:55%}
+.strack.bottom{background:linear-gradient(90deg,rgba(167,139,250,.25),#A78BFA)}.strack.bottom:before,.strack.bottom:after{display:none}
+.smark{position:absolute;top:-5px;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:#F5F7FF;border:3px solid #0B0D1A;box-shadow:0 0 0 1px rgba(255,255,255,.3)}
+.mpline{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:52px;padding:0 14px;margin-top:12px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none;font-size:13px}
 .lchips{display:inline-flex;gap:4px;flex-wrap:wrap}
 .lchips button{min-height:44px;padding:0 10px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--mute);font:500 12px Inter;display:inline-flex;align-items:center;gap:2px}
 .lchips button[aria-pressed="true"]{color:var(--ink);border-color:rgba(255,255,255,.28);background:rgba(255,255,255,.1)}
@@ -275,6 +297,44 @@ function PFCHART(st, opts = {}) {
   return { svg, legend, toggles, projLine };
 }
 
+// ---- Rev. 2 (Olivier, 5 Dec): coins in a compact, visual form. What matters per coin: value now, average cost (DCA),
+// total invested, gain / loss. Quantity and accounts move to the tap-to-open detail. All figures are the ones today's
+// tiles and Planning already show (pfCompute positions; "move needed" = Planning's break-even column).
+const CX = { LINK: { price: 8.5924, avg: 13.52, be: '+57.3%' }, BTC: { price: 60034.5, avg: 97216.21, be: '+61.9%' }, ETH: { price: 1683.25, avg: 2224.88, be: '+32.2%' } };
+const COINS_A = (st) => {
+  const np = st === 'error' || st === 'loading';
+  return A.map((a) => { const c = CX[a.s], hi = Math.max(c.price, c.avg) * 1.08, pos = (v) => (v / hi * 100).toFixed(1) + '%';
+    const up = c.price >= c.avg, l = Math.min(c.price, c.avg), r = Math.max(c.price, c.avg);
+    return `<details class="crow" data-asset="${a.s}"><summary>
+      <div class="crow-top"><div class="coin sm" style="background:${a.c}">${a.s}</div>
+        <div style="min-width:0"><b>${a.s}</b><div class="sub">${np ? 'share needs a price' : a.w.toFixed(0) + '% of value'}</div></div>
+        <div class="r"><b class="mono">${np ? '—' : a.v}</b><div><span class="chip ${np ? 'neu' : up ? 'ok' : 'bad'} mono">${np ? 'no price' : a.pl + ' · ' + a.pp}</span></div></div></div>
+      <div class="cbar" role="img" aria-label="${a.s}: price ${np ? 'not available' : a.p} against average cost ${a.avg}">
+        <div class="ctrack">${np ? '' : `<div class="cgap ${up ? 'up' : 'dn'}" style="left:${pos(l)};width:calc(${pos(r)} - ${pos(l)})"></div><div class="cnow" style="left:${pos(c.price)}"></div>`}<div class="cavg" style="left:${pos(c.avg)}"></div></div>
+        <div class="clabels"><span>Now <b class="mono">${np ? '—' : a.p}</b></span><span>Avg cost <b class="mono">${a.avg}</b></span></div></div>
+      <div class="crow-foot"><span>Invested <b class="mono">${a.inv}</b></span><span>${np ? '' : 'Break-even <b class="mono">' + c.be + '</b>'}</span></div></summary>
+      <div class="sub" style="padding:4px 0 10px">Quantity <span class="mono">${a.q}</span> · locked-in +$0.00 · accounts: Exchange, Wallet</div></details>`; }).join('');
+};
+const COINS_B = (st) => {
+  const np = st === 'error' || st === 'loading';
+  const tile = (a, big) => { const c = CX[a.s], pp = parseFloat(a.pp.replace('−', '-'));
+    return `<div class="tile" style="flex:${big ? a.w : 1};background:${np ? 'rgba(255,255,255,.05)' : `rgba(251,113,133,${(Math.min(Math.abs(pp), 50) / 50 * .45 + .08).toFixed(2)})`}">
+      <b>${a.s}</b><span class="mono tv">${np ? '—' : a.v}</span><span class="mono">${np ? 'no price' : a.pp}</span>
+      <span class="sub mono">avg ${a.avg} → ${np ? '—' : a.p}</span><span class="sub mono">invested ${a.inv}</span></div>`; };
+  return `<div class="tmap" role="img" aria-label="Holdings sized by value and coloured by gain or loss">${tile(A[0], true)}<div class="tcol" style="flex:${A[1].w + A[2].w}">${tile(A[1], false)}<div style="flex:.8;display:flex;min-height:0">${tile(A[2], false)}</div></div></div>
+    <p class="sub" style="margin-top:8px">Size = share of value · colour = gain / loss % (deeper red = larger loss). Tap a tile for details.</p>`;
+};
+// ---- Rev. 2 Market Pulse. A: three signals on one scale, plus the AI proposal as one line. B: one line that links to Market.
+const SIG = (label, v, cls, tone, badge, age, kind) => `<div class="sig"><div class="sig-h"><span>${label} ${badge || ''}</span><span><b class="mono">${v}</b><span class="sub">/100</span> <span class="chip ${tone}">${cls}</span></span></div>
+  <div class="strack ${kind || ''}"><div class="smark" style="left:${v}%"></div></div><div class="sig-f"><span>${kind === 'bottom' ? 'low potential' : 'bearish'}</span><span class="sub">${age}</span><span>${kind === 'bottom' ? 'high potential' : 'bullish'}</span></div></div>`;
+const MP_A = () => `<section class="card" aria-labelledby="mpTitle"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h2 id="mpTitle">Market signals</h2><span class="sub">24 h</span></div>
+    ${SIG('V2 sentiment', 27, 'Bearish', 'bad', '', 'reading 1.1 h ago')}
+    ${SIG('V1 sentiment', 35, 'Bearish', 'bad', V1B, 'reading 4 min ago')}
+    ${SIG('Market bottom', 88, 'Extreme capitulation', 'amb', V1B, 'logged 8 min ago', 'bottom')}
+    <div class="projrow"><span><span class="sub">AI proposal · 24 h · average of V1 and V2</span><br><b class="mono">$2,606</b> <span class="neg mono" style="font-size:12px">−$10 (−0.4%)</span></span>${seg(['USD','EUR'], 'USD')}</div>
+    <p class="sub" style="font-size:11px">Market bottom = bottom potential, not a confirmed low. Model projection, not advice.</p></section>`;
+const MP_B = () => `<a class="mpline" href="#"><span class="ms" style="color:#60A5FA">public</span><span>Market: V2 <b class="mono">27</b> <span class="chip bad">Bearish</span> · bottom <b class="mono">88</b> ${V1B}</span><span class="ms">chevron_right</span></a>`;
+
 const holdingsOk = (st) => { const C = PFCHART(st, { invested: !q.get('noinv'), scrub: st === 'ok', lines: q.get('v1') ? ['neutral', 'v2', 'v1'] : ['neutral', 'v2'] }); return `
   <div class="card hero heroc">
     <div class="hero-l">
@@ -291,17 +351,10 @@ const holdingsOk = (st) => { const C = PFCHART(st, { invested: !q.get('noinv'), 
   </div>
   <div class="note warn"><span class="ms" style="color:var(--warn)">backup</span><span><b>No full backup made on this device.</b> Your portfolio is stored only in this browser. <a href="#" style="color:#C4B5FD">Back up now</a></span></div>
   <div class="cols"><div>
-  <section class="card sec" aria-labelledby="hTitle"><h2 id="hTitle">Holdings <span class="sub">· 3 coins · average-cost method</span></h2>${ASSETS(st)}
-    <p class="eyebrow" style="margin-top:12px">Allocation by market value</p>
-    ${st === 'error' || st === 'loading' ? '<p class="sub">Needs prices. Not shown.</p>' : `<div class="alloc" role="img" aria-label="Allocation: LINK 50.9%, BTC 47.0%, ETH 2.1%">${A.map(a => `<div style="width:${a.w}%;background:${a.c}"></div>`).join('')}</div>
-    <div class="legend">${A.map(a => `<span><span class="dot" style="background:${a.c}"></span>${a.s} <span class="mono">${a.w.toFixed(1)}%</span></span>`).join('')}</div>`}
-  </section>
+  <section class="card sec" aria-labelledby="hTitle"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h2 id="hTitle">Your coins <span class="sub">· 3 · average-cost method</span></h2></div>
+    ${q.get('coins') === 'b' ? COINS_B(st) : COINS_A(st)}</section>
   </div><div>
-  <section class="card" aria-labelledby="mpTitle"><h2 id="mpTitle">Market pulse <span class="sub">· 24 h, same data as today</span></h2>
-    <div class="row"><span>V2 sentiment</span><span><b class="mono">27</b>/100 <span class="chip bad">Bearish</span></span></div>
-    <div class="row"><span>V1 sentiment ${V1B}</span><span><b class="mono">35</b>/100 <span class="chip bad">Bearish</span></span></div>
-    <div class="row"><span>Market bottom ${V1B}</span><span><b class="mono">88</b>/100 <span class="chip amb">Extreme capitulation</span></span></div>
-    <details class="more"><summary>AI proposal</summary><div class="card sub">Unchanged content and data.</div></details></section>
+  ${q.get('mp') === 'b' ? MP_B() : MP_A()}
   <details class="more"><summary>BTC: forecast vs actual</summary><div class="card sub">The same chart as Sentiment V2 › Price models, unchanged. Collapsed by default here.</div></details>
   <details class="more"><summary>About this portfolio</summary><div class="card sub">Storage, prices, currency conversion. Unchanged text.</div></details>
   </div></div>`; };

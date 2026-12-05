@@ -188,6 +188,15 @@ nav.pill a[aria-current="page"]{background:var(--grad);color:#fff}
 .bsheet{position:fixed;left:0;right:0;bottom:0;z-index:41;max-height:86vh;overflow:auto;background:#141628;border-top-left-radius:22px;border-top-right-radius:22px;border:1px solid var(--line);padding:10px 16px calc(16px + env(safe-area-inset-bottom))}
 @media(min-width:768px){.bsheet{left:50%;right:auto;bottom:auto;top:50%;transform:translate(-50%,-50%);width:520px;border-radius:22px}}
 .grab{width:40px;height:4px;border-radius:2px;background:rgba(255,255,255,.25);margin:0 auto 10px}
+.be{padding:12px 0;border-top:1px solid rgba(255,255,255,.06)}.be:first-of-type{border-top:0}
+.scbars{position:relative;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;height:220px;margin-top:14px;padding-bottom:40px;align-items:end}
+.scb{position:relative;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;min-width:0}
+.scfill{width:100%;border-radius:10px 10px 4px 4px;background:linear-gradient(180deg,rgba(251,113,133,.75),rgba(251,113,133,.25))}
+.scfill.up{background:linear-gradient(180deg,rgba(52,211,153,.9),rgba(52,211,153,.3))}.scfill.now{outline:2px solid rgba(255,255,255,.5)}
+.scv{font-size:10.5px;color:var(--soft);margin-bottom:3px;white-space:nowrap}
+.scm{position:absolute;bottom:-20px;font-size:12px;color:var(--ink)}.scp{position:absolute;bottom:-36px;font-size:10.5px;white-space:nowrap}
+.scline{position:absolute;left:0;right:0;border-top:1.5px dashed rgba(255,255,255,.6);z-index:2;margin-bottom:40px}
+.scline span{position:absolute;left:0;top:-16px;font-size:10.5px;color:var(--soft);background:rgba(11,13,26,.8);padding:0 4px;border-radius:4px}
 .lchips{display:inline-flex;gap:4px;flex-wrap:wrap}
 .lchips button{min-height:44px;padding:0 10px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--mute);font:500 12px Inter;display:inline-flex;align-items:center;gap:2px}
 .lchips button[aria-pressed="true"]{color:var(--ink);border-color:rgba(255,255,255,.28);background:rgba(255,255,255,.1)}
@@ -226,9 +235,10 @@ nav.pill a[aria-current="page"]{background:var(--grad);color:#fff}
 <script>
 // P2: the four tabs fit on one row on phones (no "1 more section" hint). On phones "Transactions" shows as "Ledger";
 // the route key (#portfolio/transactions) does not change.
-const TABS = [['holdings','Holdings','Holdings'],['transactions','Capital','Capital'],['planning','Planning','Planning'],['projection','Projection','Projection']];
+const TABS = [['holdings','Holdings','Holdings'],['capital','Capital','Capital'],['planning','Planning','Planning'],['projection','Projection','Projection']];
 const q = new URLSearchParams(location.search);
-const cur = TABS.some(t => t[0] === q.get('tab')) ? q.get('tab') : 'holdings';
+const ALIAS = { transactions: 'capital' };   // old route keeps working
+const cur = TABS.some(t => t[0] === (ALIAS[q.get('tab')] || q.get('tab'))) ? (ALIAS[q.get('tab')] || q.get('tab')) : 'holdings';
 const state = q.get('state') || 'ok';
 document.getElementById('subtabs').innerHTML = TABS.map(([k, l, s]) =>
   `<a href="?tab=${k}" ${k === cur ? 'aria-current="page"' : ''} aria-label="${l}"><span class="dsk-only">${l}</span><span class="ph-only">${s}</span></a>`).join('');
@@ -397,7 +407,7 @@ const TX = [['2026-10-26 18:04','Buy','Exchange','ETH 0.03217848','2,224.88 USD'
 const PAGES = {
 holdings: () => state === 'empty' ? EMPTY : holdingsOk(state),
 
-transactions: () => {
+capital: () => {
   // P2 rev. (Olivier, 5 Dec): the tab is "Capital", on V1's Capital template. Imports on top; then Total Capital
   // Deployed; then one card per coin (Invested / Now worth / Gain-loss, its own buys, "+ Add" for that coin).
   // Synthetic ledger: the same totals as Holdings (LINK split into 5 buys at the same $2,096.36 cost).
@@ -427,8 +437,13 @@ transactions: () => {
   </section>
   <section class="card" aria-labelledby="capTitle"><h2 id="capTitle">Total capital deployed</h2>
     <div class="kpis k3"><div class="kpi"><small>Invested</small><b class="mono">$4,159.23</b></div><div class="kpi"><small>Now worth</small><b class="mono">$2,616.15</b></div><div class="kpi"><small>Total gain / loss</small><b class="mono neg">−$1,543.08</b><small class="neg mono">−37.10%</small></div></div>
-    <p class="sub" style="margin-top:8px">Cash ready to invest <span class="mono">$840.77</span> · 7 transactions, 0 reversed</p></section>
-  <div class="capgrid">${A.map(card).join('')}</div>
+    <p class="sub" style="margin-top:8px">Cash ready to invest <span class="mono">$840.77</span> · 9 transactions, 0 reversed</p></section>
+  <div class="seg" role="group" aria-label="Group transactions" style="margin-top:14px">${['By coin','All · date order'].map((l, i) => `<button aria-pressed="${(q.get('view') === 'all') === (i === 1)}">${l}</button>`).join('')}</div>
+  ${q.get('view') === 'all' ? `<section class="card" aria-labelledby="allTitle"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h2 id="allTitle" style="margin:0">All transactions <span class="sub">· 9 rows, newest first</span></h2><button class="btn add"><span class="ms" style="font-size:18px">add</span>Add</button></div>
+    <div class="txt" role="table" aria-label="All transactions"><div class="txh" role="row"><span>Date</span><span>Type</span><span class="r">Coins</span><span class="r">Price</span><span class="r">Value</span></div>
+    ${Object.entries(TXC).flatMap(([c, rs]) => rs.map((r) => [c, ...r])).concat([['USD', '26/09/2026', 'Deposit', '5,000.00', '', '$5,000.00']])
+      .sort((x, y) => y[1].split('/').reverse().join('').localeCompare(x[1].split('/').reverse().join('')))
+      .map(([c, d, t, qn, pr, v]) => `<details class="txr"><summary role="row"><span class="mono d" data-t="${t} · ${c}">${d}</span><span><span class="chip ${t === 'Buy' ? 'ok' : 'neu'}">${t}</span> <b style="font-size:12px">${c}</b></span><span class="mono r">${qn}<span class="ph-only"> ${c}</span></span><span class="mono r">${pr ? '<span class="ph-only">@ </span>' + pr : ''}</span><span class="mono r v">${v}</span></summary><div class="sub txx">Account · fee · note <button class="btn2">Reverse</button></div></details>`).join('')}</div></section>` : `<div class="capgrid">${A.map(card).join('')}</div>`}
   <section class="card" aria-labelledby="cashTitle"><div class="crow-top"><div class="coin" style="background:#334155">USD</div><div><h2 id="cashTitle" style="margin:0">Cash</h2><div class="sub">deposits and withdrawals · 1 row</div></div><span></span></div>
     <div class="txt" style="margin-top:10px"><details class="txr"><summary><span class="mono d" data-t="Deposit">26/09/2026</span><span><span class="chip neu">Deposit</span></span><span class="mono r">5,000.00</span><span class="r"></span><span class="mono r v">$5,000.00</span></summary><div class="sub txx">Account Exchange <button class="btn2">Reverse</button></div></details></div></section>
   <details class="more"><summary>Accounts · 2</summary><div class="card"><div class="row"><span>Exchange</span><span class="sub">exchange · USD</span></div><div class="row"><span>Wallet</span><span class="sub">wallet · USD</span></div><p class="sub" style="margin-top:8px">Add-account form as today.</p></div></details>
@@ -442,22 +457,42 @@ transactions: () => {
     <p class="sub" style="margin-top:6px">Rows are never edited; use Reverse to correct.</p></div>` : ''}`;
 },
 
-planning: () => `
-  <div class="cols"><div>
-  <section class="card" aria-labelledby="beTitle"><h2 id="beTitle">Break-even prices</h2><p class="sub">Price each coin needs to get back to its average cost.</p>
-    <table class="tbl" style="margin-top:6px"><thead><tr><th>Coin</th><th>Break-even</th><th>Now</th><th>Move needed</th></tr></thead><tbody>
-    ${A.map(a => `<tr><td><b>${a.s}</b></td><td class="mono">${a.avg}</td><td class="mono">${a.p}</td><td class="mono">${{ LINK: '+57.3%', BTC: '+61.9%', ETH: '+32.2%' }[a.s]}</td></tr>`).join('')}</tbody></table></section>
-  <section class="card" aria-labelledby="bpTitle"><h2 id="bpTitle">Chance of reaching break-even ${V1B}</h2><p class="sub">V1's log-normal model: chance that the price is at or above break-even at each horizon. Not a forecast.</p>
-    ${[['LINK','$13.52',[1,5,27,98,99],'12% · 40%'],['BTC','$97,216.21',[1,11,55,99,99],'12% · 50%'],['ETH','$2,224.88',[21,74,94,99,99],'12% · 45%']].map(([s, be, v, sm]) => `
-    <div style="margin-top:12px"><div style="display:flex;justify-content:space-between;gap:8px;font-size:13px"><b>${s} → <span class="mono">${be}</span></b><span class="sub mono">σ · μ ${sm}</span></div>
-    <div class="prob">${['6M','9M','1Y','2Y','5Y'].map((h, i) => `<div><small>${h}</small><b class="mono ${v[i] >= 90 ? 'pos' : v[i] >= 40 ? '' : 'neg'}" style="${v[i] >= 40 && v[i] < 90 ? 'color:var(--warn)' : ''}">${v[i]}%</b></div>`).join('')}</div></div>`).join('')}</section>
-  </div><div>
-  <section class="card" aria-labelledby="dTitle"><h2 id="dTitle">Plan a purchase</h2><p class="sub">Cash ready: <span class="mono">$840.77</span>. The amount buys at the current price and is blended into the average cost.</p>
-    <div class="fgrid" style="margin-top:10px"><label>Coin<select><option>BTC</option></select></label><label>Amount (USD)<input placeholder="1000" inputmode="decimal"></label></div>
-    <p class="sub" role="status" style="margin-top:8px">New average cost appears here.</p></section>
-  <details class="more"><summary>Scenarios</summary><div class="card sub">Every held coin moves by the same percentage. Table as today. An illustration, not a forecast.</div></details>
-  <details class="more"><summary>Narrative · Gemini via V1</summary><div class="card"><p class="eyebrow">${V1B}</p><p class="sub">An AI read of the themes behind your coins, on request.</p><button class="btn" style="margin-top:10px">Ask for the narrative</button></div></details>
-  </div></div>`,
+planning: () => {
+  // P4 (proposal): Planning in three visual blocks. 1) Plan a purchase first, with the effect drawn on the same
+  // price-vs-average-cost bar as Holdings. 2) Break-even per coin: move needed + V1's chance cells in one card.
+  // 3) Scenarios as bars against the cost basis. Figures = pfDryPowder, the break-even table, pfScenarios (synthetic here).
+  const coin = q.get('coin') || 'BTC';
+  const bar = (price, avg, newAvg) => { const hi = Math.max(price, avg) * 1.08, pos = (v) => (v / hi * 100).toFixed(1) + '%', l = Math.min(price, newAvg || avg), r = Math.max(price, newAvg || avg);
+    return `<div class="ctrack" style="margin-top:14px"><div class="cgap dn" style="left:${pos(l)};width:calc(${pos(r)} - ${pos(l)})"></div>${newAvg ? `<div class="cavg" style="left:${pos(avg)};opacity:.35"></div>` : ''}<div class="cavg" style="left:${pos(newAvg || avg)}"></div><div class="cnow" style="left:${pos(price)}"></div></div>`; };
+  const BE = [['LINK', '#2A5ADA', '$8.5924', '$13.52', '+57.3%', [1, 5, 27, 98, 99], 8.5924, 13.52], ['BTC', '#F7931A', '$60,034.50', '$97,216.21', '+61.9%', [1, 11, 55, 99, 99], 60034.5, 97216.21], ['ETH', '#C4B5FD', '$1,683.25', '$2,224.88', '+32.2%', [21, 74, 94, 99, 99], 1683.25, 2224.88]];
+  const SC = [[-50, '$1,308.08', '−$2,851.15'], [-25, '$1,962.11', '−$2,197.12'], [0, '$2,616.15', '−$1,543.08'], [25, '$3,270.19', '−$889.04'], [50, '$3,924.23', '−$235.00'], [100, '$5,232.30', '+$1,073.07']];
+  const scMax = 5232.3, kf = (t) => { const n = parseFloat(t.replace(/[^0-9.]/g, '')), sg = t.startsWith('−') ? '−' : t.startsWith('+') ? '+' : ''; return sg + '$' + (n >= 1000 ? (n / 1000).toFixed(1) + 'k' : Math.round(n)); };
+  return `
+  <section class="card hero" aria-labelledby="dTitle"><h2 id="dTitle">Plan a purchase</h2><p class="sub">The amount buys at today's price and is blended into the average cost (same rule as V1).</p>
+    <div class="seg" role="group" aria-label="Coin" style="margin-top:10px">${['LINK', 'BTC', 'ETH'].map((c) => `<button aria-pressed="${c === coin}">${c}</button>`).join('')}</div>
+    <div class="fgrid" style="margin-top:10px"><label class="full">Amount to deploy (USD)<input value="840.77" inputmode="decimal"></label></div>
+    <div class="lchips" style="margin-top:8px">${['$100', '$500', 'All cash · $840.77'].map((x, i) => `<button aria-pressed="${i === 2}">${x}</button>`).join('')}</div>
+    <div class="projrow" style="display:block">
+      <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><span class="sub">Average cost</span><span><span class="mono sub" style="text-decoration:line-through">$97,216.21</span> → <b class="mono">$82,117.34</b> <span class="chip ok mono">−15.53%</span></span></div>
+      ${bar(60034.5, 97216.21, 82117.34)}
+      <div class="clabels"><span>Now <b class="mono">$60,034.50</b></span><span>New avg <b class="mono">$82,117.34</b></span></div>
+      <div class="row" style="margin-top:6px"><span>Break-even move</span><span class="mono"><span class="sub">+61.9%</span> → <b>+36.8%</b></span></div>
+      <div class="row"><span>Buys</span><span class="mono">0.01400478 BTC</span></div>
+      <div class="row"><span>Cost basis</span><span class="mono"><span class="sub">$1,991.27</span> → $2,832.04</span></div></div>
+    <p class="sub" role="status" style="font-size:11px;margin-top:6px">A calculation on today's price, not advice.</p></section>
+  <section class="card" aria-labelledby="beTitle"><h2 id="beTitle">Break-even per coin</h2><p class="sub">Price each coin needs to get back to its average cost, and the chance of reaching it ${V1B}.</p>
+    ${BE.map(([s, c, now, avg, mv, pr, p, a]) => `<div class="be">
+      <div class="crow-top"><div class="coin sm" style="background:${c}">${s}</div><div style="min-width:0"><b>${s}</b> <span class="sub">needs</span> <b class="mono neg">${mv}</b></div><div class="r mono"><span class="sub">break-even</span><br><b>${avg}</b></div></div>
+      <div style="margin-left:42px">${bar(p, a)}<div class="clabels"><span>Now <b class="mono">${now}</b></span><span>Avg cost <b class="mono">${avg}</b></span></div>
+      <div class="prob">${['6M', '9M', '1Y', '2Y', '5Y'].map((h, i) => `<div><small>${h}</small><b class="mono ${pr[i] >= 90 ? 'pos' : pr[i] >= 40 ? '' : 'neg'}" style="${pr[i] >= 40 && pr[i] < 90 ? 'color:var(--warn)' : ''}">${pr[i]}%</b></div>`).join('')}</div></div></div>`).join('')}
+    <p class="sub" style="font-size:11px;margin-top:10px">Chance = V1's log-normal model (σ 12%, μ per coin): the price is at or above break-even at each horizon. Not a forecast.</p></section>
+  <section class="card" aria-labelledby="scTitle"><h2 id="scTitle">Scenarios</h2><p class="sub">Every held coin moves by the same %. The dashed line is your cost basis ($4,159.23): the portfolio breaks even at +59.0%.</p>
+    <div class="scbars" role="img" aria-label="Portfolio value for moves from −50% to +100% against the cost basis">
+      <div class="scline" style="bottom:${(4159.23 / scMax * 100).toFixed(1)}%"><span>cost $4,159</span></div>
+      ${SC.map(([m, v, pl]) => `<div class="scb"><div class="scv mono">${kf(v)}</div><div class="scfill ${pl.startsWith('+') ? 'up' : ''} ${m === 0 ? 'now' : ''}" style="height:${(parseFloat(v.replace(/[$,]/g, '')) / scMax * 100).toFixed(1)}%"></div><div class="scm mono">${m > 0 ? '+' : ''}${m}%</div><div class="scp mono ${pl.startsWith('+') ? 'pos' : 'neg'}">${kf(pl)}</div></div>`).join('')}</div>
+    <p class="sub" style="font-size:11px;margin-top:8px">An illustration, not a forecast. 0% = today.</p></section>
+  <details class="more"><summary>Narrative · Gemini via V1</summary><div class="card"><p class="eyebrow">${V1B}</p><p class="sub">An AI read of the themes behind your coins, on request.</p><button class="btn" style="margin-top:10px">Ask for the narrative</button></div></details>`;
+},
 
 projection: () => state === 'nocopy' ? `
   <div class="card hero" style="text-align:center;padding:26px 18px"><span class="ms" style="font-size:38px;color:#A78BFA">content_copy</span>

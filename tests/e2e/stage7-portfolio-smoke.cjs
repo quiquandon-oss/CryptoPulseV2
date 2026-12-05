@@ -33,9 +33,12 @@ async function mock(ctx){
   ok(/Your portfolio is empty/.test(await p.textContent('#pfHoldEmpty')) && (await p.textContent('#pfCoins')).trim() === '' && (await p.textContent('#pfKpis')).trim() === '', 'empty state, nothing invented');
   await p.click('#areaTabs [data-route="portfolio/capital"]'); await p.waitForTimeout(400);
   ok(p.url().endsWith('#portfolio/capital') && !(await p.evaluate(() => document.getElementById('pf-transactions').classList.contains('hidden'))), 'the Capital tab shows the ledger panel');
+  ok(await p.evaluate(() => document.getElementById('pfAccDetails').open), 'Capital with no account: the Accounts section is open (first step)');
   for (const [n, k] of [['Exchange', 'exchange'], ['Wallet', 'wallet']]) { await p.fill('#pfAccName', n); await p.selectOption('#pfAccKind', k); await p.click('#pfAccAdd'); await p.waitForTimeout(150); }
   ok((await p.textContent('#pfAccountsList')).includes('Wallet'), 'two accounts added');
-  const tx = async (o) => { await p.selectOption('#pfTxAccount', { label: o.acct }); await p.selectOption('#pfTxType', o.type); await p.fill('#pfTxDate', o.date); await p.fill('#pfTxAsset', o.asset); await p.fill('#pfTxQty', String(o.qty));
+  // QUI-18 PR 5b: the existing add form opens as a sheet ("+ Add"); same fields and the same pfSubmitTx
+  const tx = async (o) => { if (await p.evaluate(() => document.getElementById('pfAddSheet').classList.contains('hidden'))) { await p.click('.pfc-segrow .pfc-add'); await p.waitForTimeout(150); }
+    await p.selectOption('#pfTxAccount', { label: o.acct }); await p.selectOption('#pfTxType', o.type); await p.fill('#pfTxDate', o.date); await p.fill('#pfTxAsset', o.asset); await p.fill('#pfTxQty', String(o.qty));
     if (o.price !== undefined) { await p.fill('#pfTxPrice', String(o.price)); await p.selectOption('#pfTxPriceCcy', o.ccy || 'USD'); }
     if (o.fee !== undefined) { await p.fill('#pfTxFee', String(o.fee)); await p.fill('#pfTxFeeCcy', o.feeCcy || 'USD'); }
     await p.click('#pfTxAdd'); await p.waitForTimeout(200); return (await p.textContent('#pfTxMsg')).trim(); };
@@ -43,12 +46,27 @@ async function mock(ctx){
   ok(/SAVED/.test(await tx({ acct: 'Exchange', type: 'buy', date: '2026-01-02T00:00', asset: 'BTC', qty: 0.1, price: 50000, fee: 10 })), 'buy with fee saved');
   ok(/NOT SAVED.*quantity/.test(await tx({ acct: 'Exchange', type: 'buy', date: '2026-01-03T00:00', asset: 'BTC', qty: 0, price: 1 })), 'invalid row rejected with a reason');
   ok(/SAVED/.test(await tx({ acct: 'Exchange', type: 'buy', date: '2026-01-04T00:00', asset: 'ETH', qty: 1, price: 999 })), 'mistaken buy saved');
+  await p.click('#pfAddSheet .pfa-btn2'); await p.waitForTimeout(100);   // Done closes the sheet
+  ok(await p.evaluate(() => document.getElementById('pfAddSheet').classList.contains('hidden')), 'Done closes the Add sheet');
+  await p.click('#pfTrDetails > summary'); await p.waitForTimeout(100);
   await p.selectOption('#pfTrFrom', { label: 'Exchange' }); await p.selectOption('#pfTrTo', { label: 'Wallet' }); await p.fill('#pfTrAsset', 'BTC'); await p.fill('#pfTrSent', '0.05'); await p.fill('#pfTrRecv', '0.0499'); await p.fill('#pfTrDate', '2026-01-05T00:00'); await p.click('#pfTrAdd'); await p.waitForTimeout(200);
   ok(/matched pair/.test(await p.textContent('#pfTrMsg')), 'transfer recorded as a matched pair');
-  // reverse the mistaken ETH buy (newest-first ledger: find the row with 999)
-  const rowIdx = await p.$$eval('#pfLedger tr', (rs) => rs.findIndex((r) => r.textContent.includes('999 USD')));
-  await (await p.$$('#pfLedger tr'))[rowIdx].$eval('[data-rev]', (b) => b.click()); await p.waitForTimeout(250);
-  ok(/REVERSED/.test(await p.textContent('#pfLedger')) && /Reversal/.test(await p.textContent('#pfLedger')), 'reversal row added; original kept and marked');
+  // QUI-18 PR 5b: All · date order lists every row, newest first
+  await p.click('[data-cap-view="all"]'); await p.waitForTimeout(200);
+  const allTypes = await p.$$eval('[aria-labelledby="pfCapAll"] [data-tx] summary span:nth-child(2) .pfa-chip:first-child', (cs) => cs.map((c) => c.textContent.trim()));
+  ok(allTypes.join('|') === 'Transfer out|Transfer in|Buy|Buy|Deposit', 'All view: every row incl. cash and both transfer legs, newest first: ' + allTypes.join('|'));
+  // reverse the mistaken ETH buy (the row with $999)
+  const rowIdx = await p.$$eval('[aria-labelledby="pfCapAll"] [data-tx]', (rs) => rs.findIndex((r) => r.textContent.includes('$999')));
+  await (await p.$$('[aria-labelledby="pfCapAll"] [data-tx]'))[rowIdx].$eval('[data-rev]', (b) => b.click()); await p.waitForTimeout(250);
+  ok(/Reversed/.test(await p.textContent('#pfLedger')) && /Reversal/.test(await p.textContent('#pfLedger')), 'reversal row added; original kept and marked');
+  const rv = await p.evaluate(() => { const r = [...document.querySelectorAll('[aria-labelledby="pfCapAll"] [data-tx]')]; const orig = r.find((x) => x.textContent.includes('$999'));
+    return { rows: r.length, revBtn: !!orig.querySelector('[data-rev]'), marked: orig.classList.contains('rev'), reversal: r.some((x) => /Reverses the buy of ETH/.test(x.textContent)) }; });
+  ok(rv.rows === 6 && !rv.revBtn && rv.marked && rv.reversal, 'reversed row: marked, no second Reverse; reversal row visible and explained ' + JSON.stringify(rv));
+  await p.click('[data-cap-view="coin"]'); await p.waitForTimeout(200);
+  const eth = await p.evaluate(() => { const c = document.querySelector('[data-cap-asset="ETH"]'); return c ? c.querySelector('[data-cap-buys]').textContent.trim() : ''; });
+  ok(eth === '0 buys', 'By coin: the reversed ETH buy is not counted (' + eth + ')');
+  await p.click('[data-cap-toggle="ETH"]'); await p.waitForTimeout(150);
+  ok((await p.$$eval('[data-cap-asset="ETH"] [data-tx]', (r) => r.length)) === 2, 'the ETH card lists the buy and its reversal');
   // CSV import (with one duplicate of the deposit and one bad row)
   const csv = path.join(os.tmpdir(), 'pf-import.csv');
   fs.writeFileSync(csv, 'date,account,type,asset,qty,price,price_ccy,fee,fee_ccy,fx_to_usd,transfer_id,note\n2026-01-01T00:00:00Z,Exchange,deposit,USD,10000,,,,,,,dup\n2026-01-06,Wallet,reward,BTC,0.001,65000,USD,,,,,staking\n2026-01-07,Exchange,sell,BTC,-1,1,USD,,,,,bad\n');
@@ -57,8 +75,10 @@ async function mock(ctx){
   ok(/1 added · 1 duplicate skipped · 1 rejected/.test(im), 'CSV import: added / duplicate / rejected reported: ' + im.slice(0, 120));
   // V1 import (fixture)
   // UX layer: the entry forms fold to their titles; the ledger stays open
-  ok(await p.evaluate(() => document.querySelector('[aria-labelledby="pfIoTitle"]').classList.contains('ux-folded') && !document.querySelector('[aria-labelledby="pfLedgerTitle"]').classList.contains('ux-folded')), 'transactions: forms folded, ledger open');
+  // QUI-18 PR 5b (mockup 2): imports on top and open; the rest of import/export, accounts and transfers collapsed
+  ok(await p.evaluate(() => !document.querySelector('[aria-labelledby="pfIoTitle"]').classList.contains('ux-folded') && !!document.getElementById('pfIoMore')), 'capital: the import card is never folded; the other actions sit under "More import and export"');
   await p.evaluate(() => document.querySelectorAll('#pf-transactions .ux-card.ux-folded > .ux-fold-btn').forEach((b) => b.click())); await p.waitForTimeout(200);
+  await p.click('#pfIoMore > summary'); await p.waitForTimeout(100);   // QUI-18 PR 5b: V1 imports, exports and ECB rates sit under "More import and export"
   await p.click('#pfImportV1'); await p.waitForTimeout(600);
   ok(/2 added/.test(await p.textContent('#pfImportMsg')), 'V1 backup imported (2 synthetic rows)');
   // Historical FX from the real ECB API (not mocked): the V1 EUR buy of 2026-03-02 gets that day's ECB rate.

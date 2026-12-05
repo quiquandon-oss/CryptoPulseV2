@@ -171,6 +171,20 @@
 #view-decision .a-dtb{margin-top:10px;font-size:12px;color:var(--t2)}#view-decision .a-dtb table{width:100%;border-collapse:collapse;font:11px ui-monospace,monospace}
 #view-decision .a-dtb td{padding:4px 2px;border-bottom:1px solid var(--bd);text-align:right}#view-decision .a-dtb td:first-child{text-align:left}
 #view-decision .a-down{color:var(--down)}#view-decision .a-up{color:var(--up)}
+/* QUI-17 Aurora · Forecast screen. Reuses the existing research chart renderer and stored model records. */
+#view-aur-forecast .af-wrap{max-width:980px;margin:0 auto;color:#F5F7FF;font:14px/1.5 Inter,system-ui,sans-serif}
+#view-aur-forecast .af-card{background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:14px;margin-top:12px;min-width:0}
+#view-aur-forecast .af-eyebrow{font:600 10px Inter,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:#9399B8;margin:0 0 8px}
+#view-aur-forecast .af-muted{color:#AEB5D0;font-size:12px}
+#view-aur-forecast .af-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#view-aur-forecast .af-metric{background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:10px;min-width:0}
+#view-aur-forecast .af-metric b{display:block;font:700 19px 'Space Grotesk',Inter,sans-serif;overflow-wrap:anywhere}
+#view-aur-forecast .af-table{width:100%;border-collapse:collapse;font-size:12px}
+#view-aur-forecast .af-table td{padding:7px 3px;border-bottom:1px solid rgba(255,255,255,.1);vertical-align:top}
+#view-aur-forecast .af-table td:last-child{text-align:right;font-variant-numeric:tabular-nums}
+#view-aur-forecast .af-chart{height:320px;position:relative}
+#view-aur-forecast .af-chip{display:inline-flex;border:1px solid rgba(255,255,255,.15);border-radius:999px;padding:4px 8px;font-size:11px;color:#C4C9E0}
+@media(max-width:420px){#view-aur-forecast .af-grid{grid-template-columns:1fr}#view-aur-forecast .af-card{padding:12px}#view-aur-forecast .af-chart{height:280px}}
 </style>
 </head>
 <body class="bg-[#0B0E11] text-[#E6E8EC] min-h-screen pb-24 md:pb-8">
@@ -614,6 +628,23 @@
   <!-- QUI-17 Aurora · Decision (Sentiment V2 › Decision): the served BTC 24 h probability, how it was built (baseline -> GLM -> final),
        its provenance and the market regime. Data: /predict, /api/glm/signals, /api/technical (display only). -->
   <div id="view-decision" class="hidden"><div class="aur" id="aurDecision" aria-live="polite"><p class="text-[12px] text-[#BAC9CD]">Loading…</p></div></div>
+  <!-- QUI-17 Aurora · Forecast: evidence tile, preserved TimesFM/Chronos chart, descriptive scoreboard, sentiment and technical context. -->
+  <div id="view-aur-forecast" class="hidden">
+    <div class="af-wrap" id="aurForecast" aria-live="polite">
+      <section class="af-card" id="afEvidence"><p class="af-eyebrow">Latest evidence check</p><p class="af-muted">Loading evidence…</p></section>
+      <section class="af-card">
+        <div class="flex items-start justify-between gap-2 flex-wrap"><div><p class="af-eyebrow">BTC · TimesFM 2.5 & Chronos-2</p><h3 class="font-semibold">Forecasts vs actual price</h3><p class="af-muted">Dashed lines are model forecasts; diamonds are actual prices at their targets.</p></div><div id="afPeriods" class="flex flex-wrap gap-1" role="group" aria-label="Chart period"></div></div>
+        <div class="af-chart mt-3"><canvas id="afChart" role="img" aria-label="BTC actual and live price with TimesFM and Chronos forecast paths and actual target markers"></canvas><div id="afEmpty" class="hidden absolute inset-0 items-center justify-center text-sm text-[#98A4A8]">No price data or forecasts in this period.</div></div>
+        <p id="afChartNote" class="af-muted mt-2"></p><div id="afLegend" class="flex flex-wrap gap-2 mt-2"></div>
+      </section>
+      <section class="af-card" id="afScoreboard"><p class="af-eyebrow">Model track record · BTC 24 h</p><p class="af-muted">Loading resolved forecasts…</p></section>
+      <div class="af-grid">
+        <section class="af-card" id="afSentiment"><p class="af-eyebrow">Sentiment context</p><p class="af-muted">Loading…</p></section>
+        <section class="af-card" id="afTechnical"><p class="af-eyebrow">Technical context · 4 h</p><p class="af-muted">Loading…</p></section>
+      </div>
+      <p class="af-muted mt-3">Forecasts and evidence are separate inputs. This screen is display-only; it does not change the served V2 probability, model weights or thresholds.</p>
+    </div>
+  </div>
 
   <!-- Sentiment V2: one graph comparing V1 sentiment, V2 sentiment and BTC price at the same timestamps
        (data: PulseWorkerV2 /api/sentiment-v2/comparison; spec docs/SENTIMENT_V2_BUILD_SPEC.md §7). -->
@@ -2079,6 +2110,7 @@ var AREAS = [
   // group labels only: the route keys, the views and the default tab (overview, the first) do not change.
   { key: 'sentiment-v2', label: 'Sentiment V2', short: 'V2', icon: 'insights', tabs: [
     { key: 'decision', label: 'Decision', group: 'Overview', views: ['decision'] },   // QUI-17 Aurora (owner-approved 4 Dec 2026)
+    { key: 'aurora-forecast', label: 'Forecast', group: 'Overview', views: ['aur-forecast'] }, // QUI-17 Aurora PR 2
     { key: 'overview', label: 'Overview', group: 'Overview', views: ['sentiment'] },
     { key: 'v2forecast', label: 'Forecast', group: 'Forecasts', views: ['v2forecast'] },
     { key: 'forecast', label: 'Price models', group: 'Forecasts', views: ['forecast'] },
@@ -5699,6 +5731,70 @@ function loadAuroraDecision(force){
     .then(([pr, sig, tech]) => { if(seq !== _aur.seq) return; _aur.pr = pr; _aur.sig = sig; _aur.tech = tech; renderAuroraDecision(); });
   renderAuroraDecision();
 }
+
+/* ---- QUI-17 Aurora · Forecast screen (PR 2) ----
+   Reuses the established research pipeline and renderFlMain() unchanged. The chart keeps BTC actual,
+   BTC live (Hyperliquid), TimesFM, Chronos-2, q10–q90 and actual-at-target markers from the existing renderer.
+   All scorecard values are computed from persisted resolved rows; no model outputs are recalculated here. */
+const _aurForecast = { period: '7D', tech: null, techAt: 0, seq: 0 };
+function aurForecastRows(){
+  const D = _fl.data;
+  if(!D) return { timesfm: [], chronos: [] };
+  return { timesfm: D.timesfm.filter(r => r.horizon === 24), chronos: D.chronos.filter(r => r.horizon === 24) };
+}
+function aurForecastEvidenceHtml(now){
+  const G = _fl.glm, D = _fl.data, host = document.getElementById('afEvidence'); if(!host) return;
+  const sigs = G && G.signals && G.signals.ok && G.signals.data && Array.isArray(G.signals.data.signals) ? G.signals.data.signals : null;
+  const sig = sigs && sigs.length ? sigs[0] : null, sm = glmSignalModel(sig, now), why = glmWhyModel(sig);
+  const rows = aurForecastRows(), latest = a => a.slice().sort((x,y)=>y.originTs-x.originTs)[0] || null;
+  const tf = latest(rows.timesfm), ch = latest(rows.chronos);
+  const sentiment = D && D.sent && D.sent.ok && D.sent.data && Array.isArray(D.sent.data.points) ? D.sent.data.points.slice().sort((a,b)=>b.ts-a.ts)[0] : null;
+  const call = (label,r,color) => r ? '<div class="af-metric"><span class="af-muted">'+label+'</span><b style="color:'+color+'">'+esc(r.direction || '—')+' '+esc(flPp(r.predRet))+'</b><span class="af-muted">Origin '+esc(fmtUtc(r.originTs))+' · target '+esc(fmtUtc(r.targetTs))+'</span></div>' : '<div class="af-metric"><span class="af-muted">'+label+'</span><b>Unavailable</b><span class="af-muted">No persisted 24 h forecast row.</span></div>';
+  const signalText = sm.direction === 'NO_SIGNAL' ? 'NO SIGNAL — no directional view. This is not bearish or bullish.' :
+    sm.direction + (sm.strength ? ' · '+sm.strength : '') + (sm.valid ? ' · currently within validity' : sm.expired ? ' · expired' : ' · not currently valid');
+  host.innerHTML = '<p class="af-eyebrow">Latest evidence check · '+(sig ? esc(fmtUtc(sm.cutoff)) : 'not available')+'</p>'+
+    '<div class="flex flex-wrap items-center gap-2"><span class="af-chip">'+esc(signalText)+'</span>'+(sm.runStatus ? '<span class="af-chip">'+esc(sm.runStatus)+'</span>' : '')+'</div>'+
+    (why.summary ? '<p class="mt-2 text-sm text-[#D4D8EA]">'+esc(why.summary)+'</p>' : '<p class="af-muted mt-2">No validated explanation is available for the latest evidence run.</p>')+
+    (why.limitations.length ? '<ul class="list-disc pl-5 af-muted mt-1">'+why.limitations.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>' : '')+
+    '<div class="af-grid mt-3">'+call('TimesFM 2.5',tf,'#A78BFA')+call('Chronos-2',ch,'#F472B6')+
+    '<div class="af-metric"><span class="af-muted">Sentiment V2</span><b>'+(sentiment && typeof sentiment.v2==='number' ? sentiment.v2.toFixed(0)+'/100' : '—')+'</b><span class="af-muted">'+(sentiment ? esc(fmtUtc(sentiment.ts)) : 'No latest reading')+'</span></div></div>'+
+    '<p class="af-muted mt-2">The evidence interpretation is not a price forecast. Its signal does not automatically alter this screen or the served V2 probability.</p>';
+}
+function aurForecastScoreboardHtml(){
+  const rows = aurForecastRows();
+  const stat = (name,rs,color) => {
+    const done = rs.filter(r=>r.status==='resolved' && r.correct!==null), k=done.filter(r=>r.correct===1).length, n=done.length, ci=flWilson(k,n);
+    return '<tr><td><span style="color:'+color+'">●</span> '+name+'</td><td>'+(n ? (100*k/n).toFixed(1)+'%' : '—')+'</td><td>'+k+'/'+n+'</td><td>'+(ci ? (100*ci[0]).toFixed(0)+'–'+(100*ci[1]).toFixed(0)+'%' : '—')+'</td></tr>';
+  };
+  return '<p class="af-eyebrow">Model track record · BTC 24 h</p><div class="overflow-x-auto"><table class="af-table"><thead><tr><td>Model</td><td>Hit rate</td><td>Correct</td><td>95% interval</td></tr></thead><tbody>'+
+    stat('TimesFM 2.5',rows.timesfm,'#A78BFA')+stat('Chronos-2',rows.chronos,'#F472B6')+'</tbody></table></div>'+
+    '<p class="af-muted mt-2"><b>Descriptive, not a head-to-head ranking.</b> Each model uses its own resolved origins and denominator. A matched-origin comparison is maintained separately in the research evaluation; these rates must not be read as proof that one model is better.</p>';
+}
+function renderAuroraForecast(){
+  const D = _fl.data, now = Date.now(); if(!D) return;
+  flSeg('afPeriods', FL_BTC_PERIODS.concat(FL_PERIODS).map(p=>[p[0],p[1]]), _aurForecast.period, k=>{_aurForecast.period=k;renderAuroraForecast();});
+  aurForecastEvidenceHtml(now);
+  const score=document.getElementById('afScoreboard'); if(score) score.innerHTML=aurForecastScoreboardHtml();
+  const pts=D.sent && D.sent.ok && D.sent.data && Array.isArray(D.sent.data.points) ? D.sent.data.points.filter(p=>typeof p.ts==='number').sort((a,b)=>a.ts-b.ts) : [];
+  const last=pts.length?pts[pts.length-1]:null, sh=document.getElementById('afSentiment');
+  if(sh) sh.innerHTML='<p class="af-eyebrow">Sentiment context · latest stored reading</p>'+
+    (last?'<div class="af-grid"><div class="af-metric"><span class="af-muted">V1</span><b>'+(typeof last.v1==='number'?last.v1.toFixed(0)+'/100':'—')+'</b></div><div class="af-metric"><span class="af-muted">V2</span><b>'+(typeof last.v2==='number'?last.v2.toFixed(0)+'/100':'—')+'</b></div></div><p class="af-muted mt-2">'+esc(fmtUtc(last.ts))+' · Sentiment is context, not a standalone price prediction.</p>' : '<p class="af-muted">No sentiment observations are available.</p>');
+  const tech=tivSnapshotModel(_aurForecast.tech), th=document.getElementById('afTechnical');
+  if(th) th.innerHTML='<p class="af-eyebrow">Technical context · 4 h</p>'+
+    (tech.state==='ok'?'<div class="space-y-2"><div><span class="af-muted">Trend</span><b class="block">'+esc(tivTrendText(tech.trend.direction,tech.trend.strength))+'</b></div><div><span class="af-muted">Momentum</span><b class="block">'+esc(tivMomentumText(tech.momentum.state))+'</b></div><div><span class="af-muted">Volatility</span><b class="block">'+esc(tivVolText(tech.volatility.regime))+'</b></div><div><span class="af-muted">ATR 14</span><b class="block">'+(tech.atr.atr_pct_of_price==null?'—':tech.atr.atr_pct_of_price.toFixed(2)+'% of price')+'</b><span class="af-muted">Average true range as a share of price; not a symmetric forecast range.</span></div><div><span class="af-muted">Bollinger position</span><b class="block">'+esc(String(tech.bollinger.position||'—').replace(/_/g,' '))+'</b></div></div><p class="af-muted mt-2">Last technical close: '+esc(fmtUtc(tech.latestCloseTs))+'. Technical readings are context, not proof of a reversal.</p>' : '<p class="af-muted">'+esc(tech.message||'Technical snapshot unavailable.')+'</p>');
+  renderFlMain(now,24,{chart:'afChart',empty:'afEmpty',note:'afChartNote',legend:'afLegend',period:_aurForecast.period});
+}
+function loadAuroraForecast(force){
+  const seq=++_aurForecast.seq;
+  const work = _fl.data && !force && Date.now()-_fl.loadedAt<FL_REFRESH_MS ? Promise.resolve() : loadForecastLabIfNeeded(!!force);
+  liveTick(!!force);
+  if(force || !_aurForecast.tech || Date.now()-_aurForecast.techAt>60000){
+    _aurForecast.techAt=Date.now();
+    getJson(WORKER_URL+'/api/technical?asset=BTC&tf=4h').then(r=>{if(seq!==_aurForecast.seq)return;_aurForecast.tech=r;renderAuroraForecast();});
+  }
+  Promise.resolve(work).then(()=>{if(seq!==_aurForecast.seq)return;renderAuroraForecast();});
+}
+
 function aurGauge(base, final){
   const cx = 160, cy = 160, r = 130, a = (v) => Math.PI * (1 - v), pt = (v) => [cx + r * Math.cos(a(v)), cy - r * Math.sin(a(v))];
   const [x0, y0] = pt(0), [x1, y1] = pt(1), [bx, by] = pt(base == null ? final : base), [fx, fy] = pt(final);
@@ -5755,6 +5851,7 @@ function loadActiveView(force){
   if (on('technical')) loadTechnical(force);
   if (on('decisions')) loadDecisions(force);
   if (on('decision')) loadAuroraDecision(force);
+  if (on('aur-forecast')) loadAuroraForecast(force);
   if (on('sentiment-v1')) loadSentimentV1IfNeeded(force);
   if (on('comparison')) loadComparisonIfNeeded(force);
   if (on('cmc')) loadCmc(force);

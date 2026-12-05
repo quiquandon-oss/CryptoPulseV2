@@ -1438,7 +1438,7 @@ test('portfolio value history opens on All (owner exception to the 24H default, 
 
 // ---- Sentiment V2 › V2 Forecast (SV2F-1) ----
 test('sv2f: navigation, container and loader are wired; no POST and no V1 call added', () => {
-  assert.deepEqual(plain(H.AREAS.find((x) => x.key === 'sentiment-v2').tabs.map((t) => t.label)), ['Decision', 'Forecast', 'Overview', 'V2 score', 'Price models', 'Technical', 'Decisions', 'Evidence', 'V2 Challenger']);
+  assert.deepEqual(plain(H.AREAS.find((x) => x.key === 'sentiment-v2').tabs.map((t) => t.label)), ['Decision', 'Forecast', 'Learning', 'More']);
   assert.ok(/<div id="view-v2forecast" class="hidden">/.test(SRC) && /if \(on\('v2forecast'\)\) \{ loadSv2ForecastIfNeeded\(force\); loadSv2Research\(force\); \}/.test(SRC));
   const block = SRC.slice(SRC.indexOf('// ---- Sentiment V2 › V2 Forecast (render'), SRC.indexOf('// ---- Sentiment V2 tab ----'));
   assert.match(block, /getJson\(WORKER_URL \+ '\/api\/sv2-forecast\?horizon='/);

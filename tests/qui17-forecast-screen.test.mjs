@@ -15,6 +15,8 @@ test('Forecast reuses the established TimesFM/Chronos renderer and does not repl
   assert.match(html, /Live BTC \(cyan, Hyperliquid/);
   assert.match(html, /Chronos-2 q10–q90/);
   assert.match(html, /Actual at target/);
+  assert.match(html, /id="afTargets"/);
+  assert.match(html, /aurForecastNow/);
 });
 
 test('Forecast separates GLM evidence from numerical price forecasts', () => {

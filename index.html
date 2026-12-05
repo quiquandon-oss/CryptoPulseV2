@@ -131,6 +131,8 @@
     /* 44 px touch targets; inline text links inside sentences are exempt (WCAG 2.5.8) */
     button:not(.underline):not(.nav-tab-mobile):not(.chart-fs-btn), select, input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]), summary, .ux-rows-btn { min-height: 44px; }
     [role=group] > button { min-height: 40px !important; }
+    /* QUI-18 PR 4 (ChatGPT 8a308145, condition 8): the Comparison selectors are 44 px touch targets on phones. */
+    #cmpAssets > button, #cmpHorizons > button, #cmpPresets > button { min-height: 44px !important; }
     #areaTabs [role=tab] { min-height: 44px !important; }
     /* QUI-17: the V2 row is 4 tabs; at 320-359 px they must all fit without scrolling */
     @media (max-width: 359px) { #areaTabs [role=tab] { padding-left: .5rem; padding-right: .5rem; font-size: 12.5px; } }

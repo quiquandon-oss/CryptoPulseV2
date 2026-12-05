@@ -29,9 +29,10 @@ async function mock(ctx){
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message)); p.on('dialog', (d) => d.accept());
   await p.goto(BASE + '#portfolio'); await p.waitForTimeout(2500);
   ok(p.url().endsWith('#portfolio/holdings'), 'Portfolio opens on Holdings');
-  ok((await p.$$eval('#areaTabs [role=tab]', (b) => b.map((x) => x.textContent.trim()).join('|'))) === 'Holdings|Transactions|Planning|Projection', 'Portfolio tabs');
+  ok((await p.$$eval('#areaTabs [role=tab]', (b) => b.map((x) => x.textContent.trim()).join('|'))) === 'Holdings|Capital|Planning', 'Portfolio tabs: Holdings | Capital | Planning');
   ok(/Your portfolio is empty/.test(await p.textContent('#pfHoldEmpty')) && (await p.textContent('#pfCoins')).trim() === '' && (await p.textContent('#pfKpis')).trim() === '', 'empty state, nothing invented');
-  await p.click('#areaTabs [data-route="portfolio/transactions"]'); await p.waitForTimeout(400);
+  await p.click('#areaTabs [data-route="portfolio/capital"]'); await p.waitForTimeout(400);
+  ok(p.url().endsWith('#portfolio/capital') && !(await p.evaluate(() => document.getElementById('pf-transactions').classList.contains('hidden'))), 'the Capital tab shows the ledger panel');
   for (const [n, k] of [['Exchange', 'exchange'], ['Wallet', 'wallet']]) { await p.fill('#pfAccName', n); await p.selectOption('#pfAccKind', k); await p.click('#pfAccAdd'); await p.waitForTimeout(150); }
   ok((await p.textContent('#pfAccountsList')).includes('Wallet'), 'two accounts added');
   const tx = async (o) => { await p.selectOption('#pfTxAccount', { label: o.acct }); await p.selectOption('#pfTxType', o.type); await p.fill('#pfTxDate', o.date); await p.fill('#pfTxAsset', o.asset); await p.fill('#pfTxQty', String(o.qty));
@@ -108,7 +109,8 @@ async function mock(ctx){
   // phone layout
   const ph = await browser.newContext({ ...devices['iPhone 13'] }); await mock(ph);
   const q = await ph.newPage(); await q.goto(BASE + '#portfolio/transactions'); await q.waitForTimeout(1500);
-  ok(await q.evaluate(() => document.documentElement.scrollWidth - innerWidth) <= 1, 'phone: no horizontal overflow on Transactions');
+  ok(q.url().endsWith('#portfolio/capital') && !(await q.evaluate(() => document.getElementById('pf-transactions').classList.contains('hidden'))), 'cold load of the old #portfolio/transactions link opens Capital');
+  ok(await q.evaluate(() => document.documentElement.scrollWidth - innerWidth) <= 1, 'phone: no horizontal overflow on Capital');
   await browser.close();
   console.log(res.join('\n')); console.log(`\n${res.filter((r) => r.startsWith('PASS')).length} passed, ${res.filter((r) => r.startsWith('FAIL')).length} failed`);
 })().catch((e) => { console.error(e); process.exit(1); });

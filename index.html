@@ -1372,6 +1372,48 @@
         </div>
         <div>
           <section id="mpSection" class="hidden pfa-card" aria-labelledby="mpTitle" data-ux-fold="off"><div id="mpBody"></div></section>
+          <!-- QUI-18 PR 5b: the Projection tab is not shown (Olivier, P5). Its complete content (IDs unchanged) sits here, collapsed;
+               renderProjection() runs when it opens. #portfolio/projection opens it. -->
+          <details class="pfa-more" id="pfProjectionDetails"><summary>Projection details</summary>
+      <section class="pfa-card" data-ux-fold="off" aria-labelledby="pjChartTitle">
+        <div class="flex items-center justify-between flex-wrap gap-3 mb-2"><h3 id="pjChartTitle" class="text-sm font-semibold">Portfolio: value and projection</h3>
+          <div id="pjChartPresets" role="group" aria-label="Time range" class="flex gap-1 bg-[#0B0E11] border border-[#3B494C] rounded-lg p-1"></div></div>
+        <div class="flex items-center gap-3 flex-wrap text-[12px] text-[#BAC9CD] mb-2" aria-hidden="true">
+          <span class="flex items-center gap-1.5"><span class="inline-block w-4 h-0.5" style="background:#E1E2E7"></span>Value</span>
+          <span class="flex items-center gap-1.5"><span class="inline-block w-4 border-t-2 border-dashed" style="border-color:#94A3B8"></span>Neutral</span>
+          <span class="flex items-center gap-1.5"><span class="inline-block w-4 border-t-2 border-dashed" style="border-color:#FBBF24"></span>Sentiment V1</span>
+          <span class="flex items-center gap-1.5"><span class="inline-block w-4 border-t-2 border-dashed" style="border-color:#00E0FF"></span>Sentiment V2</span>
+          <span class="flex items-center gap-1.5"><span class="inline-block w-4 border-t-2 border-dashed" style="border-color:#A78BFA"></span>V2 research</span>
+          <span class="text-[#98A4A8]">bar = P10–P90 at 1 and 7 days</span></div>
+        <p id="pjChartNote" class="text-[12px] text-[#98A4A8] mb-2"></p>
+        <div class="relative h-[300px] sm:h-[400px]"><canvas id="pjChart" role="img" aria-label="Value of the projection portfolio over time, with each line's median projection to 1 and 7 days and its P10 to P90 range"></canvas>
+          <p id="pjChartEmpty" class="hidden absolute inset-0 items-center justify-center text-sm text-[#BAC9CD] text-center px-6"></p></div>
+      </section>
+      <section class="pfa-card" data-ux-fold="off" aria-labelledby="pjProjTitle">
+        <div class="flex items-center justify-between gap-2 flex-wrap"><h3 id="pjProjTitle" class="text-sm font-semibold">Projected value by sentiment</h3>
+          <div class="flex gap-1" role="group" aria-label="Horizon" id="pjHorizonBtns"></div></div>
+        <p id="pjAnswer" class="text-xs text-[#E6E8EC] mt-2" role="status">Loading…</p>
+        <div id="pjTable" class="overflow-x-auto text-xs mt-2"></div>
+        <p id="pjNotes" class="text-[12px] text-[#98A4A8] mt-2"></p>
+      </section>
+      <section class="pfa-card" data-ux-fold="off" aria-labelledby="pjEvalTitle">
+        <h3 id="pjEvalTitle" class="text-sm font-semibold mb-1">Does sentiment help? <span class="text-xs font-normal text-[#BAC9CD]">· walk-forward test on BTC</span></h3>
+        <div id="pjEval" class="overflow-x-auto text-xs" role="status"></div>
+        <p class="text-[12px] text-[#98A4A8] mt-2">Each past day is projected using only outcomes known on that day, then scored against what BTC did (pinball loss of P10/P50/P90; lower is better). Skill = improvement over Neutral on the same days. A line counts as better only with at least 30 independent windows and a skill of +2% or more (rule fixed before the first result, docs/PORTFOLIO_PROJECTION.md).</p>
+      </section>
+      <details class="rounded-2xl border border-[#3B494C] bg-[#14181C] p-4 sm:p-5 mb-6"><summary class="cursor-pointer text-sm font-semibold text-[#BAC9CD]">How the projection works</summary>
+        <ul class="text-[12px] text-[#BAC9CD] mt-2 space-y-1 list-disc pl-4">
+          <li><b>Neutral</b>: BTC moves with zero expected drift and the volatility of the last 180 daily closes; every other asset follows BTC through its own beta plus its own extra volatility (Hyperliquid daily closes). Like the portfolio's market value, cash is not included and the Neverless savings interest is a constant.</li>
+          <li><b>Sentiment lines</b>: the current reading is placed in its signal's low / middle / high third (from its own history). The average BTC return that followed that third, minus the average after all readings, shifts BTC's drift. The shift is shrunk toward zero by n / (n + 10), where n counts independent windows, so little history means a projection close to Neutral.</li>
+          <li><b>V2 research</b> uses the forecast-family score that is still in research stage (not the production score). It starts with no history.</li>
+          <li>Only outcomes known on the as-of day are used. Readings older than 36 h do not condition the projection. All lines use the same random draws, so differences come only from the drift.</li>
+          <li>Range = P10 to P90 of 4,000 simulated outcomes. A model with strong assumptions: not a forecast and not advice.</li>
+        </ul></details>
+      <details id="pjCopyCard" class="rounded-2xl border border-[#3B494C] bg-[#14181C] p-4 sm:p-5 mb-6"><summary class="cursor-pointer text-sm font-semibold text-[#BAC9CD]"><span id="pjTitle">Projection portfolio</span> <span class="text-xs font-normal text-[#98A4A8]">· the copy of your portfolio used here</span></summary>
+        <div class="mt-2"><button type="button" id="pjCopyBtn" class="px-3 py-1.5 rounded-lg border border-[#00E0FF] text-[#00E0FF] text-xs font-semibold">Create copy</button>
+          <p id="pjCopyNote" class="text-[12px] text-[#98A4A8] mt-2" role="status"></p></div>
+      </details>
+          </details>
           <details class="pfa-more" id="pfBtcDetails"><summary>BTC: forecast vs actual</summary>
       <section class="rounded-2xl border border-[#3B494C] bg-[#14181C] p-4 sm:p-5" aria-labelledby="pfBtcTitle" data-ux-fold="off">
         <div class="flex items-center justify-between flex-wrap gap-3 mb-2"><h3 id="pfBtcTitle" class="text-sm font-semibold">BTC: forecast vs actual <span class="text-xs font-normal text-[#98A4A8]">· 24 h forecasts, live BTC price, same chart as Sentiment V2 › Price models</span></h3>
@@ -1427,47 +1469,6 @@
         <p id="pfFxMsg" class="text-[12px] mt-2"></p>
         <div id="pfV1CheckOut" class="text-[12px] mt-2"></div><p id="pfImportMsg" class="text-[12px] mt-2"></p><ul id="pfImportRuns" class="text-[12px] text-[#BAC9CD] mt-1 space-y-0.5"></ul>
       </section>
-    </div>
-
-    <div id="pf-projection" class="hidden">
-      <section class="rounded-2xl border border-[#3B494C] bg-[#14181C] p-4 sm:p-5 mb-6" aria-labelledby="pjChartTitle">
-        <div class="flex items-center justify-between flex-wrap gap-3 mb-2"><h3 id="pjChartTitle" class="text-sm font-semibold">Portfolio: value and projection</h3>
-          <div id="pjChartPresets" role="group" aria-label="Time range" class="flex gap-1 bg-[#0B0E11] border border-[#3B494C] rounded-lg p-1"></div></div>
-        <div class="flex items-center gap-3 flex-wrap text-[12px] text-[#BAC9CD] mb-2" aria-hidden="true">
-          <span class="flex items-center gap-1.5"><span class="inline-block w-4 h-0.5" style="background:#E1E2E7"></span>Value</span>
-          <span class="flex items-center gap-1.5"><span class="inline-block w-4 border-t-2 border-dashed" style="border-color:#94A3B8"></span>Neutral</span>
-          <span class="flex items-center gap-1.5"><span class="inline-block w-4 border-t-2 border-dashed" style="border-color:#FBBF24"></span>Sentiment V1</span>
-          <span class="flex items-center gap-1.5"><span class="inline-block w-4 border-t-2 border-dashed" style="border-color:#00E0FF"></span>Sentiment V2</span>
-          <span class="flex items-center gap-1.5"><span class="inline-block w-4 border-t-2 border-dashed" style="border-color:#A78BFA"></span>V2 research</span>
-          <span class="text-[#98A4A8]">bar = P10–P90 at 1 and 7 days</span></div>
-        <p id="pjChartNote" class="text-[12px] text-[#98A4A8] mb-2"></p>
-        <div class="relative h-[300px] sm:h-[400px]"><canvas id="pjChart" role="img" aria-label="Value of the projection portfolio over time, with each line's median projection to 1 and 7 days and its P10 to P90 range"></canvas>
-          <p id="pjChartEmpty" class="hidden absolute inset-0 items-center justify-center text-sm text-[#BAC9CD] text-center px-6"></p></div>
-      </section>
-      <section class="rounded-2xl border border-[#3B494C] bg-[#14181C] p-4 sm:p-5 mb-6" aria-labelledby="pjProjTitle">
-        <div class="flex items-center justify-between gap-2 flex-wrap"><h3 id="pjProjTitle" class="text-sm font-semibold">Projected value by sentiment</h3>
-          <div class="flex gap-1" role="group" aria-label="Horizon" id="pjHorizonBtns"></div></div>
-        <p id="pjAnswer" class="text-xs text-[#E6E8EC] mt-2" role="status">Loading…</p>
-        <div id="pjTable" class="overflow-x-auto text-xs mt-2"></div>
-        <p id="pjNotes" class="text-[12px] text-[#98A4A8] mt-2"></p>
-      </section>
-      <section class="rounded-2xl border border-[#3B494C] bg-[#14181C] p-4 sm:p-5 mb-6" aria-labelledby="pjEvalTitle">
-        <h3 id="pjEvalTitle" class="text-sm font-semibold mb-1">Does sentiment help? <span class="text-xs font-normal text-[#BAC9CD]">· walk-forward test on BTC</span></h3>
-        <div id="pjEval" class="overflow-x-auto text-xs" role="status"></div>
-        <p class="text-[12px] text-[#98A4A8] mt-2">Each past day is projected using only outcomes known on that day, then scored against what BTC did (pinball loss of P10/P50/P90; lower is better). Skill = improvement over Neutral on the same days. A line counts as better only with at least 30 independent windows and a skill of +2% or more (rule fixed before the first result, docs/PORTFOLIO_PROJECTION.md).</p>
-      </section>
-      <details class="rounded-2xl border border-[#3B494C] bg-[#14181C] p-4 sm:p-5 mb-6"><summary class="cursor-pointer text-sm font-semibold text-[#BAC9CD]">How the projection works</summary>
-        <ul class="text-[12px] text-[#BAC9CD] mt-2 space-y-1 list-disc pl-4">
-          <li><b>Neutral</b>: BTC moves with zero expected drift and the volatility of the last 180 daily closes; every other asset follows BTC through its own beta plus its own extra volatility (Hyperliquid daily closes). Like the portfolio's market value, cash is not included and the Neverless savings interest is a constant.</li>
-          <li><b>Sentiment lines</b>: the current reading is placed in its signal's low / middle / high third (from its own history). The average BTC return that followed that third, minus the average after all readings, shifts BTC's drift. The shift is shrunk toward zero by n / (n + 10), where n counts independent windows, so little history means a projection close to Neutral.</li>
-          <li><b>V2 research</b> uses the forecast-family score that is still in research stage (not the production score). It starts with no history.</li>
-          <li>Only outcomes known on the as-of day are used. Readings older than 36 h do not condition the projection. All lines use the same random draws, so differences come only from the drift.</li>
-          <li>Range = P10 to P90 of 4,000 simulated outcomes. A model with strong assumptions: not a forecast and not advice.</li>
-        </ul></details>
-      <details id="pjCopyCard" class="rounded-2xl border border-[#3B494C] bg-[#14181C] p-4 sm:p-5 mb-6"><summary class="cursor-pointer text-sm font-semibold text-[#BAC9CD]"><span id="pjTitle">Projection portfolio</span> <span class="text-xs font-normal text-[#98A4A8]">· the copy of your portfolio used here</span></summary>
-        <div class="mt-2"><button type="button" id="pjCopyBtn" class="px-3 py-1.5 rounded-lg border border-[#00E0FF] text-[#00E0FF] text-xs font-semibold">Create copy</button>
-          <p id="pjCopyNote" class="text-[12px] text-[#98A4A8] mt-2" role="status"></p></div>
-      </details>
     </div>
 
     <div id="pf-planning" class="hidden">
@@ -2327,10 +2328,10 @@ function coverageNote(coverage, key, now){
 var AREAS = [
   { key: 'portfolio', label: 'Portfolio', icon: 'account_balance_wallet', tabs: [
     { key: 'holdings', label: 'Holdings', views: ['portfolio'] },
-    { key: 'transactions', label: 'Transactions', views: ['portfolio'] },
-    { key: 'planning', label: 'Planning', views: ['portfolio'] },
-    // OD-15: projections run on a separate COPY of the ledger; the accounting tabs above never read sentiment
-    { key: 'projection', label: 'Projection', views: ['portfolio'] }] },
+    // QUI-18 PR 5b (Olivier, P2/P5): "Transactions" is now "Capital"; Projection is not a tab (Holdings › Projection details).
+    // OD-15 is unchanged: projections run on a separate COPY of the ledger; the accounting tabs never read sentiment.
+    { key: 'capital', label: 'Capital', views: ['portfolio'] },
+    { key: 'planning', label: 'Planning', views: ['portfolio'] }] },
   // Sentiment V2: the V2 sentiment score and its evidence, the GLM evidence layer, and the price-only forecast models
   // (TimesFM, Chronos) that feed GLM.
   // QUI-12 PR-1: the seven tabs are shown in four groups (Overview, Forecasts, Analysis, Validation). Display order and
@@ -2362,6 +2363,8 @@ var AREAS = [
 var MOBILE_PRIMARY_AREAS = ['portfolio', 'sentiment-v2', 'market'];
 // Old links keep working.
 var LEGACY_ROUTES = { forecast: 'sentiment-v2/aurora-forecast',
+  // QUI-18 PR 5b: old Portfolio links keep working (exact keys, no prefix redirect)
+  'portfolio/transactions': 'portfolio/capital', 'portfolio/projection': 'portfolio/holdings',
   sentiment: 'sentiment-v2/aurora-forecast', 'sentiment-v2/overview': 'sentiment-v2/aurora-forecast', 'sentiment-v2/forecast': 'sentiment-v2/aurora-forecast',
   'sentiment-v2/technical': 'sentiment-v2/aurora-forecast', 'sentiment-v2/evidence': 'sentiment-v2/aurora-forecast', glm: 'sentiment-v2/aurora-forecast',
   'sentiment-v2/v2forecast': 'sentiment-v2/aurora-learning', 'sentiment-v2/challenger': 'sentiment-v2/aurora-learning', 'sentiment-v2/decisions': 'sentiment-v2/decision',
@@ -3622,14 +3625,14 @@ var UX_CAPTIONS = {
 var UX_FOLD_VIEWS = {
   'view-comparison': ['#0', 'cmpSecA'], 'view-forecast': ['#0', 'flMainTitle'], 'view-lab': ['labCompareCard', 'selectedModelCard'],
   'view-v2forecast': ['#0', 'sv2fResearchCard', '#2', '#3', 'sv2fChartSection'], 'view-dashboard': ['overviewCard', 'predictionCard', 'predictionEmpty', 'chartSection'], 'view-experiments': ['#0'], 'view-glm': ['glmPanel'],
-  // Portfolio › Transactions: the ledger stays open; the entry forms (accounts, add, transfer, import) fold to their titles
+  // Portfolio › Capital (panel #pf-transactions): the ledger stays open; the entry forms (accounts, add, transfer, import) fold to their titles
   'pf-transactions': ['pfLedgerTitle'],
   // OD-17: collapsible tiles on the remaining screens; the answer stays open, details fold to a one-line summary
-  'pf-holdings': ['pfPosTitle', 'pfValueTitle', 'pfBtcTitle'], 'pf-planning': ['pfBeTitle'], 'pf-projection': ['pjChartTitle', 'pjProjTitle'],
+  'pf-holdings': ['pfPosTitle', 'pfValueTitle', 'pfBtcTitle'], 'pf-planning': ['pfBeTitle'],   // Projection details: its cards never fold (data-ux-fold="off")
   'view-sentiment-v1': ['#0'], 'view-alerts': ['#0'], 'view-history': ['historyRecapCard']
 };
 // views whose cards sit inside layout wrappers (grids): their nested sections fold too
-var UX_FOLD_NESTED = ['pf-holdings', 'pf-planning', 'pf-projection', 'view-dashboard'];
+var UX_FOLD_NESTED = ['pf-holdings', 'pf-planning', 'view-dashboard'];
 // plain one-line summaries shown on folded tiles, keyed by the card heading id
 var UX_SUMMARIES = {
   pfAllocTitle: 'How your money is split between coins.', pfBtcTitle: 'What the price models predicted for BTC, and what happened.',
@@ -7341,13 +7344,31 @@ function renderPortfolio(){
     : `Stored only in this browser (same model as V1; no server copy). ${s.txs.length} ledger row${s.txs.length === 1 ? '' : 's'} · ${s.accounts.length} account${s.accounts.length === 1 ? '' : 's'}. Export regularly: clearing site data deletes the ledger.`;
   const priceLine = _pf.pricesErr ? `${chip('PRICES UNAVAILABLE', 'bad')} ${esc(_pf.pricesErr)}: values are not shown rather than guessed.` :
     _pf.prices ? `Prices: Hyperliquid mid prices (USD), fetched ${esc(fmtUtc(_pf.pricesAt))}.` : 'Loading prices…';
-  const fxLine = m.fxUse.ecb || m.fxUse.manual || m.fxUse.missing ? ` · Currency conversion: ${m.fxUse.manual} with your own rate, ${m.fxUse.ecb} with the ECB reference rate${m.fxSource ? ' (fetched ' + esc(fmtUtc(m.fxSource.fetchedAt)) + ')' : ''}, ${m.fxUse.missing} missing${m.fxUse.missing ? ' (<button type="button" class="underline" onclick="goRoute(\'portfolio/transactions\')">fetch ECB rates</button>)' : ''}.` : '';
+  const fxLine = m.fxUse.ecb || m.fxUse.manual || m.fxUse.missing ? ` · Currency conversion: ${m.fxUse.manual} with your own rate, ${m.fxUse.ecb} with the ECB reference rate${m.fxSource ? ' (fetched ' + esc(fmtUtc(m.fxSource.fetchedAt)) + ')' : ''}, ${m.fxUse.missing} missing${m.fxUse.missing ? ' (<button type="button" class="underline" onclick="goRoute(\'portfolio/capital\')">fetch ECB rates</button>)' : ''}.` : '';
   document.getElementById('pfPriceNote').innerHTML = priceLine + fxLine + (_pf.fxNow ? ` · EUR/USD ${_pf.fxNow.toFixed(4)} (ECB via Frankfurter${_pf.fxDate ? ', ' + esc(_pf.fxDate) : ''}), used only to show cash held in EUR.` : _pf.fxErr ? ' · EUR/USD unavailable: EUR cash is not converted.' : '');
-  for(const k of ['holdings', 'transactions', 'planning', 'projection']) document.getElementById('pf-' + k).classList.toggle('hidden', k !== tab);
-  if(tab === 'projection'){ renderProjection(); return; }
-  if(tab === 'holdings') renderPfHoldings(m);
-  if(tab === 'transactions') renderPfTransactions(m);
+  // QUI-18 PR 5b: route "capital" shows the panel #pf-transactions (ID kept: the import, backup and form handlers use it)
+  const panel = tab === 'capital' ? 'transactions' : tab;
+  for(const k of ['holdings', 'transactions', 'planning']) document.getElementById('pf-' + k).classList.toggle('hidden', k !== panel);
+  if(tab === 'holdings'){
+    renderPfHoldings(m);
+    pfBindProjectionDetails();
+    if(_route.legacy === 'portfolio/projection' && !_route.pjOpened){ _route.pjOpened = true; pfOpenProjection(); }
+    else if(document.getElementById('pfProjectionDetails').open) renderProjection();   // re-render only while it is open
+  }
+  if(tab === 'capital') renderPfTransactions(m);
   if(tab === 'planning') renderPfPlanning(m);
+}
+// QUI-18 PR 5b: Projection details (collapsed on Holdings). Opening it renders the existing projection (renderProjection);
+// the projection loaders, models and copy are unchanged.
+function pfBindProjectionDetails(){
+  const d = document.getElementById('pfProjectionDetails'); if(!d || d.dataset.bound) return;
+  d.dataset.bound = '1'; d.addEventListener('toggle', () => { if(d.open) renderProjection(); });
+}
+function pfOpenProjection(){
+  const d = document.getElementById('pfProjectionDetails'); if(!d) return;
+  pfBindProjectionDetails();
+  if(d.open) renderProjection(); else d.open = true;   // the toggle event renders it
+  setTimeout(() => d.scrollIntoView({ block: 'start' }), 60);   // after goRoute's scroll to the top
 }
 // ---- QUI-18 PR 5a · Holdings (Aurora). Display only: the figures are pfCompute's (KPIs, coins), pfValueSeries' (history,
 // with the P1-b cost basis per day) and the projection copy's models (pjModels → pjChartSeries / pjTileModel, OD-15/16).
@@ -7499,7 +7520,7 @@ function renderPfHoldings(m){
     pv.innerHTML = `<div class="pfa-projrow" data-pf-proj><span><span class="pfa-sub">In 7 days · Neutral</span><br><b class="font-mono-data">${pfMoney(N.p10, 0)} – ${pfMoney(N.p90, 0)}</b> <span class="pfa-sub font-mono-data">median ${pfMoney(N.p50, 0)}</span></span>
       <span class="text-right"><span class="pfa-sub">Sentiment V2</span><br><b class="font-mono-data">${pfMoney(V.p50, 0)}</b> <span class="font-mono-data text-[12px] ${d >= 0 ? 'pfa-pos' : 'pfa-neg'}">${Math.abs(d) < 0.5 ? '±$0' : (d >= 0 ? '+' : '−') + pfMoney(Math.abs(d), 0)}</span>${tl && tl.v2.state !== 'ok' ? `<br><span class="pfa-sub">= Neutral: ${tl.v2.state === 'insufficient' ? 'not enough history yet' : tl.v2.state === 'stale' ? 'reading too old' : 'no reading yet'}</span>` : ''}</span></div>
       <p class="pfa-sub mt-1.5" style="font-size:11px">From the projection copy (made ${esc(fmtUtc(copy.copied_at))})${changed ? ' · <span class="text-[#FBBF24]">the portfolio changed since: refresh the copy in Projection</span>' : ''}${tl && tl.disagree ? ' · ' + chip('V1/V2 DISAGREE', 'warn') : ''}. A model with strong assumptions: not a forecast and not advice.</p>
-      <button type="button" class="pfa-link" onclick="goRoute('portfolio/projection')">Projection details <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chevron_right</span></button>`;
+      <button type="button" class="pfa-link" onclick="pfOpenProjection()">Projection details <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chevron_right</span></button>`;
   }
   const clip = clipSeries(series, 'ts', _pf.range, now), hl = s.dailyPricesHl || {};
   document.getElementById('pfValueNote').textContent = !s.txs.length ? '' : (coverageNote(clip.coverage, _pf.range, now) || '') + ' One point per UTC day: the ledger\'s holdings at the end of the day × that day\'s price'
@@ -7836,7 +7857,7 @@ async function pfExportEncrypted(){
 // OD-17 empty states: one onboarding tile instead of empty charts and tables (nothing is computed differently).
 function pfOnboardingHtml(title, text){
   return `<span class="material-symbols-outlined text-[36px] text-[#00E0FF]" aria-hidden="true">account_balance_wallet</span><p class="text-base font-semibold text-[#E6E8EC] mt-2">${esc(title)}</p><p class="text-[13px] text-[#BAC9CD] mt-1 max-w-sm mx-auto">${esc(text)}</p>
-    <div class="flex gap-2 justify-center flex-wrap mt-4"><button type="button" class="px-4 rounded-xl bg-[#00E0FF] text-[#0B0E11] font-semibold text-sm min-h-[44px]" onclick="goRoute('portfolio/transactions')">Add an account</button><button type="button" class="px-4 rounded-xl border border-[#00E0FF] text-[#00E0FF] font-semibold text-sm min-h-[44px]" onclick="goRoute('portfolio/transactions'); setTimeout(() => { const c = document.getElementById('pfIoTitle'); const s = c && c.closest('section'); if(s && s.classList.contains('ux-folded')) s.querySelector(':scope > .ux-fold-btn').click(); if(s) s.scrollIntoView({ block: 'start' }); }, 300)">Import a file</button></div>`;
+    <div class="flex gap-2 justify-center flex-wrap mt-4"><button type="button" class="px-4 rounded-xl bg-[#00E0FF] text-[#0B0E11] font-semibold text-sm min-h-[44px]" onclick="goRoute('portfolio/capital')">Add an account</button><button type="button" class="px-4 rounded-xl border border-[#00E0FF] text-[#00E0FF] font-semibold text-sm min-h-[44px]" onclick="goRoute('portfolio/capital'); setTimeout(() => { const c = document.getElementById('pfIoTitle'); const s = c && c.closest('section'); if(s && s.classList.contains('ux-folded')) s.querySelector(':scope > .ux-fold-btn').click(); if(s) s.scrollIntoView({ block: 'start' }); }, 300)">Import a file</button></div>`;
 }
 function pfToggleEmpty(boxId, wrapId, empty, title, text){
   const box = document.getElementById(boxId), wrap = document.getElementById(wrapId); if(!box || !wrap) return;
@@ -8286,7 +8307,7 @@ function renderMarketPulse(accountFiltered){
       _pf.pricesAt ? 'prices ' + age(_pf.pricesAt) : null,
       cov ? `${cov.modelledAssets} of ${cov.assets} assets modelled${cov.share !== null && cov.share < 0.999 ? ` (${Math.round(cov.share * 100)}% of value; ${esc(cov.fixed.join(', '))} held at today's price)` : ''}` : null,
       copy ? `projection copy ${age(typeof copy.copied_at === 'number' ? copy.copied_at : (Date.parse(copy.copied_at) || null))}` : null,
-    ].filter(Boolean).join(' · ')}${copyStale ? ` · <span class="text-[#FBBF24]">portfolio changed since the copy: <button type="button" class="underline" onclick="goRoute('portfolio/projection')">refresh</button></span>` : ''}.</p>`;
+    ].filter(Boolean).join(' · ')}${copyStale ? ` · <span class="text-[#FBBF24]">portfolio changed since the copy: <button type="button" class="underline" onclick="document.getElementById('pjCopyCard').open = true; pfOpenProjection()">refresh</button></span>` : ''}.</p>`;
 }
 // ---- Live BTC price for the forecast-vs-actual charts + Portfolio auto-refresh (2026-11-22). Free public Hyperliquid
 // endpoints only (no Worker, no D1, no AI). Runs only while the page is visible and a view that uses it is on screen. ----
@@ -8673,7 +8694,7 @@ function renderSettings(){
     group('Data', row('Data source', staging ? chip('STAGING', 'warn') : chip('PRODUCTION', 'good'), `Reading from <span class="font-mono-data break-all">${esc(WORKER_URL)}</span>`) +
       row('Time zone', esc(Intl.DateTimeFormat().resolvedOptions().timeZone || 'unknown'), 'Tables show UTC; chart axes use your device time.')) +
     group('Portfolio', row('Portfolio data', `${st.accounts.length} account${st.accounts.length === 1 ? '' : 's'} · ${st.txs.length} row${st.txs.length === 1 ? '' : 's'}`, 'Your ledger is stored only in this browser. Reporting currency: USD.') +
-      `<button type="button" class="w-full text-left px-3 py-3 border-t border-[#3B494C]/50 text-[14px] text-[#00E0FF]" onclick="goRoute('portfolio/transactions')">Export or import ›</button>`) +
+      `<button type="button" class="w-full text-left px-3 py-3 border-t border-[#3B494C]/50 text-[14px] text-[#00E0FF]" onclick="goRoute('portfolio/capital')">Export or import ›</button>`) +
     group('Charts and alerts', row('Charts', '24H first', 'Every chart opens on 24H and offers 7D, 1M and All. Use the corner button for full screen.') +
       `<button type="button" class="w-full text-left px-3 py-3 border-t border-[#3B494C]/50 text-[14px] text-[#00E0FF]" onclick="goRoute('alerts')">Alerts (set up in V1, shown here read-only) ›</button>`) +
     `<p class="text-[12px] text-[#98A4A8] px-1">Model weights, calibration, the AI evidence check and schedules are backend settings: they cannot be changed from this page.</p>` +

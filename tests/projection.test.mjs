@@ -22,10 +22,20 @@ test('lines and horizons: Neutral, V1, V2, V2 research; 1 and 7 days', () => {
   assert.deepEqual(plain(H.PJ_HORIZONS), [1, 7]);
 });
 
-test('Projection is a Portfolio tab and old routes still resolve', () => {
-  assert.equal(H.resolveRoute('#portfolio/projection').canonical, 'portfolio/projection');
+test('QUI-18 PR 5b: Portfolio tabs are Holdings · Capital · Planning; old Projection and Transactions links still resolve', () => {
+  // #portfolio/projection now opens Holdings (the projection sits in Holdings › Projection details); the route says it came from the alias
+  assert.equal(H.resolveRoute('#portfolio/projection').canonical, 'portfolio/holdings');
   assert.equal(H.resolveRoute('#portfolio/projection').view, 'portfolio');
+  assert.equal(H.resolveRoute('#portfolio/projection').legacy, 'portfolio/projection');
+  assert.equal(H.resolveRoute('#portfolio/transactions').canonical, 'portfolio/capital');
+  assert.equal(H.resolveRoute('#portfolio/capital').canonical, 'portfolio/capital');
+  assert.equal(H.resolveRoute('#portfolio/capital').legacy, null);
   assert.equal(H.resolveRoute('#portfolio').canonical, 'portfolio/holdings');
+  // exact keys only: no prefix redirect
+  assert.equal(H.resolveRoute('#portfolio/projection-x').canonical, 'portfolio/holdings');
+  assert.equal(H.resolveRoute('#portfolio/projection-x').legacy, null);
+  assert.equal(H.resolveRoute('#portfolio/planning').canonical, 'portfolio/planning');
+  assert.deepEqual(plain(H.AREAS.find((a) => a.key === 'portfolio').tabs.map((t) => [t.key, t.label])), [['holdings', 'Holdings'], ['capital', 'Capital'], ['planning', 'Planning']]);
 });
 
 test('closes: the open (today) candle is dropped', () => {

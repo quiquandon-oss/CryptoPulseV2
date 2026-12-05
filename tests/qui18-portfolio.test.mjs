@@ -89,6 +89,25 @@ test('hero series: partial day keeps its subtotal; total unavailable = no point;
   assert.equal(H.pfHeroSeries(pts, ax, { value: 1700, complete: false }).invested.length, 3, 'incomplete cost today: no invested point today');
 });
 
+test('hero series on real history: a day with no price for any held asset (incomplete $0) has no point; a positive partial subtotal stays', () => {
+  // BTC and ETH held from 07-03. 07-04: only BTC priced (partial). 07-05: no price for any held asset. 07-06: both priced.
+  const prices = { BTC: { ...PRICES.BTC, '2026-07-06': 87000 }, ETH: { '2026-07-03': 2100, '2026-07-06': 2200 } };
+  const h = plain(H.pfDailyHistory(STORE, prices, '2026-07-06'));
+  const d5 = h.find((x) => x.ts === D('2026-07-05') + 12 * 3600000);
+  assert.deepEqual([d5.totalUsd, d5.complete], [0, false], 'the real data path gives an incomplete $0 subtotal on that day');
+  const ax = H.pfHeroAxis(D('2026-07-01'), D('2026-07-07'), true);
+  const hs = plain(H.pfHeroSeries(h, ax, null));
+  assert.ok(!hs.value.some((p) => p.ts === d5.ts), 'no value point for the day without any price');
+  assert.ok(hs.value.every((p) => p.y > 0), 'never a point at $0');
+  const d4 = hs.value.find((p) => p.ts === D('2026-07-04') + 12 * 3600000);
+  assert.deepEqual([d4.y, d4.partial], [0.02 * 86000, true], 'a positive partial subtotal is kept as a hollow point');
+  assert.ok(!hs.invested.some((p) => p.ts === d5.ts), 'no invested point on a day without a value point');
+  assert.equal(hs.partialDays, 1);
+  // a complete $0 (nothing held, e.g. everything sold) is a real value and stays
+  const z = plain(H.pfHeroSeries([{ ts: D('2026-07-02'), totalUsd: 0, complete: true, source: 'daily' }], ax, null));
+  assert.equal(z.value.length, 1);
+});
+
 test('hero axis: history in the first 76%, the next 7 days in the rest; inverse maps back to the date', () => {
   const now = D('2026-07-31'), ax = H.pfHeroAxis(D('2026-07-01'), now, true);
   assert.equal(ax.u(D('2026-07-01')), 0); assert.equal(ax.u(now), 0.76); assert.ok(Math.abs(ax.u(now + 7 * 86400000) - 1) < 1e-12);

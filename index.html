@@ -3436,7 +3436,8 @@ function pfHeroAxis(from, now, withFuture){
 // next to it); a day whose total is unavailable has no point; points more than 3 days apart are not joined.
 // The invested line uses only days whose cost basis is complete (a break otherwise), and today's cost basis if complete.
 function pfHeroSeries(points, axis, todayCost){
-  const pts = (points || []).filter((p) => p && Number.isFinite(p.ts) && Number.isFinite(p.totalUsd) && p.ts >= axis.from && p.ts <= axis.now);
+  // An incomplete $0 subtotal means no held asset had a price that day (pfCompute's sum starts at 0): the total is unavailable, so no point.
+  const pts = (points || []).filter((p) => p && Number.isFinite(p.ts) && Number.isFinite(p.totalUsd) && !(p.complete === false && p.totalUsd === 0) && p.ts >= axis.from && p.ts <= axis.now);
   const value = pts.map((p, i) => ({ x: axis.u(p.ts), y: p.totalUsd, ts: p.ts, partial: p.complete === false, gapBefore: i > 0 && p.ts - pts[i - 1].ts > PF_GAP_MS, live: p.source !== 'daily' }));
   const invested = []; let last = null;
   for(const p of pts){

@@ -5711,7 +5711,7 @@ function aurGauge(base, final){
 function renderAuroraDecision(){
   const el = document.getElementById('aurDecision'); if(!el) return;
   const m = auroraDecisionModel(_aur.pr, _aur.sig, _aur.tech, Date.now());
-  if(m.state !== 'ok'){ el.innerHTML = `<div class="a-card"><p class="a-eye">BTC · 24 h</p><p>${m.state === 'loading' ? 'Loading…' : 'Forecast unavailable: ' + esc(m.note || '')}</p></div>`; return; }
+  if(m.state !== 'ok'){ el.innerHTML = `<div class="a-card"><p class="a-eye">BTC · 24&nbsp;h</p><p>${m.state === 'loading' ? 'Loading…' : 'Forecast unavailable: ' + esc(m.note || '')}</p></div>`; return; }
   const pct = (v, dp = 1) => (v == null ? '—' : (v * 100).toFixed(dp) + '%');
   const pp = (v) => (v == null ? '—' : (v >= 0 ? '+' : '−') + Math.abs(v * 100).toFixed(1));
   const usd = (v) => (v == null ? '—' : '$' + Math.round(v).toLocaleString('en-US'));
@@ -5722,8 +5722,8 @@ function renderAuroraDecision(){
   const sig = m.signal ? (m.signal.noSignal ? `Latest evidence check: <b>no signal</b> (${esc(m.signal.status || 'no conclusion')}). GLM has no directional view from that run; this is never read as bearish or bullish.`
     : `Latest evidence check: <b>${esc(m.signal.direction)}${m.signal.strength ? ' · ' + esc(m.signal.strength) : ''}</b>${m.signal.rationale ? ' — ' + esc(m.signal.rationale) : ''}`) : '';
   const rg = m.regime, trendCls = rg ? (rg.trend === 'bearish' ? 'a-down' : rg.trend === 'bullish' ? 'a-up' : '') : '';
-  el.innerHTML = `<div class="a-card a-hero"><p class="a-q">BTC higher in 24 h?</p>${aurGauge(m.base, m.final)}
-      <div class="a-val">${m.pct.toFixed(1)}<small>%</small></div><div><span class="a-call">${m.pct.toFixed(1)}% chance BTC is higher in 24 h</span></div>
+  el.innerHTML = `<div class="a-card a-hero"><p class="a-q">BTC higher in 24&nbsp;h?</p>${aurGauge(m.base, m.final)}
+      <div class="a-val">${m.pct.toFixed(1)}<small>%</small></div><div><span class="a-call">${m.pct.toFixed(1)}% chance BTC is higher in&nbsp;24&nbsp;h</span></div>
       <div class="a-meta"><span>At forecast <b>${usd(m.price)}</b></span><span>Resolves <b>${esc(fmtUtc(m.resolvesTs))}</b></span><span>#<b>${esc(m.id)}</b></span></div>
       ${m.caution ? '<div class="a-caution"><span>⚠</span><span>Today does not closely match any past day. The analogs behind this number are weaker than usual.</span></div>' : ''}</div>
     <div class="a-card"><p class="a-eye">How we got this number</p>

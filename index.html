@@ -263,6 +263,10 @@
   :is(#pf-holdings, #pf-transactions, #pf-planning) details.pfa-more > section { margin-top: 12px; }
   :is(#pf-holdings, #pf-transactions, #pf-planning) .pfa-note { border-radius: 14px; }
   :is(#pf-holdings, #pf-transactions, #pf-planning) .mono { font-family: 'JetBrains Mono', ui-monospace, monospace; }
+  /* QUI-18 PR 5b · Projection details on Holdings: the moved projection controls get 44 px touch targets (CSS only) */
+  #pfProjectionDetails button, #pfProjectionDetails details > summary { min-height: 44px !important; min-width: 44px; }   /* beats the phone [role=group] > button 40 px rule */
+  #pfProjectionDetails details > summary { display: flex; align-items: center; }
+  #pfProjectionDetails #pjHorizonBtns button { padding: 0 12px; }
   /* QUI-18 PR 5b · Planning (approved mockup 2) */
   #pf-planning .pfp-hero { background: linear-gradient(135deg,rgba(167,139,250,.16),rgba(96,165,250,.10) 55%,rgba(52,211,153,.10)); }
   #pf-planning .pfp-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid rgba(255,255,255,.06); font-size: 13px; color: var(--pa-soft); }
@@ -1449,7 +1453,7 @@
           <span class="flex items-center gap-1.5"><span class="inline-block w-4 h-0.5" style="background:#E1E2E7"></span>Value</span>
           <span class="flex items-center gap-1.5"><span class="inline-block w-4 border-t-2 border-dashed" style="border-color:#94A3B8"></span>Neutral</span>
           <span class="flex items-center gap-1.5"><span class="inline-block w-4 border-t-2 border-dashed" style="border-color:#FBBF24"></span>Sentiment V1</span>
-          <span class="flex items-center gap-1.5"><span class="inline-block w-4 border-t-2 border-dashed" style="border-color:#00E0FF"></span>Sentiment V2</span>
+          <span class="flex items-center gap-1.5"><span class="inline-block w-4 border-t-2 border-dashed" style="border-color:#60A5FA"></span>Sentiment V2</span>
           <span class="flex items-center gap-1.5"><span class="inline-block w-4 border-t-2 border-dashed" style="border-color:#A78BFA"></span>V2 research</span>
           <span class="text-[#98A4A8]">bar = P10–P90 at 1 and 7 days</span></div>
         <p id="pjChartNote" class="text-[12px] text-[#98A4A8] mb-2"></p>
@@ -3958,7 +3962,7 @@ function pjModel(input){
 }
 // Chart series for Portfolio › Projection (and its Holdings tiles): value history, then each line's median from now to
 // the 1-day and 7-day targets, and its P10–P90 bar at each target (bars offset a little per line so they don't overlap).
-var PJ_COLORS = { neutral: '#94A3B8', v1: '#FBBF24', v2: '#00E0FF', v2r: '#A78BFA' };
+var PJ_COLORS = { neutral: '#94A3B8', v1: '#FBBF24', v2: '#60A5FA', v2r: '#A78BFA' };   // QUI-18 P5 (Olivier): V1 amber, V2 blue, as in Comparison and the Holdings hero
 function pjChartSeries(history, now, models){
   const H1 = models && models[1], H7 = models && models[7];
   if(!H1 || !H1.sim || !H7 || !H7.sim) return null;

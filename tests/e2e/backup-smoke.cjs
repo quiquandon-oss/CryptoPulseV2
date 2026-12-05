@@ -29,7 +29,7 @@ const store = { version: 1, accounts: [{ id: 'a1', name: 'Exchange', kind: 'exch
   // wipe and restore
   await p.evaluate(() => { localStorage.removeItem('cpv2_portfolio_v1'); });
   await p.reload(); await p.waitForTimeout(1500);
-  await p.click('#areaTabs [data-route="portfolio/transactions"]'); await p.waitForTimeout(500);
+  await p.click('#areaTabs [data-route="portfolio/capital"]'); await p.waitForTimeout(500);
   await p.evaluate(() => document.querySelectorAll('#pf-transactions .ux-card.ux-folded > .ux-fold-btn').forEach((b) => b.click())); await p.waitForTimeout(300);
   answers.push('wrong password');
   await p.setInputFiles('#pfImportFile', { name: 'backup.protected.json', mimeType: 'application/json', buffer: Buffer.from(text) }); await p.waitForTimeout(2500);

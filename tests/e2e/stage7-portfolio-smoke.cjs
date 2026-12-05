@@ -29,12 +29,16 @@ async function mock(ctx){
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message)); p.on('dialog', (d) => d.accept());
   await p.goto(BASE + '#portfolio'); await p.waitForTimeout(2500);
   ok(p.url().endsWith('#portfolio/holdings'), 'Portfolio opens on Holdings');
-  ok((await p.$$eval('#areaTabs [role=tab]', (b) => b.map((x) => x.textContent.trim()).join('|'))) === 'Holdings|Transactions|Planning|Projection', 'Portfolio tabs');
+  ok((await p.$$eval('#areaTabs [role=tab]', (b) => b.map((x) => x.textContent.trim()).join('|'))) === 'Holdings|Capital|Planning', 'Portfolio tabs: Holdings | Capital | Planning');
   ok(/Your portfolio is empty/.test(await p.textContent('#pfHoldEmpty')) && (await p.textContent('#pfCoins')).trim() === '' && (await p.textContent('#pfKpis')).trim() === '', 'empty state, nothing invented');
-  await p.click('#areaTabs [data-route="portfolio/transactions"]'); await p.waitForTimeout(400);
+  await p.click('#areaTabs [data-route="portfolio/capital"]'); await p.waitForTimeout(400);
+  ok(p.url().endsWith('#portfolio/capital') && !(await p.evaluate(() => document.getElementById('pf-transactions').classList.contains('hidden'))), 'the Capital tab shows the ledger panel');
+  ok(await p.evaluate(() => document.getElementById('pfAccDetails').open), 'Capital with no account: the Accounts section is open (first step)');
   for (const [n, k] of [['Exchange', 'exchange'], ['Wallet', 'wallet']]) { await p.fill('#pfAccName', n); await p.selectOption('#pfAccKind', k); await p.click('#pfAccAdd'); await p.waitForTimeout(150); }
   ok((await p.textContent('#pfAccountsList')).includes('Wallet'), 'two accounts added');
-  const tx = async (o) => { await p.selectOption('#pfTxAccount', { label: o.acct }); await p.selectOption('#pfTxType', o.type); await p.fill('#pfTxDate', o.date); await p.fill('#pfTxAsset', o.asset); await p.fill('#pfTxQty', String(o.qty));
+  // QUI-18 PR 5b: the existing add form opens as a sheet ("+ Add"); same fields and the same pfSubmitTx
+  const tx = async (o) => { if (await p.evaluate(() => document.getElementById('pfAddSheet').classList.contains('hidden'))) { await p.click('.pfc-segrow .pfc-add'); await p.waitForTimeout(150); }
+    await p.selectOption('#pfTxAccount', { label: o.acct }); await p.selectOption('#pfTxType', o.type); await p.fill('#pfTxDate', o.date); await p.fill('#pfTxAsset', o.asset); await p.fill('#pfTxQty', String(o.qty));
     if (o.price !== undefined) { await p.fill('#pfTxPrice', String(o.price)); await p.selectOption('#pfTxPriceCcy', o.ccy || 'USD'); }
     if (o.fee !== undefined) { await p.fill('#pfTxFee', String(o.fee)); await p.fill('#pfTxFeeCcy', o.feeCcy || 'USD'); }
     await p.click('#pfTxAdd'); await p.waitForTimeout(200); return (await p.textContent('#pfTxMsg')).trim(); };
@@ -42,12 +46,32 @@ async function mock(ctx){
   ok(/SAVED/.test(await tx({ acct: 'Exchange', type: 'buy', date: '2026-01-02T00:00', asset: 'BTC', qty: 0.1, price: 50000, fee: 10 })), 'buy with fee saved');
   ok(/NOT SAVED.*quantity/.test(await tx({ acct: 'Exchange', type: 'buy', date: '2026-01-03T00:00', asset: 'BTC', qty: 0, price: 1 })), 'invalid row rejected with a reason');
   ok(/SAVED/.test(await tx({ acct: 'Exchange', type: 'buy', date: '2026-01-04T00:00', asset: 'ETH', qty: 1, price: 999 })), 'mistaken buy saved');
+  await p.click('#pfAddSheet .pfa-btn2'); await p.waitForTimeout(100);   // Done closes the sheet
+  ok(await p.evaluate(() => document.getElementById('pfAddSheet').classList.contains('hidden')), 'Done closes the Add sheet');
+  await p.click('#pfTrDetails > summary'); await p.waitForTimeout(100);
   await p.selectOption('#pfTrFrom', { label: 'Exchange' }); await p.selectOption('#pfTrTo', { label: 'Wallet' }); await p.fill('#pfTrAsset', 'BTC'); await p.fill('#pfTrSent', '0.05'); await p.fill('#pfTrRecv', '0.0499'); await p.fill('#pfTrDate', '2026-01-05T00:00'); await p.click('#pfTrAdd'); await p.waitForTimeout(200);
   ok(/matched pair/.test(await p.textContent('#pfTrMsg')), 'transfer recorded as a matched pair');
-  // reverse the mistaken ETH buy (newest-first ledger: find the row with 999)
-  const rowIdx = await p.$$eval('#pfLedger tr', (rs) => rs.findIndex((r) => r.textContent.includes('999 USD')));
-  await (await p.$$('#pfLedger tr'))[rowIdx].$eval('[data-rev]', (b) => b.click()); await p.waitForTimeout(250);
-  ok(/REVERSED/.test(await p.textContent('#pfLedger')) && /Reversal/.test(await p.textContent('#pfLedger')), 'reversal row added; original kept and marked');
+  // QUI-18 PR 5b: All · date order lists every row, newest first
+  await p.click('[data-cap-view="all"]'); await p.waitForTimeout(200);
+  const allTypes = await p.$$eval('[aria-labelledby="pfCapAll"] [data-tx] summary span:nth-child(2) .pfa-chip:first-child', (cs) => cs.map((c) => c.textContent.trim()));
+  ok(/^Transfer (out|in)\|Transfer (in|out)\|Buy\|Buy\|Deposit$/.test(allTypes.join('|')) && allTypes[0] !== allTypes[1], 'All view: every row incl. cash and both transfer legs, newest first: ' + allTypes.join('|'));
+  // reverse the mistaken ETH buy (the row with $999)
+  const rowIdx = await p.$$eval('[aria-labelledby="pfCapAll"] [data-tx]', (rs) => rs.findIndex((r) => r.textContent.includes('$999')));
+  await (await p.$$('[aria-labelledby="pfCapAll"] [data-tx]'))[rowIdx].$eval('[data-rev]', (b) => b.click()); await p.waitForTimeout(250);
+  ok(/Reversed/.test(await p.textContent('#pfLedger')) && /Reversal/.test(await p.textContent('#pfLedger')), 'reversal row added; original kept and marked');
+  const rv = await p.evaluate(() => { const r = [...document.querySelectorAll('[aria-labelledby="pfCapAll"] [data-tx]')]; const orig = r.find((x) => x.textContent.includes('$999'));
+    return { rows: r.length, revBtn: !!orig.querySelector('[data-rev]'), marked: orig.classList.contains('rev'), reversal: r.some((x) => /Reverses the buy of ETH/.test(x.textContent)) }; });
+  ok(rv.rows === 6 && !rv.revBtn && rv.marked && rv.reversal, 'reversed row: marked, no second Reverse; reversal row visible and explained ' + JSON.stringify(rv));
+  // ChatGPT ba6fe0a5: in All, each ledger row appears exactly once in the whole ledger area (no extra Cash card)
+  const once = await p.evaluate(() => { const ids = pfLoad().txs.map((t) => t.id), shown = [...document.querySelectorAll('#pfLedger [data-tx]')].map((r) => r.dataset.tx);
+    const cnt = (id) => shown.filter((x) => x === id).length;
+    return { ledger: ids.length, shown: shown.length, bad: ids.filter((id) => cnt(id) !== 1), extra: shown.filter((x) => !ids.includes(x)), types: [...new Set(pfLoad().txs.map((t) => t.type))].sort().join(','), cash: !!document.querySelector('#pfLedger [aria-labelledby="pfCapCash"]') }; });
+  ok(once.shown === once.ledger && !once.bad.length && !once.extra.length && !once.cash && /deposit/.test(once.types) && /reversal/.test(once.types), 'All view: every ledger ID exactly once, cash and reversals included, no Cash card ' + JSON.stringify(once));
+  await p.click('[data-cap-view="coin"]'); await p.waitForTimeout(200);
+  const eth = await p.evaluate(() => { const c = document.querySelector('[data-cap-asset="ETH"]'); return c ? c.querySelector('[data-cap-buys]').textContent.trim() : ''; });
+  ok(eth === '0 buys', 'By coin: the reversed ETH buy is not counted (' + eth + ')');
+  await p.click('[data-cap-toggle="ETH"]'); await p.waitForTimeout(150);
+  ok((await p.$$eval('[data-cap-asset="ETH"] [data-tx]', (r) => r.length)) === 2, 'the ETH card lists the buy and its reversal');
   // CSV import (with one duplicate of the deposit and one bad row)
   const csv = path.join(os.tmpdir(), 'pf-import.csv');
   fs.writeFileSync(csv, 'date,account,type,asset,qty,price,price_ccy,fee,fee_ccy,fx_to_usd,transfer_id,note\n2026-01-01T00:00:00Z,Exchange,deposit,USD,10000,,,,,,,dup\n2026-01-06,Wallet,reward,BTC,0.001,65000,USD,,,,,staking\n2026-01-07,Exchange,sell,BTC,-1,1,USD,,,,,bad\n');
@@ -56,8 +80,10 @@ async function mock(ctx){
   ok(/1 added · 1 duplicate skipped · 1 rejected/.test(im), 'CSV import: added / duplicate / rejected reported: ' + im.slice(0, 120));
   // V1 import (fixture)
   // UX layer: the entry forms fold to their titles; the ledger stays open
-  ok(await p.evaluate(() => document.querySelector('[aria-labelledby="pfIoTitle"]').classList.contains('ux-folded') && !document.querySelector('[aria-labelledby="pfLedgerTitle"]').classList.contains('ux-folded')), 'transactions: forms folded, ledger open');
+  // QUI-18 PR 5b (mockup 2): imports on top and open; the rest of import/export, accounts and transfers collapsed
+  ok(await p.evaluate(() => !document.querySelector('[aria-labelledby="pfIoTitle"]').classList.contains('ux-folded') && !!document.getElementById('pfIoMore')), 'capital: the import card is never folded; the other actions sit under "More import and export"');
   await p.evaluate(() => document.querySelectorAll('#pf-transactions .ux-card.ux-folded > .ux-fold-btn').forEach((b) => b.click())); await p.waitForTimeout(200);
+  await p.click('#pfIoMore > summary'); await p.waitForTimeout(100);   // QUI-18 PR 5b: V1 imports, exports and ECB rates sit under "More import and export"
   await p.click('#pfImportV1'); await p.waitForTimeout(600);
   ok(/2 added/.test(await p.textContent('#pfImportMsg')), 'V1 backup imported (2 synthetic rows)');
   // Historical FX from the real ECB API (not mocked): the V1 EUR buy of 2026-03-02 gets that day's ECB rate.
@@ -89,13 +115,23 @@ async function mock(ctx){
   // planning
   await p.click('#areaTabs [data-route="portfolio/planning"]'); await p.waitForTimeout(400);
   await p.evaluate(() => document.querySelectorAll('#pf-planning .ux-card.ux-folded > .ux-fold-btn').forEach((b) => b.click())); await p.waitForTimeout(300);
-  await p.selectOption('#pfDryAsset', 'BTC'); await p.fill('#pfDryAmount', '1000'); await p.waitForTimeout(150);
-  ok(/Average cost .* → .*\(\+/.test(await p.textContent('#pfDryOut')), 'dry powder planner computes new average');
-  ok((await p.$$eval('#pfScenarios tr', (t) => t.length)) === 8, 'scenario table');
+  // QUI-18 PR 5b: coin pills (the select stays, synced), amount, the result card
+  await p.click('[data-dry-coin="BTC"]'); await p.fill('#pfDryAmount', '1000'); await p.waitForTimeout(150);
+  ok(await p.evaluate(() => document.getElementById('pfDryAsset').value) === 'BTC', 'coin pill selects the planner asset');
+  ok(/Average cost/.test(await p.textContent('#pfDryOut')) && /^\+\d+\.\d\d%$/.test((await p.textContent('[data-dry-shift]')).trim()), 'dry powder planner computes the new average (' + (await p.textContent('[data-dry-shift]')).trim() + ')');
+  const dry = await p.evaluate(() => { const pos = pfCompute(pfLoad(), _pf.prices, _pf.fxNow).positions.find((x) => x.asset === 'BTC'), r = pfDryPowder(pos, 1000, pos.price);
+    return [document.querySelector('[data-be-after]').textContent.trim(), pfBeMoveText((r.newAvg / pos.price - 1) * 100)]; });
+  ok(dry[0] === dry[1], 'break-even move after = (r.newAvg / price − 1) × 100, same text as "Move needed" (' + dry.join(' = ') + ')');
+  const sc = await p.$$eval('#pfScenarios [data-sc]', (b) => b.map((x) => x.dataset.sc).join(','));
+  ok(sc === '-50,-25,0,25,50,100', 'scenarios: exactly −50, −25, 0, +25, +50, +100 (' + sc + ')');
+  const scv = await p.evaluate(() => { const m = pfCompute(pfLoad(), _pf.prices, _pf.fxNow), r = pfScenario(m.positions, 25); return [document.querySelector('[data-sc="25"]').getAttribute('title'), pfMoney(r.valueUsd), r.pnlUsd === null ? 'unknown' : pfMoney(r.pnlUsd)]; });
+  ok(scv[0].includes(scv[1]) && scv[0].includes(scv[2]), 'scenario bar carries pfScenario\'s exact value and P&L: ' + scv[0]);
   await p.waitForTimeout(1500);
   const be = (await p.textContent('#pfBeProb')).replace(/\s+/g, ' ');
   ok(/6M.*9M.*1Y.*2Y.*5Y/.test(be) && /BTC → \$/.test(be) && /\d+%/.test(be), 'break-even probability table (V1 model) rendered: ' + be.slice(0, 90));
   ok(/ETH\s*→ \$/.test(be), 'ETH break-even probability available once its cost is known in USD');
+  ok((await p.$$eval('#pfBreakEven [data-be-asset]', (r) => r.length)) >= 1 && /6M.*9M.*1Y.*2Y.*5Y/.test(await p.textContent('#pfBreakEven')), 'break-even per coin with the five V1 horizons');
+  await p.click('#pfNarrDetails > summary'); await p.waitForTimeout(100);
   await p.click('#pfNarrativeBtn'); await p.waitForTimeout(600);
   const nar = await p.textContent('#pfNarrativeOut');
   ok(/FIXTURE NARRATIVE for BTC/.test(nar) && /Gemini \(gemini-3\.6-flash\) via V1/.test(nar), 'narrative via V1 rendered and labelled');
@@ -105,10 +141,27 @@ async function mock(ctx){
   ok(/BTC/.test(await p.textContent('#pfDryAsset')), 'ledger persists across reload (browser storage)');
   ok(JSON.stringify(v1Calls.filter((c) => !c.startsWith('OPTIONS') && c !== 'GET /foufi-latest')) === JSON.stringify(['GET /txs-backup', 'POST /gemini-outlook']), 'V1 called exactly twice, both on clicks: ' + v1Calls.join(', '));
   ok(errs.length === 0, 'no page errors ' + errs.join(' | '));
+  // ChatGPT ba6fe0a5: a withdrawal and its reversal also appear exactly once in All (no extra Cash card)
+  const wr = await p.evaluate(() => { const dep = pfLoad().txs.find((t) => t.type === 'deposit');
+    const e1 = pfAppend({ type: 'withdrawal', account_id: dep.account_id, asset: dep.asset, qty: 1, ts: Date.now() - 1000 });
+    const w = pfLoad().txs.find((t) => t.type === 'withdrawal'); const e2 = w ? pfAppend({ type: 'reversal', reverses_id: w.id, ts: Date.now(), note: 'reversal' }) : ['no withdrawal'];
+    _pf.capView = 'all'; goRoute('portfolio/capital'); return e1.concat(e2); });
+  await p.waitForTimeout(200);
+  const once2 = await p.evaluate(() => { const ids = pfLoad().txs.map((t) => t.id), shown = [...document.querySelectorAll('#pfLedger [data-tx]')].map((r) => r.dataset.tx);
+    return { ledger: ids.length, shown: shown.length, bad: ids.filter((id) => shown.filter((x) => x === id).length !== 1), types: [...new Set(pfLoad().txs.map((t) => t.type))].sort().join(','), cash: !!document.querySelector('#pfLedger [aria-labelledby="pfCapCash"]') }; });
+  ok(!wr.length && once2.shown === once2.ledger && !once2.bad.length && !once2.cash && /deposit/.test(once2.types) && /withdrawal/.test(once2.types) && /reversal/.test(once2.types), 'All view with a withdrawal and its reversal: every ledger ID exactly once ' + JSON.stringify({ wr, ...once2 }));
   // phone layout
   const ph = await browser.newContext({ ...devices['iPhone 13'] }); await mock(ph);
   const q = await ph.newPage(); await q.goto(BASE + '#portfolio/transactions'); await q.waitForTimeout(1500);
-  ok(await q.evaluate(() => document.documentElement.scrollWidth - innerWidth) <= 1, 'phone: no horizontal overflow on Transactions');
+  ok(q.url().endsWith('#portfolio/capital') && !(await q.evaluate(() => document.getElementById('pf-transactions').classList.contains('hidden'))), 'cold load of the old #portfolio/transactions link opens Capital');
+  ok(await q.evaluate(() => document.documentElement.scrollWidth - innerWidth) <= 1, 'phone: no horizontal overflow on Capital');
+  // QUI-18 PR 5b: aliases on refresh and on in-app navigation (hash change)
+  await q.reload(); await q.waitForTimeout(1200);
+  ok(q.url().endsWith('#portfolio/capital'), 'refresh keeps #portfolio/capital');
+  await q.evaluate(() => { location.hash = '#portfolio/projection'; }); await q.waitForTimeout(1500);
+  ok(q.url().endsWith('#portfolio/holdings') && await q.evaluate(() => document.getElementById('pfProjectionDetails').open && !document.getElementById('pf-holdings').classList.contains('hidden')), 'in-app #portfolio/projection: Holdings with Projection details open');
+  await q.evaluate(() => { location.hash = '#portfolio/transactions'; }); await q.waitForTimeout(800);
+  ok(q.url().endsWith('#portfolio/capital') && !(await q.evaluate(() => document.getElementById('pf-transactions').classList.contains('hidden'))), 'in-app #portfolio/transactions: Capital');
   await browser.close();
   console.log(res.join('\n')); console.log(`\n${res.filter((r) => r.startsWith('PASS')).length} passed, ${res.filter((r) => r.startsWith('FAIL')).length} failed`);
 })().catch((e) => { console.error(e); process.exit(1); });

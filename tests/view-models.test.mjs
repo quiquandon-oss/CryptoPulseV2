@@ -10,7 +10,7 @@ const SRC = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const a = SRC.indexOf('// ---- BEGIN view-model helpers'), b = SRC.indexOf('// ---- END view-model helpers ----');
 assert.ok(a > 0 && b > a, 'helper block markers present');
 const ctx = vm.createContext({});
-vm.runInContext(SRC.slice(a, b) + '\nthis.api = { headlineOf, glmHeadlineNote, forecastTileModel, predictionRunsModel, eventDetectionModel, collectorModel, variantCycleRows, nextTickTs, d1UsageModel, alertModel, sentimentV2Model, SV2_PERIODS, sv2LineBreakMs, sv2SeriesStyle, sv2AiAnnotationModel, sv2EvidenceModel, flTimesfmRows, flChronosRows, flWilson, flPairs, flDirectionStats, flErrorStats, flScatterPoints, flWindowStats, flCumulative, flAgreement, flModelCard, flPev1Model, flLedgerFilter, FL_SEAL_END, FL_PROSPECTIVE_START, sv2StatusModel, glmStatusModel, glmSignalModel, glmWhyModel, glmAdjustmentRows, glmEvidenceGroups, glmReasonText, apiBaseFor, GLM_CLASS_ORDER, CHART_PRESETS, CHART_DEFAULT_PRESET, chartPreset, clipSeries, coverageNote, AREAS, LEGACY_ROUTES, MOBILE_PRIMARY_AREAS, resolveRoute, allAreaViews, cmpSentimentSummary, flCoverage, glmEvalModel, GLM_PE1_MIN_APPLIED, foufiModel, V1_WORKER_URL, pfValidateTx, pfCompute, pfDryPowder, pfScenario, pfParseCsv, pfCsvRowsToTxs, pfToCsv, pfFromV1Backup, pfDedupKey, PF_TYPES, v1AlertsModel, cmpSummaryModel, cmpRecordRows, CMP_CLAIM_TEXT, cmpFeedStatus, cmpFeed, cmpGate, cmpDirCorrect, cmpScore, cmpWeekStart, cmpBuckets, cmpAgreement, cmpAgreementRows, cmpAssetRows, cmpHorizonRows, cmpGlmSplit, cmpDetailRows, cmpDifference, cmpHeadline, cmpExecutive, traderTechnicals, traderPayloadV2, techRsi, techSma, normCDF, beRealizedVol, beSigma, beProba, breakEvenTable, BE_COIN_PARAMS, BE_HORIZONS, pfParseEcbCsv, pfFxLookup, pfStmtNum, pfStmtDate, pfRowObjects, pfDetectStatement, pfFromRevolut, pfFromNeverless, pfStmtMatchKey, pfHasV1NeverlessSeed, pfXlsxSheetRows, PF_NEVERLESS_V1_SEED_DATE, pfParseV1Embedded, pfV1InterestAt, pfDailyHistory, pfV1RepairPlan, pfV1Compare, pfCandlesToDaily, SV2F_SERIES, sv2fState, sv2fClaimText, sv2fHeadToHeadRows, sv2fTrackRows, sv2fCounts, sv2fBandRows, sv2fDir, sv2fCorrect, sv2fMark, sv2fOutcomeText, sv2fNowModel, sv2fAgeText, sv2fRecordRows, sv2fChartPoints, sv2fMethodologyItems, sv2fResearchModel, glmRunsModel, cmpBaselines, uxWords, uxShouldClamp, uxTablePlan, uxCaptionFor, uxCardOpenByDefault, UX_CAPTIONS, UX_FOLD_VIEWS, auroraDecisionModel, auroraGlmReasonText };', ctx);
+vm.runInContext(SRC.slice(a, b) + '\nthis.api = { headlineOf, glmHeadlineNote, forecastTileModel, predictionRunsModel, eventDetectionModel, collectorModel, variantCycleRows, nextTickTs, d1UsageModel, alertModel, sentimentV2Model, SV2_PERIODS, sv2LineBreakMs, sv2SeriesStyle, sv2AiAnnotationModel, sv2EvidenceModel, flTimesfmRows, flChronosRows, flWilson, flPairs, flDirectionStats, flErrorStats, flScatterPoints, flWindowStats, flCumulative, flAgreement, flModelCard, flPev1Model, flLedgerFilter, FL_SEAL_END, FL_PROSPECTIVE_START, sv2StatusModel, glmStatusModel, glmSignalModel, glmWhyModel, glmAdjustmentRows, glmEvidenceGroups, glmReasonText, apiBaseFor, GLM_CLASS_ORDER, CHART_PRESETS, CHART_DEFAULT_PRESET, chartPreset, clipSeries, coverageNote, AREAS, LEGACY_ROUTES, MOBILE_PRIMARY_AREAS, resolveRoute, allAreaViews, cmpSentimentSummary, flCoverage, glmEvalModel, GLM_PE1_MIN_APPLIED, foufiModel, V1_WORKER_URL, pfValidateTx, pfCompute, pfDryPowder, pfScenario, pfParseCsv, pfCsvRowsToTxs, pfToCsv, pfFromV1Backup, pfDedupKey, PF_TYPES, v1AlertsModel, cmpSummaryModel, cmpRecordRows, CMP_CLAIM_TEXT, cmpFeedStatus, cmpFeed, cmpGate, cmpDirCorrect, cmpScore, cmpWeekStart, cmpBuckets, cmpAgreement, cmpAgreementRows, cmpAssetRows, cmpHorizonRows, cmpGlmSplit, cmpDetailRows, cmpDifference, cmpHeadline, cmpExecutive, cmpCiBars, CMP_GRAPH_SERIES, traderTechnicals, traderPayloadV2, techRsi, techSma, normCDF, beRealizedVol, beSigma, beProba, breakEvenTable, BE_COIN_PARAMS, BE_HORIZONS, pfParseEcbCsv, pfFxLookup, pfStmtNum, pfStmtDate, pfRowObjects, pfDetectStatement, pfFromRevolut, pfFromNeverless, pfStmtMatchKey, pfHasV1NeverlessSeed, pfXlsxSheetRows, PF_NEVERLESS_V1_SEED_DATE, pfParseV1Embedded, pfV1InterestAt, pfDailyHistory, pfV1RepairPlan, pfV1Compare, pfCandlesToDaily, SV2F_SERIES, sv2fState, sv2fClaimText, sv2fHeadToHeadRows, sv2fTrackRows, sv2fCounts, sv2fBandRows, sv2fDir, sv2fCorrect, sv2fMark, sv2fOutcomeText, sv2fNowModel, sv2fAgeText, sv2fRecordRows, sv2fChartPoints, sv2fMethodologyItems, sv2fResearchModel, glmRunsModel, cmpBaselines, uxWords, uxShouldClamp, uxTablePlan, uxCaptionFor, uxCardOpenByDefault, UX_CAPTIONS, UX_FOLD_VIEWS, auroraDecisionModel, auroraGlmReasonText };', ctx);
 const H = ctx.api;
 const plain = (v) => JSON.parse(JSON.stringify(v));
 const NOW = Date.UTC(2026, 10, 13, 14, 0, 0);
@@ -1738,4 +1738,43 @@ test('QUI-18: loaders unchanged except the agreed Foufi dispatcher line and the 
   assert.match(foufi, /id="foufiCard"/);
   const g2 = SRC.slice(SRC.indexOf('<div id="view-sentiment-v1"'));
   assert.match(g2.slice(0, 600), /<details id="v1Details"[^>]*>\s*<summary[^>]*>V1 sentiment over time <span class="v1-badge">V1 input<\/span>/);
+});
+
+// QUI-18 PR 4 (D2; ChatGPT gate 8a308145): the Comparison graph maps the existing summary model and plots its values as
+// they are. Nothing is recalculated; a missing interval stays missing; an asset without data says so.
+test('QUI-18 PR 4: cmpCiBars maps the existing per-asset model without recalculating anything', () => {
+  const real = H.cmpSummaryModel({ ok: true, data: CMP_SUM });
+  const [r] = plain(H.cmpCiBars([{ asset: 'BTC', model: real }]));
+  assert.equal(r.state, 'ok');
+  assert.equal(r.claim, real.claim);
+  assert.deepEqual(r.series.map((x) => [x.key, x.label]), [['v1', 'V1 sentiment'], ['v2f', 'Forecast + GLM']]);
+  assert.deepEqual(r.series[0], { key: 'v1', label: 'V1 sentiment', n: real.accV1.n, correct: real.accV1.correct, rate: real.accV1.rate, ci: plain(real.accV1.ci) });
+  assert.deepEqual(r.series[1], { key: 'v2f', label: 'Forecast + GLM', n: real.accV2f.n, correct: real.accV2f.correct, rate: real.accV2f.rate, ci: plain(real.accV2f.ci) });
+  // Wide interval: plotted as supplied, never narrowed. Proportions stay proportions.
+  const wide = { state: 'ok', claim: 'no_supported_difference', accV1: { n: 7, correct: 4, rate: 4 / 7, ci: [0.25, 0.84] }, accV2f: { n: 7, correct: 3, rate: 3 / 7, ci: [0.16, 0.75] } };
+  const [w] = plain(H.cmpCiBars([{ asset: 'ETH', model: wide }]));
+  assert.deepEqual([w.series[0].ci, w.series[1].ci, w.series[0].rate], [[0.25, 0.84], [0.16, 0.75], 4 / 7]);
+});
+
+test('QUI-18 PR 4: cmpCiBars keeps a missing interval missing and marks assets without data', () => {
+  const noCi = { state: 'ok', claim: 'insufficient_sample', accV1: { n: 3, correct: 2, rate: 2 / 3, ci: null }, accV2f: { n: 0, correct: 0, rate: null, ci: null } };
+  const [a] = plain(H.cmpCiBars([{ asset: 'LINK', model: noCi }]));
+  assert.deepEqual([a.state, a.series[0].ci, a.series[0].rate, a.series[1].rate, a.series[1].n], ['ok', null, 2 / 3, null, 0], 'no invented range; no zero-rate point');
+  const none = { state: 'ok', claim: 'insufficient_sample', accV1: { n: 0, correct: 0, rate: null, ci: null }, accV2f: { n: 0, correct: 0, rate: null, ci: null } };
+  assert.equal(H.cmpCiBars([{ asset: 'BTC', model: none }])[0].state, 'insufficient');
+  const states = plain(H.cmpCiBars([
+    { asset: 'ETH', model: { state: 'unavailable' } }, { asset: 'BTC', model: { state: 'error' } },
+    { asset: 'LINK', model: { state: 'empty' } }, { asset: 'BTC', model: { state: 'not_deployed' } }]));
+  assert.deepEqual(states.map((x) => [x.state, x.series.length]), [['unavailable', 0], ['error', 0], ['empty', 0], ['not_deployed', 0]]);
+  assert.deepEqual(plain(H.cmpCiBars(null)), []);
+  // A malformed interval is treated as missing, not repaired.
+  assert.equal(H.cmpCiBars([{ asset: 'BTC', model: { state: 'ok', accV1: { n: 5, rate: 0.6, ci: [0.3] }, accV2f: { n: 5, rate: 0.4, ci: [0.1, 'x'] } } }])[0].series.every((x) => x.ci === null), true);
+});
+
+test('QUI-18 PR 4: Comparison data functions are unchanged; the graph is drawn inside the headline card', () => {
+  assert.match(SRC, /run\('cmpExec', \(\) => renderCmpExec\(cmpExecutive\(entries, main\), cmpCiBars\(entries\)\)\);/);
+  assert.match(SRC, /\$\{cmpUnavailChips\(x\.unavailable\)\}\$\{cmpCiBarsHtml\(graph \|\| \[\]\)\}<\/div>`;/);
+  assert.match(SRC, /var CMP_COLORS = \{ v1: '#F59E0B', v2b: '#A78BFA', v2f: '#60A5FA',/, 'mockup 1: V1 amber, Forecast + GLM blue');
+  assert.match(SRC, /'95% interval not available'/);
+  assert.doesNotMatch(SRC.slice(SRC.indexOf('function cmpCiBars('), SRC.indexOf('// section A: backend summary')), /flWilson|cmpRate|cmpScore|getJson|fetch\(/, 'the mapper recalculates and fetches nothing');
 });

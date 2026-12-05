@@ -66,7 +66,7 @@ async function common(p, name, errs) {
       const ctx = await browser.newContext(opts); const seen = [];
       if (!process.env.LIVE) await mockRoutes(ctx, scenario, seen);
       const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
-      await p.goto(BASE + '#comparison');
+      await p.goto(BASE + '#research/comparison');
       await p.evaluate(() => { const orig = window.loadComparisonIfNeeded; window.__cmpCalls = []; document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('button'); window.__cmpCalls.push('click ' + (b ? (b.dataset.k || b.textContent.trim().slice(0, 12)) : e.target.tagName) + ' trusted=' + e.isTrusted + ' x=' + e.clientX + ' y=' + e.clientY + ' t=' + (Date.now() % 100000)); }, true); window.loadComparisonIfNeeded = function(f){ window.__cmpCalls.push('asset=' + _cmp.asset + ' t=' + (Date.now() % 100000)); return orig(f); }; });
       await p.waitForSelector('#cmpExec .font-mono-data, #cmpExec .rounded-full, #cmpExec span', { timeout: 15000 }); await p.waitForTimeout(1500);
       // controls
@@ -88,6 +88,23 @@ async function common(p, name, errs) {
         ok(/Resolved comparable predictions/.test(exec) && /V1 coverage \/ missing/.test(exec) && /Agreement \/ disagreement/.test(exec), `${tag}: A coverage, missing, agreement`);
         ok(/V1 higher/.test(exec) && /\+?-?\d+(\.\d)? pp/.test(exec), `${tag}: difference shown because the backend claim supports it (${s.claim})`);
         ok(/^BTC\s*V1 BETTER/.test(head) && /No: V1 was right more often/.test(head), `${tag}: headline follows the backend claim (verdict chip per coin, full wording under "How this is decided")`);
+        // QUI-18 PR 4 (D2): hit-rate graph with the backend 95% interval, values exactly as the summary gives them.
+        const g = await p.$$eval('[data-cmp-graph] [data-cmp-ci]', (rs) => rs.map((r) => ({ id: r.dataset.cmpCi, txt: r.textContent.replace(/\s+/g, ' ').trim(),
+          pt: r.querySelector('.cmp-ci-pt').style.left, lo: r.querySelector('.cmp-ci-range') ? r.querySelector('.cmp-ci-range').style.left : null,
+          w: r.querySelector('.cmp-ci-track').getBoundingClientRect().width, col: getComputedStyle(r.querySelector('.cmp-ci-pt')).backgroundColor })));
+        const want = (a) => (a.rate * 100).toFixed(2) + '%';
+        const btc = (k) => g.find((x) => x.id === 'BTC-' + k) || {};
+        const sv = s.accuracy.v1, sf = s.accuracy.v2_final;
+        ok(btc('v1').pt === want(sv) && btc('v1').lo === (sv.ci95[0] * 100).toFixed(2) + '%' && btc('v1').txt.includes('n=' + sv.n) && btc('v1').txt.includes(pct(sv.ci95[0])),
+          `${tag}: graph V1 point, interval and n equal the backend summary (${btc('v1').txt})`);
+        ok(btc('v2f').pt === want(sf) && btc('v2f').txt.includes('Forecast + GLM') && btc('v2f').txt.includes('n=' + sf.n), `${tag}: graph Forecast + GLM point and n equal the backend summary`);
+        ok(btc('v1').col === 'rgb(245, 158, 11)' && btc('v2f').col === 'rgb(96, 165, 250)', `${tag}: V1 amber, Forecast + GLM blue (mockup 1)`);
+        ok(g.every((x) => x.w > 60), `${tag}: every graph track has a usable width (min ${Math.min(...g.map((x) => Math.round(x.w)))} px)`);
+        const gt = await text(p, '[data-cmp-graph]');
+        ok(/50%/.test(gt) && /visual reference only/.test(gt), `${tag}: graph has a legend, a 50% reference and says it is not a test`);
+        if (scenario === 'btc-only') ok(g.length === 2 && /ETH\s*NOT AVAILABLE YET/.test(gt) && /LINK\s*NOT AVAILABLE YET/.test(gt), `${tag}: assets the backend does not serve are shown as not available, with no point`);
+        else ok(g.length === 6, `${tag}: one V1 and one Forecast + GLM row per asset (${g.length})`);
+        ok(await p.evaluate(() => document.documentElement.scrollWidth - innerWidth) <= 1, `${tag}: no horizontal page overflow with the graph`);
       }
       ok(/proposed/i.test(await text(p, '#view-comparison')) && /market-wide/.test(await text(p, '#view-comparison')), `${tag}: V1 proposed 45/55 and market-wide stated`);
       // charts
@@ -165,8 +182,9 @@ async function common(p, name, errs) {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
     await ctx.route(/\/api\/comparison\/v1-v2/, (r) => json(r, 500, { ok: false, error: 'boom' }));
     const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
-    await p.goto(BASE + '#comparison'); await p.waitForTimeout(4000);
+    await p.goto(BASE + '#research/comparison'); await p.waitForTimeout(4000);
     ok(/UNAVAILABLE/.test(await text(p, '#cmpExec')) && !/Loading…$/.test(await text(p, '#cmpTable')), 'error: 500 shows an explicit error state');
+    ok((await p.$$('[data-cmp-graph] [data-cmp-ci]')).length === 0 && /UNAVAILABLE/.test(await text(p, '#cmpHeadline')), 'error: the graph draws no point and says the data is unavailable');
     await common(p, 'error', errs); await ctx.close();
   }
   await browser.close();

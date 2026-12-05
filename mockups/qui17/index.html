@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CryptoPulse V2 — QUI-17 Aurora mockup</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3.0.0/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
+<script src="snapshot.js"></script>
+<style>
+/* QUI-17 · owner choice: A · Aurora (4 Dec 2026). Owner decisions P1-P6 applied (4 Dec, ~20:15 UTC). */
+:root{--display:'Space Grotesk',Inter,system-ui,sans-serif;--sans:Inter,system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace;
+  --bg:#070814;--card:rgba(255,255,255,.06);--card-2:rgba(255,255,255,.045);--border:rgba(255,255,255,.12);
+  --t1:#F5F7FF;--t2:#C4C9E0;--t3:#9399B8;--up:#34D399;--down:#FB7185;--flat:#A5B4FC;--accent:#A78BFA;
+  --grad:linear-gradient(135deg,#A78BFA 0%,#60A5FA 50%,#34D399 100%);--radius:22px;--warn:#FCD34D;--warn-bg:rgba(252,211,77,.10);--chip:rgba(255,255,255,.08)}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--t1);font:15px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(900px 500px at 10% -10%,rgba(124,58,237,.45),transparent 60%),radial-gradient(700px 500px at 110% 10%,rgba(14,165,233,.35),transparent 60%),radial-gradient(600px 400px at 50% 110%,rgba(16,185,129,.18),transparent 60%)}
+.shot body::before,body.shot::before{position:absolute;height:100%}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px 112px}
+header{display:flex;align-items:center;justify-content:space-between;padding:16px 2px 12px}
+.logo{display:flex;align-items:center;gap:10px;font:700 18px var(--display);letter-spacing:-.02em}
+.logo i{width:30px;height:30px;border-radius:10px;background:var(--grad);display:inline-block;box-shadow:0 4px 14px rgba(124,58,237,.35)}
+.pill{display:inline-flex;align-items:center;gap:6px;font:600 12px var(--sans);color:var(--t2);background:var(--chip);border:1px solid var(--border);border-radius:999px;padding:6px 11px}
+.pill .dot{width:7px;height:7px;border-radius:50%;background:var(--up);box-shadow:0 0 0 3px rgba(52,211,153,.25)}
+.card{position:relative;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:18px;box-shadow:0 10px 40px rgba(0,0,0,.35);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);margin-top:12px}
+.card.prop{border:1.5px dashed rgba(167,139,250,.65);padding-top:30px}
+.prop-badge{position:absolute;top:-1px;left:16px;transform:translateY(-50%);font:700 11px var(--sans);letter-spacing:.04em;color:#0B0B1A;background:var(--grad);border-radius:999px;padding:4px 10px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}.grid .card{margin-top:0}.span2{grid-column:1/-1}
+.eyebrow{font:600 11px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--t3);margin:0 0 8px}
+h2{font:700 21px/1.2 var(--display);letter-spacing:-.02em;margin:0 0 6px}
+p{margin:4px 0}.muted{color:var(--t3);font-size:13px}.t2{color:var(--t2)}
+.hero{text-align:center;padding:22px 18px 18px;overflow:hidden}
+.hero .q{font:600 15px var(--sans);color:var(--t2);margin:0}
+.gauge{width:100%;max-width:320px;margin:6px auto -6px;display:block}
+.hero .val{font:700 64px/1 var(--display);letter-spacing:-.04em;margin-top:-62px}
+.hero .val small{font-size:28px;color:var(--t2);margin-left:2px}
+.call{display:inline-flex;align-items:center;gap:6px;margin-top:10px;font:700 13px var(--sans);padding:6px 14px;border-radius:999px}
+.call.up{color:var(--up);background:rgba(52,211,153,.15)}.call.down{color:var(--down);background:rgba(251,113,133,.15)}.call.flat{color:var(--flat);background:rgba(165,180,252,.15)}
+.meta{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin-top:12px;font-size:12px;color:var(--t3)}.meta b{color:var(--t1);font-weight:600}
+.caution{display:flex;gap:10px;align-items:flex-start;background:var(--warn-bg);color:var(--warn);border:1px solid rgba(252,211,77,.3);border-radius:14px;padding:10px 12px;font-size:13px;margin-top:12px;text-align:left}
+.chain{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:6px}
+.node{background:var(--card-2);border:1px solid var(--border);border-radius:14px;padding:10px 8px;text-align:center}
+.node .k{font-size:11px;color:var(--t3);font-weight:600}.node .v{font:700 20px var(--display);letter-spacing:-.02em;margin-top:2px}.node .s{font-size:11px;color:var(--t3);line-height:1.3;margin-top:2px}
+.node.final{background:var(--grad);border:0;color:#fff}.node.final .k,.node.final .s{color:rgba(255,255,255,.88)}
+.arrow{align-self:center;color:var(--t3)}
+.why{margin-top:12px;font-size:13px;color:var(--t2)}.why b{color:var(--t1)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{white-space:nowrap;font:600 12px var(--sans);padding:6px 10px;border-radius:10px;background:var(--chip);border:1px solid var(--border);color:var(--t2)}
+.chip.down{color:var(--down)}.chip.up{color:var(--up)}.chip.warn{color:var(--warn)}.chip.neutral{color:var(--flat)}
+.stat .k{font-size:12px;color:var(--t3);font-weight:600}.stat .v{font:700 22px var(--display);letter-spacing:-.02em;margin:4px 0 2px}.stat .s{font-size:12px;color:var(--t3);line-height:1.35}
+/* Evidence tile */
+.ev-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.quote{margin:12px 0 0;padding:12px 14px;border-radius:14px;background:rgba(167,139,250,.10);border:1px solid rgba(167,139,250,.25);font:600 15px/1.4 var(--sans)}
+.quote small{display:block;font:500 11px var(--sans);color:var(--t3);margin-bottom:4px;letter-spacing:.04em;text-transform:uppercase}
+ul.lim{margin:10px 0 0;padding-left:18px;color:var(--t2);font-size:13px}ul.lim li{margin:2px 0}
+.trend{margin-top:14px;padding-top:12px;border-top:1px solid var(--border)}
+.trend p{color:var(--t2);font-size:14px}
+.inputs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:12px}
+.inputs div{background:var(--card-2);border:1px solid var(--border);border-radius:12px;padding:8px}
+.inputs .k{font-size:11px;color:var(--t3);font-weight:600}.inputs .v{font:700 15px var(--display)}
+.effect{margin-top:12px;font-size:13px;color:var(--t2);display:flex;gap:8px;align-items:center}
+/* Chart panel: TimesFM style kept, improved */
+.panel{background:#0B0E11;border:1px solid #23292F;border-radius:var(--radius);padding:14px 10px 12px;margin-top:12px;color:#E6E8EC}
+.panel .top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin:2px 6px 8px}
+.panel h3{margin:0;font:600 14px Inter,sans-serif}.panel h3 span{display:block;color:#98A4A8;font:400 12px Inter,sans-serif;margin-top:2px}
+.seg{display:inline-flex;gap:2px;background:#14181C;border:1px solid rgba(186,201,205,.12);border-radius:10px;padding:2px}
+.seg button{min-height:36px;min-width:46px;border:0;border-radius:8px;background:transparent;color:#BAC9CD;font:600 12px Inter,sans-serif}
+.seg button[aria-pressed="true"]{background:#00E0FF;color:#0B0E11}
+.lg{display:flex;flex-wrap:wrap;gap:6px;margin:10px 6px 0}
+.lg button{display:inline-flex;align-items:center;gap:6px;min-height:34px;border-radius:999px;border:1px solid rgba(186,201,205,.18);background:#14181C;color:#E6E8EC;font:600 11px Inter,sans-serif;padding:0 10px}
+.lg button[aria-pressed="false"]{opacity:.4}
+.lg i{display:inline-block;width:14px;height:0;border-top:2px dashed}.lg i.solid{border-top-style:solid}.lg i.dia{width:8px;height:8px;border:0;transform:rotate(45deg)}
+.lg em{font-style:normal;color:#98A4A8;font-weight:500}
+.tg{display:flex;flex-wrap:wrap;gap:6px;margin:0 6px 8px;font:600 11px Inter,sans-serif}.tg span{display:inline-flex;align-items:center;gap:6px;border-radius:8px;padding:5px 8px;background:#14181C;border:1px solid rgba(186,201,205,.14);color:#BAC9CD}.tg b{font:600 12px 'JetBrains Mono',monospace;color:#E6E8EC}
+details.dt{margin-top:12px}details.dt>summary{list-style:none;cursor:pointer}details.dt>summary::-webkit-details-marker{display:none}details.dt[open]>summary .chev{transform:rotate(90deg)}.chev{display:inline-block;transition:transform .15s}.dtb{margin-top:10px;font-size:12px;color:var(--t2)}.dtb table{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:11px}.dtb td,.dtb th{padding:4px 2px;border-bottom:1px solid var(--border);text-align:right}.dtb td:first-child,.dtb th:first-child{text-align:left}.dtb th{color:var(--t3);font-weight:600}.stamps{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin-top:10px;font-size:11px;color:var(--t3)}.stamps b{color:var(--t2);font-weight:600}.tag{display:inline-block;font:700 10px var(--sans);letter-spacing:.04em;text-transform:uppercase;padding:3px 8px;border-radius:999px;background:rgba(251,191,36,.14);color:#FBBF24;margin-left:6px}
+.details{display:inline-flex;align-items:center;gap:6px;margin-top:12px;min-height:40px;padding:0 14px;border-radius:12px;border:1px solid var(--border);background:var(--chip);color:var(--t1);font:600 13px var(--sans)}
+.sub{font:500 12px Inter,sans-serif;color:#98A4A8;margin:8px 6px 0;line-height:1.45}
+.newbadge{font:700 10px Inter,sans-serif;color:#0B0E11;background:#00E0FF;border-radius:6px;padding:2px 6px;margin-left:6px;vertical-align:1px}
+/* Progress */
+.prog{position:relative;height:14px;border-radius:999px;background:var(--card-2);border:1px solid var(--border);margin:30px 0 8px}
+.prog .fill{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:var(--grad)}
+.prog .ci{position:absolute;top:-4px;bottom:-4px;border:1.5px solid var(--t3);border-radius:6px;opacity:.6}
+.prog .mk{position:absolute;top:-24px;font-size:11px;color:var(--t3);transform:translateX(-50%);white-space:nowrap}
+.prog .ln{position:absolute;top:-6px;bottom:-6px;width:2px;background:var(--t3);margin-left:-1px}.prog .ln.t{background:var(--up)}
+.bars .row{display:grid;grid-template-columns:100px 1fr 92px;gap:8px;align-items:center;margin:8px 0;font-size:13px}
+.bars .tr{position:relative;height:10px;border-radius:999px;background:var(--card-2);border:1px solid var(--border)}
+.bars .tr span{position:absolute;left:0;top:0;bottom:0;border-radius:999px}
+.bars .tr b{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--t3);left:50%}
+.bars .r{text-align:right;font-size:12px;white-space:nowrap}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{font-size:11px;font-weight:600;color:var(--t3);text-align:right;padding:6px 4px;border-bottom:1px solid var(--border)}th:first-child,td:first-child{text-align:left}
+td{padding:9px 4px;border-bottom:1px solid var(--border);text-align:right}tr:last-child td{border-bottom:0}
+.badge{display:inline-block;font:700 11px var(--sans);color:var(--warn);background:var(--warn-bg);border-radius:999px;padding:4px 10px}
+.ask{margin-top:12px;font-size:13px;color:var(--t2);background:rgba(167,139,250,.08);border-radius:12px;padding:10px 12px}
+.ask b{color:var(--t1)}
+.spark{width:100%;height:70px;display:block;margin-top:8px}
+.rowx{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--border);font-size:13px}.rowx:last-child{border-bottom:0}
+nav.tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));width:min(92vw,420px);display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:6px;
+  background:rgba(20,22,40,.72);border:1px solid var(--border);border-radius:999px;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);box-shadow:0 10px 30px rgba(0,0,0,.25);z-index:5}
+nav.tabs button{min-height:48px;border:0;border-radius:999px;background:transparent;color:var(--t3);font:600 12px var(--sans);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+nav.tabs button svg{width:20px;height:20px}
+nav.tabs button[aria-current="page"]{background:var(--grad);color:#fff}
+.screen{display:none}.screen.on{display:block}
+.flag{font-size:11px;color:var(--t3);text-align:center;margin-top:14px}
+body.shot nav.tabs{position:static;transform:none;margin:16px auto 0}body.shot .wrap{padding-bottom:16px}
+@media (min-width:720px){.hero .val{font-size:76px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><div class="logo"><i></i>CryptoPulse <span class="muted" style="font-family:var(--sans);font-weight:600">V2</span></div><span class="pill"><span class="dot"></span><span id="fresh"></span></span></header>
+
+  <!-- 1 DECISION -->
+  <main class="screen on" id="s-decision">
+    <div class="card hero">
+      <p class="q">BTC higher in 24 h?</p>
+      <svg class="gauge" id="gauge" viewBox="0 0 320 180" aria-hidden="true"></svg>
+      <div class="val" id="h-pct"></div>
+      <div><span class="call" id="h-call"></span></div>
+      <div class="meta"><span>At forecast <b class="num" id="h-price"></b></span><span>Resolves <b id="h-res"></b></span><span>#<b id="h-id"></b></span></div>
+      <div class="caution" id="h-caution" hidden><span>⚠</span><span>Today does not closely match any past day. The analogs behind this number are weaker than usual.</span></div>
+    </div>
+    <div class="card">
+      <p class="eyebrow">How we got this number</p>
+      <div class="chain" id="chain"></div>
+      <p class="why" id="why"></p>
+      <div class="stamps" id="stamps"></div>
+      <div id="prov"></div>
+    </div>
+    <div class="grid">
+      <div class="card"><p class="eyebrow">Market regime</p><h2 id="r-head" style="font-size:19px"></h2><div class="chips" id="r-chips"></div></div>
+      <div class="card"><p class="eyebrow">Price models</p><div id="mini-calls"></div></div>
+    </div>
+  </main>
+
+  <!-- 2 FORECAST -->
+  <main class="screen" id="s-forecast">
+    <!-- DECIDED: one tile, latest evidence + trend explanation (no history) -->
+    <div class="card" id="evidence"></div>
+
+    <!-- DECIDED: TimesFM-style chart kept, improved -->
+    <div class="panel">
+      <div class="top"><h3>BTC · TimesFM &amp; Chronos-2 vs actual<span>24 h forecasts · dashed = forecast · ◆ = actual at target</span></h3><div class="seg" id="per"></div></div>
+      <div class="tg" id="targets"></div>
+      <div style="position:relative;height:320px"><canvas id="tfmChart" role="img" aria-label="BTC actual price with each TimesFM 2.5 and Chronos-2 24 hour forecast from its origin to its target, and the actual price at each target"></canvas></div>
+      <div class="lg" id="legend"></div>
+    </div>
+
+    <div class="card" id="p3"></div>
+    <div class="card" id="p1"></div>
+    <div class="panel" id="p4"></div>
+  </main>
+
+  <!-- 3 LEARNING -->
+  <main class="screen" id="s-audit">
+    <div class="card">
+      <p class="eyebrow">Towards 60% directional hit rate · V2 final, BTC 24 h</p>
+      <h2><span class="num" id="a-pct"></span> <span class="muted" style="font:500 14px var(--sans)">right · target 60%</span></h2>
+      <div class="prog" id="prog"></div>
+      <p class="muted" id="a-sub"></p>
+      <div class="grid" id="a-tiles"></div>
+      <p style="margin-top:12px"><span class="badge">Not enough data for claims</span></p>
+    </div>
+    <div class="card" id="p2"></div>
+    <div class="card" id="p6"></div>
+  </main>
+
+  <main class="screen" id="s-more">
+    <div class="card"><p class="eyebrow">More</p><p class="t2">Portfolio, Sentiment V1, Model comparison, Market intelligence, Research, Alerts and Settings are outside V2 scope for QUI-17. They stay as they are.</p></div>
+  </main>
+  <p class="flag">QUI-17 · Aurora mockup · production data snapshot (read-only) · not the live app</p>
+</div>
+
+<nav class="tabs" aria-label="Sections">
+  <button data-s="decision"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 17a8 8 0 0 1 16 0"/><path d="M12 17l4-5"/></svg>Decision</button>
+  <button data-s="forecast"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 17l5-5 4 3 8-8"/><path d="M15 7h5v5"/></svg>Forecast</button>
+  <button data-s="audit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>Learning</button>
+  <button data-s="more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>More</button>
+</nav>
+
+<script>
+const S = window.SNAP, $ = id => document.getElementById(id), q = new URLSearchParams(location.search);
+if(q.get('shot') === 'full') document.body.classList.add('shot');
+const pct = (v, d = 1) => (v * 100).toFixed(d) + '%';
+const usd = v => '$' + Math.round(v).toLocaleString('en-US');
+const hm = ts => new Date(ts).toISOString().slice(11, 16) + ' UTC';
+const utc = ts => { const d = new Date(ts); return hm(ts) + ' ' + d.getUTCDate() + ' ' + d.toLocaleString('en-GB', { month: 'short', timeZone: 'UTC' }); };
+const details = (l, body) => `<details class="dt"><summary class="details">${l} <span class="chev">›</span></summary><div class="dtb">${body}</div></details>`;
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+const P = S.predict, A0 = S.adjustments[0], T = S.technical.interpretation, V = S.technical.values, G0 = S.signal;
+function wilson(k, n){ const z = 1.96, p = k / n, d = 1 + z * z / n, c = (p + z * z / (2 * n)) / d, m = z * Math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d; return [c - m, c + m]; }
+
+// Served baseline under owner decision C (QUI-13): raw p_up exactly 0 or 1 -> calibrated_p_up.
+const rawExtreme = P.p_up === 0 || P.p_up === 1;
+const baseline = rawExtreme && P.calibrated_p_up != null ? P.calibrated_p_up : P.p_up;
+const glmPp = A0.reason === 'applied' ? A0.applied : 0;
+const final = Math.min(1, Math.max(0, baseline + glmPp));
+const dir = final > 0.5 ? 'up' : final < 0.5 ? 'down' : 'flat';
+const glmLabel = A0.reason === 'applied' ? 'applied' : A0.reason === 'no_signal' ? 'abstained' : A0.reason.replace(/_/g, ' ');
+
+$('fresh').textContent = 'Fresh · ' + hm(P.ts);
+$('h-pct').innerHTML = (final * 100).toFixed(1) + '<small>%</small>';
+$('h-call').className = 'call flat';
+$('h-call').textContent = (final * 100).toFixed(1) + '% chance BTC is higher in 24 h';
+$('h-price').textContent = usd(P.btc_price_now); $('h-res').textContent = utc(P.ts + 86400000); $('h-id').textContent = P.prediction_id;
+$('h-caution').hidden = !P.regime_anomaly;
+(function gauge(){
+  const cx = 160, cy = 160, r = 130, a = v => Math.PI * (1 - v), pt = (v, rr) => [cx + rr * Math.cos(a(v)), cy - rr * Math.sin(a(v))];
+  const arc = () => { const [x0, y0] = pt(0, r), [x1, y1] = pt(1, r); return `M${x0} ${y0} A${r} ${r} 0 0 1 ${x1} ${y1}`; };
+  const [bx, by] = pt(baseline, r), [fx, fy] = pt(final, r);
+  $('gauge').innerHTML = `<defs><linearGradient id="gg" x1="0" x2="1"><stop offset="0" stop-color="#FB7185"/><stop offset=".5" stop-color="#A78BFA"/><stop offset="1" stop-color="#34D399"/></linearGradient></defs>
+    <path d="${arc()}" stroke="url(#gg)" stroke-width="16" fill="none" stroke-linecap="round" opacity=".9"/>
+    <line x1="${cx}" y1="${cy - r - 12}" x2="${cx}" y2="${cy - r + 12}" stroke="#9399B8" stroke-width="2"/>
+    <text x="${cx - r}" y="${cy + 20}" fill="#9399B8" font-size="11" text-anchor="middle" font-family="Inter">DOWN</text>
+    <text x="${cx + r}" y="${cy + 20}" fill="#9399B8" font-size="11" text-anchor="middle" font-family="Inter">UP</text>
+    <circle cx="${bx}" cy="${by}" r="9" fill="#070814" stroke="#F5F7FF" stroke-width="3"/><circle cx="${fx}" cy="${fy}" r="5" fill="#F5F7FF"/>`;
+})();
+$('chain').innerHTML = [['Baseline', pct(baseline), rawExtreme ? `calibrated · raw ${pct(P.p_up, 0)}` : 'kNN analogs', ''],
+  ['GLM', (glmPp >= 0 ? '+' : '−') + Math.abs(glmPp * 100).toFixed(1), 'pp · ' + glmLabel, ''], ['Final', pct(final), 'published', 'final']]
+  .map(([k, v, s, c], i) => (i ? '<div class="arrow">→</div>' : '') + `<div class="node ${c}"><div class="k">${k}</div><div class="v num">${v}</div><div class="s">${s}</div></div>`).join('');
+$('why').innerHTML = (rawExtreme ? `<b>Baseline ${pct(baseline)}:</b> all ${P.n_analogs} closest past days went ${P.p_up === 0 ? 'down' : 'up'} (raw ${pct(P.p_up, 0)}). 0% / 100% calls have not been reliable, so the calibrated value is shown.<span class="tag">Decision C · live since 20:44 UTC</span><br><span class="muted">This tick (${hm(P.ts)}) is from before the deploy. Its stored GLM record keeps baseline ${pct(A0.baseline_p_up, 0)} (source ${A0.baseline_source}) and is not recalculated. From the next tick, the Worker serves served_p_up and GLM uses the same value as its baseline.</span><br>` : '')
+  + `<b>GLM ${glmLabel}:</b> ${A0.reason === 'no_signal' ? 'no eligible evidence this tick, so no adjustment.' : 'see Forecast.'}`;
+$('stamps').innerHTML = [['Forecast origin', utc(P.ts) + ' · kNN #' + P.prediction_id], ['GLM run', utc(A0.created_ts) + ' · ' + A0.rule_version + ' · ' + A0.signal_status], ['Evidence check', utc(G0.decision_cutoff_ts) + ' · cutoff'], ['Technical', utc(S.technical.as_of_ts) + ' · after the forecast origin, context only']]
+  .map(([k, v]) => `<span>${k}</span><b>${v}</b>`).join('');
+$('prov').innerHTML = details('Audit record of this number', `<table><tr><th>Field</th><th>Value</th></tr>${[['prediction_id', P.prediction_id], ['raw p_up (stored)', P.p_up], ['calibrated_p_up', P.calibrated_p_up], ['n_analogs', P.n_analogs], ['GLM baseline_p_up (prod)', A0.baseline_p_up], ['GLM baseline_source (prod)', A0.baseline_source], ['chosen_variant', A0.chosen_variant], ['GLM reason', A0.reason], ['GLM applied', A0.applied], ['GLM final_p_up (prod)', A0.final_p_up]].map(([k, v]) => `<tr><td>${k}</td><td>${v}</td></tr>`).join('')}</table><p style="margin-top:8px">Historical record, before the decision C deploy (PulseWorkerV2 #243, live 20:44 UTC 4 Dec). Not recalculated. Ticks after the deploy also carry served_p_up and served_p_up_source; raw p_up stays stored.</p>`);
+const trendCls = T.trend.direction === 'bearish' ? 'down' : T.trend.direction === 'bullish' ? 'up' : 't1';
+$('r-head').innerHTML = `<span style="color:var(--${trendCls})">${cap(T.trend.direction)}</span> · ${T.trend.strength}`;
+$('r-chips').innerHTML = [[`Momentum ${T.momentum.state.replace('_', ', ')}`, ''], [`Volatility ${T.volatility.regime}`, 'warn'], [`RSI ${V.rsi14.toFixed(0)}`, '']].map(([t, c]) => `<span class="chip ${c}">${t}</span>`).join('');
+
+// ===== Chart data rows (same builders as flTimesfmRows / flChronosRows in index.html) =====
+const FL_SEAL_END = Date.UTC(2026, 9, 9, 21);
+const FL_MODELS = { timesfm: { label: 'TimesFM 2.5', color: '#A78BFA' }, chronos: { label: 'Chronos-2', color: '#F472B6' } };
+const FL_TICK = { color: '#BAC9CD', font: { family: 'monospace', size: 10 } }, FL_GRID = { color: 'rgba(59,73,76,0.4)' };
+const FL_TOOLTIP = { backgroundColor: '#191C1F', borderColor: '#3B494C', borderWidth: 1, titleColor: '#E1E2E7', bodyColor: '#BAC9CD', bodyFont: { family: 'monospace' }, padding: 10 };
+const n = v => (typeof v === 'number' && isFinite(v) ? v : null);
+const D = {
+  timesfm: S.timesfm.data.forecasts.filter(r => n(r.input_end_ts) >= FL_SEAL_END && n(r.price_at_prediction) !== null).map(r => { const ok = n(r.resolved_ts) !== null && n(r.actual_return_pct) !== null;
+    return { model: 'timesfm', horizon: r.horizon_hours, originTs: r.input_end_ts, targetTs: n(r.target_ts), p0: r.price_at_prediction, forecastPrice: n(r.forecast_price), predRet: n(r.predicted_return_pct), direction: r.direction,
+      status: ok ? 'resolved' : 'pending', actualPrice: ok ? r.price_at_prediction * (1 + r.actual_return_pct / 100) : null, correct: ok ? r.correct : null, q10: null, q90: null }; }).sort((a, b) => a.originTs - b.originTs),
+  chronos: S.chronos.data.forecasts.filter(r => n(r.input_end_ts) >= FL_SEAL_END && n(r.price_at_prediction) !== null).map(r => { const ok = r.status === 'resolved' && n(r.actual_return_pct) !== null;
+    return { model: 'chronos', horizon: r.horizon_hours, originTs: r.input_end_ts, targetTs: n(r.target_ts), p0: r.price_at_prediction, forecastPrice: n(r.forecast_median), predRet: n(r.predicted_return_pct), direction: r.direction,
+      q10: n(r.forecast_q10), q90: n(r.forecast_q90), status: ok ? 'resolved' : 'pending', actualPrice: ok ? n(r.actual_price) : null, correct: ok ? r.correct : null }; }).sort((a, b) => a.originTs - b.originTs) };
+const lastOf = m => D[m].filter(r => r.horizon === 24).slice(-1)[0];
+const callHtml = m => { const r = lastOf(m); if(!r) return ''; const up = r.direction === 'UP';
+  return `<div class="stat"><div class="k"><span style="color:${FL_MODELS[m].color}">●</span> ${FL_MODELS[m].label}</div><div class="v" style="font-size:18px;color:var(--${up ? 'up' : 'down'})">${up ? '▲' : '▼'} ${r.predRet >= 0 ? '+' : ''}${r.predRet.toFixed(2)}%</div></div>`; };
+$('mini-calls').innerHTML = callHtml('timesfm') + callHtml('chronos');
+
+// ===== DECIDED: latest evidence + trend explanation, one tile, no history =====
+(function evidence(){
+  const st = G0.direction === 'NO_SIGNAL' ? ['No signal', 'neutral', 'GLM has no directional view this time. That is never read as bearish or bullish.']
+    : [G0.direction, G0.direction === 'DOWN' ? 'down' : 'up', ''];
+  const tf = lastOf('timesfm'), ch = lastOf('chronos');
+  const trendTxt = `BTC is in a <b>${T.trend.strength} ${T.trend.direction === 'bearish' ? 'downtrend' : T.trend.direction === 'bullish' ? 'uptrend' : 'sideways phase'}</b>: the fast average (EMA 12) is ${Math.abs(T.trend.ema_spread_atr).toFixed(1)} average 4-hour ranges (ATR) ${T.trend.ema_spread_atr < 0 ? 'below' : 'above'} the slow one (EMA 26), and the price fell ${Math.abs(V.roc10_pct).toFixed(0)}% over the last 10 four-hour candles. `
+    + `Momentum is ${T.momentum.state === 'negative_weakening' ? 'still negative but <b>slowing down</b>' : T.momentum.state.replace('_', ' ')}. Volatility is <b>${T.volatility.regime}</b> (higher than ${T.volatility.rv20_percentile}% of recent periods), and the average 4-hour range (ATR 14) is ${T.atr.atr_pct_of_price.toFixed(1)}% of the price, which is high for BTC. `
+    + `The price is in the lower part of its usual range (Bollinger). That is context, not a signal that it will bounce.`;
+  $('evidence').innerHTML = `<div class="ev-head"><div><p class="eyebrow">Latest AI evidence check</p><h2>Why the AI ${G0.direction === 'NO_SIGNAL' ? 'stays neutral' : 'leans ' + G0.direction}</h2></div><span class="chip ${st[1]}">${st[0]}</span></div>
+    <p class="muted">Run ${utc(G0.decision_cutoff_ts)} · valid until ${utc(G0.valid_until_ts)} · uncertainty ${G0.why.uncertainty}</p>
+    <div class="quote"><small>In the model's words</small>${G0.why.rationale}</div>
+    <ul class="lim">${G0.why.limitations.map(l => `<li>${l}</li>`).join('')}</ul>
+    <div class="inputs">
+      <div><div class="k">TimesFM</div><div class="v" style="color:var(--${tf.direction === 'UP' ? 'up' : 'down'})">${tf.direction === 'UP' ? '▲' : '▼'} ${tf.predRet >= 0 ? '+' : ''}${tf.predRet.toFixed(1)}%</div></div>
+      <div><div class="k">Chronos-2</div><div class="v" style="color:var(--${ch.direction === 'UP' ? 'up' : 'down'})">${ch.direction === 'UP' ? '▲' : '▼'} ${ch.predRet >= 0 ? '+' : ''}${ch.predRet.toFixed(1)}%</div></div>
+      <div><div class="k">Sentiment V2</div><div class="v" style="color:var(--down)">${S.sentiment.v2.sentiment_score.toFixed(0)}/100</div></div>
+    </div>
+    <div class="trend"><p class="eyebrow">The trend, in plain words</p><p>${trendTxt}</p></div>
+    <div class="effect"><span class="chip">Effect on forecast</span><span>${G0.would_apply ? 'adjusts the forecast' : 'none this time'}</span></div>
+    ${st[2] ? `<p class="muted" style="margin-top:8px">${st[2]}</p>` : ''}`;
+})();
+
+// ===== DECIDED: TimesFM-style chart, same series/colours/strokes/markers, with improvements =====
+const PERIODS = [['12H', 12 * 3600000], ['24H', 24 * 3600000], ['7D', 7 * 86400000]];
+let period = '7D', chart, hidden = new Set();
+const nowPlugin = { id: 'nowLine', afterDatasetsDraw(c){
+  const { ctx, chartArea: a, scales: { x, y } } = c, xn = x.getPixelForValue(S.asOf);
+  if(xn < a.left || xn > a.right) return;
+  ctx.save(); ctx.fillStyle = 'rgba(0,224,255,0.05)'; ctx.fillRect(xn, a.top, a.right - xn, a.bottom - a.top);           // future zone
+  ctx.strokeStyle = 'rgba(0,224,255,0.6)'; ctx.setLineDash([2, 3]); ctx.beginPath(); ctx.moveTo(xn, a.top); ctx.lineTo(xn, a.bottom); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle = '#00E0FF'; ctx.font = '600 10px Inter, sans-serif'; ctx.fillText('now', xn + 4, a.top + 10);
+  ctx.restore(); } };
+function hitRate(m, from){ const r = D[m].filter(r => r.horizon === 24 && r.status === 'resolved' && r.targetTs >= from && (r.correct === 0 || r.correct === 1)); return [r.filter(x => x.correct === 1).length, r.length]; }
+function renderChart(){
+  const H = 24, now = S.asOf, per = PERIODS.find(p => p[0] === period), from = now - per[1];
+  const inRange = r => r.horizon === H && (r.targetTs >= from || r.originTs >= from);
+  const ds = [{ label: 'BTC actual', data: S.prices.filter(p => p.ts >= from).map(p => ({ x: p.ts, y: p.btc_price })), borderColor: '#E1E2E7', backgroundColor: '#E1E2E7', borderWidth: 1.5, pointRadius: 0, tension: 0, order: 3 }];
+  const L = S.live, live = L.candles.map(c => ({ x: c.t + 5 * 60000, y: c.c })).filter(p => p.x >= (per[0] === 'ALL' ? now - 36 * 3600000 : from) && p.x <= now);
+  if(L.mid > 0 && (!live.length || L.midTs > live[live.length - 1].x)) live.push({ x: L.midTs, y: L.mid, live: true });
+  if(live.length) ds.push({ label: 'BTC live', data: live, borderColor: '#00E0FF', backgroundColor: '#00E0FF', borderWidth: 1.25, tension: 0, spanGaps: false, order: 3, pointRadius: c => (c.raw && c.raw.live ? 4 : 0), pointBackgroundColor: '#00E0FF' });
+  for(const m of ['timesfm', 'chronos']){
+    const rs = D[m].filter(inRange).filter(r => r.forecastPrice !== null && r.targetTs !== null), seg = [];
+    for(const r of rs) seg.push({ x: r.originTs, y: r.p0, r, part: 'origin' }, { x: r.targetTs, y: r.forecastPrice, r, part: 'forecast' }, { x: r.targetTs, y: null });
+    ds.push({ label: FL_MODELS[m].label, data: seg, borderColor: FL_MODELS[m].color, backgroundColor: FL_MODELS[m].color, borderWidth: 2, borderDash: [5, 4],
+      pointRadius: c => (c.raw && c.raw.part === 'origin' ? 3 : 2.5), pointStyle: c => (c.raw && c.raw.part === 'origin' ? 'circle' : 'rectRot'),
+      pointBackgroundColor: c => (c.raw && c.raw.part === 'origin' ? 'transparent' : FL_MODELS[m].color), tension: 0, spanGaps: false, order: 2 });
+    if(m === 'chronos'){ const band = []; for(const r of rs) if(r.q10 !== null && r.q90 !== null) band.push({ x: r.targetTs, y: r.q10, r }, { x: r.targetTs, y: r.q90, r }, { x: r.targetTs, y: null });
+      ds.push({ label: 'Chronos-2 q10–q90', data: band, borderColor: 'rgba(244,114,182,0.45)', borderWidth: 6, pointRadius: 0, spanGaps: false, order: 4 }); }
+  }
+  const seen = new Set(), act = [];
+  for(const r of [...D.timesfm, ...D.chronos].filter(inRange).filter(r => r.status === 'resolved' && r.actualPrice)){ const k = r.originTs + ':' + r.horizon; if(seen.has(k)) continue; seen.add(k); act.push({ x: r.targetTs, y: r.actualPrice, r }); }
+  ds.push({ label: 'Actual at target', type: 'scatter', data: act, backgroundColor: '#FBBF24', borderColor: '#FBBF24', pointStyle: 'rectRot', pointRadius: 4, order: 1 });
+  ds.forEach(d => { d.hidden = hidden.has(d.label) || (d.label === 'Chronos-2 q10–q90' && hidden.has('Chronos-2')); });
+  const targets = ds.flatMap(d => d.data.filter(p => p && p.part === 'forecast').map(p => p.x));
+  const xMax = per[1] <= 24 * 3600000 ? Math.max(now + 3600000, ...targets) + 30 * 60000 : now + H * 3600000;
+  if(chart) chart.destroy();
+  chart = new Chart($('tfmChart'), { type: 'line', data: { datasets: ds }, plugins: [nowPlugin], options: { responsive: true, maintainAspectRatio: false, animation: false, parsing: false, interaction: { mode: 'nearest', intersect: false },
+    layout: { padding: { right: 4 } },
+    scales: { x: { type: 'time', min: from, max: xMax, ticks: { ...FL_TICK, maxRotation: 0, autoSkipPadding: 16, maxTicksLimit: window.innerWidth < 640 ? 4 : 8 }, grid: FL_GRID },
+      y: { position: 'right', ticks: { ...FL_TICK, callback: v => '$' + Math.round(v / 1000) + 'k' }, grid: FL_GRID } },
+    plugins: { legend: { display: false }, tooltip: { ...FL_TOOLTIP, filter: i => i.raw && i.raw.y !== null, callbacks: { label: i => { const r = i.raw && i.raw.r; if(!r) return i.dataset.label + (i.raw && i.raw.live ? ' (now)' : '') + ': ' + usd(i.parsed.y);
+      if(i.dataset.label === 'Actual at target') return `Actual at 24 h target: ${usd(r.actualPrice)}`;
+      return i.raw.part === 'origin' ? `${FL_MODELS[r.model].label} origin ${usd(r.p0)}` : [`${FL_MODELS[r.model].label}: ${usd(r.forecastPrice)} (${r.direction})`, r.status === 'resolved' ? (r.correct === 1 ? 'direction right ✓' : 'direction wrong ✗') : 'outcome pending']; } } } } } });
+  const lp = S.prices.filter(p => p.ts <= S.asOf).slice(-1)[0], tgt = ['timesfm', 'chronos'].map(m => [m, lastOf(m)]).filter(([, r]) => r && r.status === 'pending');
+  $('targets').innerHTML = `<span>Live <b>${usd(S.live.mid)}</b> ${hm(S.live.midTs)}</span>` + tgt.map(([m, r]) => `<span><i style="width:8px;height:8px;border-radius:2px;transform:rotate(45deg);background:${FL_MODELS[m].color}"></i>${FL_MODELS[m].label} → <b>${usd(r.forecastPrice)}</b> by ${utc(r.targetTs)}</span>`).join('');
+  const tf = hitRate('timesfm', from), ch = hitRate('chronos', from);
+  const items = [['BTC actual', '<i class="solid" style="border-color:#E1E2E7"></i>BTC actual', ''], ['BTC live', '<i class="solid" style="border-color:#00E0FF"></i>BTC live', '5 min'], ['TimesFM 2.5', '<i style="border-color:#A78BFA"></i>TimesFM 2.5', tf[1] ? `${tf[0]}/${tf[1]} right` : ''],
+    ['Chronos-2', '<i style="border-color:#F472B6"></i>Chronos-2 + q10–q90', ch[1] ? `${ch[0]}/${ch[1]} right` : ''], ['Actual at target', '<i class="dia" style="background:#FBBF24"></i>Actual at target', '']];
+  $('legend').innerHTML = items.map(([k, h, e]) => `<button type="button" aria-pressed="${!hidden.has(k)}" data-k="${k}">${h}${e ? ` <em>· ${e}</em>` : ''}</button>`).join('');
+  $('legend').querySelectorAll('button').forEach(b => b.onclick = () => { hidden.has(b.dataset.k) ? hidden.delete(b.dataset.k) : hidden.add(b.dataset.k); renderChart(); });
+  $('per').innerHTML = PERIODS.map(p => `<button type="button" aria-pressed="${p[0] === period}" data-p="${p[0]}">${p[0]}</button>`).join('');
+  $('per').querySelectorAll('button').forEach(b => b.onclick = () => { period = b.dataset.p; renderChart(); });
+}
+
+// ===== Owner decisions P1-P6 (4 Dec) =====
+const chipNum = (t, c) => `<span class="chip ${c || ''}">${t}</span>`;
+// P1 OK: one sentiment tile; the 3-panel chart, AI annotation, evidence list and sources move to Details.
+(function(){ const pts = S.sentiment.points, w = 320, h = 70, xs = i => i / (pts.length - 1) * w, ys = v => h - v / 100 * h;
+  const line = k => pts.map((p, i) => (p[k] == null ? '' : `${i ? 'L' : 'M'}${xs(i).toFixed(1)} ${ys(p[k]).toFixed(1)}`)).join(' ');
+  const v2 = S.sentiment.v2;
+  $('p1').innerHTML = `<p class="eyebrow">Market sentiment · 24 h</p><div style="display:flex;gap:12px;align-items:baseline;flex-wrap:wrap"><h2 style="color:var(--down)">${v2.sentiment_score.toFixed(0)}<span class="muted">/100</span></h2>${chipNum(cap(v2.sentiment_class), 'down')}<span class="muted">V1 ${pts[pts.length - 1].v1}/100</span></div>
+  <svg class="spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><rect x="0" y="0" width="${w}" height="${ys(55)}" fill="rgba(52,211,153,.06)"/><rect x="0" y="${ys(45)}" width="${w}" height="${h - ys(45)}" fill="rgba(251,113,133,.07)"/><path d="${line('v1')}" stroke="#60A5FA" stroke-width="2" fill="none"/><path d="${line('v2')}" stroke="#A78BFA" stroke-width="2.5" fill="none"/></svg>
+  <p class="muted"><span style="color:#A78BFA">━</span> V2 · <span style="color:#60A5FA">━</span> V1 · red zone below 45, green above 55. Confidence ${pct(v2.confidence, 0)} · evidence coverage ${pct(v2.evidence_coverage, 0)}.</p>${details('Hourly readings', `<table><tr><th>UTC</th><th>V1</th><th>V2</th><th>BTC</th></tr>${pts.slice(-12).reverse().map(p => `<tr><td>${hm(p.ts).slice(0, 5)}</td><td>${p.v1 ?? '–'}</td><td>${p.v2 == null ? '–' : p.v2.toFixed(1)}</td><td>${usd(p.btc)}</td></tr>`).join('')}</table><p style="margin-top:8px">V2 ${v2.sentiment_score} (${v2.sentiment_class}) at ${utc(v2.decision_ts)} · regime ${v2.market_regime.replace(/_/g, ' ')}. In the app, this panel also lists the AI note and its sources.</p>`)}`; })();
+// P3: scoreboard together with the new TimesFM graph (directly under it).
+(function(){ const M = S.models, rows = [['TimesFM 2.5', M.timesfm, '#A78BFA'], ['Chronos-2', M.chronos, '#F472B6'], ['Persistence', M.persistence, '#94A3B8']];
+  $('p3').innerHTML = `<p class="eyebrow">Price-model scoreboard · 24 h, all resolved</p><div class="bars">${rows.map(([l, m, c]) => { const r = m.k / m.n;
+    return `<div class="row"><span><span style="color:${c}">●</span> ${l}</span><div class="tr"><span style="width:${r * 100}%;background:${c}"></span><b></b></div><span class="r num">${m.k}/${m.n} · ${pct(r, 0)}</span></div>`; }).join('')}</div>
+  <p class="muted">Grey tick = 50%. Persistence = "the next 24 h move the same way as the last 24 h", a simple benchmark. Both AI models are below 50% so far.</p><p class="muted" style="margin-top:6px"><b>Not a head-to-head ranking.</b> Each bar counts a different set of resolved forecasts (${M.timesfm.n}, ${M.chronos.n} and ${M.persistence.n}, with different origins). A matched comparison is pending in QUI-13.</p>${details('Last 10 resolved forecasts per model', ['timesfm', 'chronos'].map(m => `<p style="margin:8px 0 4px;color:${FL_MODELS[m].color}">${FL_MODELS[m].label}</p><table><tr><th>Origin</th><th>Call</th><th>Actual</th><th></th></tr>${D[m].filter(r => r.status === 'resolved').slice(-10).reverse().map(r => `<tr><td>${utc(r.originTs)}</td><td>${r.predRet >= 0 ? '+' : ''}${r.predRet.toFixed(2)}%</td><td>${r.actualPrice == null ? '–' : ((x => (x >= 0 ? '+' : '') + x.toFixed(2) + '%')((r.actualPrice / r.p0 - 1) * 100))}</td><td>${r.correct === 1 ? '✓' : '✗'}</td></tr>`).join('')}</table>`).join(''))}`; })();
+// P4 improve chart: one technical panel, 4 views (the 4 live charts), zones shaded, plain caption per view.
+const TS = S.techSeries; let techView = 'trend', techChart;
+const TECH = {
+  trend: { l: 'Trend', cap: `White = price. <span style="color:#60A5FA">Blue</span> = EMA 12, <span style="color:#F59E0B">orange</span> = EMA 26: blue below orange = downtrend. Shaded band = Bollinger (20, 2), the usual range.` },
+  macd: { l: 'MACD', cap: `Bars = MACD histogram: red below 0 (downward pressure), green above. Bars shrinking toward 0 = momentum slowing. Lines: <span style="color:#60A5FA">MACD</span> and <span style="color:#F59E0B">signal</span>.` },
+  mom: { l: 'Momentum', cap: `Price now minus price 10 candles ago. Below 0 = lower than 40 h ago.` },
+  bb: { l: '%B', cap: `Where the price sits in its Bollinger range: 0 = bottom, 1 = top. Below 0.2 = lower zone (context, not a reversal signal).` } };
+function renderTech(){
+  const t = TS.t, ds = [], scales = { x: { type: 'time', ticks: { ...FL_TICK, maxRotation: 0, maxTicksLimit: 4 }, grid: FL_GRID }, y: { position: 'right', ticks: { ...FL_TICK }, grid: FL_GRID } };
+  const pts = k => t.map((x, i) => ({ x, y: TS[k][i] }));
+  const zone = [];
+  if(techView === 'trend'){
+    ds.push({ data: pts('bb_upper'), borderColor: 'rgba(167,139,250,.5)', borderWidth: 1, pointRadius: 0, fill: '+1', backgroundColor: 'rgba(167,139,250,.10)' },
+      { data: pts('bb_lower'), borderColor: 'rgba(167,139,250,.5)', borderWidth: 1, pointRadius: 0 },
+      { data: pts('ema26'), borderColor: '#F59E0B', borderWidth: 1.5, pointRadius: 0 }, { data: pts('ema12'), borderColor: '#60A5FA', borderWidth: 1.5, pointRadius: 0 },
+      { data: pts('close'), borderColor: '#E1E2E7', borderWidth: 1.75, pointRadius: 0 });
+    scales.y.ticks.callback = v => '$' + Math.round(v / 1000) + 'k';
+  } else if(techView === 'macd'){
+    ds.push({ type: 'bar', data: pts('macd_hist'), backgroundColor: TS.macd_hist.map(v => (v < 0 ? 'rgba(251,113,133,.7)' : 'rgba(52,211,153,.7)')), barPercentage: 1, categoryPercentage: 1 },
+      { data: pts('macd'), borderColor: '#60A5FA', borderWidth: 1.5, pointRadius: 0 }, { data: pts('macd_signal'), borderColor: '#F59E0B', borderWidth: 1.5, pointRadius: 0 });
+    zone.push([0, null]);
+  } else if(techView === 'mom'){
+    ds.push({ data: pts('mom10'), borderColor: '#E1E2E7', borderWidth: 1.5, pointRadius: 0, fill: { target: 'origin', above: 'rgba(52,211,153,.18)', below: 'rgba(251,113,133,.2)' } });
+    zone.push([0, null]);
+  } else {
+    ds.push({ data: pts('bb_pos'), borderColor: '#A78BFA', borderWidth: 1.75, pointRadius: 0 });
+    scales.y.min = -0.2; scales.y.max = 1.2; zone.push([0, 0.2, 'rgba(251,113,133,.10)'], [0.8, 1, 'rgba(52,211,153,.10)']);
+  }
+  const zp = { id: 'z', beforeDatasetsDraw(c){ const { ctx, chartArea: a, scales: { y } } = c; ctx.save();
+    for(const [lo, hi, col] of zone){ if(hi === null){ ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.setLineDash([3, 3]); const yy = y.getPixelForValue(lo); ctx.beginPath(); ctx.moveTo(a.left, yy); ctx.lineTo(a.right, yy); ctx.stroke(); ctx.setLineDash([]); }
+      else { ctx.fillStyle = col; const y1 = y.getPixelForValue(hi), y0 = y.getPixelForValue(lo); ctx.fillRect(a.left, y1, a.right - a.left, y0 - y1); } } ctx.restore(); } };
+  if(techChart) techChart.destroy();
+  techChart = new Chart($('techChart'), { type: 'line', data: { datasets: ds }, plugins: [zp], options: { responsive: true, maintainAspectRatio: false, animation: false, parsing: false, interaction: { mode: 'index', intersect: false }, scales, plugins: { legend: { display: false }, tooltip: { ...FL_TOOLTIP } } } });
+  $('techSeg').innerHTML = Object.entries(TECH).map(([k, v]) => `<button type="button" aria-pressed="${k === techView}" data-k="${k}">${v.l}</button>`).join('');
+  $('techSeg').querySelectorAll('button').forEach(b => b.onclick = () => { techView = b.dataset.k; renderTech(); });
+  $('techCap').innerHTML = TECH[techView].cap;
+}
+$('p4').innerHTML = `<div class="top"><h3>Technical · BTC 4 h<span>last 10 days · 4 live charts in one</span></h3></div>
+  <div class="tg">${[['RSI', V.rsi14.toFixed(0)], ['MACD hist', V.macd_hist.toFixed(0)], ['%B', V.bb_position.toFixed(2)], ['ATR', T.atr.atr_pct_of_price.toFixed(1) + '%']].map(([k, v]) => `<span>${k} <b>${v}</b></span>`).join('')}</div>
+  <div class="seg" id="techSeg" style="margin:0 6px 8px"></div>
+  <div style="position:relative;height:240px"><canvas id="techChart" role="img" aria-label="BTC 4 hour technical indicators"></canvas></div><p class="sub" id="techCap"></p>`;
+// P2 OK: one track-record tile.
+(function(){ const A = S.sv2acc, rows = [['V1 score', A.v1], ['V2 analogue', A.v2_analogue], ['V2 signal', A.v2_signal], ['V2 kNN', A.v2_knn]];
+  $('p2').innerHTML = `<p class="eyebrow">Sentiment as a forecast · read-only evaluation</p><div class="bars">${rows.map(([l, a]) => `<div class="row"><span>${l}</span><div class="tr"><span style="width:${a.rate * 100}%;background:var(--grad)"></span><b></b></div><span class="r num">${a.correct}/${a.n} · ${pct(a.rate, 0)}</span></div>`).join('')}</div>${details('Counts and 95% intervals', `<table><tr><th>Method</th><th>Right</th><th>95% CI</th></tr>${rows.map(([l, a]) => `<tr><td>${l}</td><td>${a.correct}/${a.n}</td><td>${pct(a.ci95[0], 0)}–${pct(a.ci95[1], 0)}</td></tr>`).join('')}</table><p style="margin-top:8px">Read-only evaluation of sentiment as a 24 h direction call. It does not change the forecast.</p>`)}`; })();
+// P5 OK: Decisions history removed (no tile).
+// P6 OK, keep the graph and improve it (display only; QUI-11 protocol untouched).
+let q11Chart;
+function renderQ11(){
+  const Q = S.qui11, t0 = Q.t0, from = t0 - 24 * 3600000, end = Q.window_end;
+  const price = S.btc1h.filter(c => c.t >= from).map(c => ({ x: c.t, y: c.c })), score = Q.score_series.filter(r => r.decision_ts >= from).map(r => ({ x: r.decision_ts, y: r.score }));
+  const win = []; for(let w = t0; w <= end; w += 12 * 3600000) win.push(w);
+  const zp = { id: 'q', beforeDatasetsDraw(c){ const { ctx, chartArea: a, scales: { x, y1 } } = c; ctx.save();
+    // follow zones on the score axis
+    const p = v => y1.getPixelForValue(v);
+    ctx.fillStyle = 'rgba(52,211,153,.08)'; ctx.fillRect(a.left, p(100), a.right - a.left, p(Q.thresholds.follow_up) - p(100));
+    ctx.fillStyle = 'rgba(251,113,133,.09)'; ctx.fillRect(a.left, p(Q.thresholds.follow_down), a.right - a.left, p(0) - p(Q.thresholds.follow_down));
+    // 12 h windows: alternate shading, current window highlighted
+    win.forEach((w, i) => { const x0 = x.getPixelForValue(w), x1 = x.getPixelForValue(w + 12 * 3600000); if(i % 2){ ctx.fillStyle = 'rgba(255,255,255,.025)'; ctx.fillRect(x0, a.top, x1 - x0, a.bottom - a.top); } });
+    const cx0 = x.getPixelForValue(Q.origin), cx1 = x.getPixelForValue(end); ctx.strokeStyle = 'rgba(0,224,255,.7)'; ctx.setLineDash([3, 3]); ctx.strokeRect(cx0, a.top + 1, cx1 - cx0, a.bottom - a.top - 2); ctx.setLineDash([]);
+    ctx.fillStyle = '#00E0FF'; ctx.font = '600 10px Inter, sans-serif'; { const lbl = 'current window', lw = ctx.measureText(lbl).width; ctx.fillText(lbl, cx0 + 4 + lw > a.right ? cx0 - lw - 4 : cx0 + 4, a.top + 12); }
+    const xt = x.getPixelForValue(t0); ctx.strokeStyle = 'rgba(255,255,255,.6)'; ctx.beginPath(); ctx.moveTo(xt, a.top); ctx.lineTo(xt, a.bottom); ctx.stroke(); ctx.fillStyle = '#E6E8EC'; ctx.fillText('T0', xt + 4, a.bottom - 6);
+    ctx.restore(); } };
+  if(q11Chart) q11Chart.destroy();
+  q11Chart = new Chart($('q11Chart'), { type: 'line', data: { datasets: [
+      { label: 'BTC 1 h', data: price, yAxisID: 'y', borderColor: '#E1E2E7', borderWidth: 1.5, pointRadius: 0 },
+      { label: 'V2 score', data: score, yAxisID: 'y1', borderColor: '#00E0FF', borderWidth: 1.75, pointRadius: 0, stepped: true }] }, plugins: [zp],
+    options: { responsive: true, maintainAspectRatio: false, animation: false, parsing: false, interaction: { mode: 'nearest', intersect: false },
+      scales: { x: { type: 'time', min: from, max: end, ticks: { ...FL_TICK, maxRotation: 0, maxTicksLimit: 4 }, grid: { display: false } },
+        y: { position: 'right', stack: 'q', stackWeight: 3, ticks: { ...FL_TICK, maxTicksLimit: 4, callback: v => '$' + Math.round(v / 1000) + 'k' }, grid: FL_GRID },
+        y1: { position: 'right', stack: 'q', stackWeight: 2, offset: true, min: 0, max: 100, ticks: { ...FL_TICK, stepSize: 50 }, grid: FL_GRID } },
+      plugins: { legend: { display: false }, tooltip: { ...FL_TOOLTIP } } } });
+}
+(function(){ const Q = S.qui11, last = Q.score_series[Q.score_series.length - 1];
+  $('p6').innerHTML = `<p class="eyebrow">V2 Challenger · QUI-11 frozen test · research only</p><h2 style="font-size:18px">Day ${Q.day} of ${Q.days} · ${Q.counts.scheduled_elapsed}/${Q.counts.scheduled_total} windows</h2>
+  <div class="prog" style="margin:14px 0 10px"><div class="fill" style="width:${Q.counts.scheduled_elapsed / Q.counts.scheduled_total * 100}%"></div></div>
+  <div class="panel" style="margin-top:6px"><div class="tg"><span>Score now <b>${last.score.toFixed(1)}</b></span><span style="color:var(--down)">▼ below ${Q.thresholds.follow_down}</span></div>
+    <div style="position:relative;height:250px"><canvas id="q11Chart" role="img" aria-label="BTC 1 hour price and Sentiment V2 score since the QUI-11 start, with 12 hour windows"></canvas></div>
+    <p class="sub">Top: BTC (1 h). Bottom: <span style="color:#00E0FF">V2 score</span>; green zone above ${Q.thresholds.follow_up}, red zone below ${Q.thresholds.follow_down}. Stripes = 12 h test windows; dashed box = current window.</p></div>
+  <div class="chips" style="margin-top:10px">${Object.entries(Q.positions).map(([k, v]) => chipNum(`${k} ${v}`, v === 'LONG' ? 'up' : 'down')).join('')}</div>
+  <p class="muted" style="margin-top:8px">Position labels of the four tested rules, not trades. ${Q.protocol}. ${Q.integration}: it does not change the V2 forecast. Results only after day 30.</p>`; })();
+
+// ===== Learning top =====
+const E = S.evaluation.overall, N = E.resolved, K = Math.round(E.directional_accuracy.final * N), ci = wilson(K, N), lo = .3, hi = .8, x = v => ((v - lo) / (hi - lo)) * 100;
+$('a-pct').textContent = pct(E.directional_accuracy.final);
+$('prog').innerHTML = `<div class="fill" style="width:${x(E.directional_accuracy.final)}%"></div><div class="ci" style="left:${x(ci[0])}%;width:${x(ci[1]) - x(ci[0])}%"></div><div class="ln" style="left:${x(.5)}%"></div><span class="mk" style="left:${x(.5)}%">50%</span><div class="ln t" style="left:${x(.6)}%"></div><span class="mk" style="left:${x(.6)}%;color:var(--up)">60% target</span>`;
+$('a-sub').innerHTML = `<span class="num">${K}/${N}</span> resolved forecasts right · 95% interval <span class="num">${pct(ci[0], 0)}–${pct(ci[1], 0)}</span> (outlined).`;
+$('a-tiles').innerHTML = [['Brier · final', E.brier.final.toFixed(4), `baseline ${E.brier.baseline.toFixed(4)} · lower is better`], ['GLM applied', `${E.applied_ticks}/${E.ticks}`, `helpful ${E.activations.helpful} · harmful ${E.activations.false}`]]
+  .map(([k, v, s]) => `<div class="card stat" style="padding:12px"><div class="k">${k}</div><div class="v num">${v}</div><div class="s">${s}</div></div>`).join('');
+
+function show(s){ document.querySelectorAll('.screen').forEach(e => e.classList.toggle('on', e.id === 's-' + s));
+  document.querySelectorAll('nav.tabs button').forEach(b => { if(b.dataset.s === s) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+  if(s === 'forecast'){ renderChart(); renderTech(); } if(s === 'audit') renderQ11(); window.scrollTo(0, 0); }
+document.querySelectorAll('nav.tabs button').forEach(b => b.onclick = () => show(b.dataset.s));
+show(q.get('s') || 'decision');
+</script>
+</body>
+</html>

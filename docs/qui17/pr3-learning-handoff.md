@@ -40,3 +40,15 @@ Frontend and tests only. No Worker/D1/endpoint/API-contract/model/weight/thresho
 - Check empty, 404/unavailable, malformed and error responses; missing values must not become zero.
 - Run the full unit suite and browser-smoke. Provide the CI run IDs, 320/360/390 screenshots, expanded-state captures, and a line-by-line PR #88 compliance checklist.
 - Keep this PR draft. Do not merge or deploy. Return findings to ChatGPT for independent review before Olivier's final decision.
+
+## Final visual evidence (mobile pill navigation, ChatGPT 19243dfb)
+
+Committed captures; do not rely on Linear attachments, which expire.
+
+| File | Content |
+|---|---|
+| `pr3-final-vs-mockup-390.png` | PR #88 mockup (left) vs implementation at 390 px, Learning first screen with the floating pill bar |
+| `pr3-final-vs-mockup-320.png` | PR #88 mockup (left) vs implementation at 320 px |
+| `pr3-final-more-sheet-390.png`, `pr3-final-more-sheet-320.png` | More sheet open above the pill (V2 · More + 7 other areas). The mockup has no More sheet state. |
+| `pr3-nav-320/390-decision.png`, `pr3-nav-320/390-learning.png` | Pill bar on Decision and Learning |
+| `pr3-learning-vs-mockup-details.png` | All Details open, mockup vs implementation |

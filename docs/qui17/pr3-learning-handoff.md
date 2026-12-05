@@ -3,9 +3,8 @@
 ## Branch and dependency
 
 - Head branch: `qui17-aurora-learning-chatgpt`
-- Base branch: `qui17-aurora-forecast-chatgpt` (PR #91)
-- This is intentionally stacked on PR #91. Merge order is PR #90 → PR #91 → PR #92.
-- PR #91 must complete its independent review first. If its head changes, rebase this branch before merge.
+- Base branch: `main` (since 5 Dec 2026, after PR #90 merged as a2e83ad and PR #91 merged as e7f0482).
+- The PR was first stacked on PR #91. It is no longer stacked. The branch history still contains the original PR #90/#91 commits (main holds them as two squash commits), so GitHub counts about 53 commits ahead of `main`. The file diff against `main` contains only the Learning changes; a squash merge adds only that diff.
 - PR #92 must remain draft until Claude and ChatGPT complete the §16 review and Olivier approves the final mobile screenshots.
 
 ## Approved screen contract

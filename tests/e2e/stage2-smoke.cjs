@@ -117,6 +117,13 @@ const results = []; const ok = (c, m) => { results.push((c ? 'PASS ' : 'FAIL ') 
   ok(overflow <= 1, 'phone: no horizontal page overflow on Learning (' + overflow + 'px)');
   ok(await p.isVisible('#alProgress') && await p.isVisible('#alSentimentTrack') && await p.isVisible('#view-qui11'), 'phone: Learning panels fit and render');
   await p.screenshot({ path: OUT + '/m-learning.png' });
+  // QUI-17 owner decision (5 Dec 2026): in V2 on phones the bottom bar is Decision / Forecast / Learning / More; no top tab row.
+  ok((await p.$$eval('#areaNavMobile button', bs => bs.map(b => b.innerText.replace(/\s+/g, ' ').trim().split(' ').pop()).join('|'))) === 'Decision|Forecast|Learning|More'
+    && !(await p.isVisible('#areaTabs')), 'phone: V2 bottom bar is Decision|Forecast|Learning|More and the top tab row is hidden');
+  await p.click('#moreBtn'); await p.waitForTimeout(300);
+  ok((await p.$$eval('#moreSheet [data-area]', bs => bs.length)) === 7 && await p.isVisible('#moreSheet [data-route="sentiment-v2/aur-more"]'), 'phone: V2 More sheet lists V2 · More and the 7 other areas');
+  await p.click('#moreSheet [data-area="comparison"]'); await p.waitForTimeout(800);
+  ok(p.url().endsWith('#comparison') && (await p.$$eval('#areaNavMobile [data-area]', bs => bs.length)) === 4, 'phone: leaving V2 restores the global bottom bar');
   await p.goto(BASE + '#sentiment-v1/forecast', { waitUntil: 'domcontentloaded' }); await p.waitForTimeout(3500);
   const ov2 = await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   ok(ov2 <= 1, 'phone: no horizontal overflow on Sentiment V1 Forecast (' + ov2 + 'px)');

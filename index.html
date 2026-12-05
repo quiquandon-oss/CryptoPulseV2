@@ -113,6 +113,7 @@
     [role=group] > button, #areaTabs [role=tab] { min-height: 40px !important; }
     /* QUI-17: the V2 row is 4 tabs; at 320-359 px they must all fit without scrolling */
     @media (max-width: 359px) { #areaTabs [role=tab] { padding-left: .5rem; padding-right: .5rem; font-size: 12.5px; } }
+  @media (max-width: 767px) { body.aur-v2-nav #areaTabs, body.aur-v2-nav #areaTabsMore { display: none !important; } }
     input, select, textarea { font-size: 16px !important; }
     .ux-rows-btn { width: 100%; }
     /* wide tables become stacked cards */
@@ -5693,6 +5694,28 @@ function renderNav(){
   document.querySelectorAll('#areaNavDesktop [data-area], #areaNavMobile [data-area], #moreSheet [data-area]').forEach(b => { b.onclick = () => goRoute(b.dataset.area); });
   tabs.querySelectorAll('[data-route]').forEach(b => { b.onclick = () => goRoute(b.dataset.route); });
   document.getElementById('moreBtn').onclick = (ev) => { ev.stopPropagation(); setMoreSheet(sheet.classList.contains('hidden')); };
+  // QUI-17 (owner decision 5 Dec 2026, approved PR #88 mobile nav): on phones, inside Sentiment V2 only, the bottom bar
+  // is Decision / Forecast / Learning / More and the top tab row is hidden (CSS, body.aur-v2-nav). "More" opens the sheet
+  // with the V2 "More" page and every other area, so no destination is lost. Desktop and the other areas are unchanged.
+  const aurNav = r.area === 'sentiment-v2' && Array.isArray(area.tabs) && area.tabs.length === 4;
+  document.body.classList.toggle('aur-v2-nav', aurNav);
+  const mob = document.getElementById('areaNavMobile');
+  mob.classList.toggle('grid-cols-5', !aurNav); mob.classList.toggle('grid-cols-4', aurNav);
+  mob.setAttribute('aria-label', aurNav ? 'Sentiment V2 sections' : 'Sections');
+  if(aurNav){
+    const AUR_ICON = { decision: 'speed', 'aurora-forecast': 'trending_up', 'aurora-learning': 'bar_chart' };
+    const btn = (t) => { const on = t.key === r.tab; return `<button type="button" data-route="${area.key}/${t.key}" ${on ? 'aria-current="page"' : ''} class="nav-tab nav-tab-mobile flex flex-col items-center justify-center gap-0.5 py-1.5 px-0.5 rounded-xl transition-colors min-w-0 ${on ? 'text-[#00E0FF] bg-[#00E0FF]/10' : 'text-[#BAC9CD]'}"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">${AUR_ICON[t.key]}</span><span class="text-[12px] font-semibold tracking-normal">${esc(t.label)}</span></button>`; };
+    const moreTab = r.tab === 'aur-more';
+    mob.innerHTML = area.tabs.filter((t) => t.key !== 'aur-more').map(btn).join('') +
+      `<button type="button" id="moreBtn" aria-haspopup="menu" aria-expanded="false" class="nav-tab-mobile flex flex-col items-center justify-center gap-0.5 py-1.5 px-0.5 rounded-xl transition-colors min-w-0 ${moreTab ? 'text-[#00E0FF] bg-[#00E0FF]/10' : 'text-[#BAC9CD]'}"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">more_horiz</span><span class="text-[12px] font-semibold tracking-normal">More</span></button>`;
+    const item = (attr, icon, label, on) => `<button type="button" role="menuitem" ${attr} class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-left ${on ? 'text-[#00E0FF] bg-[#00E0FF]/10' : 'text-[#E6E8EC]'}"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">${icon}</span>${esc(label)}</button>`;
+    sheet.innerHTML = '<div class="sheet-handle" aria-hidden="true"></div>' + item(`data-route="${area.key}/aur-more"`, 'more_horiz', 'V2 · More', moreTab)
+      + '<div class="text-[11px] text-[#98A4A8] px-3 pt-2 pb-1">Other areas</div>' + AREAS.filter((a) => a.key !== area.key).map((a) => item(`data-area="${a.key}"`, a.icon, a.label, false)).join('');
+    mob.querySelectorAll('[data-route]').forEach((b) => { b.onclick = () => goRoute(b.dataset.route); });
+    sheet.querySelectorAll('[data-route]').forEach((b) => { b.onclick = () => { setMoreSheet(false); goRoute(b.dataset.route); }; });
+    sheet.querySelectorAll('[data-area]').forEach((b) => { b.onclick = () => goRoute(b.dataset.area); });
+    document.getElementById('moreBtn').onclick = (ev) => { ev.stopPropagation(); setMoreSheet(sheet.classList.contains('hidden')); };
+  }
   for (const v of allAreaViews()) { const el = document.getElementById('view-' + v); if (el) el.classList.toggle('hidden', !r.views.includes(v)); }
   document.title = 'CryptoPulse V2 · ' + area.label + (r.tab && area.tabs ? ' · ' + area.tabs.find(t => t.key === r.tab).label : '');
   // Coin/horizon toggle: on the Overview and on Learning & Audit (where it filters the prediction records). The Model

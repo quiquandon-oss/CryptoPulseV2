@@ -59,3 +59,11 @@ test('Learning never presents GLM or sentiment evaluation as a production contro
   assert.match(loader, /not a head-to-head ranking/);
   assert.doesNotMatch(loader, /\/api\/glm\/run|\/api\/sentiment-v2\/run|\/api\/learning\//);
 });
+
+test('phone navigation in V2 follows the PR #88 bottom bar (owner decision 5 Dec 2026)', () => {
+  assert.match(SRC, /body\.aur-v2-nav #areaTabs, body\.aur-v2-nav #areaTabsMore \{ display: none !important; \}/);
+  const nav = SRC.slice(SRC.indexOf('function renderNav('), SRC.indexOf('function areaTabsHtml('));
+  assert.match(nav, /const aurNav = r\.area === 'sentiment-v2'/);
+  assert.match(nav, /AREAS\.filter\(\(a\) => a\.key !== area\.key\)/, 'every other area stays reachable from More');
+  assert.match(nav, /data-route="\$\{area\.key\}\/aur-more"/, 'the V2 More page stays reachable');
+});

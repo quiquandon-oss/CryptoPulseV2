@@ -1638,7 +1638,6 @@ test('QUI-17 Aurora: areaTabsHtml renders four plain screen tabs', () => {
   const v1 = c.areaTabsHtml(H.AREAS.find((x) => x.key === 'sentiment-v1'), 'overview');
   assert.ok(!/area-tab-group|area-tab-sep|aria-label=|hover:bg-white|focus-visible/.test(v1), 'other areas render as before');
 });
-});
 
 test('headline (QUI-13 decision C): original model shows served_p_up; raw 0/1 stays visible as rawPUp', () => {
   const c = H.headlineOf(predict({ p_up: 0, calibrated_p_up: 0.504, served_p_up: 0.504, served_p_up_source: 'calibrated_extreme' }));

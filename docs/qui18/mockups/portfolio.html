@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<!-- QUI-18 mockup 2: Portfolio area (Holdings, Transactions, Planning, Projection) in the Aurora style.
+     Static mockup for review only. Synthetic data: the ledger of tests/e2e/holdings-cards-smoke.cjs. Projection figures are placeholders.
+     URL parameters: ?tab=holdings|transactions|planning|projection  &state=ok|stale|error|loading|empty (Holdings) or nocopy (Projection)  &open=1 (Transactions form) -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QUI-18 mockup 2 · Portfolio</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&family=Material+Symbols+Outlined" rel="stylesheet">
+<style>
+:root{--bg:#0B0D1A;--ink:#F5F7FF;--mute:#9399B8;--soft:#C4C9E0;--line:rgba(255,255,255,.12);--card:rgba(255,255,255,.055);
+  --grad:linear-gradient(135deg,#A78BFA 0%,#60A5FA 50%,#34D399 100%);--up:#34D399;--down:#FB7185;--warn:#FBBF24;--v1:#F59E0B}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Inter,system-ui,sans-serif}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(700px 400px at 10% 0%,rgba(124,58,237,.35),transparent 60%),radial-gradient(600px 400px at 100% 20%,rgba(14,165,233,.25),transparent 60%),radial-gradient(500px 300px at 50% 100%,rgba(16,185,129,.14),transparent 60%)}
+.ms{font-family:'Material Symbols Outlined';font-size:20px;line-height:1;font-weight:400;font-style:normal}
+.mono{font-family:'JetBrains Mono',monospace}
+/* Header */
+header{position:sticky;top:0;z-index:20;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);background:rgba(11,13,26,.72);border-bottom:1px solid var(--line)}
+.hbar{max-width:1080px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:10px 16px;min-height:56px}
+.brand{font-weight:700;font-size:16px;white-space:nowrap}
+.brand b{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.crumb{color:var(--mute);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
+.icon-btn{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--soft);display:grid;place-items:center;flex:none}
+.areas{display:none;gap:4px;flex:1;justify-content:center}
+.areas a{color:var(--mute);text-decoration:none;padding:0 12px;border-radius:999px;font-size:13px;display:flex;align-items:center;gap:6px;min-height:44px}
+.areas a[aria-current="page"]{background:var(--grad);color:#fff}
+@media(min-width:768px){.areas{display:flex}.crumb{display:none}}
+/* Area sub-tabs */
+.subtabs{max-width:1080px;margin:0 auto;display:flex;gap:6px;padding:10px 16px 4px;overflow-x:auto;scrollbar-width:none}
+.subtabs::-webkit-scrollbar{display:none}
+.subtabs a{flex:none;display:flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--soft);text-decoration:none;font-size:13px;white-space:nowrap}
+.subtabs a[aria-current="page"]{background:var(--grad);border-color:transparent;color:#fff;font-weight:600}
+.subtabs a .v1dot{width:6px;height:6px;border-radius:50%;background:var(--v1)}
+.subtabs a[aria-current="page"] .v1dot{background:#fff}
+main{max-width:1080px;margin:0 auto;padding:6px 16px 120px}
+/* Cards */
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:12px;box-shadow:0 10px 32px rgba(0,0,0,.2);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);min-width:0}
+.eyebrow{font:600 10px Inter,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:var(--mute);margin:0 0 8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+h1{font-size:20px;margin:6px 0 2px}
+h2{font-size:15px;margin:0 0 4px}
+.sub{color:var(--mute);font-size:12px;margin:0}
+.v1badge{display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:999px;border:1px solid rgba(245,158,11,.45);background:rgba(245,158,11,.12);color:#FCD34D;font:600 10px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.v1note{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:14px;border:1px solid rgba(245,158,11,.3);background:rgba(245,158,11,.07);font-size:12px;color:var(--soft);margin-top:12px}
+.grid{display:grid;gap:12px}
+@media(min-width:768px){.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}}
+.stat{font-size:28px;font-weight:700}
+.chip{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font:600 10px Inter;letter-spacing:.05em;text-transform:uppercase;border:1px solid var(--line)}
+.ok{color:var(--up);border-color:rgba(52,211,153,.4);background:rgba(52,211,153,.08)}
+.bad{color:var(--down);border-color:rgba(251,113,133,.4);background:rgba(251,113,133,.08)}
+.amb{color:var(--warn);border-color:rgba(251,191,36,.4);background:rgba(251,191,36,.08)}
+.neu{color:var(--soft)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid rgba(255,255,255,.06);font-size:13px}
+.row:first-child{border-top:0}
+details.more{margin-top:12px}
+details.more>summary{cursor:pointer;list-style:none;display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid rgba(255,255,255,.14);border-radius:12px;background:rgba(255,255,255,.06);font-size:12px;color:var(--soft)}
+details.more>summary::-webkit-details-marker{display:none}
+details.more>summary:after{content:"＋";margin-left:10px;color:#A78BFA}
+details.more[open]>summary:after{content:"−"}
+.fc{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media(min-width:768px){.fc{grid-template-columns:repeat(3,1fr)}}
+.fc .card{margin:0;padding:12px}
+.fc .p{font-size:24px;font-weight:700}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;gap:2px;background:rgba(255,255,255,.03)}
+.seg button{border:0;background:none;color:var(--soft);min-height:44px;min-width:44px;padding:0 12px;border-radius:999px;font:500 12px Inter}
+.seg button[aria-pressed="true"]{background:rgba(255,255,255,.14);color:#fff}
+.bars{display:grid;gap:10px;margin-top:10px}
+.bar{display:grid;grid-template-columns:minmax(92px,1fr) 2fr auto;gap:8px;align-items:center;font-size:12px}
+.track{height:10px;border-radius:99px;background:rgba(255,255,255,.09);position:relative}
+.track .ci{position:absolute;top:2px;height:6px;border-radius:99px;opacity:.35}
+.track .pt{position:absolute;top:-3px;width:4px;height:16px;border-radius:2px;margin-left:-2px}
+.track:before{content:"";position:absolute;left:50%;top:-4px;height:18px;border-left:1px dashed var(--mute)}
+svg text{font:10px Inter;fill:var(--mute)}
+/* Phone bottom pill bar (D4) */
+nav.pill{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));width:min(92vw,420px);display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:6px;border-radius:999px;background:rgba(20,22,40,.72);border:1px solid var(--line);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);box-shadow:0 14px 40px rgba(0,0,0,.45);z-index:30}
+nav.pill a{min-height:52px;border-radius:999px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#9399B8;text-decoration:none;font:600 10px Inter}
+nav.pill a[aria-current="page"]{background:var(--grad);color:#fff}
+@media(min-width:768px){nav.pill{display:none}}
+/* More sheet */
+.sheet{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));width:min(92vw,420px);border-radius:22px;background:rgba(20,22,40,.94);border:1px solid var(--line);padding:12px;z-index:29;box-shadow:0 20px 50px rgba(0,0,0,.5);display:none}
+.sheet.open{display:block}
+.sheet h3{font:600 10px Inter;letter-spacing:.09em;text-transform:uppercase;color:var(--mute);margin:6px 8px}
+.sheet a{display:flex;align-items:center;gap:12px;min-height:48px;padding:0 12px;border-radius:14px;color:var(--ink);text-decoration:none}
+.sheet a[aria-current="page"]{background:rgba(255,255,255,.08)}
+.sheet a small{color:var(--mute);margin-left:auto;font-size:11px}
+.mock{position:fixed;top:64px;right:8px;z-index:40;font:600 9px Inter;letter-spacing:.08em;text-transform:uppercase;color:#0B0D1A;background:#FCD34D;padding:3px 7px;border-radius:6px;opacity:.85}
+</style>
+<style>
+/* Portfolio additions (mockup 2). Same tokens as mockup 1; no new design system. */
+.hero{background:linear-gradient(135deg,rgba(167,139,250,.16),rgba(96,165,250,.10) 55%,rgba(52,211,153,.10));}
+.big{font-size:34px;font-weight:700;letter-spacing:-.01em;line-height:1.1}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+@media(min-width:768px){.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.kpi{border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:rgba(255,255,255,.035);min-width:0}
+.kpi b{display:block;font-size:17px;margin-top:2px;white-space:nowrap}
+.mock{position:static;display:inline-block;margin:12px 0 0}
+.kpi small{color:var(--mute);font-size:11px}
+.neg{color:var(--down)}.pos{color:var(--up)}
+.selpill{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--soft);font:500 13px Inter;max-width:100%}
+.asset{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-top:1px solid rgba(255,255,255,.06)}
+.asset:first-of-type{border-top:0}
+.coin{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:700 12px Inter;color:#fff}
+.asset .r{text-align:right}
+.asset .det{grid-column:2/4;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 12px;font-size:12px;color:var(--mute)}
+.asset .det span b{color:var(--soft);font-weight:500}
+.alloc{display:flex;height:10px;border-radius:99px;overflow:hidden;margin:10px 0 8px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--soft)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+.btn{min-height:44px;padding:0 18px;border-radius:12px;border:0;background:var(--grad);color:#fff;font:600 13px Inter;cursor:pointer}
+.btn2{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--ink);font:500 13px Inter;cursor:pointer}
+.note{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:14px;font-size:12px;color:var(--soft);margin-top:12px}
+.note.warn{border:1px solid rgba(251,191,36,.35);background:rgba(251,191,36,.07)}
+.note.err{border:1px solid rgba(251,113,133,.35);background:rgba(251,113,133,.07)}
+.tx{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:10px 0;border-top:1px solid rgba(255,255,255,.06);font-size:13px}
+.tx:first-child{border-top:0}
+.tx .m{color:var(--mute);font-size:11.5px}
+.fab{position:fixed;right:16px;bottom:calc(92px + env(safe-area-inset-bottom));z-index:31;min-height:52px;padding:0 20px;border-radius:999px;border:0;background:var(--grad);color:#fff;font:600 14px Inter;display:flex;align-items:center;gap:6px;box-shadow:0 12px 30px rgba(96,165,250,.35)}
+@media(min-width:768px){.fab{bottom:24px;right:24px}}
+.fgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.fgrid label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mute);min-width:0}
+.fgrid .full{grid-column:1/-1}
+.fgrid input,.fgrid select{min-height:44px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);padding:0 12px;font:14px Inter;min-width:0;width:100%}
+.prob{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:8px;text-align:center}
+.prob div{border-radius:10px;padding:6px 0;background:rgba(255,255,255,.04);font-size:12px}
+.prob div small{display:block;color:var(--mute);font-size:10px}
+.prob div b{font-size:14px}
+.chart{width:100%;height:auto;display:block;margin-top:8px}
+.sec{margin-top:18px}
+.sec>h2{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tbl{width:100%;border-collapse:collapse;font-size:13px}
+.tbl th{font-weight:500;color:var(--mute);text-align:right;padding:6px 4px;font-size:11.5px}
+.tbl th:first-child,.tbl td:first-child{text-align:left}
+.tbl td{text-align:right;padding:7px 4px;border-top:1px solid rgba(255,255,255,.06)}
+.skel{height:14px;border-radius:7px;background:linear-gradient(90deg,rgba(255,255,255,.05),rgba(255,255,255,.12),rgba(255,255,255,.05));margin:8px 0}
+.dsk-only{display:none}
+@media(min-width:768px){.dsk-only{display:revert}.ph-only{display:none}.cols{display:grid;grid-template-columns:1.25fr 1fr;gap:12px;align-items:start}.cols>*{min-width:0}}
+</style>
+</head>
+<body>
+<header>
+  <div class="hbar">
+    <div class="brand">CryptoPulse <b>V2</b></div>
+    <div class="crumb">Portfolio</div>
+    <nav class="areas" aria-label="Areas">
+      <a href="#" aria-current="page"><span class="ms">account_balance_wallet</span>Portfolio</a>
+      <a href="#"><span class="ms">insights</span>Sentiment V2</a>
+      <a href="#"><span class="ms">public</span>Market</a>
+      <a href="#"><span class="ms">science</span>Research</a>
+      <a href="#"><span class="ms">notifications</span>Alerts</a>
+      <a href="#"><span class="ms">settings</span>Settings</a>
+    </nav>
+    <button class="icon-btn" aria-label="Refresh"><span class="ms">refresh</span></button>
+  </div>
+  <nav class="subtabs pf-tabs" aria-label="Portfolio sections" id="subtabs"></nav>
+</header>
+
+<main id="main"></main>
+
+<nav class="pill" aria-label="Main">
+  <a href="#" aria-current="page"><span class="ms">account_balance_wallet</span>Portfolio</a>
+  <a href="#"><span class="ms">insights</span>V2</a>
+  <a href="#"><span class="ms">public</span>Market</a>
+  <a href="#"><span class="ms">menu</span>More</a>
+</nav>
+
+<script>
+// P2: the four tabs fit on one row on phones (no "1 more section" hint). On phones "Transactions" shows as "Ledger";
+// the route key (#portfolio/transactions) does not change.
+const TABS = [['holdings','Holdings','Holdings'],['transactions','Transactions','Ledger'],['planning','Planning','Planning'],['projection','Projection','Projection']];
+const q = new URLSearchParams(location.search);
+const cur = TABS.some(t => t[0] === q.get('tab')) ? q.get('tab') : 'holdings';
+const state = q.get('state') || 'ok';
+document.getElementById('subtabs').innerHTML = TABS.map(([k, l, s]) =>
+  `<a href="?tab=${k}" ${k === cur ? 'aria-current="page"' : ''} aria-label="${l}"><span class="dsk-only">${l}</span><span class="ph-only">${s}</span></a>`).join('');
+const st = document.createElement('style');
+st.textContent = '@media(max-width:767px){.pf-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;overflow:visible}.pf-tabs a{justify-content:center;padding:0 4px;font-size:12px}}';
+document.head.appendChild(st);
+
+// Synthetic values: the same ledger as tests/e2e/holdings-cards-smoke.cjs (prices BTC 60,034.50, ETH 1,683.25, LINK 8.5924).
+const A = [
+  { s: 'LINK', c: '#2A5ADA', q: '155.05630506', p: '$8.5924', v: '$1,332.31', pl: '−$764.06', pp: '−36.45%', avg: '$13.52', inv: '$2,096.36', w: 50.9 },
+  { s: 'BTC', c: '#F7931A', q: '0.02048294', p: '$60,034.50', v: '$1,229.68', pl: '−$761.59', pp: '−38.25%', avg: '$97,216.21', inv: '$1,991.27', w: 47.0 },
+  { s: 'ETH', c: '#C4B5FD', q: '0.03217848', p: '$1,683.25', v: '$54.16', pl: '−$17.43', pp: '−24.34%', avg: '$2,224.88', inv: '$71.59', w: 2.1 }];
+const seg = (items, on) => `<div class="seg" role="group">${items.map(x => `<button aria-pressed="${x === on}">${x}</button>`).join('')}</div>`;
+const V1B = '<span class="v1badge">V1 input</span>';
+
+// Holdings states. A missing value is never shown as zero.
+const HERO = {
+  ok: `<p class="eyebrow">Market value · all accounts <span class="chip ok">Prices live · 12:04 UTC</span></p>
+    <div class="big mono">$2,616.15</div>
+    <p class="sub"><span class="neg mono">−$1,543.08 (−37.10%)</span> paper gain / loss on $4,159.23 invested</p>`,
+  stale: `<p class="eyebrow">Market value · all accounts <span class="chip amb">Prices 3 h old</span></p>
+    <div class="big mono">$2,616.15</div>
+    <p class="sub">Last price update 09:02 UTC. Values use those prices until the next update.</p>`,
+  error: `<p class="eyebrow">Market value · all accounts <span class="chip bad">Prices not available</span></p>
+    <div class="big mono">—</div>
+    <p class="sub">The price source did not answer. Quantities and costs are shown; values need a price. Nothing is shown as $0.</p>`,
+  loading: `<p class="eyebrow">Market value · all accounts <span class="chip neu">Loading prices…</span></p>
+    <div class="skel" style="width:60%;height:30px"></div><div class="skel" style="width:80%"></div>` };
+const KPIS = (st) => st === 'error' || st === 'loading'
+  ? `<div class="kpis"><div class="kpi"><small>Invested</small><b class="mono">$4,159.23</b></div><div class="kpi"><small>Paper gain / loss</small><b class="mono">—</b></div><div class="kpi"><small>Locked-in gain / loss</small><b class="mono">+$0.00</b></div><div class="kpi"><small>Cash ready to invest</small><b class="mono">$840.77</b></div></div>`
+  : `<div class="kpis"><div class="kpi"><small>Invested</small><b class="mono">$4,159.23</b><small>still held</small></div><div class="kpi"><small>Paper gain / loss</small><b class="mono neg">−$1,543.08</b><small>market movement</small></div><div class="kpi"><small>Locked-in gain / loss</small><b class="mono">+$0.00</b><small>from sells, after fees</small></div><div class="kpi"><small>Cash ready to invest</small><b class="mono">$840.77</b><small>USD, uninvested</small></div></div>`;
+const ASSETS = (st) => A.map(a => `<div class="asset" data-asset="${a.s}"><div class="coin" style="background:${a.c}">${a.s}</div>
+    <div style="min-width:0"><b>${a.s}</b><div class="sub mono">${a.q}</div></div>
+    <div class="r"><b class="mono">${st === 'error' || st === 'loading' ? '—' : a.v}</b><div class="mono ${st === 'error' || st === 'loading' ? 'sub' : 'neg'}" style="font-size:12px">${st === 'error' || st === 'loading' ? 'no price' : a.pl + ' · ' + a.pp}</div></div>
+    <div class="det"><span>Price <b class="mono">${st === 'error' || st === 'loading' ? '—' : a.p}</b></span><span>Avg cost <b class="mono">${a.avg}</b></span><span>Invested <b class="mono">${a.inv}</b></span><span>Locked-in <b class="mono">+$0.00</b></span></div></div>`).join('');
+const LINE = (pts, col, w = 340, h = 120) => { const xs = pts.map((_, i) => 8 + i * (w - 16) / (pts.length - 1)); const mn = Math.min(...pts), mx = Math.max(...pts);
+  return `<polyline fill="none" stroke="${col}" stroke-width="2" points="${pts.map((v, i) => xs[i].toFixed(1) + ',' + (h - 14 - (v - mn) / (mx - mn || 1) * (h - 30)).toFixed(1)).join(' ')}"/>`; };
+const VALUE = [1200,1210,2950,2900,2930,2980,3010,3000,2990,2950,2900,2850,2800,2760,2700,2650,2616];
+
+const holdingsOk = (st) => `
+  <div class="cols"><div>
+  <div class="card hero">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+      <button class="selpill" aria-label="View"><span class="ms">account_balance</span>All accounts (consolidated)<span class="ms">expand_more</span></button></div>
+    ${HERO[st] || HERO.ok}${KPIS(st)}
+    ${st === 'error' ? '' : ''}
+  </div>
+  <div class="note warn"><span class="ms" style="color:var(--warn)">backup</span><span><b>No full backup made on this device.</b> Your portfolio is stored only in this browser. <a href="#" style="color:#C4B5FD">Back up now</a></span></div>
+  <section class="card sec" aria-labelledby="hTitle"><h2 id="hTitle">Holdings <span class="sub">· 3 coins · average-cost method</span></h2>${ASSETS(st)}
+    <p class="eyebrow" style="margin-top:12px">Allocation by market value</p>
+    ${st === 'error' || st === 'loading' ? '<p class="sub">Needs prices. Not shown.</p>' : `<div class="alloc" role="img" aria-label="Allocation: LINK 50.9%, BTC 47.0%, ETH 2.1%">${A.map(a => `<div style="width:${a.w}%;background:${a.c}"></div>`).join('')}</div>
+    <div class="legend">${A.map(a => `<span><span class="dot" style="background:${a.c}"></span>${a.s} <span class="mono">${a.w.toFixed(1)}%</span></span>`).join('')}</div>`}
+  </section>
+  </div><div>
+  <section class="card" aria-labelledby="vTitle"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h2 id="vTitle">Value history</h2>${seg(['24H','7D','1M','All'], 'All')}</div>
+    <p class="sub">One point per UTC day: the ledger's holdings at the end of the day × that day's price.</p>
+    <svg class="chart" viewBox="0 0 340 120" role="img" aria-label="Portfolio value over time"><defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#A78BFA"/><stop offset=".5" stop-color="#60A5FA"/><stop offset="1" stop-color="#34D399"/></linearGradient></defs>
+      <line x1="8" x2="332" y1="106" y2="106" stroke="rgba(255,255,255,.08)"/>${LINE(VALUE, 'url(#g)')}<text x="8" y="118">Oct 2026</text><text x="290" y="118">5 Dec</text></svg></section>
+  <section class="card" aria-labelledby="mpTitle"><h2 id="mpTitle">Market pulse <span class="sub">· 24 h, same data as today</span></h2>
+    <div class="row"><span>V2 sentiment</span><span><b class="mono">27</b>/100 <span class="chip bad">Bearish</span></span></div>
+    <div class="row"><span>V1 sentiment ${V1B}</span><span><b class="mono">35</b>/100 <span class="chip bad">Bearish</span></span></div>
+    <div class="row"><span>Market bottom ${V1B}</span><span><b class="mono">88</b>/100 <span class="chip amb">Extreme capitulation</span></span></div>
+    <div class="row"><span>24 h projected value</span><span class="sub">Create the projection copy in <a href="?tab=projection" style="color:#C4B5FD">Projection</a></span></div>
+    <details class="more"><summary>AI proposal</summary><div class="card sub">Unchanged content and data.</div></details></section>
+  <details class="more"><summary>BTC: forecast vs actual</summary><div class="card sub">The same chart as Sentiment V2 › Price models, unchanged. Collapsed by default here.</div></details>
+  <details class="more"><summary>About this portfolio</summary><div class="card sub">Storage, prices, currency conversion. Unchanged text.</div></details>
+  </div></div>`;
+
+const EMPTY = `<div class="card hero" style="text-align:center;padding:28px 18px"><span class="ms" style="font-size:40px;color:#A78BFA">account_balance_wallet</span>
+    <h1>Your portfolio is empty</h1><p class="sub">Add an account and a first transaction, or import a backup. Data stays in this browser.</p>
+    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px"><button class="btn">Add a transaction</button><button class="btn2">Import a backup</button></div></div>
+  <section class="card" aria-labelledby="mpTitle"><h2 id="mpTitle">Market pulse</h2><p class="sub">Shown as today, below the empty state.</p></section>`;
+
+const TX = [['2026-10-26 18:04','Buy','Exchange','ETH 0.03217848','2,224.88 USD'],['2026-10-17 18:04','Buy','Wallet','BTC 0.01048294','97,216.21 USD'],
+  ['2026-10-16 18:04','Buy','Exchange','BTC 0.01','97,216.21 USD'],['2026-10-06 18:04','Buy','Exchange','LINK 155.05630506','13.52 USD'],['2026-09-26 18:04','Deposit','Exchange','USD 5,000.00','']];
+
+const PAGES = {
+holdings: () => state === 'empty' ? EMPTY : holdingsOk(state),
+
+transactions: () => `
+  <div class="cols"><div>
+  <section class="card" aria-labelledby="lTitle"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <h2 id="lTitle">Ledger <span class="sub">· 5 rows, 0 reversed · newest first</span></h2></div>
+    <p class="sub">Rows are never edited. To correct one, open it and use Reverse.</p>
+    <div style="margin-top:6px">${TX.map(([d, t, a, aq, p]) => `<details class="txd"><summary class="tx" style="list-style:none;cursor:pointer;min-height:44px">
+      <span><b class="mono">${aq}</b><span class="m"> · ${a}</span><br><span class="m mono">${d} UTC</span></span>
+      <span style="text-align:right"><span class="chip ${t === 'Buy' ? 'ok' : 'neu'}">${t}</span><br><span class="m mono">${p}</span></span></summary>
+      <div class="sub" style="padding:0 0 10px">Fee · FX · note as today. <button class="btn2" style="margin-left:6px">Reverse</button></div></details>`).join('')}</div></section>
+  </div><div>
+  <details class="more" ${q.get('open') ? 'open' : ''}><summary>Add a transaction</summary><div class="card">
+    <div class="fgrid"><label>Account<select><option>Exchange</option></select></label><label>Type<select><option>Buy</option></select></label>
+      <label>Date and time (UTC)<input value="2026-12-05 12:00"></label><label>Asset<input placeholder="BTC"></label>
+      <label>Quantity<input inputmode="decimal"></label><label>Price per unit<input inputmode="decimal"></label>
+      <label>Price currency<select><option>USD</option></select></label><label>FX to USD (if not USD)<input placeholder="e.g. 1.0812"></label>
+      <label>Fee<input></label><label>Fee currency<input placeholder="price ccy or asset"></label><label class="full">Note<input></label></div>
+    <button class="btn" style="margin-top:12px">Add transaction</button></div></details>
+  <details class="more"><summary>Transfer between my accounts</summary><div class="card sub">Same fields as today: from, to, asset, sent, received, date.</div></details>
+  <details class="more"><summary>Accounts · 2</summary><div class="card"><div class="row"><span>Exchange</span><span class="sub">exchange · USD</span></div><div class="row"><span>Wallet</span><span class="sub">wallet · USD</span></div>
+    <p class="sub" style="margin-top:8px">Add-account form as today.</p></div></details>
+  <details class="more"><summary>Import and export</summary><div class="card"><div style="display:flex;gap:8px;flex-wrap:wrap">
+    <button class="btn2">Export CSV</button><button class="btn2">Full backup (JSON)</button><button class="btn2">Password-protected backup</button><button class="btn2">Import CSV / XLSX / JSON…</button></div>
+    <p class="eyebrow" style="margin-top:12px">From V1 ${V1B}</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn2">Import from V1 backup</button><button class="btn2">Import V1 embedded data</button><button class="btn2">Check against V1</button></div>
+    <p class="eyebrow" style="margin-top:12px">Currency</p><button class="btn2">Fetch ECB reference rates</button></div></details>
+  </div></div>
+  <button class="fab" aria-label="Add a transaction"><span class="ms">add</span>Add</button>`,
+
+planning: () => `
+  <div class="cols"><div>
+  <section class="card" aria-labelledby="beTitle"><h2 id="beTitle">Break-even prices</h2><p class="sub">Price each coin needs to get back to its average cost.</p>
+    <table class="tbl" style="margin-top:6px"><thead><tr><th>Coin</th><th>Break-even</th><th>Now</th><th>Move needed</th></tr></thead><tbody>
+    ${A.map(a => `<tr><td><b>${a.s}</b></td><td class="mono">${a.avg}</td><td class="mono">${a.p}</td><td class="mono">${{ LINK: '+57.3%', BTC: '+61.9%', ETH: '+32.2%' }[a.s]}</td></tr>`).join('')}</tbody></table></section>
+  <section class="card" aria-labelledby="bpTitle"><h2 id="bpTitle">Chance of reaching break-even ${V1B}</h2><p class="sub">V1's log-normal model: chance that the price is at or above break-even at each horizon. Not a forecast.</p>
+    ${[['LINK','$13.52',[1,5,27,98,99],'12% · 40%'],['BTC','$97,216.21',[1,11,55,99,99],'12% · 50%'],['ETH','$2,224.88',[21,74,94,99,99],'12% · 45%']].map(([s, be, v, sm]) => `
+    <div style="margin-top:12px"><div style="display:flex;justify-content:space-between;gap:8px;font-size:13px"><b>${s} → <span class="mono">${be}</span></b><span class="sub mono">σ · μ ${sm}</span></div>
+    <div class="prob">${['6M','9M','1Y','2Y','5Y'].map((h, i) => `<div><small>${h}</small><b class="mono ${v[i] >= 90 ? 'pos' : v[i] >= 40 ? '' : 'neg'}" style="${v[i] >= 40 && v[i] < 90 ? 'color:var(--warn)' : ''}">${v[i]}%</b></div>`).join('')}</div></div>`).join('')}</section>
+  </div><div>
+  <section class="card" aria-labelledby="dTitle"><h2 id="dTitle">Plan a purchase</h2><p class="sub">Cash ready: <span class="mono">$840.77</span>. The amount buys at the current price and is blended into the average cost.</p>
+    <div class="fgrid" style="margin-top:10px"><label>Coin<select><option>BTC</option></select></label><label>Amount (USD)<input placeholder="1000" inputmode="decimal"></label></div>
+    <p class="sub" role="status" style="margin-top:8px">New average cost appears here.</p></section>
+  <details class="more"><summary>Scenarios</summary><div class="card sub">Every held coin moves by the same percentage. Table as today. An illustration, not a forecast.</div></details>
+  <details class="more"><summary>Narrative · Gemini via V1</summary><div class="card"><p class="eyebrow">${V1B}</p><p class="sub">An AI read of the themes behind your coins, on request.</p><button class="btn" style="margin-top:10px">Ask for the narrative</button></div></details>
+  </div></div>`,
+
+projection: () => state === 'nocopy' ? `
+  <div class="card hero" style="text-align:center;padding:26px 18px"><span class="ms" style="font-size:38px;color:#A78BFA">content_copy</span>
+    <h1>Make a projection copy</h1><p class="sub">Projections run on a separate copy of your portfolio, so the accounting tabs never use sentiment. The copy stays in this browser.</p>
+    <button class="btn" style="margin-top:14px">Create copy</button></div>
+  <details class="more"><summary>How the projection works</summary><div class="card sub">Unchanged text.</div></details>` : `
+  <section class="card" aria-labelledby="pjTitle"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h2 id="pjTitle">Value and projection</h2>${seg(['7D','1M','All'], '1M')}</div>
+    <div class="legend" style="margin-top:8px"><span><span class="dot" style="background:#F5F7FF"></span>Value</span><span><span class="dot" style="background:#94A3B8"></span>Neutral</span>
+      <span><span class="dot" style="background:#F59E0B"></span>Sentiment V1 ${V1B}</span><span><span class="dot" style="background:#60A5FA"></span>Sentiment V2</span><span><span class="dot" style="background:#A78BFA"></span>V2 research</span></div>
+    <svg class="chart" viewBox="0 0 340 140" role="img" aria-label="Value of the projection portfolio with median projections at 1 and 7 days and their P10 to P90 ranges">
+      <line x1="8" x2="332" y1="126" y2="126" stroke="rgba(255,255,255,.08)"/>${LINE([3000,2980,2950,2900,2880,2860,2800,2760,2700,2650,2616].concat(Array(5).fill(null)).filter(v => v !== null), '#F5F7FF', 240, 140)}
+      <rect x="262" y="40" width="5" height="60" rx="2" fill="rgba(148,163,184,.35)"/><rect x="300" y="24" width="5" height="92" rx="2" fill="rgba(148,163,184,.35)"/>
+      <line x1="232" y1="70" x2="302" y2="72" stroke="#94A3B8" stroke-dasharray="4 3" stroke-width="1.6"/><line x1="232" y1="70" x2="302" y2="80" stroke="#F59E0B" stroke-dasharray="4 3" stroke-width="1.6"/>
+      <line x1="232" y1="70" x2="302" y2="76" stroke="#60A5FA" stroke-dasharray="4 3" stroke-width="1.6"/><line x1="232" y1="70" x2="302" y2="68" stroke="#A78BFA" stroke-dasharray="4 3" stroke-width="1.6"/>
+      <text x="8" y="138">Nov</text><text x="226" y="138">today</text><text x="292" y="138">+7 d</text></svg>
+    <p class="sub">Bar = P10–P90 at 1 and 7 days. A model with strong assumptions: not a forecast and not advice.</p></section>
+  <section class="card" aria-labelledby="pvTitle"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h2 id="pvTitle">Projected value by sentiment</h2>${seg(['1 day','7 days'], '7 days')}</div>
+    <table class="tbl" style="margin-top:6px"><thead><tr><th>Line</th><th>P10</th><th>Median</th><th>P90</th></tr></thead><tbody>
+      <tr><td>Neutral</td><td class="mono">$[p10]</td><td class="mono">$[p50]</td><td class="mono">$[p90]</td></tr>
+      <tr><td>Sentiment V1 ${V1B}</td><td class="mono">$[p10]</td><td class="mono">$[p50]</td><td class="mono">$[p90]</td></tr>
+      <tr><td>Sentiment V2</td><td class="mono">$[p10]</td><td class="mono">$[p50]</td><td class="mono">$[p90]</td></tr>
+      <tr><td>V2 research</td><td class="mono">—</td><td class="mono">—</td><td class="mono">—</td></tr></tbody></table>
+    <p class="sub" style="margin-top:6px">"—" = no history yet. Values in brackets are placeholders in this mockup.</p></section>
+  <details class="more"><summary>Does sentiment help? · walk-forward test on BTC</summary><div class="card sub">Table and rule as today (30 windows, skill ≥ +2%).</div></details>
+  <details class="more"><summary>How the projection works</summary><div class="card sub">Unchanged text.</div></details>
+  <details class="more"><summary>Projection portfolio · the copy used here</summary><div class="card sub">Copy date and "Update copy" as today.</div></details>`
+};
+document.getElementById('main').innerHTML = '<div class="mock">Mockup · synthetic data</div>' + PAGES[cur]();
+</script>
+</body>
+</html>

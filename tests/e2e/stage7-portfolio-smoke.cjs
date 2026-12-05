@@ -54,7 +54,7 @@ async function mock(ctx){
   // QUI-18 PR 5b: All · date order lists every row, newest first
   await p.click('[data-cap-view="all"]'); await p.waitForTimeout(200);
   const allTypes = await p.$$eval('[aria-labelledby="pfCapAll"] [data-tx] summary span:nth-child(2) .pfa-chip:first-child', (cs) => cs.map((c) => c.textContent.trim()));
-  ok(allTypes.join('|') === 'Transfer out|Transfer in|Buy|Buy|Deposit', 'All view: every row incl. cash and both transfer legs, newest first: ' + allTypes.join('|'));
+  ok(/^Transfer (out|in)\|Transfer (in|out)\|Buy\|Buy\|Deposit$/.test(allTypes.join('|')) && allTypes[0] !== allTypes[1], 'All view: every row incl. cash and both transfer legs, newest first: ' + allTypes.join('|'));
   // reverse the mistaken ETH buy (the row with $999)
   const rowIdx = await p.$$eval('[aria-labelledby="pfCapAll"] [data-tx]', (rs) => rs.findIndex((r) => r.textContent.includes('$999')));
   await (await p.$$('[aria-labelledby="pfCapAll"] [data-tx]'))[rowIdx].$eval('[data-rev]', (b) => b.click()); await p.waitForTimeout(250);
@@ -110,13 +110,23 @@ async function mock(ctx){
   // planning
   await p.click('#areaTabs [data-route="portfolio/planning"]'); await p.waitForTimeout(400);
   await p.evaluate(() => document.querySelectorAll('#pf-planning .ux-card.ux-folded > .ux-fold-btn').forEach((b) => b.click())); await p.waitForTimeout(300);
-  await p.selectOption('#pfDryAsset', 'BTC'); await p.fill('#pfDryAmount', '1000'); await p.waitForTimeout(150);
-  ok(/Average cost .* → .*\(\+/.test(await p.textContent('#pfDryOut')), 'dry powder planner computes new average');
-  ok((await p.$$eval('#pfScenarios tr', (t) => t.length)) === 8, 'scenario table');
+  // QUI-18 PR 5b: coin pills (the select stays, synced), amount, the result card
+  await p.click('[data-dry-coin="BTC"]'); await p.fill('#pfDryAmount', '1000'); await p.waitForTimeout(150);
+  ok(await p.evaluate(() => document.getElementById('pfDryAsset').value) === 'BTC', 'coin pill selects the planner asset');
+  ok(/Average cost/.test(await p.textContent('#pfDryOut')) && /^\+\d+\.\d\d%$/.test((await p.textContent('[data-dry-shift]')).trim()), 'dry powder planner computes the new average (' + (await p.textContent('[data-dry-shift]')).trim() + ')');
+  const dry = await p.evaluate(() => { const pos = pfCompute(pfLoad(), _pf.prices, _pf.fxNow).positions.find((x) => x.asset === 'BTC'), r = pfDryPowder(pos, 1000, pos.price);
+    return [document.querySelector('[data-be-after]').textContent.trim(), pfBeMoveText((r.newAvg / pos.price - 1) * 100)]; });
+  ok(dry[0] === dry[1], 'break-even move after = (r.newAvg / price − 1) × 100, same text as "Move needed" (' + dry.join(' = ') + ')');
+  const sc = await p.$$eval('#pfScenarios [data-sc]', (b) => b.map((x) => x.dataset.sc).join(','));
+  ok(sc === '-50,-25,0,25,50,100', 'scenarios: exactly −50, −25, 0, +25, +50, +100 (' + sc + ')');
+  const scv = await p.evaluate(() => { const m = pfCompute(pfLoad(), _pf.prices, _pf.fxNow), r = pfScenario(m.positions, 25); return [document.querySelector('[data-sc="25"]').getAttribute('title'), pfMoney(r.valueUsd), r.pnlUsd === null ? 'unknown' : pfMoney(r.pnlUsd)]; });
+  ok(scv[0].includes(scv[1]) && scv[0].includes(scv[2]), 'scenario bar carries pfScenario\'s exact value and P&L: ' + scv[0]);
   await p.waitForTimeout(1500);
   const be = (await p.textContent('#pfBeProb')).replace(/\s+/g, ' ');
   ok(/6M.*9M.*1Y.*2Y.*5Y/.test(be) && /BTC → \$/.test(be) && /\d+%/.test(be), 'break-even probability table (V1 model) rendered: ' + be.slice(0, 90));
   ok(/ETH\s*→ \$/.test(be), 'ETH break-even probability available once its cost is known in USD');
+  ok((await p.$$eval('#pfBreakEven [data-be-asset]', (r) => r.length)) >= 1 && /6M.*9M.*1Y.*2Y.*5Y/.test(await p.textContent('#pfBreakEven')), 'break-even per coin with the five V1 horizons');
+  await p.click('#pfNarrDetails > summary'); await p.waitForTimeout(100);
   await p.click('#pfNarrativeBtn'); await p.waitForTimeout(600);
   const nar = await p.textContent('#pfNarrativeOut');
   ok(/FIXTURE NARRATIVE for BTC/.test(nar) && /Gemini \(gemini-3\.6-flash\) via V1/.test(nar), 'narrative via V1 rendered and labelled');

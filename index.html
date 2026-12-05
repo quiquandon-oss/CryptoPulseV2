@@ -263,6 +263,30 @@
   :is(#pf-holdings, #pf-transactions, #pf-planning) details.pfa-more > section { margin-top: 12px; }
   :is(#pf-holdings, #pf-transactions, #pf-planning) .pfa-note { border-radius: 14px; }
   :is(#pf-holdings, #pf-transactions, #pf-planning) .mono { font-family: 'JetBrains Mono', ui-monospace, monospace; }
+  /* QUI-18 PR 5b · Planning (approved mockup 2) */
+  #pf-planning .pfp-hero { background: linear-gradient(135deg,rgba(167,139,250,.16),rgba(96,165,250,.10) 55%,rgba(52,211,153,.10)); }
+  #pf-planning .pfp-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid rgba(255,255,255,.06); font-size: 13px; color: var(--pa-soft); }
+  #pf-planning .pfp-out { margin-top: 10px; padding: 10px 12px; border-radius: 14px; background: rgba(255,255,255,.04); border: 1px solid var(--pa-line); font-size: 13px; }
+  /* phones: plan, break-even, scenarios, narrative (mockup order); desktop: plan and scenarios left, break-even right */
+  #pf-planning .pfp-cols { display: grid; gap: 0 12px; grid-template-areas: "plan" "be" "sc" "narr"; grid-template-columns: minmax(0,1fr); }
+  @media (min-width: 1024px) { #pf-planning .pfp-cols { grid-template-columns: minmax(0,1fr) minmax(0,1fr); grid-template-areas: "plan be" "sc be" "narr be"; align-items: start; grid-template-rows: auto auto 1fr; } }
+  #pf-planning input#pfDryAmount { min-height: 44px; font-size: 15px; width: 100%; }
+  #pf-planning .pfp-sel { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  #pf-planning .pfp-be { padding: 12px 0; border-top: 1px solid rgba(255,255,255,.06); } #pf-planning .pfp-be:first-of-type { border-top: 0; }
+  #pf-planning .pfp-prob { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 6px; margin-top: 10px; }
+  #pf-planning .pfp-prob > div { border: 1px solid var(--pa-line); border-radius: 10px; padding: 6px 4px; text-align: center; background: rgba(255,255,255,.03); }
+  #pf-planning .pfp-prob small { display: block; color: var(--pa-mute); font-size: 10.5px; } #pf-planning .pfp-prob b { font-size: 13px; }
+  #pf-planning .pfp-bars { position: relative; display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); gap: 6px; height: 220px; margin-top: 14px; padding-bottom: 40px; align-items: end; }
+  #pf-planning .pfp-b { position: relative; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; min-width: 0; }
+  #pf-planning .pfp-fill { width: 100%; border-radius: 10px 10px 4px 4px; background: linear-gradient(180deg,rgba(251,113,133,.75),rgba(251,113,133,.25)); min-height: 2px; }
+  #pf-planning .pfp-fill.up { background: linear-gradient(180deg,rgba(52,211,153,.9),rgba(52,211,153,.3)); } #pf-planning .pfp-fill.now { outline: 2px solid rgba(255,255,255,.5); }
+  #pf-planning .pfp-v { font-size: 10.5px; color: var(--pa-soft); margin-bottom: 3px; white-space: nowrap; }
+  #pf-planning .pfp-m { position: absolute; bottom: -20px; font-size: 12px; color: var(--pa-ink); } #pf-planning .pfp-p { position: absolute; bottom: -36px; font-size: 10.5px; white-space: nowrap; }
+  #pf-planning .pfp-line { position: absolute; left: 0; right: 0; border-top: 1.5px dashed rgba(255,255,255,.6); z-index: 2; margin-bottom: 40px; pointer-events: none; }
+  #pf-planning .pfp-line span { position: absolute; left: 0; top: -16px; font-size: 10.5px; color: var(--pa-soft); background: rgba(11,13,26,.8); padding: 0 4px; border-radius: 4px; }
+  #pf-planning .ph-only { display: none; } #pf-planning .dsk-only { display: inline; }
+  @media (max-width: 639px) { #pf-planning .ph-only { display: inline; } #pf-planning .dsk-only { display: none; } }
+  #pf-planning details.pfa-more { margin-bottom: 12px; display: block; } #pf-planning details.pfa-more > section { margin-top: 12px; }
   /* QUI-18 PR 5b · Capital (approved mockup 2) */
   #pf-transactions .pfc-imp-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
   #pf-transactions .pfc-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 18px; border-radius: 12px; border: 0; background: var(--pa-grad); color: #fff; font: 600 13px Inter, sans-serif; cursor: pointer; }
@@ -1523,24 +1547,37 @@
       <button type="button" id="pfFab" onclick="pfFabAdd()" aria-label="Add a transaction"><span class="material-symbols-outlined" aria-hidden="true">add</span>Add</button>
     </div>
 
+    <!-- QUI-18 PR 5b: Portfolio › Planning (approved mockup 2): plan a purchase first, break-even per coin (V1's chances),
+         scenarios as bars against the cost basis, the narrative collapsed last. Figures: pfDryPowder, breakEvenTable, pfScenario. -->
     <div id="pf-planning" class="hidden">
       <div id="pfPlanEmpty" class="hidden rounded-2xl border border-[#3B494C] bg-[#14181C] p-5 mb-6 text-center"></div>
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <section class="rounded-2xl border border-[#3B494C] bg-[#14181C] p-4 sm:p-5 mb-6" aria-labelledby="pfDryTitle"><h3 id="pfDryTitle" class="text-sm font-semibold mb-1">Plan a purchase</h3>
-          <p id="pfCashLine" class="text-[12px] text-[#98A4A8] mb-2"></p>
-          <div class="grid grid-cols-2 gap-2"><label class="flex flex-col gap-0.5 min-w-0 "><span class="text-[12px] text-[#98A4A8]">Asset</span><select id="pfDryAsset" class="bg-[#0B0E11] border border-[#3B494C] rounded-md px-2 py-1.5 text-xs min-w-0 w-full"></select></label><label class="flex flex-col gap-0.5 min-w-0 "><span class="text-[12px] text-[#98A4A8]">Amount to deploy (USD)</span><input id="pfDryAmount" inputmode="decimal" class="bg-[#0B0E11] border border-[#3B494C] rounded-md px-2 py-1.5 text-xs min-w-0 w-full" placeholder="1000"></label></div>
-          <p id="pfDryOut" class="text-xs mt-2 text-[#BAC9CD]" role="status"></p><p class="text-[12px] text-[#98A4A8] mt-1">Same rule as V1: the amount buys at the current price and is blended into the average cost.</p></section>
-        <section class="rounded-2xl border border-[#3B494C] bg-[#14181C] p-4 sm:p-5 mb-6" aria-labelledby="pfBeTitle"><h3 id="pfBeTitle" class="text-sm font-semibold mb-1">Break-even prices</h3>
-          <div class="overflow-x-auto"><table class="w-full text-xs"><thead class="text-left text-[#98A4A8]"><tr><th class="py-1 px-2 font-normal ">Asset</th><th class="py-1 px-2 font-normal text-right">Break-even (avg cost)</th><th class="py-1 px-2 font-normal text-right">Price now</th><th class="py-1 px-2 font-normal text-right">Move needed</th></tr></thead><tbody id="pfBreakEven"></tbody></table></div>
-          <h4 class="text-xs font-semibold mt-3 mb-1">Break-even probability <span class="text-[#98A4A8] font-normal">· V1's log-normal model</span></h4>
-          <div id="pfBeProb" class="overflow-x-auto text-xs" role="status"></div>
-          <p class="text-[12px] text-[#98A4A8] mt-1">Chance that the price is at or above your break-even at each horizon, assuming log-normal prices with a fixed expected return (V1's 2019–2024 calibration) and volatility from daily closes since 2026-04-11 (● live, ○ calibration fallback under 30 closes). A model with strong assumptions, not a forecast and not advice. Same formula and parameters as V1.</p></section>
-        <section class="rounded-2xl border border-[#3B494C] bg-[#14181C] p-4 sm:p-5 mb-6" aria-labelledby="pfScTitle"><h3 id="pfScTitle" class="text-sm font-semibold mb-1">Scenarios</h3><p class="text-[12px] text-[#98A4A8] mb-2">Assumption: every held asset moves by the same percentage from today's price. An illustration, not a forecast.</p>
-          <div class="overflow-x-auto"><table class="w-full text-xs"><thead class="text-left text-[#98A4A8]"><tr><th class="py-1 px-2 font-normal ">Move</th><th class="py-1 px-2 font-normal text-right">Portfolio value</th><th class="py-1 px-2 font-normal text-right">P&amp;L vs cost basis</th></tr></thead><tbody id="pfScenarios"></tbody></table></div></section>
-        <section class="rounded-2xl border border-[#3B494C] bg-[#14181C] p-4 sm:p-5 mb-6" aria-labelledby="pfNarrTitle"><h3 id="pfNarrTitle" class="text-sm font-semibold mb-1">Narrative <span class="text-[#BAC9CD] font-normal text-xs">· Gemini via V1</span></h3>
+      <div class="pfp-cols">
+        <section class="pfa-card pfp-hero" style="grid-area:plan" aria-labelledby="pfDryTitle" data-ux-fold="off"><h3 id="pfDryTitle">Plan a purchase</h3>
+          <p class="pfa-sub">The amount buys at today's price and is blended into the average cost (same rule as V1).</p>
+          <div id="pfDryCoins" class="pfa-seg mt-2.5" role="group" aria-label="Coin"></div>
+          <select id="pfDryAsset" class="pfp-sel" aria-hidden="true" tabindex="-1"></select>
+          <label class="block mt-2.5"><span class="pfa-sub">Amount to deploy (USD)</span><input id="pfDryAmount" inputmode="decimal" class="bg-[#0B0E11] border border-[#3B494C] rounded-xl px-3 mt-1 font-mono-data" placeholder="e.g. 500"></label>
+          <div id="pfDryChips" class="pfa-lchips mt-2"></div>
+          <p id="pfCashLine" class="pfa-sub mt-2"></p>
+          <div id="pfDryOut" class="pfp-out" role="status"></div>
+          <p class="pfa-sub mt-1.5" style="font-size:11px">A calculation on today's price, not advice.</p></section>
+        <section class="pfa-card" style="grid-area:be" aria-labelledby="pfBeTitle" data-ux-fold="off"><h3 id="pfBeTitle">Break-even per coin</h3>
+          <p class="pfa-sub">Price each coin needs to get back to its average cost, and the chance of reaching it <span class="pfa-chip pfa-amb">V1 input</span></p>
+          <div id="pfBreakEven"></div>
+          <p id="pfBeFoot" class="pfa-sub mt-2" style="font-size:11px"></p>
+          <details class="pfa-more" id="pfBeDetails" style="margin:10px 0 0"><summary>Probability table · σ, μ and portfolio</summary><div class="mt-2.5">
+            <div id="pfBeProb" class="overflow-x-auto text-xs" role="status"></div>
+            <p class="text-[12px] text-[#98A4A8] mt-1">Chance that the price is at or above your break-even at each horizon, assuming log-normal prices with a fixed expected return (V1's 2019–2024 calibration) and volatility from daily closes since 2026-04-11 (● live, ○ calibration fallback under 30 closes). A model with strong assumptions, not a forecast and not advice. Same formula and parameters as V1.</p></div></details></section>
+        <section class="pfa-card" style="grid-area:sc" aria-labelledby="pfScTitle" data-ux-fold="off"><h3 id="pfScTitle">Scenarios</h3>
+          <p id="pfScNote" class="pfa-sub"></p>
+          <div id="pfScenarios"></div>
+          <p class="pfa-sub mt-2" style="font-size:11px">Every held coin moves by the same percentage from today's price. An illustration, not a forecast. 0% = today.</p></section>
+        <details class="pfa-more" id="pfNarrDetails" style="grid-area:narr"><summary>Narrative · Gemini via V1</summary>
+          <section class="pfa-card" aria-labelledby="pfNarrTitle" data-ux-fold="off"><h3 id="pfNarrTitle">Narrative <span class="pfa-sub font-normal">· Gemini via V1</span> <span class="pfa-chip pfa-amb">V1 input</span></h3>
           <p class="text-[12px] text-[#98A4A8] mb-2">The V1 Narrative capability: Gemini's own read of 2–3 medium/long-term themes for your holdings. Runs only when you click, through V1's existing route and free Gemini quota; only holding weights are sent.</p>
           <button type="button" id="pfNarrativeBtn" class="px-4 py-2 rounded-xl border border-[#00E0FF] text-[#00E0FF] text-sm font-semibold disabled:opacity-40 min-h-[44px]">Ask for the narrative</button>
           <div id="pfNarrativeOut" class="text-xs mt-2" role="status"></div></section>
+        </details>
       </div>
     </div>
     <details class="rounded-2xl border border-[#3B494C] bg-[#14181C] p-4 sm:p-5 mb-6"><summary class="cursor-pointer text-sm font-semibold text-[#BAC9CD]">About this portfolio <span class="text-xs font-normal text-[#98A4A8]">· storage, prices, currency conversion</span></summary><div class="mt-2">
@@ -3534,6 +3571,35 @@ function pfLedgerView(txs){
 }
 // Active buys: buy rows not reversed (reversal rows and reversed buys do not count).
 function pfActiveBuys(rows, reversedIds){ const r = new Set(reversedIds || []); return (rows || []).filter((t) => t && t.type === 'buy' && !r.has(t.id)).length; }
+// QUI-18 PR 5b · Planning (pure, display only). The planner figures are pfDryPowder's; the break-even move uses the same
+// formula and text as the "Move needed" column (pfBeMove): before = old average, after = (r.newAvg / price - 1) × 100.
+function pfPlanResult(position, amountUsd){
+  const p = position; if(!p) return { state: 'none' };
+  if(p.price === null || p.price === undefined || !(p.price > 0)) return { state: 'noprice' };
+  const r = pfDryPowder(p, amountUsd, p.price);
+  if(r && r.unknown) return { state: 'unknown' };
+  if(!r) return { state: 'none' };
+  const hi = Math.max(p.price, r.oldAvg || 0, r.newAvg || 0) * 1.08, pos = (v) => (v > 0 && hi > 0 ? v / hi * 100 : null);
+  return { state: amountUsd > 0 ? 'ok' : 'noamount', r, price: p.price, beBefore: pfBeMove(r.oldAvg, p.price), beAfter: pfBeMove(r.newAvg, p.price),
+    bar: { now: pos(p.price), avg: pos(r.oldAvg), newAvg: amountUsd > 0 ? pos(r.newAvg) : null } };
+}
+// Scenarios as bars: pfScenario's outputs for the six approved moves, the cost basis line, and the portfolio break-even
+// move, shown only when cost and value are both complete and the value is positive.
+var PF_SCENARIO_PCTS = [-50, -25, 0, 25, 50, 100];
+function pfScenarioBars(positions, totals){
+  const rows = PF_SCENARIO_PCTS.map((pct) => pfScenario(positions, pct));
+  const cost = totals && totals.costUsd && totals.costUsd.complete && totals.costUsd.value > 0 ? totals.costUsd.value : null;
+  const valOk = totals && totals.valueUsd && totals.valueUsd.complete && totals.valueUsd.value > 0, value = valOk ? totals.valueUsd.value : null;
+  const max = Math.max(cost || 0, ...rows.map((r) => r.valueUsd || 0)) * 1.05;
+  const be = cost !== null && value !== null ? (cost <= value ? { above: true, pct: null } : { above: false, pct: (cost / value - 1) * 100 }) : null;
+  return { rows: rows.map((r) => ({ ...r, h: max > 0 ? r.valueUsd / max * 100 : 0 })), cost, costPos: cost !== null && max > 0 ? cost / max * 100 : null, breakEven: be };
+}
+// Short amounts for the scenario bars on phones ($1.3k, −$2.9k); the exact value stays in the label.
+function pfShortUsd(v, signed){
+  if(v === null || v === undefined || !isFinite(v)) return '—';
+  const a = Math.abs(v), sg = v < 0 ? '−' : signed && v > 0 ? '+' : '';
+  return sg + '$' + (a >= 1e6 ? (a / 1e6).toFixed(1) + 'M' : a >= 1000 ? (a / 1000).toFixed(1) + 'k' : Math.round(a));
+}
 // Hyperliquid daily candles ([{t: open ms, c: close}]) → {YYYY-MM-DD: close} (the day's closing price).
 function pfCandlesToDaily(candles){
   const o = {}; for(const c of Array.isArray(candles) ? candles : []){ const t = pfNum(c && c.t), v = pfNum(c && c.c); if(t !== null && v !== null && v > 0) o[new Date(t).toISOString().slice(0, 10)] = v; }
@@ -8006,20 +8072,61 @@ function pfToggleEmpty(boxId, wrapId, empty, title, text){
 function renderPfPlanning(m){
   const held = m.positions.filter(p => p.qty > PF_EPS);
   pfToggleEmpty('pfPlanEmpty', 'pf-planning', !held.length, 'Nothing to plan yet', 'Add your first coins to see break-even prices, scenarios and purchase planning.');
+  const dp = (v) => (v !== null && v < 10 ? 4 : 2);
+  const bar = (b) => { if(!b || b.now === null) return ''; const ref = b.newAvg !== null && b.newAvg !== undefined ? b.newAvg : b.avg;
+    const l = ref === null ? b.now : Math.min(b.now, ref), r = ref === null ? b.now : Math.max(b.now, ref);
+    return `<div class="pfa-ctrack" style="margin-top:14px"><div class="pfa-cgap" style="left:${l}%;width:${r - l}%;background:linear-gradient(90deg,rgba(251,113,133,.9),rgba(251,113,133,.35))"></div>`
+      + (b.newAvg !== null && b.newAvg !== undefined && b.avg !== null ? `<div class="pfa-cavg" style="left:${b.avg}%;opacity:.35"></div>` : '') + (ref !== null ? `<div class="pfa-cavg" style="left:${ref}%"></div>` : '') + `<div class="pfa-cnow" style="left:${b.now}%"></div></div>`; };
+  // ---- 1. plan a purchase (pfDryPowder) ----
   const sel = document.getElementById('pfDryAsset'), prev = sel.value;
   sel.innerHTML = held.map(p => `<option value="${esc(p.asset)}"${p.asset === prev ? ' selected' : ''}>${esc(p.asset)}</option>`).join('') || '<option value="">No holdings</option>';
-  const runDry = () => { const p = held.find(x => x.asset === sel.value), amt = pfNum(document.getElementById('pfDryAmount').value) || 0;
-    const r = p ? pfDryPowder(p, amt, p.price) : null, el = document.getElementById('pfDryOut');
+  const coins = document.getElementById('pfDryCoins');
+  const cashOk = m.totals.cashUsd.complete && m.totals.cashUsd.usd > 0.005;
+  const runDry = () => { const p = held.find(x => x.asset === sel.value), amt = pfNum(document.getElementById('pfDryAmount').value) || 0, el = document.getElementById('pfDryOut');
+    coins.innerHTML = held.map(x => `<button type="button" data-dry-coin="${esc(x.asset)}" aria-pressed="${x.asset === sel.value}">${esc(x.asset)}</button>`).join('');
+    coins.querySelectorAll('button').forEach(b => { b.onclick = () => { sel.value = b.dataset.dryCoin; runDry(); }; });
+    const chips = [[100, '$100'], [500, '$500']].concat(cashOk ? [[Math.floor(m.totals.cashUsd.usd * 100) / 100, 'All cash · ' + pfMoney(Math.floor(m.totals.cashUsd.usd * 100) / 100)]] : []);
+    document.getElementById('pfDryChips').innerHTML = chips.map(([v, l]) => `<button type="button" data-dry-amt="${v}" aria-pressed="${Math.abs(amt - v) < 0.005}">${l}</button>`).join('');
+    document.querySelectorAll('#pfDryChips button').forEach(b => { b.onclick = () => { document.getElementById('pfDryAmount').value = b.dataset.dryAmt; runDry(); }; });
+    const R = pfPlanResult(p, amt);
     if(!p) el.textContent = 'Add holdings to use the planner.';
-    else if(p.price === null) el.textContent = 'No current price for ' + p.asset + ': the planner needs one.';
-    else if(r && r.unknown) el.textContent = 'The average cost of ' + p.asset + ' is unknown (FX missing on a transaction), so the effect cannot be computed.';
-    else el.innerHTML = amt > 0 ? `Average cost ${pfMoney(r.oldAvg)} → <b>${pfMoney(r.newAvg)}</b> (${r.shiftPct >= 0 ? '+' : ''}${r.shiftPct.toFixed(2)}%) · cost basis ${pfMoney(r.oldCost)} → ${pfMoney(r.newCost)} · buys ${pfQty(r.addQty)} ${esc(p.asset)} at ${pfMoney(p.price)}` : 'Enter an amount to see the effect on the average cost.'; };
+    else if(R.state === 'noprice') el.textContent = 'No current price for ' + p.asset + ': the planner needs one.';
+    else if(R.state === 'unknown') el.textContent = 'The average cost of ' + p.asset + ' is unknown (FX missing on a transaction), so the effect cannot be computed.';
+    else if(R.state !== 'ok') el.innerHTML = 'Enter an amount to see the effect on the average cost.' + bar(R.bar) + (R.bar ? `<div class="pfa-clabels"><span>Now <b class="font-mono-data">${pfMoney(p.price, dp(p.price))}</b></span><span>Avg cost <b class="font-mono-data">${R.r.oldAvg > 0 ? pfMoney(R.r.oldAvg, dp(R.r.oldAvg)) : '—'}</b></span></div>` : '');
+    else { const r = R.r;
+      el.innerHTML = `<div class="flex justify-between gap-2 flex-wrap"><span class="pfa-sub">Average cost</span><span>${r.oldAvg > 0 ? `<span class="font-mono-data pfa-sub" style="text-decoration:line-through">${pfMoney(r.oldAvg, dp(r.oldAvg))}</span> → ` : ''}<b class="font-mono-data">${pfMoney(r.newAvg, dp(r.newAvg))}</b> `
+        + `${r.oldAvg > 0 ? `<span class="pfa-chip ${r.shiftPct <= 0 ? 'pfa-ok' : 'pfa-amb'} font-mono-data" data-dry-shift>${r.shiftPct >= 0 ? '+' : '−'}${Math.abs(r.shiftPct).toFixed(2)}%</span>` : ''}</span></div>`
+        + bar(R.bar) + `<div class="pfa-clabels"><span>Now <b class="font-mono-data">${pfMoney(p.price, dp(p.price))}</b></span><span>New avg <b class="font-mono-data">${pfMoney(r.newAvg, dp(r.newAvg))}</b></span></div>`
+        + `<div class="pfp-row mt-1.5"><span>Break-even move</span><span class="font-mono-data">${R.beBefore === null ? '' : `<span class="pfa-sub">${pfBeMoveText(R.beBefore)}</span> → `}<b data-be-after>${pfBeMoveText(R.beAfter)}</b></span></div>`
+        + `<div class="pfp-row"><span>Buys</span><span class="font-mono-data">${pfQty(r.addQty)} ${esc(p.asset)} at ${pfMoney(p.price, dp(p.price))}</span></div>`
+        + `<div class="pfp-row"><span>Cost basis</span><span class="font-mono-data"><span class="pfa-sub">${pfMoney(r.oldCost)}</span> → ${pfMoney(r.newCost)}</span></div>`; } };
   sel.onchange = runDry; document.getElementById('pfDryAmount').oninput = runDry; runDry();
   document.getElementById('pfCashLine').innerHTML = `Cash recorded: ${Object.entries(m.totals.cash).filter(([, v]) => Math.abs(v) > 1e-9).map(([c, v]) => esc(c) + ' ' + v.toFixed(2)).join(' · ') || 'none'}${m.totals.cashUsd.complete ? ' ≈ ' + pfMoney(m.totals.cashUsd.usd) : ''}`;
-  document.getElementById('pfBreakEven').innerHTML = held.map(p => `<tr class="border-t border-[#3B494C]/60"><td class="py-1 px-2 font-semibold">${esc(p.asset)}</td><td class="px-2 font-mono-data text-right">${p.avgCostUsd === null ? 'unknown' : pfMoney(p.avgCostUsd, p.avgCostUsd < 10 ? 4 : 2)}</td><td class="px-2 font-mono-data text-right">${p.price === null ? '—' : pfMoney(p.price, p.price < 10 ? 4 : 2)}</td><td class="px-2 font-mono-data text-right">${p.price === null || p.avgCostUsd === null ? '—' : ((p.avgCostUsd / p.price - 1) * 100 >= 0 ? '+' : '') + ((p.avgCostUsd / p.price - 1) * 100).toFixed(1) + '%'}</td></tr>`).join('') || '<tr><td colspan="4" class="py-2 px-2 text-[#BAC9CD]">No holdings.</td></tr>';
-  renderPfBreakEvenProb(m);
-  document.getElementById('pfScenarios').innerHTML = [-50, -25, -10, 0, 10, 25, 50, 100].map(pct => { const r = pfScenario(m.positions, pct);
-    return `<tr class="border-t border-[#3B494C]/60"><td class="py-1 px-2 font-mono-data">${pct > 0 ? '+' : ''}${pct}%</td><td class="px-2 font-mono-data text-right">${pfMoney(r.valueUsd)}${r.complete ? '' : ' <span class="text-[12px] text-[#FBBF24]">partial</span>'}</td><td class="px-2 font-mono-data text-right">${pfSigned(r.pnlUsd)}</td></tr>`; }).join('');
+  // ---- 2. break-even per coin: the "Move needed" figure, the bar, and V1's chances (breakEvenTable; the full table is below) ----
+  renderPfBreakEvenProb(m);   // unchanged: the probability table, and it loads the price history
+  const T = _beHist.data && held.every(p => p.price === null || p.asset in _beHist.data) ? breakEvenTable(m.positions, _beHist.data) : null;
+  const cell = (v) => { const pct = Math.round(v * 100); return `<b class="font-mono-data ${pct >= 60 ? 'pfa-pos' : pct >= 30 ? '' : 'pfa-neg'}" style="${pct >= 30 && pct < 60 ? 'color:var(--pa-warn)' : ''}">${pct}%</b>`; };
+  document.getElementById('pfBreakEven').innerHTML = held.map(p => { const mv = pfBeMove(p.avgCostUsd, p.price), rows = pfCoinRows([p], null), b = rows[0] ? rows[0].bar : null;
+    const tr = T ? T.rows.find(r => r.asset === p.asset) : null;
+    const probs = tr && tr.probs ? `<div class="pfp-prob">${tr.probs.map(x => `<div><small>${esc(x.k)}</small>${cell(x.p)}</div>`).join('')}</div>`
+      : `<p class="pfa-sub mt-2">${p.price === null ? 'No current price: no chance computed.' : tr && tr.reason ? esc(tr.reason) : _beHist.err ? 'Price history unavailable: chances not shown.' : 'Loading daily price history…'}</p>`;
+    return `<div class="pfp-be" data-be-asset="${esc(p.asset)}"><div class="pfa-crow-top"><span class="pfa-coin" style="background:${PF_COIN_COLORS[p.asset] || '#3B494C'}" aria-hidden="true">${esc(String(p.asset).slice(0, 4))}</span>`
+      + `<div class="min-w-0"><b>${esc(p.asset)}</b> ${mv === null ? '<span class="pfa-sub">break-even unknown</span>' : mv <= 0 ? '<span class="pfa-sub">is at or above break-even</span>' : `<span class="pfa-sub">needs</span> <b class="font-mono-data pfa-neg" data-be-move>${pfBeMoveText(mv)}</b>`}</div>`
+      + `<div class="pfa-r font-mono-data"><span class="pfa-sub">break-even</span><br><b>${p.avgCostUsd === null ? 'unknown' : pfMoney(p.avgCostUsd, dp(p.avgCostUsd))}</b></div></div>`
+      + `<div style="margin-left:42px">${b ? bar({ now: b.now, avg: b.avg }) : ''}<div class="pfa-clabels"><span>Now <b class="font-mono-data">${p.price === null ? '—' : pfMoney(p.price, dp(p.price))}</b></span><span>Avg cost <b class="font-mono-data">${p.avgCostUsd === null ? '—' : pfMoney(p.avgCostUsd, dp(p.avgCostUsd))}</b></span></div>${probs}</div></div>`; }).join('');
+  const sig = T ? T.rows.filter(r => r.probs).map(r => `${esc(r.asset)} σ ${(r.sigma * 100).toFixed(0)}% ${r.isLive ? '●' : '○'} · μ ${(r.mu * 100).toFixed(0)}%`).join(' · ') : '';
+  document.getElementById('pfBeFoot').innerHTML = `Chance = V1's log-normal model: the price is at or above break-even at each horizon. ${sig ? sig + ' (● live volatility, ○ calibration fallback). ' : ''}Not a forecast and not advice.`;
+  // ---- 3. scenarios as bars against the cost basis (pfScenario) ----
+  const S = pfScenarioBars(m.positions, m.totals);
+  document.getElementById('pfScNote').innerHTML = S.cost === null ? 'Every held coin moves by the same %. The cost basis is incomplete, so no break-even line is drawn.'
+    : `Every held coin moves by the same %. The dashed line is your cost basis (<span class="font-mono-data">${pfMoney(S.cost)}</span>)${S.breakEven === null ? ': the portfolio break-even needs complete values.' : S.breakEven.above ? ': the portfolio is at or above break-even.' : `: the portfolio breaks even at <b class="font-mono-data" data-pf-be>+${S.breakEven.pct.toFixed(1)}%</b>.`}`;
+  document.getElementById('pfScenarios').innerHTML = `<div class="pfp-bars" role="img" aria-label="Portfolio value for moves from −50% to +100%${S.cost === null ? '' : ' against the cost basis ' + pfMoney(S.cost)}: ${S.rows.map(r => `${r.pct > 0 ? '+' : ''}${r.pct}% ${pfMoney(r.valueUsd)}${r.complete ? '' : ' (partial)'}, P&L ${r.pnlUsd === null ? 'unknown' : pfMoney(r.pnlUsd)}`).join('; ')}">`
+    + (S.costPos !== null ? `<div class="pfp-line" style="bottom:${S.costPos.toFixed(1)}%"><span>cost ${pfShortUsd(S.cost)}</span></div>` : '')
+    + S.rows.map(r => `<div class="pfp-b" data-sc="${r.pct}" title="${r.pct > 0 ? '+' : ''}${r.pct}%: ${pfMoney(r.valueUsd)}${r.complete ? '' : ' (partial)'} · P&L ${r.pnlUsd === null ? 'unknown' : pfMoney(r.pnlUsd)}">`
+      + `<div class="pfp-v font-mono-data"><span class="ph-only">${pfShortUsd(r.valueUsd)}</span><span class="dsk-only">${pfMoney(r.valueUsd, 0)}</span>${r.complete ? '' : '<span class="text-[#FBBF24]">*</span>'}</div>`
+      + `<div class="pfp-fill ${r.pnlUsd !== null && r.pnlUsd >= 0 ? 'up' : ''} ${r.pct === 0 ? 'now' : ''}" style="height:${r.h.toFixed(1)}%"></div>`
+      + `<div class="pfp-m font-mono-data">${r.pct > 0 ? '+' : ''}${r.pct}%</div><div class="pfp-p font-mono-data ${r.pnlUsd === null ? 'pfa-sub' : r.pnlUsd >= 0 ? 'pfa-pos' : 'pfa-neg'}" data-sc-pnl>${r.pnlUsd === null ? '—' : `<span class="ph-only">${pfShortUsd(r.pnlUsd, true)}</span><span class="dsk-only">${r.pnlUsd > 0 ? '+' : ''}${pfMoney(r.pnlUsd, 0)}</span>`}</div></div>`).join('')
+    + '</div>' + (S.rows.some(r => !r.complete) ? '<p class="pfa-sub mt-1" style="font-size:11px"><span class="text-[#FBBF24]">*</span> partial: some coins have no price; P&amp;L is shown only when every cost and price is known.</p>' : '');
   const n = _pf.narrative, out = document.getElementById('pfNarrativeOut');
   out.innerHTML = _pf.narrativeBusy ? 'Asking Gemini through V1…' : !n ? '' : n.error ? `${chip('UNAVAILABLE', 'bad')} ${esc(n.error)}` :
     `<p class="text-[12px] text-[#98A4A8] mb-1">Gemini (gemini-3.6-flash) via V1 · generated ${esc(fmtUtc(n.ts))} · an AI interpretation from the model's own knowledge, not a V2 score or advice. Sent: holding weights only.</p><p class="whitespace-pre-wrap text-[#E6E8EC]">${esc(n.analysis)}</p>`;

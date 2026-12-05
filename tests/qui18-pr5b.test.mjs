@@ -8,7 +8,7 @@ import vm from 'node:vm';
 const SRC = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const a = SRC.indexOf('// ---- BEGIN view-model helpers'), b = SRC.indexOf('// ---- END view-model helpers ----');
 const ctx = vm.createContext({});
-vm.runInContext(SRC.slice(a, b) + '\nthis.api = { pfLedgerView, pfActiveBuys, PF_TYPES };', ctx);
+vm.runInContext(SRC.slice(a, b) + '\nthis.api = { pfLedgerView, pfActiveBuys, PF_TYPES, pfPlanResult, pfDryPowder, pfBeMove, pfBeMoveText, pfScenarioBars, pfScenario, PF_SCENARIO_PCTS, pfShortUsd };', ctx);
 const H = ctx.api;
 const D = (d) => Date.parse(d + 'T00:00:00Z');
 const ids = (rows) => JSON.parse(JSON.stringify(rows.map((t) => t.id)));
@@ -60,4 +60,47 @@ test('"N buys" counts active buys only: reversal rows and reversed buys do not c
 
 test('empty or missing ledger: no rows, no groups', () => {
   for (const x of [[], null, undefined]) { const V = H.pfLedgerView(x); assert.equal(V.all.length, 0); assert.deepEqual(Object.keys(V.groups), []); }
+});
+
+// ---- Planning ----
+const P = (o) => ({ asset: 'BTC', qty: 0.02, avgCostUsd: 97216.21, costUsd: 0.02 * 97216.21, price: 60034.5, valueUsd: 0.02 * 60034.5, unrealizedUsd: 0, ...o });
+
+test('plan a purchase: figures are pfDryPowder\'s; break-even move after = (r.newAvg / price − 1) × 100 with the "Move needed" text', () => {
+  const p = P(), R = H.pfPlanResult(p, 840.77), r = H.pfDryPowder(p, 840.77, p.price);
+  assert.equal(R.state, 'ok');
+  assert.deepEqual(JSON.parse(JSON.stringify(R.r)), JSON.parse(JSON.stringify(r)));
+  assert.equal(R.beAfter, (r.newAvg / p.price - 1) * 100);
+  assert.equal(H.pfBeMoveText(R.beAfter), ((r.newAvg / p.price - 1) * 100 >= 0 ? '+' : '') + ((r.newAvg / p.price - 1) * 100).toFixed(1) + '%');
+  assert.equal(R.beBefore, H.pfBeMove(p.avgCostUsd, p.price));
+  assert.ok(R.bar.newAvg < R.bar.avg && R.bar.now < R.bar.newAvg && R.bar.avg < 100, 'bar: now < new average < old average');
+});
+
+test('plan a purchase: no price, unknown average and no amount are explicit states, never a zero figure', () => {
+  assert.equal(H.pfPlanResult(P({ price: null }), 100).state, 'noprice');
+  assert.equal(H.pfPlanResult(P({ avgCostUsd: null }), 100).state, 'unknown');
+  const z = H.pfPlanResult(P(), 0); assert.equal(z.state, 'noamount'); assert.equal(z.bar.newAvg, null);
+  assert.equal(H.pfPlanResult(null, 100).state, 'none');
+  assert.equal(H.pfBeMoveText(H.pfBeMove(null, 10)), '—');
+});
+
+test('scenarios: exactly −50, −25, 0, +25, +50, +100 from pfScenario; null P&L stays null', () => {
+  assert.deepEqual(JSON.parse(JSON.stringify(H.PF_SCENARIO_PCTS)), [-50, -25, 0, 25, 50, 100]);
+  const pos = [P()], T = { costUsd: { value: pos[0].costUsd, complete: true }, valueUsd: { value: pos[0].valueUsd, complete: true } };
+  const S = H.pfScenarioBars(pos, T);
+  assert.deepEqual(JSON.parse(JSON.stringify(S.rows.map((r) => r.pct))), [-50, -25, 0, 25, 50, 100]);
+  for (const r of S.rows) { const e = H.pfScenario(pos, r.pct); assert.equal(r.valueUsd, e.valueUsd); assert.equal(r.pnlUsd, e.pnlUsd); }
+  assert.ok(Math.abs(S.breakEven.pct - (97216.21 / 60034.5 - 1) * 100) < 1e-9, 'portfolio break-even = cost / value − 1');
+  assert.ok(S.rows.every((r) => r.h > 0 && r.h <= 100) && S.costPos > 0 && S.costPos <= 100);
+  const unknownCost = H.pfScenarioBars([P({ costUsd: null, avgCostUsd: null })], { costUsd: { value: 0, complete: false }, valueUsd: T.valueUsd });
+  assert.ok(unknownCost.rows.every((r) => r.pnlUsd === null), 'cost unknown: P&L is null (shown "—"), not zero');
+  assert.equal(unknownCost.breakEven, null); assert.equal(unknownCost.cost, null);
+  const partialValue = H.pfScenarioBars(pos, { costUsd: T.costUsd, valueUsd: { value: 100, complete: false } });
+  assert.equal(partialValue.breakEven, null, 'value incomplete: no portfolio break-even figure');
+  const above = H.pfScenarioBars([P({ price: 120000, valueUsd: 2400 })], { costUsd: T.costUsd, valueUsd: { value: 2400, complete: true } });
+  assert.deepEqual(JSON.parse(JSON.stringify(above.breakEven)), { above: true, pct: null });
+});
+
+test('short amounts for phones', () => {
+  assert.equal(H.pfShortUsd(1308.08), '$1.3k'); assert.equal(H.pfShortUsd(-2851.15, true), '−$2.9k');
+  assert.equal(H.pfShortUsd(1073.07, true), '+$1.1k'); assert.equal(H.pfShortUsd(235), '$235'); assert.equal(H.pfShortUsd(null), '—');
 });

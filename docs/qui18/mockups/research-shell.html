@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<!-- QUI-18 mockup 1: Aurora app shell (D4) and Research area (D1, D2, D5, G1).
+     Static mockup for review only. Values are illustrative. Some are copied from the live site on 5 Dec 2026; CIs, Foufi and k-NN variant values are placeholders.
+     URL parameters: ?tab=experiments|comparison|knn-forecast|knn-history|trader  &sheet=1 (open More sheet) -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QUI-18 mockup · Aurora shell and Research</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&family=Material+Symbols+Outlined" rel="stylesheet">
+<style>
+:root{--bg:#0B0D1A;--ink:#F5F7FF;--mute:#9399B8;--soft:#C4C9E0;--line:rgba(255,255,255,.12);--card:rgba(255,255,255,.055);
+  --grad:linear-gradient(135deg,#A78BFA 0%,#60A5FA 50%,#34D399 100%);--up:#34D399;--down:#FB7185;--warn:#FBBF24;--v1:#F59E0B}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Inter,system-ui,sans-serif}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(700px 400px at 10% 0%,rgba(124,58,237,.35),transparent 60%),radial-gradient(600px 400px at 100% 20%,rgba(14,165,233,.25),transparent 60%),radial-gradient(500px 300px at 50% 100%,rgba(16,185,129,.14),transparent 60%)}
+.ms{font-family:'Material Symbols Outlined';font-size:20px;line-height:1;font-weight:400;font-style:normal}
+.mono{font-family:'JetBrains Mono',monospace}
+/* Header */
+header{position:sticky;top:0;z-index:20;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);background:rgba(11,13,26,.72);border-bottom:1px solid var(--line)}
+.hbar{max-width:1080px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:10px 16px;min-height:56px}
+.brand{font-weight:700;font-size:16px;white-space:nowrap}
+.brand b{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.crumb{color:var(--mute);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
+.icon-btn{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--soft);display:grid;place-items:center;flex:none}
+.areas{display:none;gap:4px;flex:1;justify-content:center}
+.areas a{color:var(--mute);text-decoration:none;padding:8px 12px;border-radius:999px;font-size:13px;display:flex;align-items:center;gap:6px;min-height:40px}
+.areas a[aria-current="page"]{background:var(--grad);color:#fff}
+@media(min-width:768px){.areas{display:flex}.crumb{display:none}}
+/* Area sub-tabs */
+.subtabs{max-width:1080px;margin:0 auto;display:flex;gap:6px;padding:10px 16px 4px;overflow-x:auto;scrollbar-width:none}
+.subtabs::-webkit-scrollbar{display:none}
+.subtabs a{flex:none;display:flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--soft);text-decoration:none;font-size:13px;white-space:nowrap}
+.subtabs a[aria-current="page"]{background:var(--grad);border-color:transparent;color:#fff;font-weight:600}
+.subtabs a .v1dot{width:6px;height:6px;border-radius:50%;background:var(--v1)}
+.subtabs a[aria-current="page"] .v1dot{background:#fff}
+main{max-width:1080px;margin:0 auto;padding:6px 16px 120px}
+/* Cards */
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:12px;box-shadow:0 10px 32px rgba(0,0,0,.2);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);min-width:0}
+.eyebrow{font:600 10px Inter,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:var(--mute);margin:0 0 8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+h1{font-size:20px;margin:6px 0 2px}
+h2{font-size:15px;margin:0 0 4px}
+.sub{color:var(--mute);font-size:12px;margin:0}
+.v1badge{display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:999px;border:1px solid rgba(245,158,11,.45);background:rgba(245,158,11,.12);color:#FCD34D;font:600 10px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.v1note{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:14px;border:1px solid rgba(245,158,11,.3);background:rgba(245,158,11,.07);font-size:12px;color:var(--soft);margin-top:12px}
+.grid{display:grid;gap:12px}
+@media(min-width:768px){.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}}
+.stat{font-size:28px;font-weight:700}
+.chip{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font:600 10px Inter;letter-spacing:.05em;text-transform:uppercase;border:1px solid var(--line)}
+.ok{color:var(--up);border-color:rgba(52,211,153,.4);background:rgba(52,211,153,.08)}
+.bad{color:var(--down);border-color:rgba(251,113,133,.4);background:rgba(251,113,133,.08)}
+.amb{color:var(--warn);border-color:rgba(251,191,36,.4);background:rgba(251,191,36,.08)}
+.neu{color:var(--soft)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid rgba(255,255,255,.06);font-size:13px}
+.row:first-child{border-top:0}
+details.more{margin-top:12px}
+details.more>summary{cursor:pointer;list-style:none;display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid rgba(255,255,255,.14);border-radius:12px;background:rgba(255,255,255,.06);font-size:12px;color:var(--soft)}
+details.more>summary::-webkit-details-marker{display:none}
+details.more>summary:after{content:"＋";margin-left:10px;color:#A78BFA}
+details.more[open]>summary:after{content:"−"}
+.fc{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media(min-width:768px){.fc{grid-template-columns:repeat(3,1fr)}}
+.fc .card{margin:0;padding:12px}
+.fc .p{font-size:24px;font-weight:700}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;gap:2px;background:rgba(255,255,255,.03)}
+.seg button{border:0;background:none;color:var(--soft);min-height:44px;min-width:44px;padding:0 12px;border-radius:999px;font:500 12px Inter}
+.seg button[aria-pressed="true"]{background:rgba(255,255,255,.14);color:#fff}
+.bars{display:grid;gap:10px;margin-top:10px}
+.bar{display:grid;grid-template-columns:minmax(92px,1fr) 2fr auto;gap:8px;align-items:center;font-size:12px}
+.track{height:10px;border-radius:99px;background:rgba(255,255,255,.09);position:relative}
+.track .ci{position:absolute;top:2px;height:6px;border-radius:99px;opacity:.35}
+.track .pt{position:absolute;top:-3px;width:4px;height:16px;border-radius:2px;margin-left:-2px}
+.track:before{content:"";position:absolute;left:50%;top:-4px;height:18px;border-left:1px dashed var(--mute)}
+svg text{font:10px Inter;fill:var(--mute)}
+/* Phone bottom pill bar (D4) */
+nav.pill{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));width:min(92vw,420px);display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:6px;border-radius:999px;background:rgba(20,22,40,.72);border:1px solid var(--line);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);box-shadow:0 14px 40px rgba(0,0,0,.45);z-index:30}
+nav.pill a{min-height:52px;border-radius:999px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#9399B8;text-decoration:none;font:600 10px Inter}
+nav.pill a[aria-current="page"]{background:var(--grad);color:#fff}
+@media(min-width:768px){nav.pill{display:none}}
+/* More sheet */
+.sheet{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));width:min(92vw,420px);border-radius:22px;background:rgba(20,22,40,.94);border:1px solid var(--line);padding:12px;z-index:29;box-shadow:0 20px 50px rgba(0,0,0,.5);display:none}
+.sheet.open{display:block}
+.sheet h3{font:600 10px Inter;letter-spacing:.09em;text-transform:uppercase;color:var(--mute);margin:6px 8px}
+.sheet a{display:flex;align-items:center;gap:12px;min-height:48px;padding:0 12px;border-radius:14px;color:var(--ink);text-decoration:none}
+.sheet a[aria-current="page"]{background:rgba(255,255,255,.08)}
+.sheet a small{color:var(--mute);margin-left:auto;font-size:11px}
+.mock{position:fixed;top:64px;right:8px;z-index:40;font:600 9px Inter;letter-spacing:.08em;text-transform:uppercase;color:#0B0D1A;background:#FCD34D;padding:3px 7px;border-radius:6px;opacity:.85}
+</style>
+</head>
+<body>
+<div class="mock">Mockup · illustrative values</div>
+<header>
+  <div class="hbar">
+    <div class="brand">CryptoPulse <b>V2</b></div>
+    <div class="crumb">Research</div>
+    <nav class="areas" aria-label="Areas">
+      <a href="#"><span class="ms">account_balance_wallet</span>Portfolio</a>
+      <a href="#"><span class="ms">insights</span>Sentiment V2</a>
+      <a href="#"><span class="ms">public</span>Market</a>
+      <a href="#" aria-current="page"><span class="ms">science</span>Research</a>
+      <a href="#"><span class="ms">notifications</span>Alerts</a>
+      <a href="#"><span class="ms">settings</span>Settings</a>
+    </nav>
+    <button class="icon-btn" aria-label="Refresh"><span class="ms">refresh</span></button>
+  </div>
+  <nav class="subtabs" aria-label="Research sections" id="subtabs"></nav>
+</header>
+
+<main id="main"></main>
+
+<nav class="pill" aria-label="Main">
+  <a href="#"><span class="ms">account_balance_wallet</span>Portfolio</a>
+  <a href="#"><span class="ms">insights</span>V2</a>
+  <a href="#"><span class="ms">public</span>Market</a>
+  <a href="#" id="moreBtn" aria-current="page" aria-haspopup="dialog"><span class="ms">science</span>Research</a>
+</nav>
+<div class="sheet" id="sheet" role="dialog" aria-label="More areas">
+  <h3>More areas</h3>
+  <a href="#" aria-current="page"><span class="ms">science</span>Research<small>5 sections</small></a>
+  <a href="#"><span class="ms">notifications</span>Alerts</a>
+  <a href="#"><span class="ms">settings</span>Settings</a>
+</div>
+
+<script>
+const TABS = [
+  ['experiments','Experiments',false],['comparison','Comparison',true],['knn-forecast','k-NN Forecast',true],
+  ['knn-history','k-NN History',true],['trader','Trader',true]];
+const q = new URLSearchParams(location.search);
+const cur = TABS.some(t => t[0] === q.get('tab')) ? q.get('tab') : 'experiments';
+document.getElementById('subtabs').innerHTML = TABS.map(([k, l, v1]) =>
+  `<a href="?tab=${k}" ${k === cur ? 'aria-current="page"' : ''}>${l}${v1 ? '<span class="v1dot" title="Uses V1 input"></span>' : ''}</a>`).join('');
+{ const a = document.querySelector('#subtabs [aria-current]'); const r = document.getElementById('subtabs'); if (a) r.scrollLeft = a.offsetLeft - (r.clientWidth - a.offsetWidth) / 2; }
+if (q.get('sheet')) document.getElementById('sheet').classList.add('open');
+document.getElementById('moreBtn').onclick = (e) => { e.preventDefault(); document.getElementById('sheet').classList.toggle('open'); };
+
+const V1NOTE = (what) => `<div class="v1note"><span class="v1badge">V1 input</span><span>${what} Read it as research, not as a V2 decision.</span></div>`;
+
+const PAGES = {
+experiments: `
+  <p class="eyebrow">Research · Experiments</p>
+  <h1>Experiments and evidence</h1>
+  <p class="sub">What each research question tests, and how far it has got. Updated 2026-12-05 11:30 UTC.</p>
+  <div class="grid g3" style="margin-top:4px">
+    <div class="card"><p class="eyebrow">Goal A</p><h2>Early detection of significant market moves</h2>
+      <p class="sub">Liquidation, options and macro detectors. Derived events only, not an input to any prediction.</p>
+      <div class="row"><span>Last run</span><span class="mono">11:00 UTC · 30 min ago</span></div>
+      <div class="row"><span>Events since 28 Nov</span><span class="mono">50</span></div></div>
+    <div class="card"><p class="eyebrow">Detectors</p>
+      <div class="row"><span>OKX BTC perpetual liquidations</span><span class="chip amb">Low baseline</span></div>
+      <div class="row"><span>Binance USDS-M liquidations</span><span class="chip neu">Disabled</span></div>
+      <div class="row"><span>Deribit DVOL / open interest</span><span class="chip bad">Blocked</span></div>
+      <div class="row"><span>FRED macro calendar</span><span class="chip ok">OK</span></div></div>
+    <div class="card"><p class="eyebrow">Evaluation</p><p class="sub">Not reported by the API. The pre-declared protocol is in the register.</p></div>
+  </div>
+  <details class="more"><summary>Experiment register</summary><div class="card">All research questions and where they stand.</div></details>
+  <details class="more"><summary>Past simulations</summary><div class="card">Offline research, not live predictions.</div></details>
+  <details class="more"><summary>Accuracy by market mood</summary><div class="card">Accuracy in calm and in stressed markets (latest run).</div></details>`,
+
+comparison: `
+  <p class="eyebrow">Research · Comparison <span class="v1badge">V1 input</span></p>
+  <h1>Does the forecast engine beat V1 sentiment?</h1>
+  <p class="sub">Outcome comparison, read-only. Last 500 decisions per asset and horizon.</p>
+  ${V1NOTE('V1 sentiment is one side of this comparison.')}
+  <div class="card"><div style="display:flex;gap:8px;flex-wrap:wrap">
+    <div class="seg" role="group" aria-label="Asset"><button aria-pressed="true">All</button><button>BTC</button><button>ETH</button><button>LINK</button></div>
+    <div class="seg" role="group" aria-label="Horizon"><button>12 h</button><button aria-pressed="true">24 h</button></div>
+    <div class="seg" role="group" aria-label="Window"><button>24H</button><button>7D</button><button>1M</button><button aria-pressed="true">All</button></div></div></div>
+  <div class="card"><p class="eyebrow">Verdict per asset · directional accuracy, 95 % CI</p>
+    <p class="sub">Dot = observed hit rate. Bar = 95 % confidence interval. Dashed line = 50 %.</p>
+    <div class="bars">
+      ${[['BTC · V1',63,58,68,'#F59E0B'],['BTC · engine',51,46,56,'#60A5FA'],['ETH · V1',59,54,64,'#F59E0B'],['ETH · engine',49,44,54,'#60A5FA'],['LINK · V1',57,52,62,'#F59E0B'],['LINK · engine',44,39,49,'#60A5FA']]
+        .map(([l,p,a,b,c]) => `<div class="bar"><span>${l}</span><div class="track"><div class="ci" style="left:${a}%;width:${b-a}%;background:${c}"></div><div class="pt" style="left:${p}%;background:${c}"></div></div><span class="mono">${p}%</span></div>`).join('')}
+    </div>
+    <div class="row" style="margin-top:10px"><span>BTC</span><span class="chip" style="color:#FCD34D;border-color:rgba(245,158,11,.45)">V1 better</span></div>
+    <div class="row"><span>ETH</span><span class="chip neu">No clear winner</span></div>
+    <div class="row"><span>LINK</span><span class="chip" style="color:#FCD34D;border-color:rgba(245,158,11,.45)">V1 better</span></div>
+    <p class="sub" style="margin-top:8px">Graph treatment to be approved by Olivier (D2). Hit rates from the live page on 5 Dec; CI bounds are placeholders.</p></div>
+  <details class="more"><summary>Same decisions vs simple rules</summary><div class="card">
+    <div class="row"><span>Forecast engine</span><span class="mono">45 % · 41–49 %</span></div>
+    <div class="row"><span>Always "up"</span><span class="mono">40 % · 36–43 %</span></div>
+    <div class="row"><span>Always "down"</span><span class="mono">60 % · 57–64 %</span></div></div></details>
+  <details class="more"><summary>How this is decided</summary><div class="card sub">Definitions, windows and missing-data rules, unchanged from the current page.</div></details>`,
+
+'knn-forecast': `
+  <p class="eyebrow">Research · k-NN Forecast <span class="v1badge">V1 input</span></p>
+  <h1>k-NN forecast engine</h1>
+  <p class="sub">Chance of a positive return over the horizon. Runs on PulseWorkerV2; inputs are V1 sentiment (score, regime, bottom score). ETH uses technicals only.</p>
+  ${V1NOTE('These forecasts use V1 sentiment as input.')}
+  <div class="card" style="padding:12px 14px"><p class="eyebrow">V1 regime snapshot · Foufi <span class="v1badge">V1 input</span></p>
+    <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap"><span class="stat" style="font-size:22px">—</span>
+    <span class="sub">V1 score · regime · updated time (placeholder values)</span><span class="chip ok">Fresh</span></div>
+    <p class="sub" style="margin-top:6px">Compact, secondary card (D5). Existing <span class="mono">loadFoufi</span> data path. Missing data shows "not available", never 0.</p></div>
+  <div class="card"><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+    <div class="seg" role="group" aria-label="Asset"><button aria-pressed="true">BTC</button><button>LINK</button><button>ETH</button></div>
+    <div class="seg" role="group" aria-label="Horizon"><button>12 h</button><button aria-pressed="true">24 h</button></div></div>
+    <div class="fc">
+      ${[['BTC · 12 h',85,'up'],['BTC · 24 h',54,'up'],['LINK · 12 h',60,'up'],['LINK · 24 h',46,'down'],['ETH · 12 h',78,'up'],['ETH · 24 h',80,'up']]
+        .map(([l,p,d]) => `<div class="card"><p class="eyebrow">${l} <span class="chip ok">Fresh</span></p><div class="p" style="color:${d==='up'?'var(--up)':'var(--down)'}">${p}%</div><p class="sub">${d === 'up' ? '▲ up' : '▼ down'} · 09:01 UTC</p></div>`).join('')}
+    </div></div>
+  <div class="card"><p class="eyebrow">BTC · next 24 h</p><div style="display:flex;align-items:baseline;gap:10px"><span class="stat">54%</span><span class="sub">chance of a positive 24 h return</span></div>
+    <p class="sub">AI evidence review: model 60 % → 54 % (−6 pts, signal capped at 0 pts).</p></div>
+  <details class="more"><summary>Similar days and price chart</summary><div class="card sub">Similar historical days, BTC price and past forecasts. Unchanged content.</div></details>
+  <details class="more"><summary>Track record, data freshness, system health</summary><div class="card sub">Unchanged content, collapsed by default on phones.</div></details>`,
+
+'knn-history': `
+  <p class="eyebrow">Research · k-NN History <span class="v1badge">V1 input</span></p>
+  <h1>k-NN prediction history</h1>
+  <p class="sub">Past forecasts against what happened, and the accuracy of each k-NN variant. Former "Sentiment V1 › History" (G1).</p>
+  ${V1NOTE('The k-NN engine and its variants use V1 sentiment as input.')}
+  <div class="card"><p class="eyebrow">Forecasts vs actual · BTC 24 h</p>
+    <svg viewBox="0 0 360 150" width="100%" height="170" role="img" aria-label="Sample chart: BTC price with past forecast directions">
+      <rect x="0" y="0" width="360" height="130" fill="rgba(255,255,255,.02)"/>
+      <polyline fill="none" stroke="#C4C9E0" stroke-width="1.6" points="0,60 30,55 60,70 90,64 120,80 150,76 180,92 210,88 240,104 270,98 300,110 330,106 360,112"/>
+      ${[[30,55,1],[90,64,0],[150,76,0],[210,88,1],[270,98,0],[330,106,0]].map(([x,y,u]) => `<circle cx="${x}" cy="${y}" r="4" fill="${u?'#34D399':'#FB7185'}"/>`).join('')}
+      <text x="0" y="146">28 Nov</text><text x="160" y="146">1 Dec</text><text x="322" y="146">5 Dec</text></svg>
+    <p class="sub">Green = forecast up, red = forecast down. Filled = correct (in the real chart).</p></div>
+  <div class="card"><p class="eyebrow">k-NN variants · accuracy on resolved predictions</p>
+    <div class="bars">
+      ${[['Original',52,'#60A5FA'],['Experimental',49,'#A78BFA'],['Calibrated',51,'#34D399']].map(([l,p,c]) => `<div class="bar"><span>${l}</span><div class="track"><div class="pt" style="left:${p}%;background:${c}"></div></div><span class="mono">${p}%</span></div>`).join('')}
+    </div></div>
+  <details class="more"><summary>Combined benchmark chart</summary><div class="card sub">The one canonical benchmark chart. Unchanged data.</div></details>
+  <details class="more"><summary>Model health (last 40 resolved)</summary><div class="card sub">Unchanged data.</div></details>`,
+
+trader: `
+  <p class="eyebrow">Research · Trader <span class="v1badge">V1 input</span></p>
+  <h1>Trader analysis</h1>
+  <p class="sub">An AI-written trading view of the current snapshot. Uses the V1 Gemini route.</p>
+  ${V1NOTE('This analysis is produced by the V1 Worker.')}
+  <div class="card"><p class="eyebrow">Run analysis</p>
+    <p class="sub">The analysis is created on request. It is not stored and it is not financial advice.</p>
+    <button style="margin-top:10px;min-height:44px;padding:0 18px;border-radius:12px;border:0;background:var(--grad);color:#fff;font:600 13px Inter">Analyse the current snapshot</button></div>
+  <div class="card"><p class="eyebrow">States</p>
+    <div class="row"><span>Loading</span><span class="sub">"Analysing…" with a spinner</span></div>
+    <div class="row"><span>Error</span><span class="sub">"V1 Worker not reachable. Try again."</span></div>
+    <div class="row"><span>Result</span><span class="sub">Text with the snapshot time</span></div></div>`
+};
+document.getElementById('main').innerHTML = PAGES[cur];
+</script>
+</body>
+</html>

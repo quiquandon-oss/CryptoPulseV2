@@ -20,20 +20,18 @@ const FIXTURE = { latest: [
       return r.fulfill({ status: 200, headers: { 'Access-Control-Allow-Origin': '*', 'Content-Type': 'application/json' }, body: JSON.stringify(FIXTURE) });
     });
     const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
-    await p.goto(BASE + '#sentiment-v2/forecast'); await p.waitForTimeout(7000);
-    const covRows = await p.$$eval('#flCovBody tr', (t) => t.length);
-    ok(covRows === 6, `${name}: forecast coverage table has 6 rows (2 models + both, × 2 horizons): ${covRows}`);
-    await p.click('#flPeriods button:has-text("All")'); await p.waitForTimeout(800);
-    const tfm24 = await p.$eval('#flCovBody', (b) => b.textContent);
-    ok(/TimesFM 2\.5/.test(tfm24) && /Chronos-2/.test(tfm24), `${name}: coverage names both models`);
-    ok(await p.$$eval('#flLedgerBody tr', (t) => t.length) > 0 || await p.$$eval('#flLedgerCards li', (t) => t.length) > 0, `${name}: ledger rows rendered`);
-    if (name === 'desktop') ok(/issued/.test(await p.$eval('#flLedgerBody', (b) => b.textContent)), 'ledger shows issued/target per forecast');
+    await p.goto(BASE + '#sentiment-v2/aurora-forecast'); await p.waitForTimeout(7000);
+    ok(await p.isVisible('#afEvidence') && await p.isVisible('#afScoreboard') && await p.isVisible('#afTechnical'),
+      `${name}: Aurora Forecast evidence, scoreboard and technical sections render`);
+    ok(await p.$('#afChart') && await p.$('#afTechChart'), `${name}: Aurora Forecast charts are present`);
+    await p.goto(BASE + '#sentiment-v2/aurora-learning'); await p.waitForTimeout(7000);
+    ok(await p.isVisible('#alProgress') && await p.isVisible('#alSentimentTrack') && await p.isVisible('#view-qui11'),
+      `${name}: Aurora Learning contains progress, sentiment track record and QUI-11`);
+    const learning = (await p.textContent('#alVerdict')).replace(/\s+/g, ' ');
+    ok(!/^Loading/.test(learning), `${name}: GLM learning status rendered: ${learning.slice(0, 100)}`);
     await p.goto(BASE + '#research'); await p.waitForTimeout(2500);
     ok(await p.isVisible('#historyBacktestTitle') && await p.isVisible('#regimeSplitTitle'), `${name}: backtests are in Research`);
-    await p.goto(BASE + '#sentiment-v2/evidence'); await p.waitForTimeout(5000);
-    ok(await p.isVisible('#prospectiveCard') && !(await p.isVisible('#historyBacktestTitle')), `${name}: V2 > Evidence / GLM shows the prospective evaluations, no backtests`);
-    const ge = (await p.textContent('#glmEvalBody')).replace(/\s+/g, ' ');
-    ok(!/^Loading/.test(ge) && /(NO APPLIED ADJUSTMENT YET|INSUFFICIENT SAMPLE|SAMPLE SUFFICIENT|UNAVAILABLE)/.test(ge), `${name}: GLM-PE-1 rendered: ${ge.slice(0, 90)}`);
+
     await p.goto(BASE + '#sentiment-v1'); await p.waitForTimeout(4000);
     const fb = (await p.textContent('#foufiBody')).replace(/\s+/g, ' ');
     if (!process.env.LIVE_V1) {

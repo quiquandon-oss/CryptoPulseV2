@@ -107,6 +107,17 @@
   @keyframes ux-shimmer { from { background-position: 200% 0 } to { background-position: -200% 0 } }
   /* floating add button (Portfolio › Transactions, phones) */
   #pfFab { position: fixed; right: 16px; bottom: calc(var(--nav-h) + 16px + env(safe-area-inset-bottom)); z-index: 40; min-height: 56px; padding: 0 1.25rem; border-radius: 28px; background: #00E0FF; color: #0B0E11; font-weight: 700; font-size: 15px; box-shadow: 0 8px 24px rgba(0,0,0,.45); display: inline-flex; align-items: center; gap: .35rem; }
+  .cmp-ci-asset { margin-top: .6rem; }
+  .cmp-ci-row { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); align-items: center; column-gap: .6rem; row-gap: .1rem; margin-top: .3rem; }
+  .cmp-ci-lab { font-size: 12px; color: #BAC9CD; }
+  .cmp-ci-track { position: relative; height: 14px; border-radius: 999px; background: rgba(255,255,255,.06); }
+  .cmp-ci-50 { position: absolute; left: 50%; top: -3px; bottom: -3px; border-left: 1px dashed #8A9599; }
+  .cmp-ci-range { position: absolute; top: 4px; height: 6px; border-radius: 999px; opacity: .45; }
+  .cmp-ci-pt { position: absolute; top: 1px; width: 12px; height: 12px; margin-left: -6px; border-radius: 999px; border: 2px solid #0B0E11; }
+  .cmp-ci-val { grid-column: 2; font-size: 11.5px; color: #E6E8EC; }
+  .cmp-ci-key { display: inline-block; width: 10px; height: 10px; border-radius: 999px; margin-right: 5px; vertical-align: -1px; }
+  .cmp-ci-key-line { width: 0; height: 10px; border-radius: 0; border-left: 1px dashed #8A9599; margin-left: 4px; }
+  @media (max-width: 399px) { .cmp-ci-row { grid-template-columns: minmax(0, 1fr); } .cmp-ci-val { grid-column: 1; } }
   .v1-badge { display: inline-block; padding: 1px 7px; border-radius: 999px; border: 1px solid rgba(245,158,11,.45); background: rgba(245,158,11,.12); color: #FCD34D; font-size: 10.5px; font-weight: 600; letter-spacing: .02em; vertical-align: middle; }
   .v1-dot { display: inline-block; width: 6px; height: 6px; margin-left: 6px; border-radius: 999px; background: #F59E0B; vertical-align: middle; }
   @media (min-width: 768px) { #pfFab { display: none !important; } }
@@ -120,6 +131,8 @@
     /* 44 px touch targets; inline text links inside sentences are exempt (WCAG 2.5.8) */
     button:not(.underline):not(.nav-tab-mobile):not(.chart-fs-btn), select, input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]), summary, .ux-rows-btn { min-height: 44px; }
     [role=group] > button { min-height: 40px !important; }
+    /* QUI-18 PR 4 (ChatGPT 8a308145, condition 8): the Comparison selectors are 44 px touch targets on phones. */
+    #cmpAssets > button, #cmpHorizons > button, #cmpPresets > button { min-height: 44px !important; }
     #areaTabs [role=tab] { min-height: 44px !important; }
     /* QUI-17: the V2 row is 4 tabs; at 320-359 px they must all fit without scrolling */
     @media (max-width: 359px) { #areaTabs [role=tab] { padding-left: .5rem; padding-right: .5rem; font-size: 12.5px; } }
@@ -2389,7 +2402,7 @@ function cmpRecordRows(res, n){
 var CMP_ASSETS = ['BTC', 'ETH', 'LINK'];
 var CMP_HORIZONS = [12, 24];
 var CMP_MIN_BUCKET_N = 5;
-var CMP_COLORS = { v1: '#3B82F6', v2b: '#A78BFA', v2f: '#00E0FF', pos: '#4AE176', neg: '#FFB4AB', neu: '#8A9599' };
+var CMP_COLORS = { v1: '#F59E0B', v2b: '#A78BFA', v2f: '#60A5FA', pos: '#4AE176', neg: '#FFB4AB', neu: '#8A9599' };
 // classify one GET response: ok | unavailable (asset not supported by the deployed backend yet) | not_deployed | error
 function cmpFeedStatus(res){
   if(res && res.ok) return { state: 'ok', note: '' };
@@ -2555,6 +2568,25 @@ function cmpHeadline(entries){
     : { chip: 'NOT ENOUGH DATA', tone: 'neutral', say: `${m.nResolvedPairs || 0} of the 30 comparisons needed so far.` };
   const rows = ok.map((e) => ({ asset: e.asset, ...short(e.model) }));
   return { tone, text, rows };
+}
+// ---- QUI-18 D2 (Olivier; ChatGPT gate 8a308145): Comparison hit-rate graph. A pure mapping of the existing
+// per-asset summary model (cmpSummaryModel: accV1, accV2f with the backend ci95, claim) to graph rows. It plots the
+// supplied values only: no accuracy, interval, sample size or verdict is recalculated. Proportions stay proportions;
+// only the renderer turns them into positions. A missing interval stays missing; an asset without data says so.
+var CMP_GRAPH_SERIES = [['v1', 'V1 sentiment', 'accV1'], ['v2f', 'Forecast + GLM', 'accV2f']];
+function cmpCiBars(entries){
+  const num = (v) => typeof v === 'number' && isFinite(v);
+  return (Array.isArray(entries) ? entries : []).map((e) => {
+    const m = (e && e.model) || {};
+    if(m.state !== 'ok') return { asset: e && e.asset, state: m.state === 'unavailable' || m.state === 'not_deployed' || m.state === 'error' ? m.state : 'empty', series: [] };
+    const series = CMP_GRAPH_SERIES.map(([key, label, f]) => {
+      const a = m[f] || {};
+      const has = num(a.n) && a.n > 0 && num(a.rate);
+      const ci = has && Array.isArray(a.ci) && a.ci.length === 2 && num(a.ci[0]) && num(a.ci[1]) ? [a.ci[0], a.ci[1]] : null;
+      return { key, label, n: num(a.n) ? a.n : 0, correct: num(a.correct) ? a.correct : null, rate: has ? a.rate : null, ci };
+    });
+    return { asset: e.asset, state: series.some((x) => x.rate !== null) ? 'ok' : 'insufficient', claim: m.claim || null, series };
+  });
 }
 // section A: backend summary for one asset, or (several assets with data) figures pooled from the records with Wilson intervals;
 // the claim is always per asset, never pooled.
@@ -6818,7 +6850,7 @@ var cmpNPlugin = { id: 'cmpN', afterDatasetsDraw(chart){
 function renderCmpDashboard(entries, feeds, h){
   const run = (name, fn) => { try{ fn(); }catch(e){ const el = document.getElementById(name); if(el) el.innerHTML = cmpNote('error', 'This section could not be drawn.'); } };
   const main = feeds.filter(f => f.horizon === h);
-  run('cmpExec', () => renderCmpExec(cmpExecutive(entries, main)));
+  run('cmpExec', () => renderCmpExec(cmpExecutive(entries, main), cmpCiBars(entries)));
   run('cmpBaselines', () => renderCmpBaselines(cmpBaselines(main.flatMap((f) => f.records || []))));
   run('cmpTrendState', () => renderCmpTrend(main));
   run('cmpAgreeState', () => renderCmpAgree(main));
@@ -6826,10 +6858,29 @@ function renderCmpDashboard(entries, feeds, h){
   run('cmpGlm', () => renderCmpGlm(main));
   run('cmpTable', () => renderCmpTable(main));
 }
-function renderCmpExec(x){
+function cmpCiBarsHtml(rows){
+  if(!rows.length) return '';
+  const col = { v1: CMP_COLORS.v1, v2f: CMP_COLORS.v2f };
+  const pos = (v) => Math.max(0, Math.min(100, v * 100)).toFixed(2) + '%';
+  const legend = `<p class="flex flex-wrap gap-x-4 gap-y-1 text-[12px] text-[#BAC9CD]">${CMP_GRAPH_SERIES.map(([k, l]) => `<span><span class="cmp-ci-key" style="background:${col[k]}"></span>${esc(l)}</span>`).join('')}<span><span class="cmp-ci-key cmp-ci-key-line"></span>50%</span></p>`;
+  const bar = (r, x) => {
+    if(x.rate === null) return `<div class="cmp-ci-row"><span class="cmp-ci-lab">${esc(x.label)}</span><span class="text-[12px] text-[#98A4A8]">no resolved calls (n=${x.n})</span></div>`;
+    const range = x.ci ? `<div class="cmp-ci-range" style="left:${pos(x.ci[0])};width:calc(${pos(x.ci[1])} - ${pos(x.ci[0])});background:${col[x.key]}"></div>` : '';
+    const txt = cmpPct(x.rate) + ' · ' + (x.ci ? '95% CI ' + cmpPct(x.ci[0]) + '–' + cmpPct(x.ci[1]) : '95% interval not available') + ' · n=' + x.n;
+    return `<div class="cmp-ci-row" data-cmp-ci="${esc(r.asset)}-${x.key}"><span class="cmp-ci-lab">${esc(x.label)}</span>
+      <div class="cmp-ci-track" role="img" aria-label="${esc(r.asset + ' ' + x.label + ': ' + txt)}"><div class="cmp-ci-50"></div>${range}<div class="cmp-ci-pt" style="left:${pos(x.rate)};background:${col[x.key]}"></div></div>
+      <span class="cmp-ci-val font-mono-data">${esc(txt)}</span></div>`;
+  };
+  const block = (r) => r.state === 'ok' || r.state === 'insufficient'
+    ? `<div class="cmp-ci-asset"><p class="font-semibold text-[#E6E8EC] text-[13px]">${esc(r.asset)}</p>${r.series.map((x) => bar(r, x)).join('')}</div>`
+    : `<div class="cmp-ci-asset"><p class="font-semibold text-[#E6E8EC] text-[13px]">${esc(r.asset)}</p><p class="text-[12px] text-[#98A4A8]">${chip(r.state === 'unavailable' ? 'NOT AVAILABLE YET' : r.state === 'empty' ? 'NO DATA' : 'UNAVAILABLE', 'neutral')} no hit rate to show for this asset.</p></div>`;
+  return `<div class="cmp-ci mt-3 pt-3 border-t border-[#3B494C]/60" data-cmp-graph><p class="text-[12px] uppercase tracking-wide text-[#98A4A8] mb-1">Hit rate per asset · 95% interval</p>${legend}${rows.map(block).join('')}
+    <p class="text-[12px] text-[#98A4A8] mt-2">Point = share of resolved calls that were right; bar = the backend's 95% interval. The 50% line is a visual reference only, not a test. The verdict above comes from the backend.</p></div>`;
+}
+function renderCmpExec(x, graph){
   const hl = document.getElementById('cmpHeadline'), host = document.getElementById('cmpExec');
     const rowsHtml = (x.headline.rows || []).length ? `<ul class="space-y-2">${x.headline.rows.map((r) => `<li class="flex items-start gap-3"><span class="font-semibold text-[#E6E8EC] w-11 shrink-0">${esc(r.asset)}</span><span class="min-w-0">${chip(r.chip, r.tone)}<span class="block text-[13px] text-[#BAC9CD] mt-1">${esc(r.say)}</span></span></li>`).join('')}</ul>` : `<p class="font-semibold text-[#E6E8EC]">${esc(x.headline.text)}</p>`;
-  hl.innerHTML = `<div class="rounded-lg border border-[#3B494C] bg-[#0B0E11] p-3">${rowsHtml}${x.state === 'ok' ? '<details class="mt-2"><summary class="text-[13px] text-[#00E0FF] cursor-pointer">How this is decided</summary><p class="text-[12px] text-[#98A4A8] mt-1">' + esc(x.headline.text) + ' Based on the 95% confidence ranges of each side; an observation, not a planned experiment.</p></details>' : ''}${cmpUnavailChips(x.unavailable)}</div>`;
+  hl.innerHTML = `<div class="rounded-lg border border-[#3B494C] bg-[#0B0E11] p-3">${rowsHtml}${x.state === 'ok' ? '<details class="mt-2"><summary class="text-[13px] text-[#00E0FF] cursor-pointer">How this is decided</summary><p class="text-[12px] text-[#98A4A8] mt-1">' + esc(x.headline.text) + ' Based on the 95% confidence ranges of each side; an observation, not a planned experiment.</p></details>' : ''}${cmpUnavailChips(x.unavailable)}${cmpCiBarsHtml(graph || [])}</div>`;
   if(x.state !== 'ok'){ host.innerHTML = cmpGateText({ state: x.state, note: x.note, unavailable: x.unavailable }, 'comparison'); return; }
   const acc = (label, a, col, sub) => `<div class="${CMP_CELL}"><p class="text-[12px] uppercase tracking-wide text-[#98A4A8]"><span style="color:${col}">●</span> ${label}</p>${a.n
     ? `<p class="text-2xl font-bold font-mono-data text-[#E6E8EC] mt-1">${cmpPct(a.rate)}</p><p class="text-[12px] text-[#98A4A8] font-mono-data">95% CI ${cmpCi(a)}</p><p class="text-[12px] text-[#98A4A8]">${a.correct} of ${a.n} calls · n=${a.n}</p>`

@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
 const SRC = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-const area = SRC.slice(SRC.indexOf("{ key: 'sentiment-v2'"), SRC.indexOf("{ key: 'comparison'"));
+const area = SRC.slice(SRC.indexOf("{ key: 'sentiment-v2'"), SRC.indexOf("{ key: 'market'"));
 const tabs = [...area.matchAll(/\{ key: '([^']+)', label: '([^']+)', views: \[([^\]]+)\] \}/g)]
   .map((m) => ({ key: m[1], label: m[2], views: m[3] }));
 

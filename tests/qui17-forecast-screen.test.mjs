@@ -25,11 +25,33 @@ test('Forecast separates GLM evidence from numerical price forecasts', () => {
   assert.match(html, /served V2 probability, model weights or thresholds/);
 });
 
-test('Forecast scorecard uses persisted resolved outcomes and warns about unmatched cohorts', () => {
-  assert.match(html, /status==='resolved'.*correctField/);
-  assert.match(html, /Descriptive, not a head-to-head ranking/);
-  assert.match(html, /95% interval/);
-  assert.match(html, /Last-tick persistence/);
+test('P3 scoreboard uses resolved persisted samples and explicitly avoids head-to-head claims', () => {
+  assert.match(html, /status==='resolved'/);
+  assert.match(html, /These are separate resolved samples with different origins, not a head-to-head comparison/);
+  assert.match(html, /Persistence/);
+  assert.match(html, /Last 10 resolved forecasts per model/);
+});
+
+test('P1 sentiment restores the V1/V2 24-hour line and 45/55 zones with Details', () => {
+  assert.match(html, /Market sentiment · V1 \/ V2 · last 24 h/);
+  assert.match(html, /y\(55\)/);
+  assert.match(html, /y\(45\)/);
+  assert.match(html, /Details · hourly readings and source/);
+});
+
+test('P4 technical charts are behind a working Show charts disclosure', () => {
+  assert.match(html, /<summary>Show charts<\/summary>/);
+  assert.match(html, /techDetails.addEventListener\('toggle'/);
+  assert.match(html, /RSI/);
+  assert.match(html, /MACD hist/);
+  assert.match(html, /Bollinger %B/);
+});
+
+test('Forecast chart retains interactive legend and right-side price axis', () => {
+  assert.match(html, /af-legend-btn/);
+  assert.match(html, /chart\.setDatasetVisibility/);
+  assert.match(html, /chart\.options\.scales\.y\.position='right'/);
+  assert.match(html, /tooltip/);
 });
 
 test('Technical context does not describe ATR as a symmetric forecast range', () => {

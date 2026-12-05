@@ -69,6 +69,13 @@
   #areaTabs .area-tab-group, #areaTabs .area-tab-sep { flex: 0 0 auto; }
   #areaTabs.ux-fade-r { -webkit-mask-image: linear-gradient(to right, #000 82%, transparent); mask-image: linear-gradient(to right, #000 82%, transparent); }
   #areaTabs.ux-fade-l.ux-fade-r { -webkit-mask-image: linear-gradient(to right, transparent, #000 12%, #000 82%, transparent); mask-image: linear-gradient(to right, transparent, #000 12%, #000 82%, transparent); }
+  /* QUI-18 PR 2: Aurora shell (approved mockup 1). Display only. */
+  #areaNavDesktop, #areaTabs { background: rgba(255,255,255,.04) !important; border-color: rgba(255,255,255,.12) !important; border-radius: 999px !important; }
+  #areaNavDesktop .nav-tab, #areaTabs [role=tab] { border-radius: 999px !important; min-height: 44px; display: inline-flex; align-items: center; }
+  #areaNavDesktop .nav-tab[aria-current="page"], #areaTabs [role=tab][aria-selected="true"] { background: linear-gradient(135deg,#A78BFA 0%,#60A5FA 50%,#34D399 100%) !important; color: #fff !important; }
+  .cp-brand-v2 { background: linear-gradient(135deg,#A78BFA 0%,#60A5FA 50%,#34D399 100%); -webkit-background-clip: text; background-clip: text; color: transparent !important; }
+  #appTitle { min-width: 0; flex-wrap: nowrap; white-space: nowrap; }
+  #areaName { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   #areaTabsMore { display: block; margin: -0.6rem 0 .75rem auto; padding: 0 .25rem; min-height: 32px !important; font-size: 12px; color: #00E0FF; background: none; border: 0; }
   #areaTabsMore.hidden { display: none; }
   #areaTabs.ux-fade-l:not(.ux-fade-r) { -webkit-mask-image: linear-gradient(to right, transparent, #000 12%); mask-image: linear-gradient(to right, transparent, #000 12%); }
@@ -110,18 +117,23 @@
     #areaTabs [role=tab] { flex: 1 0 auto; min-height: 40px; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; padding-left: .85rem; padding-right: .85rem; }
     /* 44 px touch targets; inline text links inside sentences are exempt (WCAG 2.5.8) */
     button:not(.underline):not(.nav-tab-mobile):not(.chart-fs-btn), select, input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]), summary, .ux-rows-btn { min-height: 44px; }
-    [role=group] > button, #areaTabs [role=tab] { min-height: 40px !important; }
+    [role=group] > button { min-height: 40px !important; }
+    #areaTabs [role=tab] { min-height: 44px !important; }
     /* QUI-17: the V2 row is 4 tabs; at 320-359 px they must all fit without scrolling */
     @media (max-width: 359px) { #areaTabs [role=tab] { padding-left: .5rem; padding-right: .5rem; font-size: 12.5px; } }
   @media (max-width: 767px) { body.aur-v2-nav #areaTabs, body.aur-v2-nav #areaTabsMore { display: none !important; } }
-  /* QUI-17 PR #88 mobile nav: in V2 on phones the bottom bar is a floating rounded pill with a gradient active tab. */
+  /* QUI-17 PR #88 mobile nav, extended to every area by QUI-18 PR 2 (D4): on phones the bottom bar is a floating rounded pill
+     with a gradient active tab. */
   @media (max-width: 767px) {
-    body.aur-v2-nav #areaNavMobile { left: 50% !important; transform: translateX(-50%); bottom: calc(12px + env(safe-area-inset-bottom)) !important; width: min(92vw, 420px) !important;
+    body.aur-nav #areaNavMobile { left: 50% !important; transform: translateX(-50%); bottom: calc(12px + env(safe-area-inset-bottom)) !important; width: min(92vw, 420px) !important;
       min-height: 0 !important; padding: 6px !important; gap: 4px; border: 1px solid rgba(255,255,255,.12) !important; border-radius: 999px; background: rgba(20,22,40,.72) !important;
       backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); box-shadow: 0 10px 30px rgba(0,0,0,.35); }
-    body.aur-v2-nav #areaNavMobile > button { min-height: 52px; border-radius: 999px !important; background: transparent !important; color: #9399B8 !important; }
-    body.aur-v2-nav #areaNavMobile > button[aria-current="page"] { background: linear-gradient(135deg,#A78BFA 0%,#60A5FA 50%,#34D399 100%) !important; color: #fff !important; }
-    body.aur-v2-nav #moreSheet { bottom: calc(var(--nav-h) + 26px + env(safe-area-inset-bottom)); }
+    body.aur-nav #areaNavMobile > button { min-height: 52px; border-radius: 999px !important; background: transparent !important; color: #9399B8 !important; }
+    body.aur-nav #areaNavMobile > button[aria-current="page"] { background: linear-gradient(135deg,#A78BFA 0%,#60A5FA 50%,#34D399 100%) !important; color: #fff !important; }
+    body.aur-nav #moreSheet { bottom: calc(var(--nav-h) + 26px + env(safe-area-inset-bottom)); left: 50%; right: auto; transform: translateX(-50%); width: min(92vw, 420px); margin: 0;
+      border-radius: 22px; border-color: rgba(255,255,255,.12); background: rgba(20,22,40,.94); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); box-shadow: 0 20px 50px rgba(0,0,0,.5); }
+    body.aur-nav #moreSheet [role=menuitem] { min-height: 48px; border-radius: 14px; }
+    @media (max-width: 359px) { body.aur-nav #areaNavMobile > button > span:last-child { font-size: 10.5px; letter-spacing: 0; } }
   }
     input, select, textarea { font-size: 16px !important; }
     .ux-rows-btn { width: 100%; }
@@ -253,7 +265,7 @@
 
   <header class="mb-3 sm:mb-5">
     <div class="flex items-center justify-between gap-3">
-      <h1 class="flex items-center gap-1.5 text-lg sm:text-2xl font-bold tracking-tight"><span class="material-symbols-outlined text-[20px] text-[#00E0FF]" aria-hidden="true">monitoring</span>CryptoPulse <span class="text-[#00E0FF]">V2</span><span id="areaName" class="ml-2 text-sm font-semibold text-[#98A4A8] md:hidden"></span></h1>
+      <h1 id="appTitle" class="flex items-center gap-1.5 text-lg sm:text-2xl font-bold tracking-tight"><span class="material-symbols-outlined text-[20px] text-[#A78BFA]" aria-hidden="true">monitoring</span>CryptoPulse <span class="cp-brand-v2">V2</span><span id="areaName" class="ml-2 text-sm font-semibold text-[#98A4A8] md:hidden"></span></h1>
       <!-- Status pill (Worker/D1/Model) removed. The refresh button stays
            -- it has real independent value (force-refresh the current
            view's data), it's just no longer visually grouped with a
@@ -1397,7 +1409,7 @@
      always-visible icon buttons (no hidden desktop-only menu). Same
      .nav-tab buttons and renderNav() state, just a second surface. -->
 <!-- Phone bar: four primary areas plus "More" (the other five), generated from AREAS by renderNav(). -->
-<nav id="areaNavMobile" aria-label="Sections" class="md:hidden fixed bottom-0 left-0 w-full grid grid-cols-5 items-center py-1.5 px-1 bg-[#0B0E11] border-t border-[#3B494C] z-50"></nav>
+<nav id="areaNavMobile" aria-label="Sections" class="md:hidden fixed bottom-0 left-0 w-full grid grid-cols-4 items-center py-1.5 px-1 bg-[#0B0E11] border-t border-[#3B494C] z-50"></nav>
 <div id="moreScrim" class="hidden md:hidden" aria-hidden="true"></div>
 <div id="moreSheet" class="hidden md:hidden fixed inset-x-0 z-50 mx-2 rounded-2xl border border-[#3B494C] bg-[#1C2126] p-2 shadow-xl" role="menu" aria-label="More sections"></div>
 
@@ -2221,7 +2233,8 @@ var AREAS = [
   { key: 'alerts', label: 'Alerts', icon: 'notifications', views: ['alerts'] },
   { key: 'settings', label: 'Settings', icon: 'settings', views: ['settings'] },
 ];
-var MOBILE_PRIMARY_AREAS = ['portfolio', 'sentiment-v1', 'sentiment-v2', 'comparison'];
+// QUI-18 D4 (Olivier, 5 Dec 2026): the phone bar is Portfolio / Sentiment V2 / Market / More on every area.
+var MOBILE_PRIMARY_AREAS = ['portfolio', 'sentiment-v2', 'market'];
 // Old links keep working.
 var LEGACY_ROUTES = { overview: 'sentiment-v1/forecast', dashboard: 'sentiment-v1/forecast', lab: 'sentiment-v1/history', forecast: 'sentiment-v2/aurora-forecast',
   sentiment: 'sentiment-v2/aurora-forecast', 'sentiment-v2/overview': 'sentiment-v2/aurora-forecast', 'sentiment-v2/forecast': 'sentiment-v2/aurora-forecast',
@@ -5690,7 +5703,7 @@ function renderNav(){
   const more = AREAS.filter(a => !MOBILE_PRIMARY_AREAS.includes(a.key));
   const moreOn = more.some(a => a.key === r.area);
   document.getElementById('areaNavMobile').innerHTML = AREAS.filter(a => MOBILE_PRIMARY_AREAS.includes(a.key)).map(a => navButtonHtml(a, a.key === r.area, true)).join('') +
-    `<button type="button" id="moreBtn" aria-haspopup="menu" aria-expanded="false" class="nav-tab-mobile flex flex-col items-center justify-center gap-0.5 py-1.5 px-0.5 rounded-xl transition-colors min-w-0 ${moreOn ? 'text-[#00E0FF] bg-[#00E0FF]/10' : 'text-[#BAC9CD]'}"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">menu</span><span class="text-[12px] font-semibold uppercase tracking-normal">${moreOn ? esc(AREAS.find(a => a.key === r.area).short || AREAS.find(a => a.key === r.area).label) : 'More'}</span></button>`;
+    `<button type="button" id="moreBtn" aria-haspopup="menu" aria-expanded="false" ${moreOn ? 'aria-current="page" ' : ''}class="nav-tab-mobile flex flex-col items-center justify-center gap-0.5 py-1.5 px-0.5 rounded-xl transition-colors min-w-0 ${moreOn ? 'text-[#00E0FF] bg-[#00E0FF]/10' : 'text-[#BAC9CD]'}"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">${moreOn ? AREAS.find(a => a.key === r.area).icon : 'menu'}</span><span class="text-[12px] font-semibold uppercase tracking-normal">${moreOn ? esc(AREAS.find(a => a.key === r.area).short || AREAS.find(a => a.key === r.area).label) : 'More'}</span></button>`;
   const sheet = document.getElementById('moreSheet');
   sheet.innerHTML = '<div class="sheet-handle" aria-hidden="true"></div>' + more.map(a => `<button type="button" role="menuitem" data-area="${a.key}" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-left ${a.key === r.area ? 'text-[#00E0FF] bg-[#00E0FF]/10' : 'text-[#E6E8EC]'}"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">${a.icon}</span>${esc(a.label)}</button>`).join('');
   setMoreSheet(false);
@@ -5709,7 +5722,9 @@ function renderNav(){
   const aurNav = r.area === 'sentiment-v2' && Array.isArray(area.tabs) && area.tabs.length === 4;
   document.body.classList.toggle('aur-v2-nav', aurNav);
   const mob = document.getElementById('areaNavMobile');
-  mob.classList.toggle('grid-cols-5', !aurNav); mob.classList.toggle('grid-cols-4', aurNav);
+  // QUI-18 PR 2: the Aurora pill bar applies to every area on phones; V2 keeps its own Decision / Forecast / Learning / More bar.
+  document.body.classList.add('aur-nav');
+  mob.classList.remove('grid-cols-5'); mob.classList.add('grid-cols-4');
   mob.setAttribute('aria-label', aurNav ? 'Sentiment V2 sections' : 'Sections');
   if(aurNav){
     const AUR_ICON = { decision: 'speed', 'aurora-forecast': 'trending_up', 'aurora-learning': 'bar_chart' };

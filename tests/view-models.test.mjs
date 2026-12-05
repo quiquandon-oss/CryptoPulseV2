@@ -749,7 +749,7 @@ test('navigation (owner restructure 2026-11-21): Portfolio first; Sentiment V1 a
   assert.deepEqual(tabs('sentiment-v2'), [['decision', ['decision']], ['aurora-forecast', ['aur-forecast']], ['aurora-learning', ['aur-learning', 'qui11']], ['aur-more', ['aur-more']]]); // QUI-17 Aurora four-screen IA
   assert.ok(!H.AREAS.some((a) => /lab|learning/i.test(a.label)), 'no Lab or Learning area');
   assert.doesNotMatch(SRC, />Forecasting Lab</, 'no Forecasting Lab heading or nav label');
-  assert.deepEqual(plain(H.MOBILE_PRIMARY_AREAS), ['portfolio', 'sentiment-v1', 'sentiment-v2', 'comparison']);
+  assert.deepEqual(plain(H.MOBILE_PRIMARY_AREAS), ['portfolio', 'sentiment-v2', 'market']); // QUI-18 D4
   for (const v of H.allAreaViews()) assert.match(SRC, new RegExp('id="view-' + v + '"'), 'container for ' + v);
   assert.doesNotMatch(SRC, /id="view-learning(block)?"|id="learningDetails"|learningApi|\/api\/learning\//, 'Learning & Audit frontend retired');
   // Trader Analysis calls V1 (sentiment-ff75 /trader-analysis-gemini): it lives under Sentiment V1. The Model Challenger

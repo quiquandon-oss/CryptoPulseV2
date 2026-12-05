@@ -1594,14 +1594,14 @@ test('glmWhyModel: rationale, no-conclusion limitations and the rule that blocke
 });
 
 // ---- QUI-12 PR-2: Sentiment V2 Overview (display only) ----
-test('qui12 pr2: compact reading row, forecast link without data, no new request', () => {
+test('qui12 pr2: compact reading row, forecast link without data; Learning reuses the existing SV2F endpoint', () => {
   const hero = SRC.slice(SRC.indexOf('function renderSv2Hero('), SRC.indexOf('function renderSentimentV2('));
   assert.ok(!/text-2xl|rounded-lg border/.test(hero), 'no large tiles');
   assert.match(hero, /'Sentiment V2', '#22C55E', v2v/); assert.match(hero, /'Sentiment V1', '#3B82F6'/);
   assert.match(SRC, /<a id="sv2ForecastLink" href="#sentiment-v2\/v2forecast"/);
   const view = SRC.slice(SRC.indexOf('<div id="view-sentiment"'), SRC.indexOf('<div id="view-forecast"'));
   assert.ok(!/sv2-forecast|sv2fNow/.test(view), 'the Overview shows no forecast value');
-  assert.equal((SRC.match(/\/api\/sv2-forecast\?horizon=/g) || []).length, 1, 'still one sv2-forecast call site (the Forecast tab)');
+  assert.equal((SRC.match(/\/api\/sv2-forecast\?horizon=/g) || []).length, 2, 'the original SV2F loader and the Learning fallback share the same read-only endpoint');
 });
 
 test('qui12 pr2: chart strokes and markers; hollow/filled encoding kept', () => {

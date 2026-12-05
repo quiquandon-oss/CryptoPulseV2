@@ -106,8 +106,15 @@ async function common(p, name, errs) {
         else ok(g.length === 6, `${tag}: one V1 and one Forecast + GLM row per asset (${g.length})`);
         ok(await p.evaluate(() => document.documentElement.scrollWidth - innerWidth) <= 1, `${tag}: no horizontal page overflow with the graph`);
         if (name === 'phone') {
-          const hs = await p.$$eval('#cmpAssets button, #cmpHorizons button, #cmpPresets button', (bs) => bs.map((x) => Math.round(x.getBoundingClientRect().height)));
-          ok(hs.length === 10 && Math.min(...hs) >= 44, `${tag}: Asset / Horizon / Window selectors are 44 px touch targets (min ${Math.min(...hs)} px)`);
+          // ChatGPT e9e45d14: all three selectors measured at 320 px and 390 px; fails below 44 px.
+          const vp = p.viewportSize();
+          for (const w of [320, 390]) {
+            await p.setViewportSize({ width: w, height: vp.height }); await p.waitForTimeout(300);
+            const hs = await p.$$eval('#cmpAssets button, #cmpHorizons button, #cmpPresets button', (bs) => bs.map((x) => Math.round(x.getBoundingClientRect().height)));
+            const ov = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+            ok(hs.length === 10 && Math.min(...hs) >= 44 && ov <= 1, `${tag} ${w}px: Asset / Horizon / Window selectors are 44 px touch targets (min ${Math.min(...hs)} px), no overflow`);
+          }
+          await p.setViewportSize(vp); await p.waitForTimeout(300);
         }
       }
       ok(/proposed/i.test(await text(p, '#view-comparison')) && /market-wide/.test(await text(p, '#view-comparison')), `${tag}: V1 proposed 45/55 and market-wide stated`);

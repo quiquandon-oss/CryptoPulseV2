@@ -1,0 +1,14 @@
+diff --git a/index.html b/index.html
+index 87fa255..e962508 100644
+--- a/index.html
++++ b/index.html
+@@ -3295,7 +3295,8 @@ function pfDailyHistory(store, dailyPrices, toDay){
+     const prices = {}; for(const [a, o] of Object.entries(dp)) if(o && pfNum(o[d]) !== null) prices[a] = o[d];
+     const m = pfCompute(sub, prices, null);
+     if(!m.positions.some((p) => p.qty > PF_EPS && !pfIsFiat(p.asset))) continue;
+-    out.push({ ts: ms + 12 * 3600000, totalUsd: m.totals.valueUsd.value, complete: m.totals.valueUsd.complete, source: 'daily' });
++    out.push({ ts: ms + 12 * 3600000, totalUsd: m.totals.valueUsd.value, complete: m.totals.valueUsd.complete,
++      costUsd: m.totals.costUsd.value, costComplete: m.totals.costUsd.complete, source: 'daily' });   // QUI-18 P1-b: cost basis per day (display only)
+   }
+   return out;
+ }

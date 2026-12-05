@@ -5763,44 +5763,50 @@ function aurForecastRows(){
   return { timesfm: D.timesfm.filter(r => r.horizon === 24), chronos: D.chronos.filter(r => r.horizon === 24) };
 }
 function aurForecastEvidenceHtml(now){
-  const G = _fl.glm, D = _fl.data, host = document.getElementById('afEvidence'); if(!host) return;
-  const sigs = G && G.signals && G.signals.ok && G.signals.data && Array.isArray(G.signals.data.signals) ? G.signals.data.signals : null;
-  const sig = sigs && sigs.length ? sigs[0] : null, sm = glmSignalModel(sig, now), why = glmWhyModel(sig);
-  const rows = aurForecastRows(), latest = a => a.slice().sort((x,y)=>y.originTs-x.originTs)[0] || null;
-  const tf = latest(rows.timesfm), ch = latest(rows.chronos);
-  const sentimentData = D && D.sent && D.sent.ok && D.sent.data ? (D.sent.data.data || D.sent.data) : null;
-  const sentiment = sentimentData && Array.isArray(sentimentData.points) ? sentimentData.points.slice().sort((a,b)=>b.ts-a.ts)[0] : null;
-  const call = (label,r,color) => r ? '<div class="af-metric"><span class="af-muted">'+label+'</span><b style="color:'+color+'">'+esc(r.direction || '—')+' '+esc(flPp(r.predRet))+'</b><span class="af-muted">Origin '+esc(fmtUtc(r.originTs))+' · target '+esc(fmtUtc(r.targetTs))+'</span></div>' : '<div class="af-metric"><span class="af-muted">'+label+'</span><b>Unavailable</b><span class="af-muted">No persisted 24 h forecast row.</span></div>';
-  const signalText = sm.direction === 'NO_SIGNAL' ? 'NO SIGNAL — no directional view. This is not bearish or bullish.' :
-    sm.direction + (sm.strength ? ' · '+sm.strength : '') + (sm.valid ? ' · currently within validity' : sm.expired ? ' · expired' : ' · not currently valid');
-  host.innerHTML = '<p class="af-eyebrow">Latest evidence check · '+(sig ? esc(fmtUtc(sm.cutoff)) : 'not available')+'</p>'+
-    '<div class="flex flex-wrap items-center gap-2"><span class="af-chip">'+esc(signalText)+'</span>'+(sm.runStatus ? '<span class="af-chip">'+esc(sm.runStatus)+'</span>' : '')+'</div>'+
-    (why.summary ? '<p class="mt-2 text-sm text-[#D4D8EA]">'+esc(why.summary)+'</p>' : '<p class="af-muted mt-2">No validated explanation is available for the latest evidence run.</p>')+
-    (why.limitations.length ? '<ul class="list-disc pl-5 af-muted mt-1">'+why.limitations.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>' : '')+
-    '<div class="af-grid mt-3">'+call('TimesFM 2.5',tf,'#A78BFA')+call('Chronos-2',ch,'#F472B6')+
-    '<div class="af-metric"><span class="af-muted">Sentiment V2</span><b>'+(sentiment && typeof sentiment.v2==='number' ? sentiment.v2.toFixed(0)+'/100' : '—')+'</b><span class="af-muted">'+(sentiment ? esc(fmtUtc(sentiment.ts)) : 'No latest reading')+'</span></div></div>'+
-    (function(){const t=tivSnapshotModel(_aurForecast.tech);if(t.state!=='ok')return '<p class="af-muted mt-2">Technical trend context unavailable.</p>';return '<div class="af-metric mt-3"><span class="af-muted">Trend context · 4 h</span><b>'+esc(tivTrendText(t.trend.direction,t.trend.strength))+' · '+esc(tivMomentumText(t.momentum.state))+'</b><span class="af-muted">'+esc(tivVolText(t.volatility.regime))+' volatility. A Bollinger location is context, not a reversal signal.</span></div>';})()+
-    '<p class="af-muted mt-2">The evidence interpretation is not a price forecast. Its signal does not automatically alter this screen or the served V2 probability.</p>';
+  const G=_fl.glm, host=document.getElementById('afEvidence'); if(!host) return;
+  const sigs=G&&G.signals&&G.signals.ok&&G.signals.data&&Array.isArray(G.signals.data.signals)?G.signals.data.signals:null;
+  const sig=sigs&&sigs.length?sigs[0]:null, sm=glmSignalModel(sig,now), why=glmWhyModel(sig);
+  const rows=aurForecastRows(), latest=a=>a.slice().sort((x,y)=>y.originTs-x.originTs)[0]||null;
+  const tf=latest(rows.timesfm), ch=latest(rows.chronos);
+  const sentimentData=_fl.data&&_fl.data.sent&&_fl.data.sent.ok&&_fl.data.sent.data?(_fl.data.sent.data.data||_fl.data.sent.data):null;
+  const pts=sentimentData&&Array.isArray(sentimentData.points)?sentimentData.points.slice().sort((a,b)=>a.ts-b.ts):[];
+  const sent=pts.length?pts[pts.length-1]:null;
+  const input=(label,value,sub,color)=>'<div class="af-metric"><span class="af-muted">'+label+'</span><b'+(color?' style="color:'+color+'"':'')+'>'+value+'</b><span class="af-muted">'+sub+'</span></div>';
+  const trend=tivSnapshotModel(_aurForecast.tech);
+  const trendText=trend.state==='ok'
+    ? tivTrendText(trend.trend.direction,trend.trend.strength)+'. Momentum is '+tivMomentumText(trend.momentum.state)+'. Volatility is '+tivVolText(trend.volatility.regime)+'. ATR describes typical range; it is not a forecast range.'
+    : 'Technical trend context unavailable; no interpretation is inferred.';
+  const effect=sm.wouldApply==null?'Effect not recorded':Math.abs(sm.wouldApply)>0?'proposed adjustment recorded · '+esc(flPp(sm.wouldApply*100)):'none this time';
+  host.innerHTML='<div class="flex items-start justify-between gap-2 flex-wrap"><div><p class="af-eyebrow">Latest AI evidence check</p><h3 class="font-semibold">Why the AI '+(sm.direction==='NO_SIGNAL'?'stays neutral':'leans '+esc(sm.direction))+'</h3></div><span class="af-chip">'+esc(sm.label||'NO SIGNAL')+'</span></div>'+
+    '<p class="af-muted mt-1">Run '+(sig?esc(fmtUtc(sm.cutoff)):'not available')+(sm.valid?' · currently valid':sm.expired?' · expired':'')+(sm.validUntil?' · valid until '+esc(fmtUtc(sm.validUntil)):'')+'</p>'+
+    (why.rationale?'<div class="af-metric mt-3"><span class="af-muted">In the model’s words</span><p class="text-sm mt-1 text-[#D4D8EA]">'+esc(why.rationale)+'</p></div>':'<p class="af-muted mt-3">No validated model rationale is available for the latest evidence run.</p>')+
+    (why.limitations.length?'<ul class="list-disc pl-5 af-muted mt-2">'+why.limitations.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'<p class="af-muted mt-2">No limitations were returned with this evidence record.</p>')+
+    '<p class="af-eyebrow mt-3">Three inputs recorded for this check</p><div class="af-grid">'+
+    input('TimesFM 2.5',tf?esc((tf.direction||'—')+' '+flPp(tf.predRet)):'Unavailable',tf?'Origin '+esc(fmtUtc(tf.originTs)):'No persisted 24 h row','#A78BFA')+
+    input('Chronos-2',ch?esc((ch.direction||'—')+' '+flPp(ch.predRet)):'Unavailable',ch?'Origin '+esc(fmtUtc(ch.originTs)):'No persisted 24 h row','#F472B6')+
+    input('Sentiment V2',sent&&typeof sent.v2==='number'?sent.v2.toFixed(0)+'/100':'Unavailable',sent?esc(fmtUtc(sent.ts)):'No latest reading','#60A5FA')+'</div>'+
+    '<div class="af-metric mt-3"><span class="af-muted">The trend, in plain words</span><p class="text-sm mt-1">'+esc(trendText)+'</p></div>'+
+    '<div class="flex items-center gap-2 flex-wrap mt-3"><span class="af-chip">Effect on forecast</span><b class="text-sm">'+effect+'</b></div>'+
+    '<p class="af-muted mt-2">Evidence interpretation is separate from the numerical price forecasts. The evidence record does not automatically change the served V2 probability; the effect above is taken from the recorded would-apply field.</p>';
 }
 function aurForecastScoreboardHtml(){
   const rows=aurForecastRows();
-  const stat=(name,rs,color,field='correct')=>{
-    const done=rs.filter(r=>r.status==='resolved'&&(r[field]===0||r[field]===1));
-    const k=done.filter(r=>r[field]===1).length,n=done.length,rate=n?k/n:null;
-    return {name,k,n,rate,color};
-  };
   const stats=[
-    stat('TimesFM 2.5',rows.timesfm,'#A78BFA'),
-    stat('Chronos-2',rows.chronos,'#F472B6'),
-    stat('Persistence',rows.chronos.filter(r=>r.persistenceCorrect===0||r.persistenceCorrect===1),'#94A3B8','persistenceCorrect')
-  ];
-  return '<p class="af-eyebrow">Price-model scoreboard · BTC 24 h, resolved forecasts</p>'+
-    '<div class="af-score-bars">'+stats.map(x=>'<div class="af-score-row"><span><span style="color:'+x.color+'">●</span> '+x.name+'</span><div class="af-score-track"><div class="af-score-fill" style="width:'+(x.rate===null?0:x.rate*100)+'%;background:'+x.color+'"></div></div><b class="font-mono-data">'+(x.n?x.k+'/'+x.n+' · '+(x.rate*100).toFixed(0)+'%':'—')+'</b></div>').join('')+'</div>'+
-    '<p class="af-muted mt-3">Grey marker = 50%. Persistence means the next 24 h move follows the direction of the previous 24 h. These are separate resolved samples with different origins, not a head-to-head comparison. A matched-origin comparison is not shown here.</p>'+
-    '<details class="af-details mt-3"><summary>Last 10 resolved forecasts per model</summary><div class="mt-2">'+['timesfm','chronos'].map(m=>{const rs=rows[m].filter(r=>r.status==='resolved').slice().sort((a,b)=>b.originTs-a.originTs).slice(0,10);return '<p class="af-muted mt-2">'+FL_MODELS[m].label+'</p><div class="overflow-x-auto"><table class="af-table"><thead><tr><td>Origin</td><td>Call</td><td>Actual</td><td>Result</td></tr></thead><tbody>'+rs.map(r=>'<tr><td>'+esc(fmtUtc(r.originTs))+'</td><td>'+esc(flPp(r.predRet))+'</td><td>'+(r.actualRet==null?'—':esc(flPp(r.actualRet)))+'</td><td>'+(r.correct===1?'Right':r.correct===0?'Wrong':'—')+'</td></tr>').join('')+'</tbody></table></div>';}).join('')+'</div></details>';
+    {label:'TimesFM 2.5',rows:rows.timesfm,color:'#A78BFA',field:'correct'},
+    {label:'Chronos-2',rows:rows.chronos,color:'#F472B6',field:'correct'},
+    {label:'Persistence',rows:rows.chronos.filter(r=>r.persistenceCorrect===0||r.persistenceCorrect===1),color:'#94A3B8',field:'persistenceCorrect'}
+  ].map(x=>{const done=x.rows.filter(r=>r.status==='resolved'&&(r[x.field]===0||r[x.field]===1));const k=done.filter(r=>r[x.field]===1).length,n=done.length;return {...x,k,n,rate:n?k/n:null};});
+  const bars=stats.map(x=>'<div class="grid items-center gap-2" style="grid-template-columns:minmax(88px,1fr) minmax(70px,1.3fr) auto"><span class="text-xs"><span style="color:'+x.color+'">●</span> '+x.label+'</span><span class="relative h-2 rounded-full bg-white/10 overflow-hidden"><span class="absolute inset-y-0 left-0 rounded-full" style="width:'+(x.rate===null?0:x.rate*100)+'%;background:'+x.color+'"></span><span class="absolute top-0 bottom-0 w-px bg-[#E6E8EC]/80" style="left:50%"></span></span><b class="font-mono-data text-xs text-right">'+(x.rate===null?'—':x.k+'/'+x.n+' · '+(x.rate*100).toFixed(0)+'%')+'</b></div>').join('');
+  const recent=['timesfm','chronos'].map(key=>{
+    const a=rows[key].filter(r=>r.status==='resolved').slice().sort((x,y)=>y.originTs-x.originTs).slice(0,10);
+    return '<p class="af-muted mt-3">'+(key==='timesfm'?'TimesFM 2.5':'Chronos-2')+'</p><div class="overflow-x-auto"><table class="af-table"><thead><tr><td>Origin</td><td>Call</td><td>Actual</td><td>Result</td></tr></thead><tbody>'+
+      (a.length?a.map(r=>'<tr><td>'+esc(fmtUtc(r.originTs))+'</td><td>'+esc(flPp(r.predRet))+'</td><td>'+(r.actualRet==null?'—':esc(flPp(r.actualRet)))+'</td><td>'+(r.correct===1?'Right':r.correct===0?'Wrong':'—')+'</td></tr>').join(''):'<tr><td colspan="4">No resolved records available.</td></tr>')+'</tbody></table></div>';
+  }).join('');
+  return '<p class="af-eyebrow">Price-model scoreboard · BTC 24 h, resolved records</p><div class="space-y-3">'+bars+'</div>'+
+    '<p class="af-muted mt-3">Grey marker = 50%. Persistence means the next 24 h move follows the direction of the previous 24 h move.</p>'+
+    '<p class="af-muted mt-2"><b>Not a head-to-head ranking.</b> Each bar uses its own available resolved forecasts and may contain different origins and sample sizes. The counts are not matched across models. Read the rates descriptively, not as proof that one model is better.</p>'+
+    '<details class="af-details"><summary>Last 10 resolved forecasts per model</summary><div class="overflow-x-auto">'+recent+'</div></details>';
 }
-
-
 function aurForecastTechChart(m){
   const host=document.getElementById('afTechChart'); if(!host || typeof Chart==='undefined') return;
   const seg=document.getElementById('afTechSeg'), views=[['trend','Trend'],['macd','MACD'],['momentum','Momentum'],['bb','%B']];
@@ -5829,70 +5835,57 @@ function aurForecastTechChart(m){
 }
 
 function renderAuroraForecast(){
-  const D=_fl.data,now=Date.now(); if(!D)return;
+  const D=_fl.data, now=Date.now(); if(!D) return;
   flSeg('afPeriods',FL_BTC_PERIODS.concat(FL_PERIODS).map(p=>[p[0],p[1]]),_aurForecast.period,k=>{_aurForecast.period=k;renderAuroraForecast();});
   aurForecastEvidenceHtml(now);
-  const score=document.getElementById('afScoreboard'); if(score)score.innerHTML=aurForecastScoreboardHtml();
-
-  // P1: V1/V2 24 h comparison with the agreed neutral band (45–55).
-  const sd=D.sent&&D.sent.ok&&D.sent.data?(D.sent.data.data||D.sent.data):null;
-  const pts=sd&&Array.isArray(sd.points)?sd.points.filter(p=>typeof p.ts==='number').sort((a,b)=>a.ts-b.ts):[];
-  const sh=document.getElementById('afSentiment');
+  const score=document.getElementById('afScoreboard'); if(score) score.innerHTML=aurForecastScoreboardHtml();
+  const sentimentData=D.sent&&D.sent.ok&&D.sent.data?(D.sent.data.data||D.sent.data):null;
+  const allPts=sentimentData&&Array.isArray(sentimentData.points)?sentimentData.points.filter(p=>typeof p.ts==='number').sort((a,b)=>a.ts-b.ts):[];
+  const pts=allPts.filter(p=>p.ts>=now-24*3600000), sh=document.getElementById('afSentiment');
   if(sh){
-    const series=pts.slice(-24),W=640,H=100,pad=4;
-    const x=i=>pad+(series.length<2?W/2:i/(series.length-1)*(W-2*pad)),y=v=>H-pad-(Math.max(0,Math.min(100,v))/100)*(H-2*pad);
-    const path=k=>series.map((p,i)=>typeof p[k]==='number'?(i?'L':'M')+x(i).toFixed(1)+' '+y(p[k]).toFixed(1):'').filter(Boolean).join(' ');
-    const last=pts[pts.length-1]||null, v2=last&&typeof last.v2==='number'?last.v2:null,v1=last&&typeof last.v1==='number'?last.v1:null;
-    sh.innerHTML='<p class="af-eyebrow">Market sentiment · V1 / V2 · last 24 h</p>'+
-      (series.length?'<svg class="af-spark" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" role="img" aria-label="V1 and V2 sentiment over the last 24 hours; shaded zones below 45 and above 55">'+
-      '<rect x="0" y="0" width="'+W+'" height="'+y(55)+'" fill="rgba(52,211,153,.09)"/><rect x="0" y="'+y(45)+'" width="'+W+'" height="'+(H-y(45))+'" fill="rgba(251,113,133,.09)"/>'+
-      '<line x1="0" y1="'+y(55)+'" x2="'+W+'" y2="'+y(55)+'" stroke="rgba(52,211,153,.35)" stroke-dasharray="3 4"/><line x1="0" y1="'+y(45)+'" x2="'+W+'" y2="'+y(45)+'" stroke="rgba(251,113,133,.35)" stroke-dasharray="3 4"/>'+
-      '<path d="'+path('v1')+'" fill="none" stroke="#60A5FA" stroke-width="2.5" vector-effect="non-scaling-stroke"/><path d="'+path('v2')+'" fill="none" stroke="#A78BFA" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg>':'<p class="af-muted">No hourly sentiment history is available for this period.</p>')+
-      '<div class="af-grid mt-2"><div class="af-metric"><span class="af-muted">V1 latest</span><b>'+(v1===null?'—':v1.toFixed(0)+'/100')+'</b></div><div class="af-metric"><span class="af-muted">V2 latest</span><b>'+(v2===null?'—':v2.toFixed(0)+'/100')+'</b></div></div>'+
-      '<p class="af-muted mt-2"><span style="color:#60A5FA">━</span> V1 · <span style="color:#A78BFA">━</span> V2 · red below 45 · green above 55. Latest observation: '+(last?esc(fmtUtc(last.ts)):'—')+'. Sentiment is context, not a standalone price prediction.</p>'+
-      '<details class="af-details mt-3"><summary>Details · hourly readings and source</summary><div class="overflow-x-auto mt-2"><table class="af-table"><thead><tr><td>UTC</td><td>V1</td><td>V2</td><td>BTC</td></tr></thead><tbody>'+series.slice().reverse().map(p=>'<tr><td>'+esc(fmtUtc(p.ts))+'</td><td>'+(p.v1==null?'—':esc(String(p.v1)))+'</td><td>'+(p.v2==null?'—':esc(Number(p.v2).toFixed(1)))+'</td><td>'+(p.btc==null?'—':esc(flUsd(p.btc)))+'</td></tr>').join('')+'</tbody></table><p class="af-muted mt-2">Source: stored sentiment comparison observations served to the frontend. This panel does not change the served V2 probability.</p></div></details>';
+    const valid=pts.filter(p=>typeof p.v1==='number'||typeof p.v2==='number');
+    const W=640,H=100,x=i=>valid.length<2?0:i/(valid.length-1)*W,y=v=>H-(v/100)*H;
+    const path=k=>{let d='',open=false;valid.forEach((p,i)=>{if(typeof p[k]!=='number'){open=false;return;}d+=(open?'L':'M')+x(i).toFixed(1)+' '+y(p[k]).toFixed(1)+' ';open=true;});return d;};
+    const last=valid[valid.length-1],v1=last&&typeof last.v1==='number'?last.v1:null,v2=last&&typeof last.v2==='number'?last.v2:null;
+    const rows=valid.slice().reverse().map(p=>'<tr><td>'+esc(fmtUtc(p.ts))+'</td><td>'+(p.v1==null?'—':p.v1.toFixed(1))+'</td><td>'+(p.v2==null?'—':p.v2.toFixed(1))+'</td><td>'+(p.btc==null?'—':esc(flUsd(p.btc)))+'</td></tr>').join('');
+    sh.innerHTML='<p class="af-eyebrow">Market sentiment · 24 h</p>'+
+      '<div class="flex items-baseline gap-4 flex-wrap"><div><span class="af-muted">V1</span><b class="block text-xl font-semibold">'+(v1==null?'—':v1.toFixed(0)+'/100')+'</b></div><div><span class="af-muted">V2</span><b class="block text-xl font-semibold">'+(v2==null?'—':v2.toFixed(0)+'/100')+'</b></div><span class="af-muted">'+(last?esc(fmtUtc(last.ts)):'No latest timestamp')+'</span></div>'+
+      (valid.length?'<svg class="af-spark" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none"><rect x="0" y="0" width="'+W+'" height="'+y(55)+'" fill="rgba(52,211,153,.08)"/><rect x="0" y="'+y(45)+'" width="'+W+'" height="'+(H-y(45))+'" fill="rgba(251,113,133,.08)"/><path d="M0 '+y(55)+' H'+W+' M0 '+y(45)+' H'+W+'" stroke="rgba(255,255,255,.24)" stroke-dasharray="3 4" fill="none"/><path d="'+path('v1')+'" stroke="#60A5FA" stroke-width="2.5" fill="none" vector-effect="non-scaling-stroke"/><path d="'+path('v2')+'" stroke="#A78BFA" stroke-width="3" fill="none" vector-effect="non-scaling-stroke"/></svg>':'<p class="af-muted mt-3">No V1/V2 observations in the last 24 hours.</p>')+
+      '<p class="af-muted mt-2"><span style="color:#A78BFA">━</span> V2 · <span style="color:#60A5FA">━</span> V1 · below 45 = lower zone; above 55 = upper zone. Sentiment is context, not a standalone price prediction.</p>'+
+      '<details class="af-details"><summary>Details · hourly readings, AI note and sources</summary><div class="overflow-x-auto mt-2"><table class="af-table"><thead><tr><td>UTC</td><td>V1</td><td>V2</td><td>BTC</td></tr></thead><tbody>'+(rows||'<tr><td colspan="4">No hourly rows available.</td></tr>')+'</tbody></table></div>'+
+      '<p class="af-muted mt-2">AI annotation and source records are shown only when returned by the existing sentiment response. Missing annotations or sources are not inferred.</p></details>';
   }
-
   const tech=tivSnapshotModel(_aurForecast.tech),rh=document.getElementById('afTechReadings');
-  if(rh)rh.innerHTML=tech.state==='ok'?
-    [['RSI',tivFmt(tech.values.rsi14)],['MACD hist',tivFmt(tech.values.macd_hist,'signed')],['%B',tech.values.bb_position==null?'—':tech.values.bb_position.toFixed(2)],['ATR',tech.atr.atr_pct_of_price==null?'—':tech.atr.atr_pct_of_price.toFixed(1)+'%']].map(([k,v])=>'<div class="af-metric"><span class="af-muted">'+k+'</span><b>'+esc(v)+'</b></div>').join(''):
-    '<p class="af-muted">'+esc(tech.message||'Technical snapshot unavailable.')+'</p>';
-  const techDetails=document.getElementById('afTechDetails');
-  if(techDetails&&!techDetails.dataset.bound){techDetails.addEventListener('toggle',()=>{if(techDetails.open)aurForecastTechChart(tivSnapshotModel(_aurForecast.tech));});techDetails.dataset.bound='1';}
-  if(techDetails&&techDetails.open)aurForecastTechChart(tech);
-
-  const latest=aurForecastRows(),latestOf=a=>a.slice().sort((x,y)=>y.originTs-x.originTs)[0]||null;
-  const targets=document.getElementById('afTargets');
+  if(rh) rh.innerHTML=tech.state==='ok'?
+    '<div class="af-metric"><span class="af-muted">RSI 14</span><b>'+esc(tivFmt(tech.values.rsi14,'num1'))+'</b></div>'+
+    '<div class="af-metric"><span class="af-muted">MACD histogram</span><b>'+esc(tivFmt(tech.values.macd_hist,'signed'))+'</b></div>'+
+    '<div class="af-metric"><span class="af-muted">Bollinger %B</span><b>'+(tech.values.bb_position==null?'—':tech.values.bb_position.toFixed(2))+'</b></div>'+
+    '<div class="af-metric"><span class="af-muted">ATR 14</span><b>'+(tech.values.atr14==null?'—':esc(flUsd(tech.values.atr14)))+'</b><span class="af-muted">'+(tech.atr.atr_pct_of_price==null?'ATR share unavailable':tech.atr.atr_pct_of_price.toFixed(1)+'% of price')+'</span></div>'+
+    '<p class="af-muted mt-2" style="grid-column:1/-1">Last closed 4 h candle: '+esc(fmtUtc(tech.latestCloseTs))+'. Indicators are context, not independent confirmations or automatic reversal signals.</p>':
+    '<p class="af-muted" style="grid-column:1/-1">'+esc(tech.message||'Technical snapshot unavailable.')+'</p>';
+  aurForecastTechChart(tech);
+  const latest=aurForecastRows(),latestOf=a=>a.slice().sort((x,y)=>y.originTs-x.originTs)[0]||null,targets=document.getElementById('afTargets');
   if(targets){const tf=latestOf(latest.timesfm),ch=latestOf(latest.chronos);targets.innerHTML='<span class="af-chip">Live BTC '+esc(_live.mid==null?'—':flUsd(_live.mid))+'</span>'+
-    [tf?'<span class="af-chip">TimesFM target '+esc(flUsd(tf.forecastPrice))+' · '+esc(fmtUtc(tf.targetTs))+'</span>':'<span class="af-chip">TimesFM target unavailable</span>',ch?'<span class="af-chip">Chronos target '+esc(flUsd(ch.forecastPrice))+' · '+esc(fmtUtc(ch.targetTs))+'</span>':'<span class="af-chip">Chronos target unavailable</span>'].join('');}
+    [tf?'<span class="af-chip">TimesFM target '+esc(flUsd(tf.forecastPrice))+' · '+esc(fmtUtc(tf.targetTs))+'</span>':'<span class="af-chip">TimesFM target unavailable</span>',
+     ch?'<span class="af-chip">Chronos target '+esc(flUsd(ch.forecastPrice))+' · '+esc(fmtUtc(ch.targetTs))+'</span>':'<span class="af-chip">Chronos target unavailable</span>'].join('');}
   renderFlMain(now,24,{chart:'afChart',empty:'afEmpty',note:'afChartNote',legend:'afLegend',period:_aurForecast.period});
   const chart=_fl.charts&&_fl.charts.afChart;
   if(chart){
-    chart.config.plugins=chart.config.plugins||[];
-    chart.config.plugins=chart.config.plugins.filter(p=>p.id!=='aurForecastNow');
-    chart.config.plugins.push({id:'aurForecastNow',beforeDatasetsDraw(c){const a=c.chartArea,x=c.scales.x;if(!a||!x)return;const px=x.getPixelForValue(now);if(px<a.left||px>a.right)return;const ctx=c.ctx;ctx.save();ctx.fillStyle='rgba(0,224,255,.045)';ctx.fillRect(px,a.top,a.right-px,a.bottom-a.top);ctx.restore();},afterDatasetsDraw(c){const a=c.chartArea,x=c.scales.x;if(!a||!x)return;const px=x.getPixelForValue(now);if(px<a.left||px>a.right)return;const ctx=c.ctx;ctx.save();ctx.strokeStyle='rgba(0,224,255,.65)';ctx.setLineDash([3,3]);ctx.beginPath();ctx.moveTo(px,a.top);ctx.lineTo(px,a.bottom);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#00E0FF';ctx.font='600 10px Inter,sans-serif';ctx.fillText('now',Math.min(px+4,a.right-24),a.top+11);ctx.restore();}});
-    chart.options.scales.y.position='right';
-    chart.options.scales.y.ticks.callback=v=>'$'+Math.round(Number(v)/1000)+'k';
-    chart.update('none');
+    const rowsForRate=aurForecastRows(), period=FL_BTC_PERIODS.concat(FL_PERIODS).find(p=>p[0]===_aurForecast.period);
+    const from=period&&period[2]!==Infinity?now-period[2]:FL_SEAL_END;
+    const rate=(rs)=>{const a=rs.filter(r=>r.status==='resolved'&&r.originTs>=from&&(r.correct===0||r.correct===1));return a.length?(100*a.filter(r=>r.correct===1).length/a.length).toFixed(0)+'% · n='+a.length:'—';};
     const legend=document.getElementById('afLegend');
     if(legend){
-      const rows=aurForecastRows(),from=_aurForecast.period==='all'?FL_SEAL_END:now-((FL_BTC_PERIODS.concat(FL_PERIODS).find(p=>p[0]===_aurForecast.period)||[])[2]||7*86400000);
-      const hit=m=>{const rs=rows[m].filter(r=>r.status==='resolved'&&r.originTs>=from&&r.correct!==null);return rs.length?Math.round(rs.filter(r=>r.correct===1).length/rs.length*100)+'% ('+rs.length+')':'—';};
-      const items=[['BTC actual','BTC actual','line'],['BTC live','BTC live','line'],[FL_MODELS.timesfm.label,FL_MODELS.timesfm.label+' · hit '+hit('timesfm'),'timesfm'],[FL_MODELS.chronos.label,FL_MODELS.chronos.label+' · hit '+hit('chronos'),'chronos'],['Chronos-2 q10–q90','Chronos q10–q90','band'],['Actual at target','Actual at target','target']];
-      legend.innerHTML=items.map(([label,txt,key])=>{const idx=chart.data.datasets.findIndex(d=>d.label===label);return '<button type="button" class="af-legend-btn" data-dataset="'+idx+'" aria-pressed="'+(idx<0||chart.isDatasetVisible(idx))+'"><span>'+esc(txt)+'</span></button>';}).join('');
-      legend.querySelectorAll('button[data-dataset]').forEach(b=>b.addEventListener('click',()=>{const idx=Number(b.dataset.dataset);if(idx<0)return;chart.setDatasetVisibility(idx,!chart.isDatasetVisible(idx));b.setAttribute('aria-pressed',String(chart.isDatasetVisible(idx)));chart.update('none');}));
+      const items=[['BTC actual','#E6E8EC','BTC actual'],['BTC live','#00E0FF','BTC live'],[FL_MODELS.timesfm.label,FL_MODELS.timesfm.color,'TimesFM '+rate(rowsForRate.timesfm)],[FL_MODELS.chronos.label,FL_MODELS.chronos.color,'Chronos '+rate(rowsForRate.chronos)],['Chronos-2 q10–q90','#F472B6','Chronos range'],['Actual at target','#FBBF24','Actual at target']];
+      legend.innerHTML=items.map(([label,color,txt])=>'<button type="button" class="af-legend-btn" data-series="'+esc(label)+'" aria-pressed="true"><span style="width:14px;height:2px;background:'+color+';display:inline-block"></span>'+esc(txt)+'</button>').join('');
+      legend.querySelectorAll('button[data-series]').forEach(b=>b.onclick=()=>{const idx=chart.data.datasets.findIndex(d=>d.label===b.dataset.series);if(idx<0)return;const visible=chart.isDatasetVisible(idx);chart.setDatasetVisibility(idx,!visible);b.setAttribute('aria-pressed',String(!visible));chart.update('none');});
     }
+    chart.config.options.scales.y.position='right';
+    chart.config.options.scales.y.ticks.callback=v=>'$'+Math.round(Number(v)/1000)+'k';
+    chart.config.plugins=chart.config.plugins||[];
+    chart.config.plugins.push({id:'aurForecastNow',beforeDatasetsDraw(c){const a=c.chartArea,x=c.scales.x;if(!a||!x)return;const px=x.getPixelForValue(now);if(px<a.left||px>a.right)return;const ctx=c.ctx;ctx.save();ctx.fillStyle='rgba(0,224,255,.045)';ctx.fillRect(px,a.top,a.right-px,a.bottom-a.top);ctx.restore();},afterDatasetsDraw(c){const a=c.chartArea,x=c.scales.x;if(!a||!x)return;const px=x.getPixelForValue(now);if(px<a.left||px>a.right)return;const ctx=c.ctx;ctx.save();ctx.strokeStyle='rgba(0,224,255,.65)';ctx.setLineDash([3,3]);ctx.beginPath();ctx.moveTo(px,a.top);ctx.lineTo(px,a.bottom);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#00E0FF';ctx.font='600 10px Inter,sans-serif';ctx.fillText('now',Math.min(px+4,a.right-24),a.top+11);ctx.restore();}});
+    chart.update('none');
   }
-}
-function loadAuroraForecast(force){
-  const seq=++_aurForecast.seq;
-  const work = _fl.data && !force && Date.now()-_fl.loadedAt<FL_REFRESH_MS ? Promise.resolve() : loadForecastLabIfNeeded(!!force);
-  liveTick(!!force);
-  if(force || !_aurForecast.tech || Date.now()-_aurForecast.techAt>60000){
-    _aurForecast.techAt=Date.now();
-    getJson(WORKER_URL+'/api/technical?asset=BTC&tf=4h').then(r=>{if(seq!==_aurForecast.seq)return;_aurForecast.tech=r;renderAuroraForecast();});
-  }
-  Promise.resolve(work).then(()=>{if(seq!==_aurForecast.seq)return;renderAuroraForecast();});
 }
 
 function aurGauge(base, final){

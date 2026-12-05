@@ -654,13 +654,11 @@
       <section class="af-card" id="afScoreboard"><p class="af-eyebrow">Price-model scoreboard · BTC 24 h</p><p class="af-muted">Loading resolved forecasts…</p></section>
       <section class="af-card" id="afSentiment"><p class="af-eyebrow">Market sentiment · BTC 24 h</p><p class="af-muted">Loading V1/V2 readings…</p></section>
       <section class="af-card" id="afTechnical">
-        <p class="af-eyebrow">Technical · BTC 4 h</p><p class="af-muted">Latest readings from the existing technical snapshot. Context, not a standalone prediction.</p>
+        <p class="af-eyebrow">Technical · BTC 4 h</p><p class="af-muted">Four readings from the existing BTC 4 h technical snapshot. The chart selector below switches between the four existing indicator views.</p>
         <div id="afTechReadings" class="af-grid mt-2">Loading readings…</div>
-        <details id="afTechDetails" class="af-details mt-3"><summary>Show charts</summary>
-          <div id="afTechSeg" class="flex flex-wrap gap-1 mt-3" role="group" aria-label="Technical chart view"></div>
-          <div class="af-chart mt-2"><canvas id="afTechChart" role="img" aria-label="Existing BTC 4 hour Trend, MACD, Momentum and Bollinger %B charts"></canvas></div>
-          <p id="afTechCap" class="af-muted mt-2"></p>
-        </details>
+        <div id="afTechSeg" class="flex flex-wrap gap-1 mt-3" role="group" aria-label="Technical chart view"></div>
+        <div class="af-chart mt-2"><canvas id="afTechChart" role="img" aria-label="Existing BTC 4 hour Trend, MACD, Momentum and Bollinger %B charts"></canvas></div>
+        <p id="afTechCap" class="af-muted mt-2"></p>
       </section>
       <p class="af-muted mt-3">Evidence interpretation and price forecasts are separate. This screen is display-only; it does not change the served V2 probability, model weights or thresholds.</p>
     </div>
@@ -5765,24 +5763,38 @@ function aurForecastRows(){
 function aurForecastEvidenceHtml(now){
   const G=_fl.glm,host=document.getElementById('afEvidence');if(!host)return;
   const sigs=G&&G.signals&&G.signals.ok&&G.signals.data&&Array.isArray(G.signals.data.signals)?G.signals.data.signals:null;
-  const sig=sigs&&sigs.length?sigs[0]:null,sm=glmSignalModel(sig,now),why=glmWhyModel(sig);
-  const family=(label,items)=>'<div class="af-metric"><span class="af-muted">'+label+'</span><b>'+((items&&items.length)?items.map(x=>esc(String(x).replace(/_/g,' '))).join(' · '):'Not recorded')+'</b></div>';
-  const signalText=sm.direction==='NO_SIGNAL'?'NO SIGNAL — no directional conclusion. This is not bullish or bearish.':
-    sm.direction+(sm.strength?' · '+sm.strength:'')+(sm.valid?' · within validity':sm.expired?' · expired':' · not currently valid');
-  const impact=sig&&typeof sig.would_apply==='number'?'Proposed GLM effect: '+(sig.would_apply>=0?'+':'')+sig.would_apply.toFixed(3)+' probability points (reference cap '+(typeof sig.reference_cap==='number'?sig.reference_cap.toFixed(3):'not recorded')+').':'Proposed GLM effect is not available in the latest evidence record.';
-  host.innerHTML='<p class="af-eyebrow">Latest evidence check · '+(sig?esc(fmtUtc(sm.cutoff)):'not available')+'</p>'+
-    '<div class="flex flex-wrap items-center gap-2"><span class="af-chip">'+esc(signalText)+'</span>'+(sm.runStatus?'<span class="af-chip">'+esc(sm.runStatus)+'</span>':'')+'</div>'+
-    (why.summary?'<p class="mt-2 text-sm text-[#D4D8EA]">'+esc(why.summary)+'</p>':'<p class="af-muted mt-2">No validated explanation is available for the latest evidence run.</p>')+
+  const sig=sigs&&sigs.length?sigs[0]:null,sm=glmSignalModel(sig,now),why=glmWhyModel(sig),rows=aurForecastRows();
+  const latest=a=>a.slice().sort((x,y)=>y.originTs-x.originTs)[0]||null,tf=latest(rows.timesfm),ch=latest(rows.chronos);
+  const sd=_fl.data&&_fl.data.sent&&_fl.data.sent.ok&&_fl.data.sent.data?(_fl.data.sent.data.data||_fl.data.sent.data):null;
+  const sp=sd&&Array.isArray(sd.points)?sd.points.slice().sort((x,y)=>y.ts-x.ts)[0]:null;
+  const card=(label,value,sub,color)=>'<div class="af-metric"><span class="af-muted">'+label+'</span><b'+(color?' style="color:'+color+'"':'')+'>'+value+'</b><span class="af-muted">'+sub+'</span></div>';
+  const trend=tivSnapshotModel(_aurForecast.tech);
+  const trendText=trend.state==='ok'
+    ?tivTrendText(trend.trend.direction,trend.trend.strength)+'. Momentum is '+tivMomentumText(trend.momentum.state)+'. Volatility is '+tivVolText(trend.volatility.regime)+'. A Bollinger location is context, not a reversal signal.'
+    :'Technical trend context unavailable; no interpretation is inferred.';
+  const effect=sig&&typeof sig.would_apply==='number'
+    ?(sig.would_apply===0?'none this time':'proposed GLM effect '+(sig.would_apply>0?'+':'')+sig.would_apply.toFixed(3)+' probability points; reference cap '+(typeof sig.reference_cap==='number'?sig.reference_cap.toFixed(3):'not recorded'))
+    :'effect not recorded';
+  const sources=sd&&Array.isArray(sd.sources)?sd.sources:[];
+  const aiNote=sd&&(sd.ai_note||sd.annotation||sd.note);
+  const signalText=sm.direction==='NO_SIGNAL'?'NO SIGNAL — no directional view. This is not bullish or bearish.':sm.direction+(sm.strength?' · '+sm.strength:'')+(sm.valid?' · currently valid':sm.expired?' · expired':' · not currently valid');
+  host.innerHTML='<div class="flex items-start justify-between gap-2 flex-wrap"><div><p class="af-eyebrow">Latest AI evidence check</p><h3 class="font-semibold">Why the AI '+(sm.direction==='NO_SIGNAL'?'stays neutral':'leans '+esc(sm.direction))+'</h3></div><span class="af-chip">'+esc(signalText)+'</span></div>'+
+    '<p class="af-muted mt-1">Run '+(sig?esc(fmtUtc(sm.cutoff)):'not available')+(sm.validUntil?' · valid until '+esc(fmtUtc(sm.validUntil)):'')+'</p>'+
+    (why.rationale?'<div class="af-metric mt-3"><span class="af-muted">In the model’s words</span><p class="text-sm mt-1 text-[#D4D8EA]">'+esc(why.rationale)+'</p></div>':'<p class="af-muted mt-3">No validated explanation is available for the latest evidence run.</p>')+
     (why.limitations.length?'<p class="af-muted mt-2"><b>Limitations</b></p><ul class="list-disc pl-5 af-muted">'+why.limitations.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'')+
-    '<div class="af-grid mt-3">'+family('Supporting evidence families',sm.supportingFamilies)+family('Contradicting evidence families',sm.contradictingFamilies)+
-    '<div class="af-metric"><span class="af-muted">Validity</span><b>'+(sm.valid?'Currently valid':sm.expired?'Expired':'Not valid / no signal')+'</b><span class="af-muted">Until '+(sm.validUntil?esc(fmtUtc(sm.validUntil)):'not recorded')+'</span></div></div>'+
-    '<p class="af-muted mt-2">'+esc(impact)+'</p>'+
-    '<p class="af-muted mt-1">This evidence interpretation is separate from TimesFM/Chronos price forecasts. It does not automatically alter this screen or the served V2 probability.</p>'+
-    '<details class="af-details mt-3"><summary>Details · evidence provenance</summary><div class="af-muted mt-2">'+
+    '<p class="af-eyebrow mt-3">Three inputs recorded for this check</p><div class="af-grid">'+
+    card('TimesFM 2.5',tf?esc((tf.direction||'—')+' '+flPp(tf.predRet)):'Unavailable',tf?'Origin '+esc(fmtUtc(tf.originTs)):'No persisted 24 h forecast row','#A78BFA')+
+    card('Chronos-2',ch?esc((ch.direction||'—')+' '+flPp(ch.predRet)):'Unavailable',ch?'Origin '+esc(fmtUtc(ch.originTs)):'No persisted 24 h forecast row','#F472B6')+
+    card('Sentiment V2',sp&&typeof sp.v2==='number'?sp.v2.toFixed(0)+'/100':'Unavailable',sp?esc(fmtUtc(sp.ts)):'No latest sentiment reading','#60A5FA')+'</div>'+
+    '<div class="af-metric mt-3"><span class="af-muted">The trend, in plain words</span><p class="text-sm mt-1">'+esc(trendText)+'</p></div>'+
+    '<div class="flex items-center gap-2 flex-wrap mt-3"><span class="af-chip">Effect on forecast</span><b class="text-sm">'+esc(effect)+'</b></div>'+
+    '<p class="af-muted mt-2">This evidence interpretation is separate from the numerical price forecasts. It does not automatically change the served V2 probability.</p>'+
+    '<details class="af-details mt-3"><summary>Details · evidence provenance and sources</summary><div class="af-muted mt-2">'+
     '<p>Signal ID: '+(sm.id?esc(sm.id):'—')+' · GLM run: '+(sm.runId?esc(sm.runId):'—')+'</p>'+
-    '<p>Decision cutoff: '+(sm.cutoff?esc(fmtUtc(sm.cutoff)):'—')+' · Valid until: '+(sm.validUntil?esc(fmtUtc(sm.validUntil)):'—')+'</p>'+
-    (why.uncertainty?'<p>Uncertainty: '+esc(why.uncertainty)+'</p>':'')+
-    (why.technical?'<p>Technical context: '+esc(why.technical)+'</p>':'')+
+    '<p>Supporting families: '+esc(sm.supportingFamilies.join(', ')||'not recorded')+'</p><p>Contradicting families: '+esc(sm.contradictingFamilies.join(', ')||'not recorded')+'</p>'+
+    (why.uncertainty?'<p>Uncertainty: '+esc(why.uncertainty)+'</p>':'')+(why.technical?'<p>Technical context: '+esc(why.technical)+'</p>':'')+
+    (aiNote?'<p>Sentiment AI note: '+esc(String(aiNote))+'</p>':'')+
+    (sources.length?'<ul class="list-disc pl-4">'+sources.map(x=>'<li>'+esc(typeof x==='string'?x:JSON.stringify(x))+'</li>').join('')+'</ul>':'<p>No sentiment source list was returned by this endpoint.</p>')+
     '</div></details>';
 }
 function aurForecastScoreboardHtml(){
@@ -5844,11 +5856,11 @@ function renderAuroraForecast(){
     const path=k=>{let d='',open=false;valid.forEach((p,i)=>{if(typeof p[k]!=='number'){open=false;return;}d+=(open?'L':'M')+x(i).toFixed(1)+' '+y(p[k]).toFixed(1)+' ';open=true;});return d;};
     const last=valid[valid.length-1],v1=last&&typeof last.v1==='number'?last.v1:null,v2=last&&typeof last.v2==='number'?last.v2:null;
     const rows=valid.slice().reverse().map(p=>'<tr><td>'+esc(fmtUtc(p.ts))+'</td><td>'+(p.v1==null?'—':p.v1.toFixed(1))+'</td><td>'+(p.v2==null?'—':p.v2.toFixed(1))+'</td><td>'+(p.btc==null?'—':esc(flUsd(p.btc)))+'</td></tr>').join('');
-    sh.innerHTML='<p class="af-eyebrow">Market sentiment · 24 h</p>'+
+    sh.innerHTML='<p class="af-eyebrow">Market sentiment · V1 / V2 · last 24 h</p>'+
       '<div class="flex items-baseline gap-4 flex-wrap"><div><span class="af-muted">V1</span><b class="block text-xl font-semibold">'+(v1==null?'—':v1.toFixed(0)+'/100')+'</b></div><div><span class="af-muted">V2</span><b class="block text-xl font-semibold">'+(v2==null?'—':v2.toFixed(0)+'/100')+'</b></div><span class="af-muted">'+(last?esc(fmtUtc(last.ts)):'No latest timestamp')+'</span></div>'+
       (valid.length?'<svg class="af-spark" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none"><rect x="0" y="0" width="'+W+'" height="'+y(55)+'" fill="rgba(52,211,153,.08)"/><rect x="0" y="'+y(45)+'" width="'+W+'" height="'+(H-y(45))+'" fill="rgba(251,113,133,.08)"/><path d="M0 '+y(55)+' H'+W+' M0 '+y(45)+' H'+W+'" stroke="rgba(255,255,255,.24)" stroke-dasharray="3 4" fill="none"/><path d="'+path('v1')+'" stroke="#60A5FA" stroke-width="2.5" fill="none" vector-effect="non-scaling-stroke"/><path d="'+path('v2')+'" stroke="#A78BFA" stroke-width="3" fill="none" vector-effect="non-scaling-stroke"/></svg>':'<p class="af-muted mt-3">No V1/V2 observations in the last 24 hours.</p>')+
       '<p class="af-muted mt-2"><span style="color:#A78BFA">━</span> V2 · <span style="color:#60A5FA">━</span> V1 · below 45 = lower zone; above 55 = upper zone. Sentiment is context, not a standalone price prediction.</p>'+
-      '<details class="af-details"><summary>Details · hourly readings, AI note and sources</summary><div class="overflow-x-auto mt-2"><table class="af-table"><thead><tr><td>UTC</td><td>V1</td><td>V2</td><td>BTC</td></tr></thead><tbody>'+(rows||'<tr><td colspan="4">No hourly rows available.</td></tr>')+'</tbody></table></div>'+
+      '<details class="af-details"><summary>Details · hourly readings and source notes</summary><div class="overflow-x-auto mt-2"><table class="af-table"><thead><tr><td>UTC</td><td>V1</td><td>V2</td><td>BTC</td></tr></thead><tbody>'+(rows||'<tr><td colspan="4">No hourly rows available.</td></tr>')+'</tbody></table></div>'+
       '<p class="af-muted mt-2">AI annotation and source records are shown only when returned by the existing sentiment response. Missing annotations or sources are not inferred.</p></details>';
   }
   const tech=tivSnapshotModel(_aurForecast.tech),rh=document.getElementById('afTechReadings');

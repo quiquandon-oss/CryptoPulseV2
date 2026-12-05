@@ -101,7 +101,7 @@ const results = []; const ok = (c, m) => { results.push((c ? 'PASS ' : 'FAIL ') 
   await p.goto(BASE, { waitUntil: 'domcontentloaded' }); await p.waitForTimeout(3500);
   ok(!(await p.isVisible('#areaNavDesktop')), 'phone: desktop nav hidden');
   const mob = await p.$$eval('#areaNavMobile button', bs => bs.map(b => b.textContent.trim()));
-  ok(mob.length === 5, 'phone bar has 5 items: ' + mob.join(','));
+  ok(mob.length === 4, 'phone bar has 4 items (QUI-18 D4): ' + mob.join(','));
   await p.click('#moreBtn'); await p.waitForTimeout(300);
   ok(await p.isVisible('#moreSheet'), 'phone: More sheet opens');
   await p.screenshot({ path: OUT + '/m-more.png' });
@@ -123,12 +123,23 @@ const results = []; const ok = (c, m) => { results.push((c ? 'PASS ' : 'FAIL ') 
   await p.click('#moreBtn'); await p.waitForTimeout(300);
   ok((await p.$$eval('#moreSheet [data-area]', bs => bs.length)) === 7 && await p.isVisible('#moreSheet [data-route="sentiment-v2/aur-more"]'), 'phone: V2 More sheet lists V2 · More and the 7 other areas');
   await p.click('#moreSheet [data-area="comparison"]'); await p.waitForTimeout(800);
-  ok(p.url().endsWith('#comparison') && (await p.$$eval('#areaNavMobile [data-area]', bs => bs.length)) === 4, 'phone: leaving V2 restores the global bottom bar');
+  ok(p.url().endsWith('#comparison') && (await p.$$eval('#areaNavMobile [data-area]', bs => bs.length)) === 3, 'phone: leaving V2 restores the global bottom bar');
+  // QUI-18 PR 2: on a non-primary area the More slot shows that area and is the current page; it still opens the sheet.
+  ok(await p.$eval('#moreBtn', (b) => b.getAttribute('aria-current') === 'page' && /compare_arrows/.test(b.textContent) && /Compare/.test(b.textContent)),
+    'phone: on Compare the More slot shows Compare and is aria-current');
+  ok(await p.$eval('#areaNavMobile', (n) => getComputedStyle(n).borderRadius === '999px' && n.getBoundingClientRect().width <= 420),
+    'phone: the Aurora pill bar applies outside V2');
+  const vp = p.viewportSize(); await p.setViewportSize({ width: 320, height: vp.height }); await p.waitForTimeout(300);
+  // Force a wide fallback font so the result does not depend on whether Inter is installed (CI has no Inter).
+  await p.addStyleTag({ content: "#areaNavMobile > button > span:last-child { font-family: 'DejaVu Sans', sans-serif !important; }" });
+  const cut = await p.$$eval('#areaNavMobile > button > span:last-child', (s) => s.filter((x) => x.scrollWidth > x.clientWidth).map((x) => x.textContent));
+  ok(cut.length === 0, 'phone 320 (wide fallback font): no bottom-bar label is cut (' + (cut.join(',') || 'none') + ')');
+  await p.setViewportSize(vp); await p.waitForTimeout(300);
   await p.goto(BASE + '#sentiment-v1/forecast', { waitUntil: 'domcontentloaded' }); await p.waitForTimeout(3500);
   const ov2 = await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   ok(ov2 <= 1, 'phone: no horizontal overflow on Sentiment V1 Forecast (' + ov2 + 'px)');
   await p.goto(BASE, { waitUntil: 'domcontentloaded' }); await p.waitForTimeout(1500);
-  ok(p.url().endsWith('#portfolio/holdings') && (await p.$$eval('#areaNavMobile [data-area]', bs => bs.map(b => b.dataset.area).join('|'))) === 'portfolio|sentiment-v1|sentiment-v2|comparison', 'phone: lands on Portfolio; bar Portfolio|V1|V2|Compare + More');
+  ok(p.url().endsWith('#portfolio/holdings') && (await p.$$eval('#areaNavMobile [data-area]', bs => bs.map(b => b.dataset.area).join('|'))) === 'portfolio|sentiment-v2|market', 'phone: lands on Portfolio; bar Portfolio|V2|Market + More (QUI-18 D4)');
   await p.screenshot({ path: OUT + '/m-overview.png' });
   ok(perr.length === 0, 'phone: no page errors' + (perr.length ? ': ' + perr.join(' | ') : ''));
   await browser.close();

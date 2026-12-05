@@ -68,10 +68,33 @@ test('phone navigation in V2 follows the PR #88 bottom bar (owner decision 5 Dec
   assert.match(nav, /data-route="\$\{area\.key\}\/aur-more"/, 'the V2 More page stays reachable');
 });
 
-test('V2 phone bar is the PR #88 floating pill with a gradient active tab', () => {
+test('phone bar is the PR #88 floating pill with a gradient active tab (QUI-18 PR 2: every area)', () => {
   const css = SRC.slice(SRC.indexOf('/* QUI-17 PR #88 mobile nav'), SRC.indexOf('/* QUI-17 PR #88 mobile nav') + 1400);
-  assert.match(css, /body\.aur-v2-nav #areaNavMobile \{[^}]*border-radius: 999px/);
+  assert.match(css, /body\.aur-nav #areaNavMobile \{[^}]*border-radius: 999px/);
   assert.match(css, /width: min\(92vw, 420px\)/);
   assert.match(css, /#areaNavMobile > button\[aria-current="page"\] \{ background: linear-gradient\(135deg,#A78BFA 0%,#60A5FA 50%,#34D399 100%\)/);
   assert.match(css, /#areaNavMobile > button \{ min-height: 52px/);
+});
+
+// QUI-18 PR 2 (approved mockup 1, D4): Aurora shell on every area.
+test('QUI-18 PR 2: D4 phone bar, More slot shows the current area, pill on every area, 44 px tabs, header does not wrap', () => {
+  assert.match(SRC, /var MOBILE_PRIMARY_AREAS = \['portfolio', 'sentiment-v2', 'market'\];/);
+  assert.match(SRC, /document\.body\.classList\.add\('aur-nav'\);/);
+  assert.match(SRC, /id="moreBtn" aria-haspopup="menu" aria-expanded="false" \$\{moreOn \? 'aria-current="page" ' : ''\}/);
+  assert.match(SRC, /\$\{moreOn \? AREAS\.find\(a => a\.key === r\.area\)\.icon : 'menu'\}/);
+  assert.match(SRC, /#areaTabs \[role=tab\] \{ min-height: 44px !important; \}/);
+  assert.doesNotMatch(SRC, /#areaTabs \[role=tab\] \{ min-height: 40px/);
+  assert.match(SRC, /#appTitle \{ min-width: 0; flex-wrap: nowrap; white-space: nowrap; \}/);
+  assert.match(SRC, /#areaName \{ min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; \}/);
+  assert.match(SRC, /body\.aur-nav #moreSheet \[role=menuitem\] \{ min-height: 48px;/);
+  assert.match(SRC, /class="md:hidden fixed bottom-0 left-0 w-full grid grid-cols-4 items-center/);
+});
+
+// QUI-18 (ChatGPT d5622e05 §4): removing the V1 menu must not unwire any V1 Worker consumer.
+test('QUI-18: every V1 Worker call site stays wired to V1_WORKER_URL', () => {
+  assert.match(SRC, /var V1_WORKER_URL = 'https:\/\/sentiment-ff75\.quiquandon\.workers\.dev';/);
+  for (const ep of ["/foufi-latest'", "/txs-backup'", "/gemini-outlook'", "/alert-configs'", "/alert-log?limit=50'", "/trader-analysis-gemini'"])
+    assert.ok(SRC.includes("V1_WORKER_URL + '" + ep), 'V1 call site ' + ep);
+  for (const fn of ['loadFoufi', 'pfV1Check', 'pfImportFromV1', 'pfRunNarrative'])
+    assert.match(SRC, new RegExp('function ' + fn + '\\('), fn + ' kept');
 });

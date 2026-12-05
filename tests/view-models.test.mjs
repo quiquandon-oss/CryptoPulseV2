@@ -763,11 +763,16 @@ test('navigation: Portfolio is the landing page; unknown routes fall back to it;
   assert.deepEqual([r('').area, r('').view, r('').canonical], ['portfolio', 'portfolio', 'portfolio/holdings']);
   assert.deepEqual([r('#nonsense').canonical], ['portfolio/holdings']);
   assert.deepEqual([r('#sentiment-v2').canonical, r('#sentiment-v2').views], ['sentiment-v2/decision', ['decision']]); // QUI-17: Decision is the V2 landing tab
-  assert.deepEqual([r('#sentiment-v2/forecast').view, r('#sentiment-v2/bogus').tab], ['forecast', 'decision']);
+  assert.deepEqual([r('#sentiment-v2/aurora-forecast').view, r('#sentiment-v2/aurora-learning').views, r('#sentiment-v2/aur-more').view, r('#sentiment-v2/bogus').tab],
+    ['aur-forecast', ['aur-learning', 'qui11'], 'aur-more', 'decision']);
   assert.deepEqual([r('#overview').canonical, r('#dashboard').canonical, r('#forecast').canonical, r('#lab').canonical, r('#sentiment-v2/model').canonical, r('#sentiment-v2/history').canonical, r('#sentiment').canonical],
-    ['sentiment-v1/forecast', 'sentiment-v1/forecast', 'sentiment-v2/forecast', 'sentiment-v1/history', 'sentiment-v1/history', 'sentiment-v1/history', 'sentiment-v2/overview']);
+    ['sentiment-v1/forecast', 'sentiment-v1/forecast', 'sentiment-v2/aurora-forecast', 'sentiment-v1/history', 'sentiment-v1/history', 'sentiment-v1/history', 'sentiment-v2/aurora-forecast']);
+  assert.deepEqual([r('#sentiment-v2/overview').canonical, r('#sentiment-v2/forecast').canonical, r('#sentiment-v2/technical').canonical, r('#sentiment-v2/evidence').canonical,
+    r('#sentiment-v2/v2forecast').canonical, r('#sentiment-v2/challenger').canonical, r('#sentiment-v2/decisions').canonical],
+    ['sentiment-v2/aurora-forecast', 'sentiment-v2/aurora-forecast', 'sentiment-v2/aurora-forecast', 'sentiment-v2/aurora-forecast',
+      'sentiment-v2/aurora-learning', 'sentiment-v2/aurora-learning', 'sentiment-v2/aurora-learning']);
   assert.deepEqual([r('#experiments').canonical, r('#history').canonical, r('#learning').canonical], ['research', 'sentiment-v1/history', 'sentiment-v1/history']);
-  assert.deepEqual([r('#sentiment-v1/forecast').views, r('#sentiment-v1/trader').views, r('#trader').canonical, r('#glm').canonical], [['dashboard'], ['trader'], 'sentiment-v1/trader', 'sentiment-v2/evidence']);
+  assert.deepEqual([r('#sentiment-v1/forecast').views, r('#sentiment-v1/trader').views, r('#trader').canonical, r('#glm').canonical], [['dashboard'], ['trader'], 'sentiment-v1/trader', 'sentiment-v2/aurora-forecast']);
   assert.equal(r('#SETTINGS').area, 'settings', 'case-insensitive');
 });
 

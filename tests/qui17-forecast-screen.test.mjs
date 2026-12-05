@@ -12,7 +12,7 @@ test('QUI-17 Aurora Forecast is a separate second-level V2 view', () => {
 
 test('Forecast reuses the established TimesFM/Chronos renderer and does not replace its data', () => {
   assert.match(html, /renderFlMain\(now,24,\{chart:'afChart'.*period:_aurForecast\.period\}\)/);
-  assert.match(html, /BTC live \(cyan, Hyperliquid/);
+  assert.match(html, /Live BTC \(cyan, Hyperliquid/);
   assert.match(html, /Chronos-2 q10–q90/);
   assert.match(html, /Actual at target/);
 });
@@ -24,7 +24,7 @@ test('Forecast separates GLM evidence from numerical price forecasts', () => {
 });
 
 test('Forecast scorecard uses persisted resolved outcomes and warns about unmatched cohorts', () => {
-  assert.match(html, /status==='resolved' && r\.correct!==null/);
+  assert.match(html, /status==='resolved'.*correctField/);
   assert.match(html, /Descriptive, not a head-to-head ranking/);
   assert.match(html, /95% interval/);
   assert.match(html, /Last-tick persistence/);

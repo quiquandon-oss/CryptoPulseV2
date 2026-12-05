@@ -6048,7 +6048,13 @@ function renderAuroraLearning(){
   const stats=document.getElementById('alStats'),verdict=document.getElementById('alVerdict');
   if(!accHost||!bar||!summary||!stats||!verdict)return;
   const m=glmEvalModel(_aurLearning.glm);
-  if(m.state!=='ok'){
+  if(!_aurLearning.at && _aurLearning.seq>0 && _aurLearning.glm===null){
+    accHost.textContent='Loading…';
+    bar.innerHTML='<span class="al-muted" style="position:absolute;inset:0;display:grid;place-items:center">Loading evaluation…</span>';
+    summary.textContent='Loading resolved outcomes…';
+    stats.innerHTML='';
+    verdict.textContent='Waiting for the persisted GLM evaluation.';
+  }else if(m.state!=='ok'){
     accHost.textContent='—';
     bar.innerHTML='<span class="al-muted" style="position:absolute;inset:0;display:grid;place-items:center">Accuracy unavailable</span>';
     summary.textContent=m.note||'The GLM evaluation is not available.';

@@ -199,6 +199,41 @@
 #view-aur-forecast .af-score-fill{height:100%;border-radius:99px}
 @media(max-width:360px){#view-aur-forecast .af-score-row{grid-template-columns:82px minmax(45px,1fr) auto;gap:5px;font-size:10px}}
 @media(max-width:420px){#view-aur-forecast .af-grid{grid-template-columns:1fr}#view-aur-forecast .af-card{padding:12px}#view-aur-forecast .af-chart{height:280px}}
+/* QUI-17 Aurora · Learning screen: mirrors PR #88 progress, sentiment track record and frozen QUI-11 panel. */
+#view-aur-learning .al-wrap,#view-aur-more .al-wrap{max-width:980px;margin:0 auto;color:#F5F7FF;font:14px/1.5 Inter,system-ui,sans-serif}
+#view-aur-learning .al-card,#view-aur-more .al-card{background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:16px;margin-top:12px;min-width:0;box-shadow:0 10px 32px rgba(0,0,0,.2);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+#view-aur-learning .al-eyebrow,#view-aur-more .al-eyebrow{font:600 10px Inter,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:#9399B8;margin:0 0 8px}
+#view-aur-learning .al-muted,#view-aur-more .al-muted{color:#AEB5D0;font-size:12px}
+#view-aur-learning .al-title{font:700 23px/1.2 'Space Grotesk',Inter,sans-serif;letter-spacing:-.02em}
+#view-aur-learning .al-progress{position:relative;height:16px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.13);margin:34px 0 12px;overflow:visible}
+#view-aur-learning .al-progress-fill{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:linear-gradient(135deg,#A78BFA 0%,#60A5FA 50%,#34D399 100%)}
+#view-aur-learning .al-progress-range{position:absolute;top:-3px;bottom:-3px;border:1.5px solid #F5F7FF;border-radius:5px;background:rgba(245,247,255,.10);pointer-events:none}
+#view-aur-learning .al-marker{position:absolute;top:-7px;bottom:-7px;width:2px;background:#9399B8;transform:translateX(-1px)}
+#view-aur-learning .al-marker.target{background:#34D399}
+#view-aur-learning .al-marker-label{position:absolute;top:-25px;transform:translateX(-50%);white-space:nowrap;font-size:10px;color:#AEB5D0}
+#view-aur-learning .al-marker-label.target{color:#34D399}
+#view-aur-learning .al-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+#view-aur-learning .al-stat{background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.1);border-radius:13px;padding:12px;min-width:0}
+#view-aur-learning .al-stat-label{font-size:11px;color:#9399B8}
+#view-aur-learning .al-stat-value{font:700 21px 'Space Grotesk',Inter,sans-serif;margin:3px 0;overflow-wrap:anywhere}
+#view-aur-learning .al-track{display:grid;gap:12px;margin-top:14px}
+#view-aur-learning .al-track-row{display:grid;grid-template-columns:minmax(104px,1fr) minmax(80px,1.5fr) auto;gap:9px;align-items:center;font-size:12px}
+#view-aur-learning .al-track-bar{height:9px;border-radius:999px;background:rgba(255,255,255,.08);position:relative;overflow:visible}
+#view-aur-learning .al-track-bar:before{content:"";position:absolute;left:50%;top:-4px;bottom:-4px;width:1px;background:#9399B8;z-index:1}
+#view-aur-learning .al-track-fill{height:100%;border-radius:999px}
+#view-aur-learning .al-table{width:100%;border-collapse:collapse;font-size:11px}
+#view-aur-learning .al-table th,#view-aur-learning .al-table td{padding:7px 5px;border-bottom:1px solid rgba(255,255,255,.1);text-align:right;white-space:nowrap}
+#view-aur-learning .al-table th:first-child,#view-aur-learning .al-table td:first-child{text-align:left}
+#view-aur-learning .al-table th{color:#9399B8;font-weight:600}
+#view-aur-learning details.al-details{margin-top:12px}
+#view-aur-learning details.al-details>summary{cursor:pointer;list-style:none;display:inline-flex;align-items:center;min-height:40px;padding:0 13px;border:1px solid rgba(255,255,255,.14);border-radius:11px;background:rgba(255,255,255,.06);font-size:12px;color:#C4C9E0}
+#view-aur-learning details.al-details>summary::-webkit-details-marker{display:none}
+#view-aur-learning details.al-details>summary:after{content:"＋";margin-left:10px;color:#A78BFA}
+#view-aur-learning details.al-details[open]>summary:after{content:"−"}
+#view-aur-learning .al-note{margin-top:12px;padding:10px 12px;border:1px solid rgba(252,211,77,.25);border-radius:12px;background:rgba(252,211,77,.08);color:#FCD34D;font-size:12px}
+#view-aur-learning .al-unavailable{color:#AEB5D0;font-size:13px;padding:10px 0}
+@media(max-width:420px){#view-aur-learning .al-card{padding:13px}#view-aur-learning .al-track-row{grid-template-columns:88px minmax(45px,1fr) auto;gap:6px;font-size:10px}#view-aur-learning .al-stats{grid-template-columns:1fr 1fr}}
+
 </style>
 </head>
 <body class="bg-[#0B0E11] text-[#E6E8EC] min-h-screen pb-24 md:pb-8">
@@ -809,20 +844,50 @@
     </section>
   </div>
 
-  <!-- Sentiment V2 › V2 Challenger (QUI-11): pre-registered challenger test. Read-only: current positions, counts and
-       integrity only during the test (frozen protocol §15, A22, A28, O1); no P&L, hit rate or history before the reading. -->
-  <div id="view-qui11" class="hidden">
-    <section class="rounded-2xl border border-[#3B494C] bg-[#14181C] p-4 sm:p-5 mb-6" aria-labelledby="q11Title">
-      <div class="flex items-start justify-between gap-3 flex-wrap">
-        <div class="min-w-0">
-          <h2 id="q11Title" class="text-sm font-semibold">V2 Challenger — Sentiment V2 (QUI-11)</h2>
-          <p class="text-[12px] text-[#BAC9CD] mt-1">Alternative signal for V2 · 12 h windows · 30 days · challenger, no production change</p>
-        </div>
-        <div id="q11Badges" class="flex gap-2 flex-wrap"></div>
+  <!-- QUI-17 Aurora · Learning: progress, SV2F-1 sentiment track record, and the existing frozen QUI-11 panel. -->
+  <div id="view-aur-learning" class="hidden">
+    <div class="al-wrap" id="aurLearning" aria-live="polite">
+      <section class="al-card" id="alProgress">
+        <p class="al-eyebrow">Towards 60% directional hit rate · V2 final · BTC 24 h</p>
+        <div class="flex items-baseline gap-2 flex-wrap"><h2 class="al-title" id="alAccuracy">Loading…</h2><span class="al-muted">right · target 60%</span></div>
+        <div id="alProgressBar" class="al-progress" role="img" aria-label="Directional accuracy progress towards the 60 percent objective"></div>
+        <p id="alProgressSummary" class="al-muted" aria-live="polite">Loading resolved outcomes…</p>
+        <div id="alStats" class="al-stats"></div>
+        <p id="alVerdict" class="al-note">Evaluation is descriptive until the protocol's sample requirements are met.</p>
+      </section>
+      <section class="al-card" id="alSentimentTrack">
+        <p class="al-eyebrow">Sentiment as a forecast · read-only evaluation · BTC 24 h</p>
+        <h2 class="al-title">Sentiment track record</h2>
+        <p class="al-muted">V1 baseline and the three V2 methods, evaluated against resolved 24-hour outcomes.</p>
+        <div id="alTrackRows" class="al-track" aria-live="polite">Loading track record…</div>
+        <details class="al-details"><summary>Counts and 95% intervals</summary><div id="alTrackDetails" class="mt-3 overflow-x-auto"></div></details>
+        <p id="alTrackNote" class="al-muted mt-3">Read-only evaluation. It does not change the production forecast.</p>
+      </section>
+      <!-- Sentiment V2 › V2 Challenger (QUI-11): pre-registered challenger test. Read-only: current positions, counts and
+           integrity only during the test (frozen protocol §15, A22, A28, O1); no P&L, hit rate or history before the reading. -->
+      <div id="view-qui11" class="hidden">
+        <section class="rounded-2xl border border-[#3B494C] bg-[#14181C] p-4 sm:p-5 mb-6" aria-labelledby="q11Title">
+          <div class="flex items-start justify-between gap-3 flex-wrap">
+            <div class="min-w-0">
+              <h2 id="q11Title" class="text-sm font-semibold">V2 Challenger — Sentiment V2 (QUI-11)</h2>
+              <p class="text-[12px] text-[#BAC9CD] mt-1">Alternative signal for V2 · 12 h windows · 30 days · challenger, no production change</p>
+            </div>
+            <div id="q11Badges" class="flex gap-2 flex-wrap"></div>
+          </div>
+          <div id="q11Banner" role="note" class="mt-3 rounded-lg border border-[#3B494C] bg-[#0B0E11] px-3 py-2 text-[12px] text-[#E6E8EC]"></div>
+          <div id="q11Body" class="mt-4" aria-live="polite"><span class="text-[#98A4A8]">Loading…</span></div>
+        </section>
       </div>
-      <div id="q11Banner" role="note" class="mt-3 rounded-lg border border-[#3B494C] bg-[#0B0E11] px-3 py-2 text-[12px] text-[#E6E8EC]"></div>
-      <div id="q11Body" class="mt-4" aria-live="polite"><span class="text-[#98A4A8]">Loading…</span></div>
-    </section>
+    </div>
+  </div>
+  <div id="view-aur-more" class="hidden">
+    <div class="al-wrap">
+      <section class="al-card">
+        <p class="al-eyebrow">CryptoPulse V2 · More</p>
+        <h2 class="al-title">Other areas stay unchanged</h2>
+        <p class="al-muted mt-2">Portfolio, Sentiment V1, Model Comparison, Market Intelligence, Research, Alerts and Settings are outside the QUI-17 V2 redesign. They remain available from the main navigation and are unchanged.</p>
+      </section>
+    </div>
   </div>
 
   <!-- Sentiment V2 › V2 Forecast: forecasts derived from the V2 score, evaluated read-only (protocol SV2F-1, BTC only). -->
@@ -2127,17 +2192,12 @@ var AREAS = [
   // (TimesFM, Chronos) that feed GLM.
   // QUI-12 PR-1: the seven tabs are shown in four groups (Overview, Forecasts, Analysis, Validation). Display order and
   // group labels only: the route keys, the views and the default tab (overview, the first) do not change.
+  // QUI-17 Aurora owner-approved information architecture: Decision / Forecast / Learning / More.
   { key: 'sentiment-v2', label: 'Sentiment V2', short: 'V2', icon: 'insights', tabs: [
-    { key: 'decision', label: 'Decision', group: 'Overview', views: ['decision'] },   // QUI-17 Aurora (owner-approved 4 Dec 2026)
-    { key: 'aurora-forecast', label: 'Forecast', group: 'Overview', views: ['aur-forecast'] }, // QUI-17 Aurora PR 2
-    { key: 'overview', label: 'Overview', group: 'Overview', views: ['sentiment'] },
-    { key: 'v2forecast', label: 'V2 score', group: 'Forecasts', views: ['v2forecast'] },
-    { key: 'forecast', label: 'Price models', group: 'Forecasts', views: ['forecast'] },
-    { key: 'technical', label: 'Technical', group: 'Analysis', views: ['technical'] },
-    { key: 'decisions', label: 'Decisions', group: 'Analysis', views: ['decisions'] },
-    { key: 'evidence', label: 'Evidence', group: 'Validation', views: ['glm'] },
-    // QUI-11 / QUI-14: pre-registered challenger test, read-only (frozen protocol v1.5)
-    { key: 'challenger', label: 'V2 Challenger', group: 'Validation', views: ['qui11'] }] },
+    { key: 'decision', label: 'Decision', views: ['decision'] },
+    { key: 'aurora-forecast', label: 'Forecast', views: ['aur-forecast'] },
+    { key: 'aurora-learning', label: 'Learning', views: ['aur-learning', 'qui11'] },
+    { key: 'aur-more', label: 'More', views: ['aur-more'] }] },
   { key: 'comparison', label: 'Model Comparison', short: 'Compare', icon: 'compare_arrows', views: ['comparison'] },
   // CoinMarketCap Global Market Intelligence (CMC hackathon integration): market context next to the CryptoPulse forecasts, display only.
   // Sentiment V3 (OD-26): the V2 model with CMC sources, a second tab of the same area (#market stays the market context).
@@ -2150,9 +2210,12 @@ var AREAS = [
 ];
 var MOBILE_PRIMARY_AREAS = ['portfolio', 'sentiment-v1', 'sentiment-v2', 'comparison'];
 // Old links keep working.
-var LEGACY_ROUTES = { overview: 'sentiment-v1/forecast', dashboard: 'sentiment-v1/forecast', lab: 'sentiment-v1/history', forecast: 'sentiment-v2/forecast',
-  sentiment: 'sentiment-v2/overview', experiments: 'research', history: 'sentiment-v1/history', learning: 'sentiment-v1/history', 'sentiment-v2/model': 'sentiment-v1/history',
-  'sentiment-v2/history': 'sentiment-v1/history', glm: 'sentiment-v2/evidence', trader: 'sentiment-v1/trader', 'sentiment-v2/trader': 'sentiment-v1/trader' };
+var LEGACY_ROUTES = { overview: 'sentiment-v1/forecast', dashboard: 'sentiment-v1/forecast', lab: 'sentiment-v1/history', forecast: 'sentiment-v2/aurora-forecast',
+  sentiment: 'sentiment-v2/aurora-forecast', 'sentiment-v2/overview': 'sentiment-v2/aurora-forecast', 'sentiment-v2/forecast': 'sentiment-v2/aurora-forecast',
+  'sentiment-v2/technical': 'sentiment-v2/aurora-forecast', 'sentiment-v2/evidence': 'sentiment-v2/aurora-forecast', glm: 'sentiment-v2/aurora-forecast',
+  'sentiment-v2/v2forecast': 'sentiment-v2/aurora-learning', 'sentiment-v2/challenger': 'sentiment-v2/aurora-learning', 'sentiment-v2/decisions': 'sentiment-v2/aurora-learning',
+  experiments: 'research', history: 'sentiment-v1/history', learning: 'sentiment-v1/history', 'sentiment-v2/model': 'sentiment-v1/history',
+  'sentiment-v2/history': 'sentiment-v1/history', trader: 'sentiment-v1/trader', 'sentiment-v2/trader': 'sentiment-v1/trader' };
 function allAreaViews(){ const out = []; for(const a of AREAS) for(const v of (a.tabs ? a.tabs.flatMap((t) => t.views) : a.views)) if(!out.includes(v)) out.push(v); return out; }
 function resolveRoute(hash){
   let h = String(hash || '').replace(/^#/, '').trim().toLowerCase();
@@ -5948,6 +6011,81 @@ function renderAuroraDecision(){
         <div class="a-chips"><span class="a-chip">Momentum ${esc(String(rg.momentum).replace('_', ', '))}</span><span class="a-chip ${rg.vol === 'elevated' ? 'warn' : ''}">Volatility ${esc(rg.vol)}</span>${rg.rsi != null ? `<span class="a-chip">RSI ${rg.rsi}</span>` : ''}</div>` : '<p class="text-[12px]">Technical snapshot unavailable.</p>'}</div>
       <div class="a-card"><p class="a-eye">Evidence lanes</p>${m.lanes.length ? m.lanes.map((l) => `<p style="margin:4px 0"><span class="${l.term < 0 ? 'a-down' : 'a-up'}">${pp(l.term)}</span> pts · ${esc(l.label)}</p>`).join('') : '<p class="text-[12px]">No lane contributed this tick.</p>'}
         <p style="font-size:11px;color:var(--t3);margin-top:6px">Owner-selected weights, not validated.</p></div></div>`;
+}
+/* ---- QUI-17 Aurora · Learning screen (PR 3) ----
+   Uses existing read-only Worker endpoints and view models. No metrics are reconstructed from mockup fixtures.
+   QUI-11's existing status loader/renderer is reused in the panel above. */
+var AUR_LEARNING_REFRESH_MS = 5 * 60 * 1000;
+var _aurLearning = { glm: null, sentiment: null, at: 0, seq: 0 };
+function aurLearningWilson(k,n){
+  if(!(n>0)||!(k>=0)||k>n) return null;
+  const z=1.96,p=k/n,z2=z*z,d=1+z2/n,c=(p+z2/(2*n))/d,m=z*Math.sqrt((p*(1-p)+z2/(4*n))/n)/d;
+  return [Math.max(0,c-m),Math.min(1,c+m)];
+}
+function aurLearningPct(v,d=1){return typeof v==='number'&&Number.isFinite(v)?(v*100).toFixed(d)+'%':'—';}
+function aurLearningScale(v){return Math.max(0,Math.min(100,((v-.30)/.50)*100));}
+function loadAuroraLearning(force){
+  if(!force&&_aurLearning.at&&Date.now()-_aurLearning.at<AUR_LEARNING_REFRESH_MS){renderAuroraLearning();return;}
+  const seq=++_aurLearning.seq;
+  _aurLearning.glm=null;_aurLearning.sentiment=null;_aurLearning.at=0;
+  renderAuroraLearning();
+  Promise.all([
+    getJson(WORKER_URL+'/api/glm/evaluation'),
+    getJson(WORKER_URL+'/api/sv2-forecast?horizon=24')
+  ]).then(([glm,sentiment])=>{
+    if(seq!==_aurLearning.seq)return;
+    _aurLearning.glm=glm;
+    _aurLearning.sentiment=sv2fState(sentiment);
+    _aurLearning.at=Date.now();
+    renderAuroraLearning();
+  });
+}
+function renderAuroraLearning(){
+  const accHost=document.getElementById('alAccuracy'),bar=document.getElementById('alProgressBar'),summary=document.getElementById('alProgressSummary');
+  const stats=document.getElementById('alStats'),verdict=document.getElementById('alVerdict');
+  if(!accHost||!bar||!summary||!stats||!verdict)return;
+  const m=glmEvalModel(_aurLearning.glm);
+  if(m.state!=='ok'){
+    accHost.textContent='—';
+    bar.innerHTML='<span class="al-muted" style="position:absolute;inset:0;display:grid;place-items:center">Accuracy unavailable</span>';
+    summary.textContent=m.note||'The GLM evaluation is not available.';
+    stats.innerHTML='';
+    verdict.textContent='No evaluation claim is made while the source is unavailable.';
+  }else{
+    const rate=m.accFinal,n=m.resolved,k=rate==null||!n?null:Math.round(rate*n),ci=k==null?null:aurLearningWilson(k,n);
+    accHost.textContent=aurLearningPct(rate);
+    const markers=[{v:.5,label:'50%',target:false},{v:.6,label:'60% target',target:true}];
+    const range=ci?'<span class="al-progress-range" style="left:'+aurLearningScale(ci[0])+'%;width:'+Math.max(0,aurLearningScale(ci[1])-aurLearningScale(ci[0]))+'%" aria-hidden="true"></span>':'';
+    const fill=rate==null?'':'<span class="al-progress-fill" style="width:'+aurLearningScale(rate)+'%" aria-hidden="true"></span>';
+    bar.innerHTML=fill+range+markers.map(x=>'<span class="al-marker '+(x.target?'target':'')+'" style="left:'+aurLearningScale(x.v)+'%" aria-hidden="true"></span><span class="al-marker-label '+(x.target?'target':'')+'" style="left:'+aurLearningScale(x.v)+'%">'+x.label+'</span>').join('');
+    bar.setAttribute('aria-label','Final directional accuracy '+aurLearningPct(rate)+', 60 percent objective, 95 percent interval '+(ci?aurLearningPct(ci[0])+' to '+aurLearningPct(ci[1]):'unavailable'));
+    summary.innerHTML=(k==null?'Resolved sample or final accuracy unavailable.':'<span class="font-mono-data">'+k+'/'+n+'</span> resolved forecasts right · 95% Wilson interval <span class="font-mono-data">'+(ci?aurLearningPct(ci[0],0)+'–'+aurLearningPct(ci[1],0):'—')+'</span> (outlined).');
+    const brier=m.brierFinal==null?'—':m.brierFinal.toFixed(4),base=m.brierBaseline==null?'—':m.brierBaseline.toFixed(4);
+    stats.innerHTML='<div class="al-stat"><div class="al-stat-label">Brier · final</div><div class="al-stat-value">'+brier+'</div><div class="al-muted">Baseline '+base+' · lower is better</div></div>'+
+      '<div class="al-stat"><div class="al-stat-label">GLM applied</div><div class="al-stat-value">'+m.applied+'/'+m.ticks+'</div><div class="al-muted">Helpful '+m.helpful+' · harmful '+m.falseAct+'</div></div>';
+    verdict.textContent=m.sufficient?'Sample threshold reached for the GLM-PE-1 evaluation. This is not, by itself, proof of improved predictive performance.':'Not enough data for claims · '+m.verdict+'. Directional accuracy is descriptive while the prospective sample requirement is unmet.';
+  }
+  const track=document.getElementById('alTrackRows'),details=document.getElementById('alTrackDetails'),note=document.getElementById('alTrackNote');
+  if(!track||!details||!note)return;
+  const st=_aurLearning.sentiment;
+  if(!st){
+    track.textContent='Loading sentiment track record…';details.innerHTML='';note.textContent='Loading the existing SV2F-1 read-only evaluation.';
+  }else if(st.state!=='ok'){
+    track.innerHTML='<div class="al-unavailable">'+(st.state==='unavailable'?'The SV2F-1 evaluation route is not available yet. No figures are substituted.':st.state==='empty'?'No resolved sentiment forecasts are available yet.':('Could not load the sentiment track record: '+esc(st.reason)))+'</div>';
+    details.innerHTML='';note.textContent='No performance claim is made without persisted evaluation data.';
+  }else{
+    const d=st.data,s=d.summary||{},rows=sv2fTrackRows(s),order=['v1','v2_analogue','v2_signal','v2_knn'];
+    const byKey=Object.fromEntries(rows.map(x=>[x.key,x]));
+    track.innerHTML=order.map(key=>{
+      const r=byKey[key],a=s.accuracy&&s.accuracy[key],rate=a&&typeof a.rate==='number'?a.rate:null;
+      const label=r?r.label:key,color=r?r.color:'#9399B8',count=r&&r.hasData?r.correct+'/'+r.n:'—';
+      return '<div class="al-track-row"><span><span style="color:'+color+'">●</span> '+esc(label)+'</span><span class="al-track-bar">'+(rate==null?'':'<span class="al-track-fill" style="display:block;width:'+Math.max(0,Math.min(100,rate*100))+'%;background:'+color+'"></span>')+'</span><b class="font-mono-data text-right">'+(rate==null?'—':count+' · '+aurLearningPct(rate,0))+'</b></div>';
+    }).join('');
+    details.innerHTML='<div class="overflow-x-auto"><table class="al-table"><thead><tr><th>Method</th><th>Right / checked</th><th>Accuracy</th><th>95% range</th><th>Brier</th></tr></thead><tbody>'+
+      order.map(key=>{const r=byKey[key];return '<tr><td>'+esc(r.label)+'</td><td>'+(r.hasData?esc(String(r.correct)+' / '+String(r.n)):'—')+'</td><td>'+esc(r.accuracy)+'</td><td>'+esc(r.ci)+'</td><td>'+esc(r.brier)+'</td></tr>';}).join('')+
+      '</tbody></table><p class="al-muted mt-2">Readings '+(typeof s.n_readings==='number'?s.n_readings:'—')+' · Resolved '+(typeof s.n_resolved==='number'?s.n_resolved:'—')+' · Pending '+(typeof s.n_pending==='number'?s.n_pending:'—')+'.</p></div>';
+    note.textContent='Read-only SV2F-1 evaluation. Each rate counts resolved readings where that series made an UP/DOWN call; denominators may differ. This is not a head-to-head ranking and it does not change the production forecast.';
+  }
 }
 // Loads the data of whatever is on screen; force refetches (header refresh button).
 function loadActiveView(force){

@@ -5753,7 +5753,8 @@ function aurForecastEvidenceHtml(now){
   const sig = sigs && sigs.length ? sigs[0] : null, sm = glmSignalModel(sig, now), why = glmWhyModel(sig);
   const rows = aurForecastRows(), latest = a => a.slice().sort((x,y)=>y.originTs-x.originTs)[0] || null;
   const tf = latest(rows.timesfm), ch = latest(rows.chronos);
-  const sentiment = D && D.sent && D.sent.ok && D.sent.data && Array.isArray(D.sent.data.points) ? D.sent.data.points.slice().sort((a,b)=>b.ts-a.ts)[0] : null;
+  const sentimentData = D && D.sent && D.sent.ok && D.sent.data ? (D.sent.data.data || D.sent.data) : null;
+  const sentiment = sentimentData && Array.isArray(sentimentData.points) ? sentimentData.points.slice().sort((a,b)=>b.ts-a.ts)[0] : null;
   const call = (label,r,color) => r ? '<div class="af-metric"><span class="af-muted">'+label+'</span><b style="color:'+color+'">'+esc(r.direction || '—')+' '+esc(flPp(r.predRet))+'</b><span class="af-muted">Origin '+esc(fmtUtc(r.originTs))+' · target '+esc(fmtUtc(r.targetTs))+'</span></div>' : '<div class="af-metric"><span class="af-muted">'+label+'</span><b>Unavailable</b><span class="af-muted">No persisted 24 h forecast row.</span></div>';
   const signalText = sm.direction === 'NO_SIGNAL' ? 'NO SIGNAL — no directional view. This is not bearish or bullish.' :
     sm.direction + (sm.strength ? ' · '+sm.strength : '') + (sm.valid ? ' · currently within validity' : sm.expired ? ' · expired' : ' · not currently valid');
@@ -5811,7 +5812,8 @@ function renderAuroraForecast(){
   flSeg('afPeriods', FL_BTC_PERIODS.concat(FL_PERIODS).map(p=>[p[0],p[1]]), _aurForecast.period, k=>{_aurForecast.period=k;renderAuroraForecast();});
   aurForecastEvidenceHtml(now);
   const score=document.getElementById('afScoreboard'); if(score) score.innerHTML=aurForecastScoreboardHtml();
-  const pts=D.sent && D.sent.ok && D.sent.data && Array.isArray(D.sent.data.points) ? D.sent.data.points.filter(p=>typeof p.ts==='number').sort((a,b)=>a.ts-b.ts) : [];
+  const sentimentData=D.sent && D.sent.ok && D.sent.data ? (D.sent.data.data || D.sent.data) : null;
+  const pts=sentimentData && Array.isArray(sentimentData.points) ? sentimentData.points.filter(p=>typeof p.ts==='number').sort((a,b)=>a.ts-b.ts) : [];
   const last=pts.length?pts[pts.length-1]:null, sh=document.getElementById('afSentiment');
   if(sh) sh.innerHTML='<p class="af-eyebrow">Sentiment context · latest stored reading</p>'+
     (last?'<div class="af-grid"><div class="af-metric"><span class="af-muted">V1</span><b>'+(typeof last.v1==='number'?last.v1.toFixed(0)+'/100':'—')+'</b></div><div class="af-metric"><span class="af-muted">V2</span><b>'+(typeof last.v2==='number'?last.v2.toFixed(0)+'/100':'—')+'</b></div></div><p class="af-muted mt-2">'+esc(fmtUtc(last.ts))+' · Sentiment is context, not a standalone price prediction.</p>' : '<p class="af-muted">No sentiment observations are available.</p>');
@@ -7754,14 +7756,16 @@ async function liveBtcLoad(force){
 function liveTick(force){
   if(typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
   const onPortfolio = activeView === 'portfolio', onLab = _route && _route.views && _route.views.includes('forecast');
+  const onAurForecast = _route && _route.views && _route.views.includes('aur-forecast');
   const onSv3 = _route && _route.views && _route.views.includes('sv3');
-  if(!onPortfolio && !onLab && !onSv3) return;
+  if(!onPortfolio && !onLab && !onAurForecast && !onSv3) return;
   liveBtcLoad(!!force).then(() => {
     // Holdings only, and never while the person is typing in a field on the page
     const ae = typeof document !== 'undefined' ? document.activeElement : null;
     const typing = ae && /^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName);
     if(activeView === 'portfolio' && pfView() === 'holdings' && !typing) renderPortfolio();
     if(_route && _route.views && _route.views.includes('forecast') && _fl.data) renderFlMain(Date.now(), _fl.horizon);
+    if(_route && _route.views && _route.views.includes('aur-forecast') && _fl.data) renderFlMain(Date.now(),24,{chart:'afChart',empty:'afEmpty',note:'afChartNote',legend:'afLegend',period:_aurForecast.period});
     if(_route && _route.views && _route.views.includes('sv3') && _pfBtc.data) renderSv3Btc();
   });
 }

@@ -2213,7 +2213,7 @@ var MOBILE_PRIMARY_AREAS = ['portfolio', 'sentiment-v1', 'sentiment-v2', 'compar
 var LEGACY_ROUTES = { overview: 'sentiment-v1/forecast', dashboard: 'sentiment-v1/forecast', lab: 'sentiment-v1/history', forecast: 'sentiment-v2/aurora-forecast',
   sentiment: 'sentiment-v2/aurora-forecast', 'sentiment-v2/overview': 'sentiment-v2/aurora-forecast', 'sentiment-v2/forecast': 'sentiment-v2/aurora-forecast',
   'sentiment-v2/technical': 'sentiment-v2/aurora-forecast', 'sentiment-v2/evidence': 'sentiment-v2/aurora-forecast', glm: 'sentiment-v2/aurora-forecast',
-  'sentiment-v2/v2forecast': 'sentiment-v2/aurora-learning', 'sentiment-v2/challenger': 'sentiment-v2/aurora-learning', 'sentiment-v2/decisions': 'sentiment-v2/aurora-learning',
+  'sentiment-v2/v2forecast': 'sentiment-v2/aurora-learning', 'sentiment-v2/challenger': 'sentiment-v2/aurora-learning', 'sentiment-v2/decisions': 'sentiment-v2/decision',
   experiments: 'research', history: 'sentiment-v1/history', learning: 'sentiment-v1/history', 'sentiment-v2/model': 'sentiment-v1/history',
   'sentiment-v2/history': 'sentiment-v1/history', trader: 'sentiment-v1/trader', 'sentiment-v2/trader': 'sentiment-v1/trader' };
 function allAreaViews(){ const out = []; for(const a of AREAS) for(const v of (a.tabs ? a.tabs.flatMap((t) => t.views) : a.views)) if(!out.includes(v)) out.push(v); return out; }

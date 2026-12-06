@@ -20,8 +20,8 @@ Source of truth: `CMC_HACKATHON_SUBMISSION.md` (same folder). Field names follow
 
 ### Video note
 
-The doc's link `.../raw/main/docs/hackathon/cryptopulse-cmc-demo-v3.mp4` **only works after this branch is merged to main.** Until then use:
-https://github.com/quiquandon-oss/CryptoPulseV2/blob/claude/qui22-hackathon-submission/docs/hackathon/cryptopulse-cmc-demo-v3.mp4
+The doc's link `.../raw/main/docs/hackathon/cryptopulse-cmc-demo-v3-voice.mp4` **only works after this branch is merged to main.** Until then use:
+https://github.com/quiquandon-oss/CryptoPulseV2/blob/claude/qui22-hackathon-submission/docs/hackathon/cryptopulse-cmc-demo-v3-voice.mp4
 
 If the form only accepts YouTube/Vimeo, upload the mp4 there as unlisted and paste that link.
 

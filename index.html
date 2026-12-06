@@ -197,6 +197,8 @@
   #view-settings .st-counts b { font-size: 22px; display: block; } #view-settings .st-counts span { font-size: 11px; color: #9399B8; }
   #view-settings .st-c-ok { color: #34D399; } #view-settings .st-c-amb { color: #FBBF24; }
   #view-settings .st-checked { line-height: 1.7; }
+  #view-settings .st-unavail { width: 84px; height: 84px; border-radius: 50%; display: grid; place-items: center; border: 3px dashed rgba(255,255,255,.25); color: #9399B8; font-size: 28px; font-weight: 700; }
+  #view-settings .st-inv-na { font-size: 12px; color: #C4C9E0; margin: 10px 0 0; }
   #view-settings .st-err { font-size: 12px; color: #C4C9E0; margin: 8px 0 0; }
   #view-settings .st-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid rgba(255,255,255,.16); background: rgba(255,255,255,.06); color: #F5F7FF; font: 500 13px Inter, sans-serif; margin-top: 8px; text-decoration: none; }
   #view-settings .st-btn.st-warn { color: #FBBF24; }
@@ -8984,10 +8986,10 @@ function renderOpsPanel(){
   const hero = `<section class="st-card st-hero" aria-labelledby="opsHealthTitle"><p class="st-eyebrow">System health and functions · read-only</p>
     ${loading && !gh ? `<div class="st-skel" style="width:60%"></div><div class="st-skel" style="width:90%"></div><p class="st-sub" role="status">Checking the Worker and GitHub…</p><h3 id="opsHealthTitle" class="sr-only">System health</h3>` :
     `<div class="st-hero-grid">
-      <div class="st-ring" role="img" aria-label="${v.live} of ${v.total} functions live, ${att} need attention, ${unk} unknown" style="background:conic-gradient(#34D399 0 ${pLive}%,#FBBF24 ${pLive}% ${pAtt}%,rgba(255,255,255,.18) ${pAtt}% 100%)"><b>${v.live}<small>OF ${v.total} LIVE</small></b></div>
+      ${_ops.healthErr ? `<div class="st-unavail" role="img" aria-label="Worker function inventory unavailable"><span>?</span></div>` : `<div class="st-ring" role="img" aria-label="${v.live} of ${v.total} functions live, ${att} need attention, ${unk} unknown" style="background:conic-gradient(#34D399 0 ${pLive}%,#FBBF24 ${pLive}% ${pAtt}%,rgba(255,255,255,.18) ${pAtt}% 100%)"><b>${v.live}<small>OF ${v.total} LIVE</small></b></div>`}
       <div class="min-w-0"><h3 id="opsHealthTitle" class="st-h2">${esc(hl.head)}</h3><p class="st-sub">${esc(hl.text)}</p>
         ${_ops.healthErr ? `<p class="st-err">${chip('UNAVAILABLE', 'bad')} The Worker health route did not answer (${esc(_ops.healthErr)}). Its functions are not shown as live.</p>` : ''}
-        <div class="st-counts"><div data-k="LIVE"><b class="st-c-ok">${v.live}</b><span>Live</span></div><div data-k="ATTENTION"><b class="st-c-amb">${att}</b><span>Need attention</span></div><div data-k="UNKNOWN"><b>${unk}</b><span>Unknown</span></div></div></div>
+        ${_ops.healthErr ? `<p class="st-inv-na" data-k="INVENTORY_UNAVAILABLE"><b>Worker function inventory unavailable.</b> No live count is shown. The rows that could be read are listed below.</p></div>` : `<div class="st-counts"><div data-k="LIVE"><b class="st-c-ok">${v.live}</b><span>Live</span></div><div data-k="ATTENTION"><b class="st-c-amb">${att}</b><span>Need attention</span></div><div data-k="UNKNOWN"><b>${unk}</b><span>Unknown</span></div></div></div>`}
       <div class="st-sub st-checked">Worker ${h ? 'checked <span class="font-mono-data">' + esc(fmtUtc(h.generated_ts)) + '</span> (cached up to 5 min)' : _ops.healthErr ? 'unavailable' : 'loading'}<br>GitHub ${gh ? 'read <span class="font-mono-data">' + esc(fmtUtc(gh.t)) + '</span> (cached up to 30 min)' : 'loading'}<br>
         <button type="button" id="opsCheckNow" class="st-btn" onclick="loadOpsPanel(true)">Check now</button></div>
     </div>`}</section>`;
@@ -8998,7 +9000,7 @@ function renderOpsPanel(){
   const grpOpen = (g) => _opsUi.grp[g.key] !== undefined ? _opsUi.grp[g.key] : (g.down + g.delayed + g.unknown > 0);
   const gChips = (g) => (g.live ? chip(g.live + ' LIVE', 'good') : '') + (g.down ? ' ' + chip(g.down + ' DOWN', 'bad') : '') + (g.delayed ? ' ' + chip(g.delayed + ' DELAYED', 'warn') : '') + (g.unknown ? ' ' + chip(g.unknown + ' UNKNOWN', 'neutral') : '');
   const gTone = (g) => g.down ? 'bad' : g.delayed ? 'amb' : g.unknown ? 'neu' : 'ok';
-  const fnCard = `<section class="st-card" aria-labelledby="opsFnTitle"><p class="st-eyebrow">What V2 uses · ${v.total} functions</p><h3 id="opsFnTitle" class="st-h3">Functions by role</h3>
+  const fnCard = `<section class="st-card" aria-labelledby="opsFnTitle"><p class="st-eyebrow">What V2 uses · ${_ops.healthErr ? 'Worker inventory unavailable' : v.total + ' function' + (v.total === 1 ? '' : 's')}</p><h3 id="opsFnTitle" class="st-h3">Functions by role</h3>
     <p class="st-sub">Each row shows when it last worked and how often it should run. Open a row for its source and full timestamps.</p>
     ${v.groups.map(g => `<details class="st-grp" data-grp="${g.key}"${grpOpen(g) ? ' open' : ''}><summary><span class="st-dot st-${gTone(g)}" aria-hidden="true"></span><span class="st-gt">${esc(g.label)}</span><span class="st-gc">${gChips(g)}</span><span class="st-chev" aria-hidden="true"></span></summary>
       <div>${g.rows.map(row).join('')}</div></details>`).join('')}</section>`;

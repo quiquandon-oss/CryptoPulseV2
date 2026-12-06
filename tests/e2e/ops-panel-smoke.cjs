@@ -121,6 +121,10 @@ const text = async (p, sel) => (await p.$eval(sel, (e) => e.innerText)).replace(
     ok(!/Rows read today 0/.test(body) && /UNAVAILABLE/.test(body), 'failure: missing Cloudflare telemetry is UNAVAILABLE, not zero');
     ok(/GitHub read failed/.test(body) && /not shown as healthy/.test(body), 'failure: unreadable GitHub repositories are listed in "Not available", not as healthy');
     ok(await p.$$eval('details.ops-fn[data-id^="gh:"]', (d) => d.every((x) => x.dataset.status !== 'LIVE')), 'failure: no GitHub row LIVE when GitHub is unreadable');
+    ok((await p.$$eval('#opsPanelBody .st-ring, #opsPanelBody .st-counts', (x) => x.length)) === 0 && /Worker function inventory unavailable/.test(body) && await p.$eval('.st-unavail', (e) => e.getAttribute('aria-label') === 'Worker function inventory unavailable'), 'failure: no ring and no count tiles when the Worker is unread; "Worker function inventory unavailable" shown');
+    ok(await p.$eval('.st-att[data-id="api"]', (e) => /DOWN/.test(e.textContent)) && /GitHub read failed · PulseWorkerV2/.test(body) && /GitHub read failed · CryptoPulseV2/.test(body), 'failure: the API DOWN row and both GitHub read errors stay visible');
+    ok(/What V2 uses · Worker inventory unavailable/i.test(body) && !/What V2 uses · \d/i.test(body), 'failure: the functions card does not state a function total');
+    ok(await p.$eval('#opsPanelBody .st-hero', (h) => h.querySelectorAll('div').length > 0 && h.innerHTML.split('<div').length === h.innerHTML.split('</div>').length), 'failure: hero markup balanced');
     ok(errs.length === 0, 'failure: no page errors ' + errs.join(' | '));
     await ctx.close();
   }

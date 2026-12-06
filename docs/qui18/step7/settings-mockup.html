@@ -108,14 +108,17 @@ nav.bb a{display:flex;flex-direction:column;align-items:center;gap:2px;color:var
 nav.bb a[aria-current="page"]{color:#fff;background:var(--grad)}
 @media(min-width:768px){nav.bb{display:none}main{padding-bottom:40px}}
 .skel{height:14px;border-radius:7px;background:linear-gradient(90deg,rgba(255,255,255,.06),rgba(255,255,255,.12),rgba(255,255,255,.06));margin:8px 0}
+.mock-note{max-width:1180px;margin:10px auto 0;padding:8px 12px;border:1px dashed rgba(251,191,36,.5);border-radius:12px;color:#FCD34D;font-size:12px}
+a[aria-disabled="true"]{cursor:default}
 </style>
 </head>
 <body>
 <header><div class="hbar">
   <span class="brand">CryptoPulse <b>V2</b></span><span class="crumb">Settings</span>
-  <nav class="areas" aria-label="Areas"><a href="#">Portfolio</a><a href="#">Sentiment V2</a><a href="#">Market</a><a href="#">Research</a><a href="#">Alerts</a><a href="#" aria-current="page"><span class="ms" style="font-size:16px">settings</span>Settings</a></nav>
+  <nav class="areas" aria-label="Areas"><a aria-disabled="true" title="Illustrative only: no action in this static mockup. In the app: area navigation.">Portfolio</a><a aria-disabled="true" title="Illustrative only: no action in this static mockup. In the app: area navigation.">Sentiment V2</a><a aria-disabled="true" title="Illustrative only: no action in this static mockup. In the app: area navigation.">Market</a><a aria-disabled="true" title="Illustrative only: no action in this static mockup. In the app: area navigation.">Research</a><a aria-disabled="true" title="Illustrative only: no action in this static mockup. In the app: area navigation.">Alerts</a><a aria-disabled="true" title="Illustrative only: no action in this static mockup. In the app: area navigation." aria-current="page"><span class="ms" style="font-size:16px">settings</span>Settings</a></nav>
   <button class="icon-btn" aria-label="Refresh"><span class="ms">refresh</span></button>
 </div></header>
+<p class="mock-note" role="note">Static mockup. Links and buttons are illustrative and do nothing here. Each one names its destination in the app (hover or focus).</p>
 
 <main id="main">
 <h1>Settings</h1>
@@ -135,10 +138,10 @@ nav.bb a[aria-current="page"]{color:#fff;background:var(--grad)}
         <div class="count"><b style="color:var(--soft)">1</b><span>Unknown</span></div>
       </div>
     </div>
-    <div class="sub" style="text-align:left">Worker checked <span class="mono">06:40 UTC</span><br>GitHub read <span class="mono">06:41 UTC</span><br><a class="btn" href="#" style="margin-top:8px"><span class="ms" style="font-size:18px">refresh</span>Check now</a></div>
+    <div class="sub" style="text-align:left">Worker checked <span class="mono">06:40 UTC</span><br>GitHub read <span class="mono">06:41 UTC</span><br><a class="btn" aria-disabled="true" title="Illustrative only: no action in this static mockup. In the app: re-reads the Worker and GitHub (Check now)." style="margin-top:8px"><span class="ms" style="font-size:18px">refresh</span>Check now</a></div>
   </div>
   <div data-state-loading hidden><div class="skel" style="width:60%"></div><div class="skel" style="width:90%"></div><div class="skel" style="width:40%"></div><p class="sub">Checking the Worker and GitHub…</p></div>
-  <div data-state-error hidden><p><span class="chip bad">Unavailable</span> The health route did not answer (request failed). Statuses are not shown as live. <a class="btn" href="#">Try again</a></p></div>
+  <div data-state-error hidden><p><span class="chip bad">Unavailable</span> The health route did not answer (request failed). Statuses are not shown as live. <a class="btn" aria-disabled="true" title="Illustrative only: no action in this static mockup. In the app: re-reads the Worker and GitHub.">Try again</a></p></div>
 </section>
 
 <div class="cols">
@@ -225,7 +228,7 @@ nav.bb a[aria-current="page"]{color:#fff;background:var(--grad)}
 
 <!-- 5. Proposed retirement -->
 <section class="card" aria-labelledby="rTitle">
-  <p class="eyebrow">Disabled <span class="prop">For Olivier</span></p>
+  <p class="eyebrow">Disabled · approved by Olivier (aadbf3da)</p>
   <h2 id="rTitle">Disabled and retired functions</h2>
   <details class="grp retire"><summary><span class="dot d-neu"></span><span class="t">Disabled / retired · 4</span><span class="prop">Not counted</span><span class="chev" aria-hidden="true"></span></summary><div class="grp-body">
     <div class="fn"><span class="dot d-neu"></span><div><div class="nm">Corrected k-NN core (shadow)</div><div class="why">Off by configuration. Shadow only: never fed V2.</div></div><div class="when">—</div></div>
@@ -241,18 +244,18 @@ nav.bb a[aria-current="page"]{color:#fff;background:var(--grad)}
   <h2 id="sTitle" class="sr" style="position:absolute;left:-9999px">Settings</h2>
   <div class="set"><div class="l"><p class="n">Data source</p><p class="x mono" style="word-break:break-all">pulseworker-v2.quiquandon.workers.dev</p></div><div class="r"><span class="chip ok">Production</span></div></div>
   <div class="set"><div class="l"><p class="n">Time zone</p><p class="x">Tables show UTC. Chart axes use your device time.</p></div><div class="r">Europe/Madrid</div></div>
-  <div class="set"><div class="l"><p class="n">Portfolio data</p><p class="x">Stored only in this browser. Currency: USD.</p></div><div class="r"><a class="go" href="#">2 accounts · 10 rows ›</a></div></div>
+  <div class="set"><div class="l"><p class="n">Portfolio data</p><p class="x">Stored only in this browser. Currency: USD.</p></div><div class="r"><a class="go" aria-disabled="true" title="Illustrative only: no action in this static mockup. In the app: opens Portfolio › Capital (#portfolio/capital).">2 accounts · 10 rows ›</a></div></div>
   <div class="set"><div class="l"><p class="n">Charts</p><p class="x">Open on 24H. 7D, 1M and All available.</p></div><div class="r">24H first</div></div>
-  <div class="set"><div class="l"><p class="n">Alerts</p><p class="x">Set up in V1, shown read-only.</p></div><div class="r"><a class="go" href="#">Open ›</a></div></div>
+  <div class="set"><div class="l"><p class="n">Alerts</p><p class="x">Set up in V1, shown read-only.</p></div><div class="r"><a class="go" aria-disabled="true" title="Illustrative only: no action in this static mockup. In the app: opens Alerts (#alerts).">Open ›</a></div></div>
   <p class="note">Model weights, calibration, the AI check and schedules are backend settings. They cannot be changed here.</p>
-  <details class="grp" style="margin-top:6px"><summary><span class="ms" style="color:var(--warn)">science</span><span class="t">Developer</span><span class="chev" aria-hidden="true"></span></summary><div class="grp-body"><a class="btn" style="color:var(--warn)" href="#">Use the test server (testing only) ›</a><p class="note">Asks before switching. Data there is for testing only.</p></div></details>
+  <details class="grp" style="margin-top:6px"><summary><span class="ms" style="color:var(--warn)">science</span><span class="t">Developer</span><span class="chev" aria-hidden="true"></span></summary><div class="grp-body"><a class="btn" style="color:var(--warn)" aria-disabled="true" title="Illustrative only: no action in this static mockup. In the app: asks for confirmation, then switches to the test server.">Use the test server (testing only) ›</a><p class="note">Asks before switching. Data there is for testing only.</p></div></details>
 </section>
 </div>
 </div>
 <p class="note" style="text-align:center;margin-top:18px">Monitoring only: nothing on this page changes models, budgets, schedules or engines.</p>
 </main>
 
-<nav class="bb" aria-label="Sections"><a href="#"><span class="ms">account_balance_wallet</span>Portfolio</a><a href="#"><span class="ms">insights</span>V2</a><a href="#"><span class="ms">public</span>Market</a><a href="#" aria-current="page"><span class="ms">menu</span>More</a></nav>
+<nav class="bb" aria-label="Sections"><a aria-disabled="true" title="Illustrative only: no action in this static mockup. In the app: area navigation."><span class="ms">account_balance_wallet</span>Portfolio</a><a aria-disabled="true" title="Illustrative only: no action in this static mockup. In the app: area navigation."><span class="ms">insights</span>V2</a><a aria-disabled="true" title="Illustrative only: no action in this static mockup. In the app: area navigation."><span class="ms">public</span>Market</a><a aria-disabled="true" title="Illustrative only: no action in this static mockup. In the app: area navigation." aria-current="page"><span class="ms">menu</span>More</a></nav>
 <script>
 const st = new URLSearchParams(location.search).get('state') || 'ok';
 document.querySelector('[data-state-ok]').hidden = st !== 'ok';

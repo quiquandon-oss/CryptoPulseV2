@@ -8984,7 +8984,7 @@ function renderOpsPanel(){
       </div></details>`; };
   // ---- hero ----
   const hero = `<section class="st-card st-hero" aria-labelledby="opsHealthTitle"><p class="st-eyebrow">System health and functions · read-only</p>
-    ${loading && !gh ? `<div class="st-skel" style="width:60%"></div><div class="st-skel" style="width:90%"></div><p class="st-sub" role="status">Checking the Worker and GitHub…</p><h3 id="opsHealthTitle" class="sr-only">System health</h3>` :
+    ${loading ? `<div class="st-skel" style="width:60%"></div><div class="st-skel" style="width:90%"></div><p class="st-sub" role="status">${gh ? 'Checking the Worker… GitHub is read; no count is shown until the Worker answers.' : 'Checking the Worker and GitHub…'}</p><h3 id="opsHealthTitle" class="sr-only">System health</h3>` :
     `<div class="st-hero-grid">
       ${_ops.healthErr ? `<div class="st-unavail" role="img" aria-label="Worker function inventory unavailable"><span>?</span></div>` : `<div class="st-ring" role="img" aria-label="${v.live} of ${v.total} functions live, ${att} need attention, ${unk} unknown" style="background:conic-gradient(#34D399 0 ${pLive}%,#FBBF24 ${pLive}% ${pAtt}%,rgba(255,255,255,.18) ${pAtt}% 100%)"><b>${v.live}<small>OF ${v.total} LIVE</small></b></div>`}
       <div class="min-w-0"><h3 id="opsHealthTitle" class="st-h2">${esc(hl.head)}</h3><p class="st-sub">${esc(hl.text)}</p>

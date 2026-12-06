@@ -128,6 +128,22 @@ const text = async (p, sel) => (await p.$eval(sel, (e) => e.innerText)).replace(
     ok(errs.length === 0, 'failure: no page errors ' + errs.join(' | '));
     await ctx.close();
   }
+  // loading: GitHub answered, Worker health still pending -> skeleton only, no partial ring, counts or "Nothing needs attention"
+  {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } }); const seen = [];
+    await mock(ctx, { seen });
+    await ctx.route(/pulseworker-v2[^/]*\.workers\.dev\/api\/ops\/health/, () => {});   // never answers
+    await ctx.addInitScript(() => { try { localStorage.clear(); } catch (e) {} });
+    const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
+    await p.clock.setFixedTime(NOW);
+    await p.goto(BASE + '#settings');
+    await p.waitForFunction(() => /GitHub is read/.test(document.getElementById('opsPanelBody')?.textContent || ''), null, { timeout: 20000 }).catch(() => {});
+    const body = await text(p, '#opsPanelBody');
+    ok(/GitHub is read; no count is shown until the Worker answers/.test(body), 'loading: GitHub read, Worker pending: status line says no count is shown yet');
+    ok((await p.$$eval('#opsPanelBody .st-ring, #opsPanelBody .st-counts, #opsPanelBody .st-meter', (x) => x.length)) === 0 && !/Nothing needs attention|running|of \d+ live/i.test(body), 'loading: no partial ring, count tiles, meters or health claim while the Worker is pending');
+    ok(errs.length === 0, 'loading: no page errors ' + errs.join(' | '));
+    await ctx.close();
+  }
   await browser.close();
   console.log(res.join('\n'));
   const failed = res.filter((r) => r.startsWith('FAIL')).length;

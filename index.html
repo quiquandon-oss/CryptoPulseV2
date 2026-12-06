@@ -178,6 +178,69 @@
   .bg-info > summary { list-style: none; } .bg-info > summary::-webkit-details-marker { display: none; }
 
   /* ---- QUI-18 PR 5a · Portfolio › Holdings (Aurora, approved mockup 2 at 861e2bc). Scoped to the Portfolio panels (Holdings; Capital and Planning since PR 5b). Display only. ---- */
+  /* QUI-18 step 7: Settings › System health and functions + Settings, Aurora (approved mockup docs/qui18/step7, 6ac958e). Scoped to #view-settings. */
+  #view-settings .st-wrap { color: #F5F7FF; font: 14px/1.5 Inter, system-ui, sans-serif; }
+  #view-settings .st-h1 { font-size: 20px; font-weight: 700; margin: 6px 0 2px; }
+  #view-settings .st-h2 { font-size: 17px; font-weight: 600; margin: 0 0 4px; }
+  #view-settings .st-h3 { font-size: 15px; font-weight: 600; margin: 0 0 4px; }
+  #view-settings .st-sub { color: #9399B8; font-size: 12px; margin: 0; }
+  #view-settings .st-card { background: rgba(255,255,255,.055); border: 1px solid rgba(255,255,255,.12); border-radius: 18px; padding: 16px; margin-top: 12px; box-shadow: 0 10px 32px rgba(0,0,0,.2); min-width: 0; }
+  #view-settings .st-eyebrow { font: 600 10px Inter, sans-serif; letter-spacing: .09em; text-transform: uppercase; color: #9399B8; margin: 0 0 8px; }
+  #view-settings .st-hero-grid { display: grid; gap: 14px; align-items: center; }
+  @media (min-width: 768px) { #view-settings .st-hero-grid { grid-template-columns: auto minmax(0,1fr) auto; } }
+  #view-settings .st-ring { width: 84px; height: 84px; border-radius: 50%; display: grid; place-items: center; position: relative; }
+  #view-settings .st-ring::after { content: ""; position: absolute; inset: 8px; border-radius: 50%; background: #12142A; }
+  #view-settings .st-ring b { position: relative; z-index: 1; font-size: 20px; text-align: center; line-height: 1.1; }
+  #view-settings .st-ring small { display: block; font-size: 9px; color: #9399B8; font-weight: 500; letter-spacing: .06em; }
+  #view-settings .st-counts { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; margin-top: 10px; }
+  #view-settings .st-counts > div { border: 1px solid rgba(255,255,255,.12); border-radius: 14px; padding: 8px 10px; background: rgba(255,255,255,.03); min-width: 0; }
+  #view-settings .st-counts b { font-size: 22px; display: block; } #view-settings .st-counts span { font-size: 11px; color: #9399B8; }
+  #view-settings .st-c-ok { color: #34D399; } #view-settings .st-c-amb { color: #FBBF24; }
+  #view-settings .st-checked { line-height: 1.7; }
+  #view-settings .st-unavail { width: 84px; height: 84px; border-radius: 50%; display: grid; place-items: center; border: 3px dashed rgba(255,255,255,.25); color: #9399B8; font-size: 28px; font-weight: 700; }
+  #view-settings .st-inv-na { font-size: 12px; color: #C4C9E0; margin: 10px 0 0; }
+  #view-settings .st-err { font-size: 12px; color: #C4C9E0; margin: 8px 0 0; }
+  #view-settings .st-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid rgba(255,255,255,.16); background: rgba(255,255,255,.06); color: #F5F7FF; font: 500 13px Inter, sans-serif; margin-top: 8px; text-decoration: none; }
+  #view-settings .st-btn.st-warn { color: #FBBF24; }
+  #view-settings .st-skel { height: 14px; border-radius: 7px; background: rgba(255,255,255,.09); margin: 8px 0; }
+  #view-settings .st-cols { display: grid; gap: 0 12px; grid-template-columns: minmax(0,1fr); }
+  @media (min-width: 1024px) { #view-settings .st-cols { grid-template-columns: minmax(0,1.6fr) minmax(0,1fr); align-items: start; } }
+  #view-settings .st-col { min-width: 0; }
+  #view-settings .st-dot { width: 10px; height: 10px; border-radius: 50%; margin-top: 5px; flex: none; }
+  #view-settings .st-ok { background: #34D399; box-shadow: 0 0 0 3px rgba(52,211,153,.15); } #view-settings .st-amb { background: #FBBF24; box-shadow: 0 0 0 3px rgba(251,191,36,.15); }
+  #view-settings .st-bad { background: #FB7185; box-shadow: 0 0 0 3px rgba(251,113,133,.15); } #view-settings .st-neu { background: #6B7194; }
+  #view-settings .st-nm { flex: 1; min-width: 0; } #view-settings .st-name { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 13px; font-weight: 500; }
+  #view-settings .st-why { display: block; font-size: 12px; color: #9399B8; margin-top: 1px; overflow-wrap: anywhere; }
+  #view-settings .st-when { font-size: 12px; color: #C4C9E0; text-align: right; white-space: nowrap; flex: none; } #view-settings .st-when small { display: block; color: #9399B8; font-size: 11px; }
+  #view-settings .st-v1 { display: inline-flex; padding: 1px 7px; border-radius: 999px; border: 1px solid rgba(245,158,11,.45); background: rgba(245,158,11,.12); color: #FCD34D; font: 600 9px Inter, sans-serif; letter-spacing: .06em; text-transform: uppercase; }
+  #view-settings details.st-fn { border-top: 1px solid rgba(255,255,255,.06); } #view-settings details.st-fn:first-child { border-top: 0; }
+  #view-settings details.st-fn > summary { list-style: none; cursor: pointer; display: flex; gap: 10px; align-items: flex-start; padding: 10px 0; min-height: 44px; }
+  #view-settings details > summary::-webkit-details-marker { display: none; }
+  #view-settings .st-more { padding: 0 0 10px 20px; font-size: 12px; }
+  #view-settings .st-pre { margin-top: 8px; padding: 8px; border-radius: 10px; background: rgba(0,0,0,.25); border: 1px solid rgba(255,255,255,.1); font-size: 11px; color: #C4C9E0; white-space: pre-wrap; word-break: break-all; }
+  #view-settings .st-att { border-radius: 14px; padding: 12px; margin-top: 10px; border: 1px solid rgba(251,191,36,.35); background: rgba(251,191,36,.06); }
+  #view-settings .st-att-bad { border-color: rgba(251,113,133,.4); background: rgba(251,113,133,.06); }
+  #view-settings .st-att-row { display: flex; gap: 10px; align-items: flex-start; }
+  #view-settings .st-fact { font-size: 12px; color: #C4C9E0; margin: 8px 0 0 20px; } #view-settings .st-fact b { color: #F5F7FF; font-weight: 600; }
+  #view-settings details.st-grp { border-top: 1px solid rgba(255,255,255,.12); margin-top: 4px; } #view-settings .st-card > details.st-grp:first-child { border-top: 0; margin-top: 0; }
+  #view-settings details.st-grp > summary { list-style: none; cursor: pointer; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; min-height: 52px; padding: 4px 0; }
+  #view-settings details.st-grp > summary .st-dot { margin-top: 0; }
+  #view-settings .st-gt { flex: 1; font-weight: 600; font-size: 14px; min-width: 0; } #view-settings .st-gc { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+  #view-settings .st-chev::after { content: "＋"; color: #A78BFA; font-size: 16px; } #view-settings details[open] > summary .st-chev::after { content: "−"; }
+  #view-settings .st-meters { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; margin-top: 10px; }
+  #view-settings .st-meter { border: 1px solid rgba(255,255,255,.12); border-radius: 14px; padding: 12px; background: rgba(255,255,255,.03); min-width: 0; }
+  #view-settings .st-ml, #view-settings .st-ms { font-size: 11px; color: #9399B8; } #view-settings .st-mv { font-size: 20px; font-weight: 700; } #view-settings .st-mv small { font-size: 12px; color: #9399B8; font-weight: 500; }
+  #view-settings .st-meter [role=meter] > div:last-child { flex-wrap: wrap; gap: 0 8px; }
+  #view-settings .st-meter [role=meter] span, #view-settings .st-mv small { white-space: nowrap; }
+  #view-settings .st-kv { font-size: 12px; padding-bottom: 8px; }
+  #view-settings .st-na { border-style: dashed; } #view-settings .st-na-row { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; border-top: 1px solid rgba(255,255,255,.06); } #view-settings .st-na-row:nth-child(3) { border-top: 0; }
+  #view-settings .st-link { color: #93C5FD; text-decoration: underline; }
+  #view-settings .st-set { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 56px; padding: 8px 0; border-top: 1px solid rgba(255,255,255,.06); }
+  #view-settings .st-set:first-child { border-top: 0; } #view-settings .st-sn { font-size: 14px; margin: 0; } #view-settings .st-sx { font-size: 12px; color: #9399B8; margin: 0; }
+  #view-settings .st-sv { font-size: 13px; color: #C4C9E0; text-align: right; flex: none; max-width: 45%; }
+  #view-settings .st-go { color: #93C5FD; min-height: 44px; display: inline-flex; align-items: center; background: none; border: 0; font: inherit; text-align: right; cursor: pointer; }
+  #view-settings #settingsBody > .st-sub { margin: 8px 0; }
+  #view-settings .st-foot { text-align: center; margin-top: 18px; }
   :is(#pf-holdings, #pf-transactions, #pf-planning) { --pa-ink: #F5F7FF; --pa-mute: #9399B8; --pa-soft: #C4C9E0; --pa-line: rgba(255,255,255,.12); --pa-card: rgba(255,255,255,.055);
     --pa-grad: linear-gradient(135deg,#A78BFA 0%,#60A5FA 50%,#34D399 100%); --pa-up: #34D399; --pa-down: #FB7185; --pa-warn: #FBBF24; }
   :is(#pf-holdings, #pf-transactions, #pf-planning) .pfa-card { background: var(--pa-card); border: 1px solid var(--pa-line); border-radius: 18px; padding: 16px; margin-bottom: 12px; box-shadow: 0 10px 32px rgba(0,0,0,.2); min-width: 0; }
@@ -1608,15 +1671,16 @@
   </div>
 
   <div id="view-settings" class="hidden">
-    <section id="opsPanel" class="rounded-2xl border border-[#3B494C] bg-[#14181C] p-4 sm:p-5 mb-6" aria-labelledby="opsTitle">
-      <h2 id="opsTitle" class="text-lg font-bold tracking-tight">System health and functions</h2>
-      <p class="text-[12px] text-[#98A4A8] mb-3">Which functions are live, delayed, down or switched off, when each last worked, and what the system is consuming.</p>
-      <div id="opsPanelBody" class="text-xs"></div>
-    </section>
-    <section class="rounded-2xl border border-[#3B494C] bg-[#14181C] p-4 sm:p-5 mb-6" aria-labelledby="stTitle">
-      <h2 id="stTitle" class="text-lg font-bold tracking-tight mb-3">Settings</h2>
-      <div id="settingsBody" class="space-y-3 text-xs"></div>
-    </section>
+    <div id="opsPanel" class="st-wrap" aria-labelledby="opsTitle">
+      <h2 id="opsTitle" class="st-h1">Settings</h2>
+      <p class="st-sub">System health and functions of the V2 production chain, what it uses, and your display settings.</p>
+      <div id="opsPanelBody"></div>
+      <section id="stSection" class="st-card" aria-labelledby="stTitle">
+        <p class="st-eyebrow">Settings</p>
+        <h3 id="stTitle" class="sr-only">Settings</h3>
+        <div id="settingsBody"></div>
+      </section>
+    </div>
   </div>
 
   <footer class="mt-10 text-[12px] text-[#98A4A8]">
@@ -4165,6 +4229,41 @@ function opsDurText(ms){
   if(m < 60) return m + ' min';
   const h = m / 60; if(h < 48) return (Math.round(h * 10) / 10).toString().replace(/\.0$/, '') + ' h';
   return Math.round(h / 24) + ' d';
+}
+// ---- QUI-18 step 7 (Settings, Olivier 2026-12-06): display grouping of the ops rows. Statuses are the rows' own
+// (opsClassify / Worker); nothing here reclassifies. DISABLED rows and the GitHub summary row are not counted.
+var OPS_ROLE_LABELS = { core: 'Forecast engines', data: 'Data and evidence', research: 'Evaluation and learning', infra: 'Infrastructure' };
+var OPS_GH_WORKER_TWIN = { 'event-detection-schedule.yml': ['events', 'event detection'] };   // GitHub backup trigger -> Worker step
+function opsView(fns){
+  const all = fns || [];
+  const active = all.filter(f => f.status !== 'DISABLED' && f.id !== 'gh_actions');
+  const count = (rows, s) => rows.filter(f => f.status === s).length;
+  const groups = OPS_CATEGORIES.map(([k]) => { const rows = active.filter(f => f.category === k);
+    return { key: k, label: OPS_ROLE_LABELS[k] || k, rows, live: count(rows, 'LIVE'), down: count(rows, 'DOWN'), delayed: count(rows, 'DELAYED'), unknown: count(rows, 'UNKNOWN') }; }).filter(g => g.rows.length);
+  return { total: active.length, live: count(active, 'LIVE'), attention: active.filter(f => f.status === 'DOWN' || f.status === 'DELAYED'),
+    unknown: active.filter(f => f.status === 'UNKNOWN'), disabled: all.filter(f => f.status === 'DISABLED'), groups };
+}
+// One explanation line for a GitHub row that is DOWN or DELAYED although its latest run succeeded: only the start is late.
+function opsExplain(f, fns){
+  if(!f || f.origin !== 'github' || (f.status !== 'DOWN' && f.status !== 'DELAYED') || !f.details || f.details.latest_conclusion !== 'success') return null;
+  let t = 'Latest run succeeded. GitHub scheduled start is behind.';
+  const twin = OPS_GH_WORKER_TWIN[String(f.id).split(':').pop()], w = twin && (fns || []).find(x => x.id === twin[0]);
+  if(w) t += ` The Worker performs the ${twin[1]} itself (${w.status === 'LIVE' ? 'Live' : w.status.charAt(0) + w.status.slice(1).toLowerCase()}).`;
+  return t;
+}
+// Health headline and sentence from the counted rows; read errors are stated, never counted as healthy.
+function opsHeadline(v, readErrors, workerUnread){
+  const core = (v.groups.find(g => g.key === 'core') || { down: 0 });
+  // Worker unread: function status is not known, so the headline never claims that nothing needs attention.
+  const head = workerUnread ? 'Worker health could not be read. Function status is unavailable.' :
+    (core.down ? 'A forecast engine is down.' : 'V2 decisions and forecasts are running.') + ' ' +
+    (v.attention.length ? `${v.attention.length} function${v.attention.length === 1 ? ' needs' : 's need'} attention.` : 'Nothing needs attention.');
+  const parts = [];
+  if(v.attention.length) parts.push('Needs attention: ' + v.attention.map(f => f.name).join('; ') + '.');
+  if(v.unknown.length) parts.push(`${v.unknown.length} status${v.unknown.length === 1 ? ' is' : 'es are'} unknown.`);
+  if(readErrors) parts.push(`${readErrors} source${readErrors === 1 ? '' : 's'} could not be read.`);
+  if(!parts.length && !workerUnread) parts.push(`All ${v.total} counted functions are live.`);
+  return { head, text: parts.join(' ') };
 }
 // ---- Market Pulse (Portfolio › Holdings, 2026-11-22): pure helpers. Every figure comes from existing data: V1/V2 scores
 // (PulseWorkerV2 comparison), the 1-day projection model (pj-0.1, per asset, on the projection copy), V1's own bottom
@@ -8855,101 +8954,121 @@ function opsBarHtml(bar, label){
 }
 function opsKv(k, v, sub){ return `<div class="flex items-start justify-between gap-3 py-1.5 border-t border-[#3B494C]/40 first:border-t-0"><span class="text-[#98A4A8]">${k}</span><span class="text-right text-[#E6E8EC] tabular-nums">${v}${sub ? `<span class="block text-[11px] text-[#98A4A8]">${sub}</span>` : ''}</span></div>`; }
 var OPS_NA = '<span class="text-[#98A4A8]">NOT AVAILABLE</span>';
+var _opsUi = { grp: {}, usageOpen: false };
+var OPS_DOT = { LIVE: 'ok', DELAYED: 'amb', DOWN: 'bad', UNKNOWN: 'neu', DISABLED: 'neu' };
 function renderOpsPanel(){
   const host = document.getElementById('opsPanelBody'); if(!host) return;
-  const now = Date.now(), fns = opsFunctions(), sum = opsSummary(fns), h = _ops.health;
-  const tile = (k, label) => `<div class="rounded-lg border border-[#3B494C] bg-[#0B0E11] px-3 py-2 min-w-0"><p class="text-[11px] uppercase tracking-wide text-[#98A4A8]">${label}</p><p class="text-xl font-semibold tabular-nums ${k === 'LIVE' ? 'text-[#4AE176]' : k === 'DELAYED' ? 'text-[#FBBF24]' : k === 'DOWN' ? 'text-[#FF8A80]' : 'text-[#E6E8EC]'}">${sum[k]}</p></div>`;
-  const shown = opsFilter(fns, _ops.cat, _ops.status);
-  const row = (f) => `<details class="ops-fn border-t border-[#3B494C]/50 first:border-t-0" data-id="${esc(f.id)}" data-status="${f.status}" data-cat="${f.category}"${_ops.open[f.id] ? ' open' : ''}>
-      <summary class="flex items-center gap-2 px-3 py-2.5 cursor-pointer list-none">
-        <span class="shrink-0 w-[5.75rem] sm:w-24">${chip(f.status, OPS_STATUS_TONE[f.status])}</span>
-        <span class="min-w-0 flex-1"><span class="block text-[13px] text-[#E6E8EC]">${esc(f.name)}</span><span class="block text-[12px] text-[#98A4A8] truncate">${esc(f.why || '')}</span></span>
-        <span class="shrink-0 text-right text-[12px] text-[#BAC9CD] tabular-nums hidden sm:block">${f.last_success_ts ? esc(opsAgeText(f.last_success_ts, now)) : '—'}<span class="block text-[11px] text-[#98A4A8]">${f.expected_ms ? 'every ' + esc(opsDurText(f.expected_ms)) : 'on demand'}</span></span>
-      </summary>
-      <div class="px-3 pb-3 text-[12px]">
-        ${opsKv('Category', esc((OPS_CATEGORIES.find(c => c[0] === f.category) || [0, f.category])[1]))}
+  const stSec = document.getElementById('stSection'); if(stSec) stSec.remove();   // moved into the right column below
+  const now = Date.now(), fns = opsFunctions(), v = opsView(fns), h = _ops.health, gh = _ops.gh;
+  const ghErr = gh ? gh.repos.filter(r => !r.ok) : [];
+  const readErrors = ghErr.length + (_ops.healthErr ? 1 : 0), loading = !h && !_ops.healthErr;
+  const att = v.attention.length, unk = v.unknown.length, total = v.total || 1;
+  const pLive = v.live / total * 100, pAtt = (v.live + att) / total * 100;
+  const hl = opsHeadline(v, readErrors, !!_ops.healthErr);
+  const title = (s) => s.charAt(0) + s.slice(1).toLowerCase();
+  const when = (f) => `<span class="st-when">${f.last_success_ts ? esc(opsAgeText(f.last_success_ts, now)) : '—'}<small>${f.expected_ms ? 'every ' + esc(opsDurText(f.expected_ms)) : 'on demand'}</small></span>`;
+  const glmToday = (f) => { const r = f.id === 'glm_daily' && h && h.usage && h.usage.glm && h.usage.glm.runs_today; return r ? `<p class="st-fact">Today: <b>${r.model_calls} model call${r.model_calls === 1 ? '' : 's'}, ${r.answered} answered, ${r.invalid} rejected.</b></p>` : ''; };
+  const row = (f) => { const ex = opsExplain(f, fns);
+    return `<details class="ops-fn st-fn" data-id="${esc(f.id)}" data-status="${f.status}" data-cat="${f.category}"${_ops.open[f.id] ? ' open' : ''}>
+      <summary><span class="st-dot st-${OPS_DOT[f.status]}" aria-hidden="true"></span><span class="st-nm"><span class="st-name">${esc(f.name)}${f.id === 'v1' ? ' <span class="st-v1">V1 input</span>' : ''} ${f.status === 'LIVE' ? '' : chip(f.status, OPS_STATUS_TONE[f.status])}</span><span class="st-why">${esc(ex || f.why || '')}</span></span>${when(f)}</summary>
+      <div class="st-more">
+        ${ex ? opsKv('Status explanation', esc(f.why || '—')) : ''}
         ${opsKv('Last successful execution', f.last_success_ts ? esc(fmtUtc(f.last_success_ts)) + ' · ' + esc(opsAgeText(f.last_success_ts, now)) : '—')}
         ${opsKv('Last attempted execution', f.last_attempt_ts ? esc(fmtUtc(f.last_attempt_ts)) : '—')}
         ${opsKv('Expected frequency', f.expected_ms ? 'every ' + esc(opsDurText(f.expected_ms)) : 'on demand / event driven')}
         ${opsKv('Data freshness', f.last_success_ts ? esc(opsDurText(now - f.last_success_ts)) + (f.expected_ms && now - f.last_success_ts > f.expected_ms ? ' (behind by ' + esc(opsDurText(now - f.last_success_ts - f.expected_ms)) + ')' : '') : '—')}
         ${f.next_ts ? opsKv('Next scheduled run', esc(fmtUtc(f.next_ts))) : ''}
-        ${opsKv('Status explanation', esc(f.why || '—'))}
+        ${ex ? '' : opsKv('Status explanation', esc(f.why || '—'))}
         ${opsKv('Source', `<span class="break-all">${esc(f.source || '—')}</span>`)}
-        ${f.details ? `<pre class="mt-2 p-2 rounded bg-[#0B0E11] border border-[#3B494C] text-[11px] text-[#BAC9CD] whitespace-pre-wrap break-all">${esc(JSON.stringify(f.details, null, 1))}</pre>` : ''}
-      </div></details>`;
-  const groups = OPS_CATEGORIES.map(([k, label]) => { const g = shown.filter(f => f.category === k); return g.length ? `<p class="text-[11px] uppercase tracking-wide text-[#98A4A8] px-1 mt-3 mb-1">${label} · ${g.length}</p><div class="rounded-xl border border-[#3B494C] bg-[#0B0E11]">${g.map(row).join('')}</div>` : ''; }).join('');
-  // ---- usage cards ----
-  const ghm = _ops.gh ? ghUsageModel(_ops.gh.repos, now) : null;
-  const ghCard = !ghm ? '<p class="text-[#98A4A8]">Loading…</p>' : !ghm.available ? `<p>${chip('NOT AVAILABLE', 'neutral')} <span class="text-[#BAC9CD]">${esc(ghm.reason)}</span></p>` :
-    opsKv('Billable Actions minutes', OPS_NA, 'needs an authenticated owner token') + opsKv('Allowance / quota', OPS_NA, 'not readable without the billing API') +
-    opsKv('Workflow executions this month', ghm.executions.toLocaleString('en-US'), ghm.partial ? 'one repository unreadable' : 'both repositories, since ' + ghm.month + '-01') +
-    opsKv('Failed executions this month', ghm.failed == null ? OPS_NA : ghm.failed.toLocaleString('en-US')) +
-    opsKv('Latest execution', ghm.latest ? `<a class="text-[#00E0FF] underline" href="${esc(ghm.latest.url)}" target="_blank" rel="noopener noreferrer">${esc(ghm.latest.name)}</a> · ${esc(ghm.latest.conclusion || '')}` : '—', ghm.latest ? esc(opsAgeText(ghm.latest.ts, now)) : '') +
-    opsKv('Run time, measured', ghm.wall_minutes_sampled.toLocaleString('en-US') + ' min', `wall clock of the latest ${ghm.sampled_runs} runs this month (from run timestamps; not billable minutes)`) +
-    opsKv('Next scheduled executions', (() => { const nx = fns.filter(f => f.next_ts).sort((a, b) => a.next_ts - b.next_ts).slice(0, 3); return nx.length ? nx.map(f => esc(f.name) + ' · ' + esc(opsAgeText(f.next_ts, now))).join('<br>') : '—'; })());
-  const d1 = h && h.usage && h.usage.d1, wk = h && h.usage && h.usage.worker, glm = h && h.usage && h.usage.glm;
-  const cfCard = !h ? `<p class="text-[#98A4A8]">${_ops.healthErr ? chip('UNAVAILABLE', 'bad') + ' ' + esc(_ops.healthErr) : 'Loading…'}</p>` :
-    `<p class="text-[11px] uppercase tracking-wide text-[#98A4A8] mt-1">D1 database · rows</p>` +
-    (d1 && d1.available !== false ? opsKv('Rows read today', d1.rows_read == null ? OPS_NA : d1.rows_read.toLocaleString('en-US'), d1.rows_read_by_kind ? `HTTP ${d1.rows_read_by_kind.http.toLocaleString('en-US')} · scheduled ${d1.rows_read_by_kind.scheduled.toLocaleString('en-US')}` : '') +
-      opsKv('Collector safety stop', d1.collector_read_stop.toLocaleString('en-US') + ' rows', '50 % of the free 5,000,000 rows/day') + opsBarHtml(opsBar(d1.pct_of_stop), 'D1 rows read against the collector stop') +
-      opsKv('Rows written today', d1.rows_written == null ? OPS_NA : d1.rows_written.toLocaleString('en-US')) +
-      opsKv('Daily reset', esc(fmtUtc(d1.reset_ts)), esc(opsAgeText(d1.reset_ts, now))) +
-      `<p class="text-[11px] text-[#98A4A8] mt-1">${esc(d1.note)}</p>` +
-      `<p class="text-[11px] uppercase tracking-wide text-[#98A4A8] mt-3">D1 · queries per scheduled run</p>` +
-      opsKv('Latest hourly run', d1.queries_per_run.latest ? `${d1.queries_per_run.latest.q_total} of ${d1.queries_per_run.ceiling} queries` : OPS_NA, d1.queries_per_run.latest ? 'headroom ' + d1.queries_per_run.headroom_latest + ' · ' + esc(opsAgeText(d1.queries_per_run.latest.run_ts, now)) : 'no chain record yet') +
-      opsBarHtml(opsBar(d1.queries_per_run.latest ? d1.queries_per_run.latest.q_total / d1.queries_per_run.ceiling * 100 : null), 'D1 queries of the latest hourly run against the 50-query budget')
-      : `<p>${chip('NOT AVAILABLE', 'neutral')} ${esc(d1 ? d1.reason : '')}</p>`) +
-    `<p class="text-[11px] uppercase tracking-wide text-[#98A4A8] mt-3">Worker · requests and CPU (separate from D1 rows)</p>` +
-    (wk && wk.available ? opsKv('Requests today', wk.requests.toLocaleString('en-US')) + opsKv('Errors today', wk.errors.toLocaleString('en-US'), 'exceeded CPU: ' + wk.exceeded_cpu) +
-      opsKv('CPU per invocation', wk.cpu_ms ? `p50 ${wk.cpu_ms.p50} ms · p99 ${wk.cpu_ms.p99} ms` : OPS_NA, 'Workers Free limit: 10 ms') + opsBarHtml(opsBar(wk.cpu_ms ? wk.cpu_ms.p99 / 10 * 100 : null), 'Worker CPU p99 against the 10 ms limit')
-      : opsKv('Requests, errors, CPU p50 / p99', OPS_NA, esc(wk ? wk.reason : 'loading'))) +
-    opsKv('Invocations recorded today', d1 && d1.invocations_recorded ? `HTTP ${d1.invocations_recorded.http.toLocaleString('en-US')} · scheduled ${d1.invocations_recorded.scheduled.toLocaleString('en-US')}` : OPS_NA, d1 && d1.invocations_recorded ? esc(d1.invocations_recorded.note) : '') +
-    opsKv('Latest successful scheduled run', (() => { const c = fns.find(f => f.id === 'cron_hourly'); return c && c.last_success_ts ? esc(fmtUtc(c.last_success_ts)) : '—'; })());
-  const g = glm && glm.available !== false ? glm : null;
-  const glmCard = !h ? '<p class="text-[#98A4A8]">Loading…</p>' : !g ? `<p>${chip('NOT AVAILABLE', 'neutral')} ${esc(glm ? glm.reason : '')}</p>` :
-    opsKv('Committed today (ledger)', `${g.neurons.committed} of ${g.budget} Neurons`, 'actual where reconciled, otherwise the reservation (what the budget gate counts)') + opsBarHtml(opsBar(g.neurons.pct), 'GLM Neurons committed against the daily budget') +
-    opsKv('Actual (reconciled)', g.neurons.actual + ' Neurons') + opsKv('Reserved, not reconciled', g.neurons.reserved_open + ' Neurons', 'pending or timed-out calls stay counted') +
-    opsKv('Estimated at reservation', g.neurons.estimated_reserved + ' Neurons') + opsKv('Remaining before reset', g.neurons.remaining == null ? OPS_NA : g.neurons.remaining + ' Neurons') +
-    opsKv('Model calls today', String(g.runs_today.model_calls), `answered ${g.runs_today.answered} · timeouts ${g.runs_today.timeouts} · invalid ${g.runs_today.invalid} · budget-skipped ${g.runs_today.budget_skipped}`) +
-    opsKv('Inference latency', g.latency_ms ? `latest ${opsDurText(g.latency_ms.latest).replace(' min', ' min')} (${Math.round(g.latency_ms.latest / 1000)} s) · average ${Math.round(g.latency_ms.average / 1000)} s` : OPS_NA, g.latency_ms ? esc(g.latency_ms.note) : 'no model call today') +
-    opsKv('Last successful inference', g.last_success_ts ? esc(fmtUtc(g.last_success_ts)) : '—') +
-    opsKv('Daily reset', esc(fmtUtc(g.reset_ts)), esc(opsAgeText(g.reset_ts, now)));
-  const card = (title, body, src, ts) => `<section class="rounded-xl border border-[#3B494C] bg-[#0B0E11] p-3 text-[12px] min-w-0"><h4 class="text-[13px] font-semibold text-[#E6E8EC]">${title}</h4>${body}
-    <p class="text-[11px] text-[#98A4A8] mt-2">Source: ${src}${ts ? ' · updated ' + esc(fmtUtc(ts)) : ''}</p></section>`;
-  host.innerHTML = `
-    <div class="grid grid-cols-3 sm:grid-cols-6 gap-2">${tile('total', 'Functions')}${tile('LIVE', 'Live')}${tile('DELAYED', 'Delayed')}${tile('DOWN', 'Down')}${tile('DISABLED', 'Disabled')}${tile('UNKNOWN', 'Unknown')}</div>
-    <p class="text-[12px] text-[#98A4A8] mt-2">Every status comes from recorded evidence (latest outputs, run records, configuration); nothing here is assumed. Worker data ${h ? 'generated ' + esc(fmtUtc(h.generated_ts)) + ' (cached up to 5 min)' : _ops.healthErr ? 'unavailable' : 'loading'} · GitHub ${_ops.gh ? 'read ' + esc(fmtUtc(_ops.gh.t)) + ' (cached up to 30 min)' : 'loading'}.</p>
-    <div class="flex flex-wrap gap-2 mt-3"><div id="opsCat" class="flex flex-wrap gap-1 rounded-lg border border-[#3B494C] p-0.5" role="group" aria-label="Category"></div><div id="opsStat" class="flex flex-wrap gap-1 rounded-lg border border-[#3B494C] p-0.5" role="group" aria-label="Status"></div></div>
-    <div id="opsList">${groups || '<p class="text-[#98A4A8] mt-3">No function matches these filters.</p>'}</div>
-    <h3 class="text-[15px] font-semibold mt-6 mb-2">Infrastructure and AI usage</h3>
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-3">
-      ${card('GitHub', ghCard, 'GitHub Actions API (public, no token)', _ops.gh && _ops.gh.t)}
-      ${card('Cloudflare', cfCard, '/api/ops/health (d1_usage_daily, hourly chain record; analytics token when configured)', h && h.generated_ts)}
-      ${card('GLM Neurons', glmCard, '/api/ops/health (sv2_ai_neurons ledger, glm_runs)', h && h.generated_ts)}
-    </div>
-    <p class="text-[12px] text-[#98A4A8] mt-3">Monitoring only: nothing on this page changes models, budgets, schedules or engines.</p>`;
+        ${f.details ? `<pre class="st-pre">${esc(JSON.stringify(f.details, null, 1))}</pre>` : ''}
+      </div></details>`; };
+  // ---- hero ----
+  const hero = `<section class="st-card st-hero" aria-labelledby="opsHealthTitle"><p class="st-eyebrow">System health and functions · read-only</p>
+    ${loading && !gh ? `<div class="st-skel" style="width:60%"></div><div class="st-skel" style="width:90%"></div><p class="st-sub" role="status">Checking the Worker and GitHub…</p><h3 id="opsHealthTitle" class="sr-only">System health</h3>` :
+    `<div class="st-hero-grid">
+      ${_ops.healthErr ? `<div class="st-unavail" role="img" aria-label="Worker function inventory unavailable"><span>?</span></div>` : `<div class="st-ring" role="img" aria-label="${v.live} of ${v.total} functions live, ${att} need attention, ${unk} unknown" style="background:conic-gradient(#34D399 0 ${pLive}%,#FBBF24 ${pLive}% ${pAtt}%,rgba(255,255,255,.18) ${pAtt}% 100%)"><b>${v.live}<small>OF ${v.total} LIVE</small></b></div>`}
+      <div class="min-w-0"><h3 id="opsHealthTitle" class="st-h2">${esc(hl.head)}</h3><p class="st-sub">${esc(hl.text)}</p>
+        ${_ops.healthErr ? `<p class="st-err">${chip('UNAVAILABLE', 'bad')} The Worker health route did not answer (${esc(_ops.healthErr)}). Its functions are not shown as live.</p>` : ''}
+        ${_ops.healthErr ? `<p class="st-inv-na" data-k="INVENTORY_UNAVAILABLE"><b>Worker function inventory unavailable.</b> No live count is shown. The rows that could be read are listed below.</p></div>` : `<div class="st-counts"><div data-k="LIVE"><b class="st-c-ok">${v.live}</b><span>Live</span></div><div data-k="ATTENTION"><b class="st-c-amb">${att}</b><span>Need attention</span></div><div data-k="UNKNOWN"><b>${unk}</b><span>Unknown</span></div></div></div>`}
+      <div class="st-sub st-checked">Worker ${h ? 'checked <span class="font-mono-data">' + esc(fmtUtc(h.generated_ts)) + '</span> (cached up to 5 min)' : _ops.healthErr ? 'unavailable' : 'loading'}<br>GitHub ${gh ? 'read <span class="font-mono-data">' + esc(fmtUtc(gh.t)) + '</span> (cached up to 30 min)' : 'loading'}<br>
+        <button type="button" id="opsCheckNow" class="st-btn" onclick="loadOpsPanel(true)">Check now</button></div>
+    </div>`}</section>`;
+  // ---- needs attention ----
+  const attCard = att ? `<section class="st-card" aria-labelledby="opsAttTitle"><p class="st-eyebrow">Needs attention · ${att}</p><h3 id="opsAttTitle" class="sr-only">Needs attention</h3>
+    ${v.attention.map(f => { const ex = opsExplain(f, fns); return `<div class="st-att st-att-${OPS_DOT[f.status]}" data-id="${esc(f.id)}"><div class="st-att-row"><span class="st-dot st-${OPS_DOT[f.status]}" aria-hidden="true"></span><span class="st-nm"><span class="st-name">${esc(f.name)} ${chip(f.status, OPS_STATUS_TONE[f.status])}</span><span class="st-why">${esc(ex || f.why || '')}</span></span>${when(f)}</div>${glmToday(f)}</div>`; }).join('')}</section>` : '';
+  // ---- functions by role ----
+  const grpOpen = (g) => _opsUi.grp[g.key] !== undefined ? _opsUi.grp[g.key] : (g.down + g.delayed + g.unknown > 0);
+  const gChips = (g) => (g.live ? chip(g.live + ' LIVE', 'good') : '') + (g.down ? ' ' + chip(g.down + ' DOWN', 'bad') : '') + (g.delayed ? ' ' + chip(g.delayed + ' DELAYED', 'warn') : '') + (g.unknown ? ' ' + chip(g.unknown + ' UNKNOWN', 'neutral') : '');
+  const gTone = (g) => g.down ? 'bad' : g.delayed ? 'amb' : g.unknown ? 'neu' : 'ok';
+  const fnCard = `<section class="st-card" aria-labelledby="opsFnTitle"><p class="st-eyebrow">What V2 uses · ${_ops.healthErr ? 'Worker inventory unavailable' : v.total + ' function' + (v.total === 1 ? '' : 's')}</p><h3 id="opsFnTitle" class="st-h3">Functions by role</h3>
+    <p class="st-sub">Each row shows when it last worked and how often it should run. Open a row for its source and full timestamps.</p>
+    ${v.groups.map(g => `<details class="st-grp" data-grp="${g.key}"${grpOpen(g) ? ' open' : ''}><summary><span class="st-dot st-${gTone(g)}" aria-hidden="true"></span><span class="st-gt">${esc(g.label)}</span><span class="st-gc">${gChips(g)}</span><span class="st-chev" aria-hidden="true"></span></summary>
+      <div>${g.rows.map(row).join('')}</div></details>`).join('')}</section>`;
+  // ---- usage ----
+  const ghm = gh ? ghUsageModel(gh.repos, now) : null;
+  const d1 = h && h.usage && h.usage.d1, wk = h && h.usage && h.usage.worker, glm = h && h.usage && h.usage.glm, g = glm && glm.available !== false ? glm : null;
+  const d1ok = d1 && d1.available !== false, qpr = d1ok && d1.queries_per_run;
+  const meter = (label, aria, val, of, bar, sub) => `<div class="st-meter"><div class="st-ml">${label}</div><div class="st-mv font-mono-data">${val}${of ? ` <small>${of}</small>` : ''}</div>${bar ? opsBarHtml(bar, aria) : ''}<div class="st-ms">${sub}</div></div>`;
+  const kfmt = (n) => n >= 1e6 ? (Math.round(n / 1e5) / 10) + 'M' : n >= 1e3 ? Math.round(n / 1e3) + 'k' : String(n);
+  const meters = !h && !gh ? '<p class="st-sub">Loading…</p>' : [
+    d1ok && d1.rows_read != null ? meter('D1 rows read today', 'D1 rows read against the collector stop', kfmt(d1.rows_read), 'of ' + kfmt(d1.collector_read_stop) + ' stop', opsBar(d1.pct_of_stop), 'resets ' + esc(fmtUtc(d1.reset_ts))) : '',
+    qpr && qpr.latest ? meter('Queries per hourly run', 'D1 queries of the latest hourly run against the 50-query budget', String(qpr.latest.q_total), 'of ' + qpr.ceiling, opsBar(qpr.latest.q_total / qpr.ceiling * 100), 'headroom ' + qpr.headroom_latest + ' · ' + esc(opsAgeText(qpr.latest.run_ts, now))) : '',
+    g ? meter('GLM Neurons today', 'GLM Neurons committed against the daily budget', String(g.neurons.committed), 'of ' + g.budget.toLocaleString('en-US'), opsBar(g.neurons.pct), g.runs_today.model_calls + ' model call' + (g.runs_today.model_calls === 1 ? '' : 's') + ' today') : '',
+    ghm && ghm.available ? meter('GitHub Actions runs this month', '', ghm.executions.toLocaleString('en-US'), 'runs', null, (ghm.failed == null ? 'failures not readable' : ghm.failed.toLocaleString('en-US') + ' failed') + (ghm.partial ? ' · one repository unreadable' : '')) : '',
+  ].join('');
+  const detail = (h || gh) ? `<details class="st-grp st-usage-more"${_opsUi.usageOpen ? ' open' : ''}><summary><span class="st-gt">More usage detail</span><span class="st-chev" aria-hidden="true"></span></summary><div class="st-kv">
+    ${d1ok ? (d1.rows_read != null ? opsKv('Rows read today', d1.rows_read.toLocaleString('en-US'), d1.rows_read_by_kind ? `HTTP ${d1.rows_read_by_kind.http.toLocaleString('en-US')} · scheduled ${d1.rows_read_by_kind.scheduled.toLocaleString('en-US')}` : '') : '') +
+      opsKv('Collector safety stop', d1.collector_read_stop.toLocaleString('en-US') + ' rows', '50 % of the free 5,000,000 rows/day') +
+      (d1.rows_written != null ? opsKv('Rows written today', d1.rows_written.toLocaleString('en-US')) : '') + opsKv('Daily reset', esc(fmtUtc(d1.reset_ts)), esc(opsAgeText(d1.reset_ts, now))) +
+      (qpr && qpr.latest ? opsKv('Latest hourly run', `${qpr.latest.q_total} of ${qpr.ceiling} queries`, 'headroom ' + qpr.headroom_latest) : '') +
+      (d1.invocations_recorded ? opsKv('Invocations recorded today', `HTTP ${d1.invocations_recorded.http.toLocaleString('en-US')} · scheduled ${d1.invocations_recorded.scheduled.toLocaleString('en-US')}`, esc(d1.invocations_recorded.note)) : '') +
+      `<p class="st-sub">${esc(d1.note || '')}</p>` : ''}
+    ${wk && wk.available ? opsKv('Worker requests today', wk.requests.toLocaleString('en-US')) + opsKv('Worker errors today', wk.errors.toLocaleString('en-US'), 'exceeded CPU: ' + wk.exceeded_cpu) + (wk.cpu_ms ? opsKv('CPU per invocation', `p50 ${wk.cpu_ms.p50} ms · p99 ${wk.cpu_ms.p99} ms`, 'Workers Free limit: 10 ms') + opsBarHtml(opsBar(wk.cpu_ms.p99 / 10 * 100), 'Worker CPU p99 against the 10 ms limit') : '') : ''}
+    ${g ? opsKv('GLM committed today (ledger)', `${g.neurons.committed} of ${g.budget} Neurons`, 'actual where reconciled, otherwise the reservation (what the budget gate counts)') + opsKv('Actual (reconciled)', g.neurons.actual + ' Neurons') +
+      opsKv('Reserved, not reconciled', g.neurons.reserved_open + ' Neurons', 'pending or timed-out calls stay counted') + opsKv('Estimated at reservation', g.neurons.estimated_reserved + ' Neurons') +
+      (g.neurons.remaining != null ? opsKv('Remaining before reset', g.neurons.remaining + ' Neurons') : '') +
+      opsKv('Model calls today', String(g.runs_today.model_calls), `answered ${g.runs_today.answered} · timeouts ${g.runs_today.timeouts} · invalid ${g.runs_today.invalid} · budget-skipped ${g.runs_today.budget_skipped}`) +
+      (g.latency_ms ? opsKv('Inference latency', `latest ${Math.round(g.latency_ms.latest / 1000)} s · average ${Math.round(g.latency_ms.average / 1000)} s`, esc(g.latency_ms.note)) : '') +
+      opsKv('Last successful inference', g.last_success_ts ? esc(fmtUtc(g.last_success_ts)) : '—') + opsKv('GLM daily reset', esc(fmtUtc(g.reset_ts)), esc(opsAgeText(g.reset_ts, now))) : ''}
+    ${ghm && ghm.available ? (ghm.latest ? opsKv('Latest GitHub execution', `<a class="st-link" href="${esc(ghm.latest.url)}" target="_blank" rel="noopener noreferrer">${esc(ghm.latest.name)}</a> · ${esc(ghm.latest.conclusion || '')}`, esc(opsAgeText(ghm.latest.ts, now))) : '') +
+      opsKv('Run time, measured', ghm.wall_minutes_sampled.toLocaleString('en-US') + ' min', `wall clock of the latest ${ghm.sampled_runs} runs this month (from run timestamps; not billable minutes)`) +
+      opsKv('Next scheduled executions', (() => { const nx = fns.filter(f => f.next_ts).sort((a, b) => a.next_ts - b.next_ts).slice(0, 3); return nx.length ? nx.map(f => esc(f.name) + ' · ' + esc(opsAgeText(f.next_ts, now))).join('<br>') : '—'; })()) : ''}
+    <p class="st-sub">Sources: /api/ops/health (d1_usage_daily, hourly chain record, sv2_ai_neurons, glm_runs) and the GitHub Actions API (public, no token).</p></div></details>` : '';
+  const usage = loading ? '' : `<section class="st-card" aria-labelledby="opsUseTitle"><p class="st-eyebrow">What the system uses · today</p><h3 id="opsUseTitle" class="st-h3">Usage against limits</h3><div class="st-meters">${meters}</div>${detail}</section>`;
+  // ---- not available (not counted) ----
+  const na = [];
+  for(const r of ghErr) na.push(['GitHub read failed' + (r.repo ? ' · ' + String(r.repo).split('/')[1] : ''), esc(r.reason || 'unavailable') + '. Its rows are not shown as healthy.']);
+  if(_ops.healthErr) na.push(['Worker health route', 'request failed: ' + esc(_ops.healthErr) + '. Worker functions and usage are not shown.']);
+  if(wk && !wk.available) na.push(['Worker requests, errors, CPU', 'Missing credential: ' + esc(wk.reason || 'analytics token not configured') + '.']);
+  if(ghm && ghm.available) na.push(['GitHub billable minutes, allowance', 'Missing credential: needs an authenticated owner token (GitHub billing API).']);
+  if(d1 && d1.available === false) na.push(['D1 usage', esc(d1.reason || 'unavailable')]);
+  if(glm && glm.available === false) na.push(['GLM Neurons', esc(glm.reason || 'unavailable')]);
+  const naCard = na.length ? `<section class="st-card st-na" aria-labelledby="opsNaTitle"><p class="st-eyebrow">Not available · not counted</p><h3 id="opsNaTitle" class="sr-only">Not available</h3>
+    ${na.map(([k, t]) => `<div class="st-na-row"><span class="st-dot st-neu" aria-hidden="true"></span><span class="st-nm"><span class="st-name">${k}</span><span class="st-why">${t}</span></span></div>`).join('')}</section>` : '';
+  // ---- disabled / retired ----
+  const disCard = v.disabled.length ? `<section class="st-card" aria-labelledby="opsDisTitle"><details class="st-grp" data-grp="disabled"${_opsUi.grp.disabled ? ' open' : ''}><summary><span class="st-dot st-neu" aria-hidden="true"></span><span class="st-gt" id="opsDisTitle">Disabled / retired · ${v.disabled.length}</span><span class="st-gc">${chip('NOT COUNTED', 'neutral')}</span><span class="st-chev" aria-hidden="true"></span></summary>
+    <div>${v.disabled.map(row).join('')}<p class="st-sub">Switched off by configuration. Kept for traceability; not counted in the health summary.</p></div></details></section>` : '';
+  host.innerHTML = hero + `<div class="st-cols"><div class="st-col">${attCard}${loading ? '' : fnCard}</div><div class="st-col" id="stRight">${usage}${naCard}${disCard}</div></div>` +
+    '<p class="st-sub st-foot">Monitoring only: nothing on this page changes models, budgets, schedules or engines.</p>';
+  if(stSec) document.getElementById('stRight').appendChild(stSec);
   host.querySelectorAll('details.ops-fn').forEach(d => d.addEventListener('toggle', () => { _ops.open[d.dataset.id] = d.open; }));
-  flSeg('opsCat', [['all', 'All'], ['core', 'Core'], ['data', 'Data'], ['research', 'Research'], ['infra', 'Infra']], _ops.cat, k => { _ops.cat = k; renderOpsPanel(); });
-  flSeg('opsStat', [['all', 'All'], ...OPS_STATUSES.map(s => [s, s.charAt(0) + s.slice(1).toLowerCase()])], _ops.status, k => { _ops.status = k; renderOpsPanel(); });
+  host.querySelectorAll('details.st-grp[data-grp]').forEach(d => d.addEventListener('toggle', () => { _opsUi.grp[d.dataset.grp] = d.open; }));
+  const um = host.querySelector('details.st-usage-more'); if(um) um.addEventListener('toggle', () => { _opsUi.usageOpen = um.open; });
 }
 function renderSettings(){
   const staging = /staging/.test(WORKER_URL);
-  const q = new URLSearchParams(location.search);
   const href = (on) => { const u = new URLSearchParams(location.search); if(on) u.set('api', 'staging'); else u.delete('api'); const qs = u.toString(); return location.pathname + (qs ? '?' + qs : '') + '#settings'; };
-  // OD-17: grouped-list layout (label, value, short explanation); the test-server switch sits under Developer and asks first.
-  const row = (label, value, note) => `<div class="flex items-start justify-between gap-3 px-3 py-3 border-t border-[#3B494C]/50 first:border-t-0"><div class="min-w-0"><p class="text-[14px] text-[#E6E8EC]">${label}</p>${note ? `<p class="text-[12px] text-[#98A4A8] mt-0.5">${note}</p>` : ''}</div><div class="text-right text-[13px] text-[#BAC9CD] shrink-0">${value}</div></div>`;
-  const group = (title, rows) => `<div><p class="text-[11px] uppercase tracking-wide text-[#98A4A8] px-1 mb-1">${title}</p><div class="rounded-xl border border-[#3B494C] bg-[#0B0E11]">${rows}</div></div>`;
+  // OD-17 grouped list (label, value, short explanation); QUI-18 step 7 Aurora layout. The test-server switch sits under Developer and asks first.
+  const row = (label, value, note) => `<div class="st-set"><div class="min-w-0"><p class="st-sn">${label}</p>${note ? `<p class="st-sx">${note}</p>` : ''}</div><div class="st-sv">${value}</div></div>`;
   const st = pfLoad();
   document.getElementById('settingsBody').innerHTML =
-    group('Data', row('Data source', staging ? chip('STAGING', 'warn') : chip('PRODUCTION', 'good'), `Reading from <span class="font-mono-data break-all">${esc(WORKER_URL)}</span>`) +
-      row('Time zone', esc(Intl.DateTimeFormat().resolvedOptions().timeZone || 'unknown'), 'Tables show UTC; chart axes use your device time.')) +
-    group('Portfolio', row('Portfolio data', `${st.accounts.length} account${st.accounts.length === 1 ? '' : 's'} · ${st.txs.length} row${st.txs.length === 1 ? '' : 's'}`, 'Your ledger is stored only in this browser. Reporting currency: USD.') +
-      `<button type="button" class="w-full text-left px-3 py-3 border-t border-[#3B494C]/50 text-[14px] text-[#00E0FF]" onclick="goRoute('portfolio/capital')">Export or import ›</button>`) +
-    group('Charts and alerts', row('Charts', '24H first', 'Every chart opens on 24H and offers 7D, 1M and All. Use the corner button for full screen.') +
-      `<button type="button" class="w-full text-left px-3 py-3 border-t border-[#3B494C]/50 text-[14px] text-[#00E0FF]" onclick="goRoute('alerts')">Alerts (set up in V1, shown here read-only) ›</button>`) +
-    `<p class="text-[12px] text-[#98A4A8] px-1">Model weights, calibration, the AI evidence check and schedules are backend settings: they cannot be changed from this page.</p>` +
-    group('Developer', `<a class="block px-3 py-3 text-[14px] ${staging ? 'text-[#00E0FF]' : 'text-[#FBBF24]'}" href="${esc(href(!staging))}" onclick="return ${staging ? 'true' : "confirm('Switch to the test server? Data there is for testing only.')"}">${staging ? 'Switch back to the live server ›' : 'Use the test server (testing only) ›'}</a>`);
-  document.getElementById('settingsBody').className = 'space-y-4 text-xs';
+    row('Data source', staging ? chip('STAGING', 'warn') : chip('PRODUCTION', 'good'), `Reading from <span class="font-mono-data break-all">${esc(WORKER_URL)}</span>`) +
+    row('Time zone', esc(Intl.DateTimeFormat().resolvedOptions().timeZone || 'unknown'), 'Tables show UTC; chart axes use your device time.') +
+    row('Portfolio data', `<button type="button" class="st-go" onclick="goRoute('portfolio/capital')">${st.accounts.length} account${st.accounts.length === 1 ? '' : 's'} · ${st.txs.length} row${st.txs.length === 1 ? '' : 's'} ›</button>`, 'Your ledger is stored only in this browser. Reporting currency: USD. Export or import in Capital.') +
+    row('Charts', '24H first', 'Every chart opens on 24H and offers 7D, 1M and All. Use the corner button for full screen.') +
+    row('Alerts', `<button type="button" class="st-go" onclick="goRoute('alerts')">Open ›</button>`, 'Set up in V1, shown here read-only.') +
+    `<p class="st-sub">Model weights, calibration, the AI evidence check and schedules are backend settings: they cannot be changed from this page.</p>` +
+    `<details class="st-grp" data-grp="dev"><summary><span class="st-gt">Developer</span><span class="st-chev" aria-hidden="true"></span></summary><div><a class="st-btn ${staging ? '' : 'st-warn'}" href="${esc(href(!staging))}" onclick="return ${staging ? 'true' : "confirm('Switch to the test server? Data there is for testing only.')"}">${staging ? 'Switch back to the live server ›' : 'Use the test server (testing only) ›'}</a><p class="st-sub">Asks before switching. Data there is for testing only.</p></div></details>`;
 }
 
 // ---- Forecasting Lab: loading and rendering (all analysis is in the fl* view models above) ----

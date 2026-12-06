@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<!-- QUI-18 step 7 mockup: Settings (System health and functions + Settings) in the Aurora style.
+     Static mockup for review only. Figures are a snapshot of the live /api/ops/health response and the public GitHub
+     Actions API read on 6 Dec 2026 ~06:50 UTC. Nothing here is live.
+     URL parameter: ?state=ok (default) | loading | error -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QUI-18 step 7 mockup · Settings</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&family=Material+Symbols+Outlined" rel="stylesheet">
+<style>
+:root{--bg:#0B0D1A;--ink:#F5F7FF;--mute:#9399B8;--soft:#C4C9E0;--line:rgba(255,255,255,.12);--card:rgba(255,255,255,.055);
+  --grad:linear-gradient(135deg,#A78BFA 0%,#60A5FA 50%,#34D399 100%);--up:#34D399;--down:#FB7185;--warn:#FBBF24;--v1:#F59E0B}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Inter,system-ui,sans-serif}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(700px 400px at 10% 0%,rgba(124,58,237,.35),transparent 60%),radial-gradient(600px 400px at 100% 20%,rgba(14,165,233,.25),transparent 60%),radial-gradient(600px 500px at 50% 100%,rgba(16,185,129,.18),transparent 60%)}
+.ms{font-family:'Material Symbols Outlined';font-size:20px;line-height:1;font-weight:400;font-style:normal}
+.mono{font-family:'JetBrains Mono',monospace}
+header{position:sticky;top:0;z-index:20;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);background:rgba(11,13,26,.72);border-bottom:1px solid var(--line)}
+.hbar{max-width:1080px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:10px 16px;min-height:56px}
+.brand{font-weight:700;font-size:16px;white-space:nowrap}
+.brand b{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.crumb{color:var(--mute);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
+.icon-btn{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--soft);display:grid;place-items:center;flex:none}
+.areas{display:none;gap:4px;flex:1;justify-content:center}
+.areas a{color:var(--mute);text-decoration:none;padding:0 12px;border-radius:999px;font-size:13px;display:flex;align-items:center;gap:6px;min-height:44px}
+.areas a[aria-current="page"]{background:var(--grad);color:#fff}
+@media(min-width:768px){.areas{display:flex}.crumb{display:none}}
+main{max-width:1080px;margin:0 auto;padding:6px 16px 120px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:12px;box-shadow:0 10px 32px rgba(0,0,0,.2);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);min-width:0}
+.eyebrow{font:600 10px Inter,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:var(--mute);margin:0 0 8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+h1{font-size:20px;margin:6px 0 2px}
+h2{font-size:15px;margin:0 0 4px}
+.sub{color:var(--mute);font-size:12px;margin:0}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;font:600 10px Inter;letter-spacing:.05em;text-transform:uppercase;border:1px solid var(--line);white-space:nowrap}
+.ok{color:var(--up);border-color:rgba(52,211,153,.4);background:rgba(52,211,153,.08)}
+.bad{color:var(--down);border-color:rgba(251,113,133,.4);background:rgba(251,113,133,.08)}
+.amb{color:var(--warn);border-color:rgba(251,191,36,.4);background:rgba(251,191,36,.08)}
+.neu{color:var(--soft)}
+.v1badge{display:inline-flex;align-items:center;gap:5px;padding:2px 7px;border-radius:999px;border:1px solid rgba(245,158,11,.45);background:rgba(245,158,11,.12);color:#FCD34D;font:600 9px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+/* Health hero */
+.hero{display:grid;gap:14px;align-items:center}
+@media(min-width:768px){.hero{grid-template-columns:auto 1fr auto}}
+.ring{width:84px;height:84px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#34D399 0 90%,#FBBF24 90% 97.5%,rgba(255,255,255,.18) 97.5% 100%);position:relative}
+.ring::after{content:"";position:absolute;inset:8px;border-radius:50%;background:#12142A}
+.ring b{position:relative;z-index:1;font-size:20px}
+.ring small{display:block;font-size:9px;color:var(--mute);font-weight:500;text-align:center;letter-spacing:.06em}
+.counts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.count{border:1px solid var(--line);border-radius:14px;padding:8px 10px;background:rgba(255,255,255,.03);min-width:0}
+.count b{font-size:22px;display:block}
+.count span{font-size:11px;color:var(--mute)}
+.btn{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:var(--ink);font:500 13px Inter;text-decoration:none}
+/* Function rows */
+.fn{display:grid;grid-template-columns:12px 1fr auto;gap:10px;align-items:start;padding:10px 0;border-top:1px solid rgba(255,255,255,.06)}
+.fn:first-child{border-top:0}
+.dot{width:10px;height:10px;border-radius:50%;margin-top:5px}
+.d-ok{background:var(--up);box-shadow:0 0 0 3px rgba(52,211,153,.15)}
+.d-amb{background:var(--warn);box-shadow:0 0 0 3px rgba(251,191,36,.15)}
+.d-bad{background:var(--down);box-shadow:0 0 0 3px rgba(251,113,133,.15)}
+.d-neu{background:#6B7194}
+.fn .nm{font-size:13px;font-weight:500;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.fn .why{font-size:12px;color:var(--mute);margin-top:1px}
+.fn .when{font-size:12px;color:var(--soft);text-align:right;white-space:nowrap}
+.fn .when small{display:block;color:var(--mute);font-size:11px}
+details.grp{border-top:1px solid var(--line);margin-top:4px}
+details.grp:first-of-type{border-top:0}
+details.grp>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;min-height:52px;padding:4px 0}
+details.grp>summary::-webkit-details-marker{display:none}
+details.grp>summary .t{flex:1;font-weight:600;font-size:14px}
+details.grp>summary .chev:after{content:"＋";color:#A78BFA;font-size:16px}
+details.grp[open]>summary .chev:after{content:"−"}
+.grp-body{padding:0 0 8px}
+/* Attention */
+.att{border:1px solid rgba(251,191,36,.35);background:rgba(251,191,36,.06);border-radius:14px;padding:12px;margin-top:10px}
+.att .fn{border:0;padding:0}
+.att .fact{font-size:12px;color:var(--soft);margin:8px 0 0 22px}
+.att .fact b{color:var(--ink);font-weight:600}
+/* Meters */
+.meters{display:grid;gap:12px}
+.meters{grid-template-columns:repeat(2,minmax(0,1fr))}
+.meter{border:1px solid var(--line);border-radius:14px;padding:12px;background:rgba(255,255,255,.03);min-width:0}
+.meter .v{font-size:20px;font-weight:700}
+.meter .v small{font-size:12px;color:var(--mute);font-weight:500}
+.track{height:8px;border-radius:99px;background:rgba(255,255,255,.09);margin:8px 0 6px;overflow:hidden}
+.track i{display:block;height:100%;border-radius:99px;background:var(--grad)}
+.meter .s{font-size:11px;color:var(--mute)}
+/* Retire */
+.retire{border:1px dashed rgba(255,255,255,.22);border-radius:14px;padding:4px 12px;margin-top:10px}
+.prop{display:inline-flex;padding:2px 7px;border-radius:999px;font:600 9px Inter;letter-spacing:.06em;text-transform:uppercase;background:rgba(167,139,250,.14);border:1px solid rgba(167,139,250,.45);color:#C4B5FD}
+/* Settings list */
+.set{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:56px;padding:8px 0;border-top:1px solid rgba(255,255,255,.06)}
+.set:first-child{border-top:0}
+.set .l{min-width:0}
+.set .l p{margin:0}
+.set .l .n{font-size:14px}
+.set .l .x{font-size:12px;color:var(--mute)}
+.set .r{font-size:13px;color:var(--soft);text-align:right;flex:none;max-width:45%}
+.set a.go{color:#93C5FD;text-decoration:none;display:flex;align-items:center;min-height:44px}
+.cols{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+.cols>div{min-width:0}
+@media(min-width:1024px){.cols{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);align-items:start}}
+.note{font-size:12px;color:var(--mute);margin:10px 0 0}
+/* Bottom bar (phone) */
+nav.bb{position:fixed;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(4,1fr);padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:rgba(11,13,26,.88);backdrop-filter:blur(18px);border-top:1px solid var(--line);z-index:30}
+nav.bb a{display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--mute);text-decoration:none;font-size:10px;min-height:48px;justify-content:center;border-radius:14px}
+nav.bb a[aria-current="page"]{color:#fff;background:var(--grad)}
+@media(min-width:768px){nav.bb{display:none}main{padding-bottom:40px}}
+.skel{height:14px;border-radius:7px;background:linear-gradient(90deg,rgba(255,255,255,.06),rgba(255,255,255,.12),rgba(255,255,255,.06));margin:8px 0}
+</style>
+</head>
+<body>
+<header><div class="hbar">
+  <span class="brand">CryptoPulse <b>V2</b></span><span class="crumb">Settings</span>
+  <nav class="areas" aria-label="Areas"><a href="#">Portfolio</a><a href="#">Sentiment V2</a><a href="#">Market</a><a href="#">Research</a><a href="#">Alerts</a><a href="#" aria-current="page"><span class="ms" style="font-size:16px">settings</span>Settings</a></nav>
+  <button class="icon-btn" aria-label="Refresh"><span class="ms">refresh</span></button>
+</div></header>
+
+<main id="main">
+<h1>Settings</h1>
+<p class="sub">System health of the V2 production chain, what it uses, and your display settings.</p>
+
+<!-- 1. Health summary -->
+<section class="card" aria-labelledby="hTitle">
+  <p class="eyebrow">System health · read-only</p>
+  <div class="hero" data-state-ok>
+    <div class="ring" role="img" aria-label="36 of 40 functions live, 3 need attention, 1 without information"><b>36<small>OF 40 LIVE</small></b></div>
+    <div style="min-width:0">
+      <h2 id="hTitle" style="font-size:17px">V2 is running. 3 functions need attention.</h2>
+      <p class="sub">All V2 decisions, forecasts and data feeds ran on schedule. The daily AI answer was rejected, and GitHub started two jobs late. One row has no information.</p>
+      <div class="counts" style="margin-top:10px">
+        <div class="count"><b style="color:var(--up)">36</b><span>Live</span></div>
+        <div class="count"><b style="color:var(--warn)">3</b><span>Need attention</span></div>
+        <div class="count"><b style="color:var(--soft)">1</b><span>No info</span></div>
+      </div>
+    </div>
+    <div class="sub" style="text-align:left">Worker checked <span class="mono">06:40 UTC</span><br>GitHub read <span class="mono">06:41 UTC</span><br><a class="btn" href="#" style="margin-top:8px"><span class="ms" style="font-size:18px">refresh</span>Check now</a></div>
+  </div>
+  <div data-state-loading hidden><div class="skel" style="width:60%"></div><div class="skel" style="width:90%"></div><div class="skel" style="width:40%"></div><p class="sub">Checking the Worker and GitHub…</p></div>
+  <div data-state-error hidden><p><span class="chip bad">Unavailable</span> The health route did not answer (request failed). Statuses are not shown as live. <a class="btn" href="#">Try again</a></p></div>
+</section>
+
+<div class="cols">
+<div>
+<!-- 2. Needs attention -->
+<section class="card" aria-labelledby="aTitle">
+  <p class="eyebrow">Needs attention · 3</p>
+  <h2 id="aTitle" class="sr" style="position:absolute;left:-9999px">Needs attention</h2>
+  <div class="att">
+    <div class="fn"><span class="dot d-amb"></span><div><div class="nm">GLM daily evidence analysis <span class="chip amb">Delayed</span></div><div class="why">Latest answer rejected (invalid output). Previous success is still inside the 24 h schedule.</div></div><div class="when">10.7 h ago<small>every 24 h</small></div></div>
+    <p class="fact">Today: <b>2 model calls, 0 answered, 2 rejected.</b> V2 keeps its unadjusted decision when no valid answer exists.</p>
+  </div>
+  <div class="att">
+    <div class="fn"><span class="dot d-amb"></span><div><div class="nm">Event detection · GitHub backup trigger <span class="chip amb">Late</span></div><div class="why">Every run succeeds, but GitHub starts it every 6–9 h instead of every hour. The Worker runs detection itself every hour (Live).</div></div><div class="when">6.5 h ago<small>every 1 h</small></div></div>
+    <p class="fact">Shown today as <b>DOWN</b>. Proposal: show <b>Late</b> when the latest run succeeded and only the GitHub start time is behind.</p>
+  </div>
+  <div class="att">
+    <div class="fn"><span class="dot d-amb"></span><div><div class="nm">Evidence collection · GitHub <span class="chip amb">Late</span></div><div class="why">Every run in the last 5 days succeeded. GitHub started it about every 12 h, not every 6 h.</div></div><div class="when">10.5 h ago<small>every 6 h</small></div></div>
+  </div>
+</section>
+
+<!-- 3. What V2 uses -->
+<section class="card" aria-labelledby="uTitle">
+  <p class="eyebrow">What V2 uses · 40 functions</p>
+  <h2 id="uTitle">Functions by role</h2>
+  <p class="sub">Each row shows when it last worked and how often it should run. Open a row for its source and full timestamps.</p>
+
+  <details class="grp" open><summary><span class="dot d-amb"></span><span class="t">Forecast engines</span><span class="chip ok">13 live</span><span class="chip amb">1 delayed</span><span class="chev" aria-hidden="true"></span></summary><div class="grp-body">
+    <div class="fn"><span class="dot d-ok"></span><div><div class="nm">Sentiment V2 decision</div><div class="why">On schedule</div></div><div class="when">1.7 h ago<small>every 2 h</small></div></div>
+    <div class="fn"><span class="dot d-ok"></span><div><div class="nm">V2 research score</div><div class="why">TimesFM, Chronos, k-NN and GLM inputs</div></div><div class="when">1.7 h ago<small>every 2 h</small></div></div>
+    <div class="fn"><span class="dot d-ok"></span><div><div class="nm">k-NN price prediction · BTC · ETH · LINK</div><div class="why">3 functions, 12 h and 24 h</div></div><div class="when">42 min ago<small>every 3 h</small></div></div>
+    <div class="fn"><span class="dot d-ok"></span><div><div class="nm">Challenger model (regime-trend)</div><div class="why">On schedule</div></div><div class="when">42 min ago<small>every 3 h</small></div></div>
+    <div class="fn"><span class="dot d-ok"></span><div><div class="nm">V2 probability adjustment · GLM influence</div><div class="why">2 functions, cap 0.03 on BTC 24 h</div></div><div class="when">42 min ago<small>every 3 h</small></div></div>
+    <div class="fn"><span class="dot d-ok"></span><div><div class="nm">TimesFM 2.5 · Chronos-2 forecasts</div><div class="why">4 functions: the forecasts and their GitHub runs</div></div><div class="when">3.6 h ago<small>every 24 h</small></div></div>
+    <div class="fn"><span class="dot d-ok"></span><div><div class="nm">Sentiment V1 hourly reading <span class="v1badge">V1 input</span></div><div class="why">Input to the V1 vs V2 comparison</div></div><div class="when">42 min ago<small>every 1 h</small></div></div>
+  </div></details>
+
+  <details class="grp"><summary><span class="dot d-amb"></span><span class="t">Data and evidence</span><span class="chip ok">8 live</span><span class="chip amb">2 late</span><span class="chev" aria-hidden="true"></span></summary><div class="grp-body">
+    <div class="fn"><span class="dot d-ok"></span><div><div class="nm">Price logging · BTC ETH LINK</div><div class="why">On schedule</div></div><div class="when">42 min ago<small>every 3 h</small></div></div>
+    <div class="fn"><span class="dot d-ok"></span><div><div class="nm">Event detection (Worker)</div><div class="why">On schedule</div></div><div class="when">1.7 h ago<small>every 2 h</small></div></div>
+    <div class="fn"><span class="dot d-ok"></span><div><div class="nm">News and evidence collector</div><div class="why">On schedule</div></div><div class="when">1.7 h ago<small>every 2 h</small></div></div>
+    <div class="fn"><span class="dot d-ok"></span><div><div class="nm">Forecast-triggered GLM check</div><div class="why">On schedule</div></div><div class="when">1.7 h ago<small>every 2 h</small></div></div>
+    <div class="fn"><span class="dot d-ok"></span><div><div class="nm">Outcome resolution · V1 archive sync</div><div class="why">2 functions</div></div><div class="when">42 min ago<small>every 2–3 h</small></div></div>
+    <div class="fn"><span class="dot d-ok"></span><div><div class="nm">Catalyst and source validation</div><div class="why">Produced output recently</div></div><div class="when">21.4 h ago<small>on demand</small></div></div>
+    <div class="fn"><span class="dot d-ok"></span><div><div class="nm">Research archive feed (GitHub)</div><div class="why">On schedule</div></div><div class="when">9.3 h ago<small>every 24 h</small></div></div>
+  </div></details>
+
+  <details class="grp"><summary><span class="dot d-ok"></span><span class="t">Evaluation and learning</span><span class="chip ok">8 live</span><span class="chev" aria-hidden="true"></span></summary><div class="grp-body">
+    <div class="fn"><span class="dot d-ok"></span><div><div class="nm">Calibration curves</div><div class="why">Daily refresh</div></div><div class="when">23.7 h ago<small>every 24 h</small></div></div>
+    <div class="fn"><span class="dot d-ok"></span><div><div class="nm">V1 vs V2 comparison · Model evaluation</div><div class="why">2 functions</div></div><div class="when">42 min ago<small>every 2–3 h</small></div></div>
+    <div class="fn"><span class="dot d-ok"></span><div><div class="nm">Audit and learning ledger · data export</div><div class="why">2 functions</div></div><div class="when">13.7 h ago<small>every 24 h</small></div></div>
+    <div class="fn"><span class="dot d-ok"></span><div><div class="nm">Prospective forward evaluation</div><div class="why">GitHub, on schedule</div></div><div class="when">11.8 h ago<small>every 24 h</small></div></div>
+    <div class="fn"><span class="dot d-ok"></span><div><div class="nm">PEV-1P candle archive · counts</div><div class="why">2 functions, weekly</div></div><div class="when">5 d ago<small>every 7 d</small></div></div>
+  </div></details>
+
+  <details class="grp"><summary><span class="dot d-ok"></span><span class="t">Infrastructure</span><span class="chip ok">7 live</span><span class="chip neu">1 no info</span><span class="chev" aria-hidden="true"></span></summary><div class="grp-body">
+    <div class="fn"><span class="dot d-ok"></span><div><div class="nm">Cloudflare Worker · D1 database · API</div><div class="why">3 functions, every read succeeded</div></div><div class="when">just now<small>on demand</small></div></div>
+    <div class="fn"><span class="dot d-ok"></span><div><div class="nm">Hourly cron</div><div class="why">On schedule</div></div><div class="when">42 min ago<small>every 1 h</small></div></div>
+    <div class="fn"><span class="dot d-neu"></span><div><div class="nm">Daily and GLM-hours cron <span class="chip neu">No info</span></div><div class="why">The health check looks for an old schedule key. The current schedule is not recognised, so no run is found.</div></div><div class="when">—<small>every 24 h</small></div></div>
+    <div class="fn"><span class="dot d-ok"></span><div><div class="nm">GLM inference provider (Workers AI)</div><div class="why">On schedule</div></div><div class="when">1.7 h ago<small>every 24 h</small></div></div>
+    <div class="fn"><span class="dot d-ok"></span><div><div class="nm">Prediction staleness alert · Frontend deploy</div><div class="why">2 GitHub functions</div></div><div class="when">2.7 h ago<small>every 3 h</small></div></div>
+  </div></details>
+</section>
+</div>
+
+<div>
+<!-- 4. Usage -->
+<section class="card" aria-labelledby="mTitle">
+  <p class="eyebrow">What the system uses · today</p>
+  <h2 id="mTitle">Usage against limits</h2>
+  <div class="meters" style="margin-top:10px">
+    <div class="meter" role="meter" aria-label="D1 rows read against the safety stop" aria-valuenow="10.6" aria-valuemin="0" aria-valuemax="100"><div class="s">D1 rows read</div><div class="v mono">264k <small>of 2.5M stop</small></div><div class="track"><i style="width:10.6%"></i></div><div class="s">10.6 % · resets 00:00 UTC</div></div>
+    <div class="meter" role="meter" aria-label="D1 queries in the latest hourly run" aria-valuenow="68" aria-valuemin="0" aria-valuemax="100"><div class="s">Queries per hourly run</div><div class="v mono">34 <small>of 50</small></div><div class="track"><i style="width:68%"></i></div><div class="s">headroom 16</div></div>
+    <div class="meter" role="meter" aria-label="GLM Neurons used against the daily budget" aria-valuenow="3.7" aria-valuemin="0" aria-valuemax="100"><div class="s">GLM Neurons</div><div class="v mono">186 <small>of 5,000</small></div><div class="track"><i style="width:3.7%"></i></div><div class="s">3.7 % · 2 calls today</div></div>
+    <div class="meter"><div class="s">GitHub Actions runs · December</div><div class="v mono">256 <small>runs</small></div><div class="track"><i style="width:0"></i></div><div class="s">11 failed · no limit shown (public data)</div></div>
+  </div>
+  <p class="note">Rows written today: 745. Limits: 50 % of the free 5 M D1 rows a day, 50 queries per run, 5,000 Neurons a day.</p>
+</section>
+
+<!-- 5. Proposed retirement -->
+<section class="card" aria-labelledby="rTitle">
+  <p class="eyebrow">Proposed changes <span class="prop">For Olivier</span></p>
+  <h2 id="rTitle">Hide what V2 does not use, and rows with no information</h2>
+  <details class="grp retire"><summary><span class="dot d-neu"></span><span class="t">Switched off · 4</span><span class="prop">Retire</span><span class="chev" aria-hidden="true"></span></summary><div class="grp-body">
+    <div class="fn"><span class="dot d-neu"></span><div><div class="nm">Corrected k-NN core (shadow)</div><div class="why">Off by configuration. Shadow only: never fed V2.</div></div><div class="when">—</div></div>
+    <div class="fn"><span class="dot d-neu"></span><div><div class="nm">Gemini daily analysis</div><div class="why">Off by configuration. Replaced by the GLM daily analysis.</div></div><div class="when">—</div></div>
+    <div class="fn"><span class="dot d-neu"></span><div><div class="nm">Research experiments EXP-002 · EXP-003</div><div class="why">Off by configuration. Closed experiments.</div></div><div class="when">—</div></div>
+  </div></details>
+  <details class="grp retire"><summary><span class="dot d-neu"></span><span class="t">Never available · 3 rows</span><span class="prop">Remove</span><span class="chev" aria-hidden="true"></span></summary><div class="grp-body">
+    <div class="fn"><span class="dot d-neu"></span><div><div class="nm">Worker requests, errors, CPU p50/p99</div><div class="why">Needs a Cloudflare analytics token that is not configured.</div></div><div class="when">—</div></div>
+    <div class="fn"><span class="dot d-neu"></span><div><div class="nm">GitHub billable minutes · allowance</div><div class="why">Needs an owner token. Not readable from the browser.</div></div><div class="when">—</div></div>
+  </div></details>
+  <p class="note">The functions stay in the Worker. Only the display changes. The daily cron row needs a Worker fix, not removal.</p>
+</section>
+
+<!-- 6. Settings -->
+<section class="card" aria-labelledby="sTitle">
+  <p class="eyebrow">Settings</p>
+  <h2 id="sTitle" class="sr" style="position:absolute;left:-9999px">Settings</h2>
+  <div class="set"><div class="l"><p class="n">Data source</p><p class="x mono" style="word-break:break-all">pulseworker-v2.quiquandon.workers.dev</p></div><div class="r"><span class="chip ok">Production</span></div></div>
+  <div class="set"><div class="l"><p class="n">Time zone</p><p class="x">Tables show UTC. Chart axes use your device time.</p></div><div class="r">Europe/Madrid</div></div>
+  <div class="set"><div class="l"><p class="n">Portfolio data</p><p class="x">Stored only in this browser. Currency: USD.</p></div><div class="r"><a class="go" href="#">2 accounts · 10 rows ›</a></div></div>
+  <div class="set"><div class="l"><p class="n">Charts</p><p class="x">Open on 24H. 7D, 1M and All available.</p></div><div class="r">24H first</div></div>
+  <div class="set"><div class="l"><p class="n">Alerts</p><p class="x">Set up in V1, shown read-only.</p></div><div class="r"><a class="go" href="#">Open ›</a></div></div>
+  <p class="note">Model weights, calibration, the AI check and schedules are backend settings. They cannot be changed here.</p>
+  <details class="grp" style="margin-top:6px"><summary><span class="ms" style="color:var(--warn)">science</span><span class="t">Developer</span><span class="chev" aria-hidden="true"></span></summary><div class="grp-body"><a class="btn" style="color:var(--warn)" href="#">Use the test server (testing only) ›</a><p class="note">Asks before switching. Data there is for testing only.</p></div></details>
+</section>
+</div>
+</div>
+<p class="note" style="text-align:center;margin-top:18px">Monitoring only: nothing on this page changes models, budgets, schedules or engines.</p>
+</main>
+
+<nav class="bb" aria-label="Sections"><a href="#"><span class="ms">account_balance_wallet</span>Portfolio</a><a href="#"><span class="ms">insights</span>V2</a><a href="#"><span class="ms">public</span>Market</a><a href="#" aria-current="page"><span class="ms">menu</span>More</a></nav>
+<script>
+const st = new URLSearchParams(location.search).get('state') || 'ok';
+document.querySelector('[data-state-ok]').hidden = st !== 'ok';
+document.querySelector('[data-state-loading]').hidden = st !== 'loading';
+document.querySelector('[data-state-error]').hidden = st !== 'error';
+</script>
+</body>
+</html>

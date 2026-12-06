@@ -117,7 +117,7 @@ const text = async (p, sel) => (await p.$eval(sel, (e) => e.innerText)).replace(
     const body = await text(p, '#opsPanelBody');
     ok(await p.$eval('details.ops-fn[data-id="api"]', (d) => d.dataset.status === 'DOWN'), 'failure: API route failing is DOWN');
     ok(/rate limit/.test(body), 'failure: GitHub rate limit is stated, not zero usage');
-    ok(/^Worker health could not be read\./.test(await text(p, '#opsHealthTitle')), 'failure: the headline says the Worker health could not be read, not "running"');
+    { const hd = await text(p, '#opsHealthTitle'); ok(hd === 'Worker health could not be read. Function status is unavailable.' && !/Nothing needs attention|running/.test(body), 'failure: headline says Worker health could not be read and status is unavailable; never "Nothing needs attention" or "running"'); }
     ok(!/Rows read today 0/.test(body) && /UNAVAILABLE/.test(body), 'failure: missing Cloudflare telemetry is UNAVAILABLE, not zero');
     ok(/GitHub read failed/.test(body) && /not shown as healthy/.test(body), 'failure: unreadable GitHub repositories are listed in "Not available", not as healthy');
     ok(await p.$$eval('details.ops-fn[data-id^="gh:"]', (d) => d.every((x) => x.dataset.status !== 'LIVE')), 'failure: no GitHub row LIVE when GitHub is unreadable');

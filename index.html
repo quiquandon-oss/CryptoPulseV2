@@ -4252,13 +4252,15 @@ function opsExplain(f, fns){
 // Health headline and sentence from the counted rows; read errors are stated, never counted as healthy.
 function opsHeadline(v, readErrors, workerUnread){
   const core = (v.groups.find(g => g.key === 'core') || { down: 0 });
-  const head = (workerUnread ? 'Worker health could not be read.' : core.down ? 'A forecast engine is down.' : 'V2 decisions and forecasts are running.') + ' ' +
+  // Worker unread: function status is not known, so the headline never claims that nothing needs attention.
+  const head = workerUnread ? 'Worker health could not be read. Function status is unavailable.' :
+    (core.down ? 'A forecast engine is down.' : 'V2 decisions and forecasts are running.') + ' ' +
     (v.attention.length ? `${v.attention.length} function${v.attention.length === 1 ? ' needs' : 's need'} attention.` : 'Nothing needs attention.');
   const parts = [];
   if(v.attention.length) parts.push('Needs attention: ' + v.attention.map(f => f.name).join('; ') + '.');
   if(v.unknown.length) parts.push(`${v.unknown.length} status${v.unknown.length === 1 ? ' is' : 'es are'} unknown.`);
   if(readErrors) parts.push(`${readErrors} source${readErrors === 1 ? '' : 's'} could not be read.`);
-  if(!parts.length) parts.push(`All ${v.total} counted functions are live.`);
+  if(!parts.length && !workerUnread) parts.push(`All ${v.total} counted functions are live.`);
   return { head, text: parts.join(' ') };
 }
 // ---- Market Pulse (Portfolio › Holdings, 2026-11-22): pure helpers. Every figure comes from existing data: V1/V2 scores

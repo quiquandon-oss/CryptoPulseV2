@@ -137,6 +137,9 @@ test('step 7 headline: engine down first, attention names, unknown and read erro
   const v = O.opsView([{ id: 'a', name: 'GLM daily', category: 'core', status: 'DOWN' }, { id: 'b', name: 'X', category: 'data', status: 'UNKNOWN' }]);
   assert.deepEqual(plain(O.opsHeadline(v, 1)), { head: 'A forecast engine is down. 1 function needs attention.', text: 'Needs attention: GLM daily. 1 status is unknown. 1 source could not be read.' });
   const ok = O.opsView([{ id: 'a', name: 'A', category: 'core', status: 'LIVE' }, { id: 'b', name: 'B', category: 'data', status: 'LIVE' }]);
-  assert.equal(O.opsHeadline(ok, 1, true).head, 'Worker health could not be read. Nothing needs attention.');
+  // Worker unread: status unavailable; never "Nothing needs attention" and never "All N counted functions are live".
+  assert.deepEqual(plain(O.opsHeadline(ok, 1, true)), { head: 'Worker health could not be read. Function status is unavailable.', text: '1 source could not be read.' });
+  assert.deepEqual(plain(O.opsHeadline(ok, 0, true)), { head: 'Worker health could not be read. Function status is unavailable.', text: '' });
+  assert.deepEqual(plain(O.opsHeadline(v, 2, true)), { head: 'Worker health could not be read. Function status is unavailable.', text: 'Needs attention: GLM daily. 1 status is unknown. 2 sources could not be read.' });
   assert.deepEqual(plain(O.opsHeadline(ok, 0)), { head: 'V2 decisions and forecasts are running. Nothing needs attention.', text: 'All 2 counted functions are live.' });
 });

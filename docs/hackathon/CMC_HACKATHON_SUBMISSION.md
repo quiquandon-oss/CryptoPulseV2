@@ -49,7 +49,23 @@ V3 is the existing Sentiment V2 calculation run at the same stored decision time
 - **V3 GLM:** a separate, strictly validated GLM judgement can adjust only the research-stage `enhanced_score`, by at most ±5 points, only when it cites both CMC and non-CMC evidence, for a bounded six-hour window, and never across 50. It does not modify the V3 baseline sentiment score or V2's GLM path.
 - **Isolation:** V3 writes only to `sentiment_v3_results` (migration 0035) and reads CMC snapshots; V1 and V2 records and production prediction/selection/calibration paths remain unchanged. V3 runs in the separate scheduled invocation, not in the hourly V2 chain or prediction tick.
 
-### Live production observation (2026-11-28, 08:35 UTC)
+### Latest production observation (2026-12-06, 10:55 UTC)
+
+`GET /api/sentiment-v3/latest` returned `ok: true`, state `ok`, and **153 stored V3 results** since the first production decision (2026-11-27 19:00 UTC). The latest stored decision was 2026-12-06 08:00 UTC:
+
+| Field | Latest observed value |
+|---|---:|
+| V3 baseline sentiment | 29.38 (bearish) |
+| Matched V2 sentiment | 26.3 |
+| Evidence coverage | 0.649 |
+| Fresh CMC source readings | 7 of 7 |
+| Forecast research enhanced score | 30.79 |
+| Descriptive market regime | stress_high_volatility |
+| V3 GLM research adjustment | 0 (not eligible: not corroborated by a CMC and a non-CMC item) |
+
+This is an operational record, not an accuracy result. No claim is made from the difference between V3 and V2.
+
+### First production observation (2026-11-28, 08:35 UTC)
 
 The read-only production endpoint `GET /api/sentiment-v3/latest` returned `ok: true`, state `ok`, and **8 stored V3 results**. The latest stored decision was 2026-11-28 04:00 UTC:
 
@@ -116,6 +132,8 @@ The Worker serves normalised/derived data rather than the raw CMC response envel
 ## 7. Demo
 
 - **Live dashboard:** https://quiquandon-oss.github.io/CryptoPulseV2/#market
+- **Demo video with English voice-over (use this one):** `docs/hackathon/cryptopulse-cmc-demo-v3-voice.mp4` (raw link: https://github.com/quiquandon-oss/CryptoPulseV2/raw/main/docs/hackathon/cryptopulse-cmc-demo-v3-voice.mp4). Same picture as below, with a synthetic narration (script: `VOICEOVER_SCRIPT.md`).
+- **Demo video, silent version (Market Intelligence + Sentiment V3, 1 min 54 s, silent with captions, recorded 2026-12-06 from the live site):** `docs/hackathon/cryptopulse-cmc-demo-v3.mp4` (raw link: https://github.com/quiquandon-oss/CryptoPulseV2/raw/main/docs/hackathon/cryptopulse-cmc-demo-v3.mp4). It ends with excerpts of the real `/api/cmc/status` and `/api/sentiment-v3/latest` responses. The CMC key is a Worker secret and does not appear. The earlier 23 s Market Intelligence clip (`cryptopulse-cmc-demo.mp4`, 2026-11-22) is kept for reference.
 - **Sentiment V3 screenshots (live production data, 2026-11-28, decision 04:00 UTC):** `docs/hackathon/sv3-production-desktop.png`, `docs/hackathon/sv3-production-phone.png` (direct link: https://quiquandon-oss.github.io/CryptoPulseV2/#market/sentiment-v3)
 - Open **Market Intelligence** for the whole-market CMC view, then the **Sentiment V3** section/sub-tab for the V2 vs V3 comparison, CMC sources at the decision, forecast family and V3-only GLM research result.
 - Backend evidence: PulseWorkerV2 `docs/SENTIMENT_V3_CMC.md`, `docs/CMC_PRODUCTION_RELEASE_REPORT.md`.
@@ -131,25 +149,30 @@ The Worker serves normalised/derived data rather than the raw CMC response envel
 2. (15–30 s) Explain the CMC provenance, freshness labels, attribution and credit ceilings.
 3. (30–55 s) Open Sentiment V3: show the V2 baseline and V3 score at the same decision timestamp, then the seven CMC readings and their snapshot ages.
 4. (55–75 s) Show k-NN, TimesFM and Chronos as separate forecast-family readings; explain that disagreement and missing data remain visible.
-5. (75–90 s) Show the V3-only GLM research adjustment and the prospective evaluation gate. State clearly: eight stored results are an operational start, not evidence of improved accuracy.
+5. (75–90 s) Show the V3-only GLM research adjustment and the prospective evaluation gate. State clearly: the stored results (153 on 2026-12-06) are an operational record, not evidence of improved accuracy.
 
 ## 8. X post draft (≤ 280 characters; owner posts from their account)
 
-> CryptoPulse now sees the whole crypto market with @CoinMarketCap—and tests whether that context adds value to sentiment. Sentiment V3 combines point-in-time CMC breadth, dominance and market mood with existing evidence and forecasts. Research only; no accuracy claims yet. #BuildwithCMC
+> CryptoPulse now sees the whole crypto market with @CoinMarketCap. Sentiment V3 tests whether point-in-time CMC breadth, dominance and market mood add value to sentiment. Research only; no accuracy claims. #BuildwithCMC
+>
+> Demo &lt;video link&gt;
+> BUIDL &lt;DoraHacks BUIDL link&gt;
+
+278 characters with both links (X counts each link as 23). The earlier draft was 286 and did not fit.
 
 ## 9. DoraHacks submission checklist
 
 | Item | Status |
 |---|---|
-| Public GitHub repositories | Both repositories are identified; owner should confirm their public visibility in DoraHacks |
-| Working demo / recording | Live dashboard: https://quiquandon-oss.github.io/CryptoPulseV2/#market; update the demo recording to include Sentiment V3 |
+| Public GitHub repositories | **Done:** both repositories are public (GitHub API `visibility: public`, checked 2026-12-06) |
+| Working demo / recording | Live dashboard: https://quiquandon-oss.github.io/CryptoPulseV2/#market; **done:** demo video with Sentiment V3, `docs/hackathon/cryptopulse-cmc-demo-v3.mp4` (§7) |
 | Explicit CMC endpoint list | §4 |
 | Visible request code and real response | §5 |
 | What CMC made possible / limitations | §2 and §6 |
 | Sentiment V3 and point-in-time CMC use | §3 |
 | One track | AI Agents & Automation |
 | X post with #BuildwithCMC | Updated draft §8; owner to post |
-| DoraHacks entry with X post URL | Owner to submit/update |
+| DoraHacks entry with X post URL | Owner to submit/update; paste sheet: `DORAHACKS_FORM_FIELDS.md` |
 | Credentials private | CMC key is a Worker secret; never include it in code, logs, responses, screenshots or video |
 | CMC attribution | "Data provided by CoinMarketCap.com" linked to coinmarketcap.com; non-endorsement statement; no CMC logo |
 | Abuse and cost protection | Per-IP and global Cloudflare rate limits; atomic D1 reservation and internal daily/monthly credit ceilings |
@@ -159,6 +182,7 @@ The Worker serves normalised/derived data rather than the raw CMC response envel
 
 - Zero additional spend: the account's Startup entitlement is not treated as permission to increase usage. Internal CMC ceilings remain 300 credits/day and 9,000/month, enforced by atomic D1 reservation before every attempt, including retries.
 - V3 refreshes the six required CMC datasets through the existing cached/ledger-controlled client in the scheduled V3 cycle. The design estimate is approximately 80–120 credits/day; actual usage must be monitored against the Worker ledger.
+- On 2026-12-06 at about 10:58 UTC, the month-to-date ledger showed 474 credits reserved and 474 actual, zero unknown, and the CMC account counter also showed 474 used this month. This is a point-in-time observation.
 - On 2026-11-28 at 08:35 UTC, the live Worker ledger showed 28 credits reserved and 28 actual for the day, zero unknown, errors or rate limits. This is a point-in-time operational observation, not a daily forecast.
 - Warm cache reads cost no additional upstream credits. If CMC data is unavailable or stale, V3 marks the affected source accordingly and excludes it rather than imputing a value.
 - Kill switches: `CMC_ENABLED = "0"` stops CMC; `SV3_ENABLED = "0"` stops V3 and its CMC refresh; `SV3_GLM_ENABLED = "0"` stops only V3 GLM. Rollback migration: `.ai/rollback/0035_sentiment_v3_results.down.sql` (after disabling V3).

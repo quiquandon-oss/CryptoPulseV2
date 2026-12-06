@@ -80,6 +80,7 @@ const text = async (p, sel) => (await p.$eval(sel, (e) => e.innerText)).replace(
     const attIds = await p.$$eval('.st-att[data-id]', (d) => d.map((x) => x.dataset.id));
     const attRows = await p.$$eval('#opsPanelBody details.st-grp:not([data-grp="disabled"]) details.ops-fn', (d) => d.filter((x) => /DOWN|DELAYED/.test(x.dataset.status)).map((x) => x.dataset.id));
     ok(attIds.length > 0 && JSON.stringify(attIds.slice().sort()) === JSON.stringify(attRows.slice().sort()), `${name}: "Needs attention" lists exactly the DOWN and DELAYED rows (${attIds.length})`);
+    ok(await p.$eval('.st-att[data-id="glm_daily"]', (e) => /Scheduled evidence analysis only/.test(e.textContent) && /not the health of the GLM regime adjustment/.test(e.textContent)) && !/forecast engine is down/i.test(await text(p, '#opsHealthTitle')), `${name}: GLM daily DOWN is labelled evidence-only and does not make the headline say a forecast engine is down`);
     ok(await p.$$eval('details.st-grp[data-grp]:not([data-grp="disabled"]):not([data-grp="dev"])', (g) => g.length === 4 && g.every((x) => x.open === !!x.querySelector('details.ops-fn:not([data-status="LIVE"])'))), `${name}: four role groups; a group opens only when it holds a non-live row`);
     // expand
     await p.$eval('details.ops-fn[data-id="glm_daily"]', (d) => { d.closest('details.st-grp').open = true; });

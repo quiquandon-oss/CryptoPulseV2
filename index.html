@@ -3076,6 +3076,9 @@ function v1AlertsModel(cfgRes, logRes, now){
     enabledCount: (cfgs || []).filter((c) => c.enabled === 1 || c.enabled === true).length,
     lastFired: (log || []).reduce((m, l) => (num(l.ts) !== null && l.ts > m ? l.ts : m), 0) || null };
 }
+// Settings › System health (QUI-18 step 7): rows whose status describes a scheduled evidence job only, not a forecast
+// engine (ChatGPT c91969da). Kept outside the Portfolio accounting block, which must not name the prediction domain.
+var OPS_EVIDENCE_ONLY = { glm_daily: 'Scheduled evidence analysis only. Its status is not the health of the GLM regime adjustment; see "V2 probability adjustment (GLM tick hook)".' };
 // ---- Portfolio accounting (contracts §8; temporary V1-equivalent security, owner decision OD-06). Pure functions:
 // the ledger is append-only (corrections are reversal rows), USD is the reporting currency, a missing FX rate is
 // reported and never guessed. Nothing here reads or writes sentiment, predictions, weights or outcomes. ----
@@ -4245,6 +4248,7 @@ function opsView(fns){
 }
 // One explanation line for a GitHub row that is DOWN or DELAYED although its latest run succeeded: only the start is late.
 function opsExplain(f, fns){
+  if(f && OPS_EVIDENCE_ONLY[f.id] && f.status !== 'LIVE' && f.status !== 'DISABLED') return (f.why ? f.why.charAt(0).toUpperCase() + f.why.slice(1) + '. ' : '') + OPS_EVIDENCE_ONLY[f.id];
   if(!f || f.origin !== 'github' || (f.status !== 'DOWN' && f.status !== 'DELAYED') || !f.details || f.details.latest_conclusion !== 'success') return null;
   let t = 'Latest run succeeded. GitHub scheduled start is behind.';
   const twin = OPS_GH_WORKER_TWIN[String(f.id).split(':').pop()], w = twin && (fns || []).find(x => x.id === twin[0]);
@@ -4253,10 +4257,10 @@ function opsExplain(f, fns){
 }
 // Health headline and sentence from the counted rows; read errors are stated, never counted as healthy.
 function opsHeadline(v, readErrors, workerUnread){
-  const core = (v.groups.find(g => g.key === 'core') || { down: 0 });
+  const coreDown = (v.attention || []).filter(f => f.category === 'core' && f.status === 'DOWN' && !OPS_EVIDENCE_ONLY[f.id]).length;   // an evidence-only job is not a forecast engine
   // Worker unread: function status is not known, so the headline never claims that nothing needs attention.
   const head = workerUnread ? 'Worker health could not be read. Function status is unavailable.' :
-    (core.down ? 'A forecast engine is down.' : 'V2 decisions and forecasts are running.') + ' ' +
+    (coreDown ? 'A forecast engine is down.' : 'V2 decisions and forecasts are running.') + ' ' +
     (v.attention.length ? `${v.attention.length} function${v.attention.length === 1 ? ' needs' : 's need'} attention.` : 'Nothing needs attention.');
   const parts = [];
   if(v.attention.length) parts.push('Needs attention: ' + v.attention.map(f => f.name).join('; ') + '.');

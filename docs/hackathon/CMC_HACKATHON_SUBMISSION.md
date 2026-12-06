@@ -152,7 +152,12 @@ The Worker serves normalised/derived data rather than the raw CMC response envel
 
 ## 8. X post draft (≤ 280 characters; owner posts from their account)
 
-> CryptoPulse now sees the whole crypto market with @CoinMarketCap—and tests whether that context adds value to sentiment. Sentiment V3 combines point-in-time CMC breadth, dominance and market mood with existing evidence and forecasts. Research only; no accuracy claims yet. #BuildwithCMC
+> CryptoPulse now sees the whole crypto market with @CoinMarketCap. Sentiment V3 tests whether point-in-time CMC breadth, dominance and market mood add value to sentiment. Research only; no accuracy claims. #BuildwithCMC
+>
+> Demo &lt;video link&gt;
+> BUIDL &lt;DoraHacks BUIDL link&gt;
+
+278 characters with both links (X counts each link as 23). The earlier draft was 286 and did not fit.
 
 ## 9. DoraHacks submission checklist
 
@@ -166,7 +171,7 @@ The Worker serves normalised/derived data rather than the raw CMC response envel
 | Sentiment V3 and point-in-time CMC use | §3 |
 | One track | AI Agents & Automation |
 | X post with #BuildwithCMC | Updated draft §8; owner to post |
-| DoraHacks entry with X post URL | Owner to submit/update |
+| DoraHacks entry with X post URL | Owner to submit/update; paste sheet: `DORAHACKS_FORM_FIELDS.md` |
 | Credentials private | CMC key is a Worker secret; never include it in code, logs, responses, screenshots or video |
 | CMC attribution | "Data provided by CoinMarketCap.com" linked to coinmarketcap.com; non-endorsement statement; no CMC logo |
 | Abuse and cost protection | Per-IP and global Cloudflare rate limits; atomic D1 reservation and internal daily/monthly credit ceilings |

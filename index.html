@@ -228,6 +228,7 @@
   #view-settings .st-gt { flex: 1; font-weight: 600; font-size: 14px; min-width: 0; } #view-settings .st-gc { display: inline-flex; flex-wrap: wrap; gap: 4px; }
   #view-settings .st-chev::after { content: "＋"; color: #A78BFA; font-size: 16px; } #view-settings details[open] > summary .st-chev::after { content: "−"; }
   #view-settings .st-meters { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; margin-top: 10px; }
+  @media (max-width: 360px) { #view-settings .st-meters { grid-template-columns: minmax(0,1fr); } }   /* the 'warning 70 % · critical 90 %' legend does not fit a half-width meter at 320 px */
   #view-settings .st-meter { border: 1px solid rgba(255,255,255,.12); border-radius: 14px; padding: 12px; background: rgba(255,255,255,.03); min-width: 0; }
   #view-settings .st-ml, #view-settings .st-ms { font-size: 11px; color: #9399B8; } #view-settings .st-mv { font-size: 20px; font-weight: 700; } #view-settings .st-mv small { font-size: 12px; color: #9399B8; font-weight: 500; }
   #view-settings .st-meter [role=meter] > div:last-child { flex-wrap: wrap; gap: 0 8px; }

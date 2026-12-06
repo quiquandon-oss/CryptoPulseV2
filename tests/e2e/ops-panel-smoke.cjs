@@ -52,7 +52,7 @@ async function mock(ctx, { opsFail = false, ghFail = false, seen }) {
 const text = async (p, sel) => (await p.$eval(sel, (e) => e.innerText)).replace(/\s+/g, ' ');
 (async () => {
   const browser = await chromium.launch();
-  for (const [name, opts] of [['desktop', { viewport: { width: 1280, height: 900 } }], ['phone', { ...devices['Pixel 7'] }], ['narrow', { viewport: { width: 360, height: 780 }, isMobile: true, hasTouch: true }]]) {
+  for (const [name, opts] of [['desktop', { viewport: { width: 1280, height: 900 } }], ['phone', { ...devices['Pixel 7'] }], ['narrow', { viewport: { width: 360, height: 780 }, isMobile: true, hasTouch: true }], ['320', { viewport: { width: 320, height: 780 } }]]) {
     const ctx = await browser.newContext(opts); const seen = [];
     await mock(ctx, { seen });
     await ctx.addInitScript(() => { try { localStorage.clear(); } catch (e) {} });
@@ -102,6 +102,7 @@ const text = async (p, sel) => (await p.$eval(sel, (e) => e.innerText)).replace(
     ok(seen.every((s) => s.startsWith('GET ')), `${name}: GET requests only (${[...new Set(seen.map((s) => s.split(' ')[0]))].join(',')})`);
     ok(await p.$$eval('#opsPanel button', (b) => b.every((x) => x.id === 'opsCheckNow' || x.closest('#settingsBody'))) && (await p.$$eval('#opsPanel input, #opsPanel form, #opsPanel select', (x) => x.length)) === 0, `${name}: no control that changes production (Check now re-reads; Settings buttons only navigate)`);
     ok(await p.evaluate(() => document.documentElement.scrollWidth - innerWidth) <= 1, `${name}: no horizontal page overflow`);
+    ok(await p.$$eval('#opsPanel *', (els) => { const W = document.documentElement.clientWidth; return els.filter((e) => e.offsetParent !== null && e.getBoundingClientRect().right > W + 0.5).length === 0; }), `${name}: no element of the panel extends past the viewport edge`);
     if (process.env.SMOKE_SHOT) { await p.click('details.ops-fn[data-id="glm_daily"] > summary'); await p.locator('#opsPanel').screenshot({ path: process.env.SMOKE_SHOT.replace(/\.png$/, '-' + name + '.png') }); }
     ok(errs.length === 0, `${name}: no page errors ${errs.join(' | ')}`);
     await ctx.close();

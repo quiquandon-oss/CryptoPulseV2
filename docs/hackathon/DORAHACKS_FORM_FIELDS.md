@@ -54,7 +54,7 @@ Keep the attribution line in the body: **Data provided by [CoinMarketCap.com](ht
 
 ## 4. X post (owner posts)
 
-The §8 draft in the submission doc is **286 characters, over the 280 limit**, and the rules also want the DoraHacks link and the video in the post. Use this version instead (X counts each link as 23 characters; total 278):
+Same text as §8 of the submission doc (now corrected: the earlier draft was 286 characters, over the limit). The rules want the DoraHacks link and the video in the post (X counts each link as 23 characters; total 278):
 
 ```
 CryptoPulse now sees the whole crypto market with @CoinMarketCap. Sentiment V3 tests whether point-in-time CMC breadth, dominance and market mood add value to sentiment. Research only; no accuracy claims. #BuildwithCMC

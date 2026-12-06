@@ -143,3 +143,15 @@ test('step 7 headline: engine down first, attention names, unknown and read erro
   assert.deepEqual(plain(O.opsHeadline(v, 2, true)), { head: 'Worker health could not be read. Function status is unavailable.', text: 'Needs attention: GLM daily. 1 status is unknown. 2 sources could not be read.' });
   assert.deepEqual(plain(O.opsHeadline(ok, 0)), { head: 'V2 decisions and forecasts are running. Nothing needs attention.', text: 'All 2 counted functions are live.' });
 });
+
+test('GLM daily evidence job: explained as evidence only; never makes the headline say a forecast engine is down', () => {
+  const daily = { id: 'glm_daily', name: 'GLM daily evidence analysis (07:00 UTC)', category: 'core', status: 'DOWN', why: 'latest attempt failed (latest: invalid_output)' };
+  const ex = O.opsExplain(daily, [daily]);
+  assert.match(ex, /^Latest attempt failed \(latest: invalid_output\)\. Scheduled evidence analysis only\./);
+  assert.match(ex, /not the health of the GLM regime adjustment/);
+  assert.equal(O.opsExplain({ ...daily, status: 'LIVE' }, [daily]), null);
+  const v = O.opsView([daily, { id: 'glm_adjust', name: 'V2 probability adjustment (GLM tick hook)', category: 'core', status: 'LIVE' }]);
+  assert.equal(O.opsHeadline(v, 0).head, 'V2 decisions and forecasts are running. 1 function needs attention.');
+  const v2 = O.opsView([daily, { id: 'knn', name: 'k-NN', category: 'core', status: 'DOWN' }]);
+  assert.equal(O.opsHeadline(v2, 0).head, 'A forecast engine is down. 2 functions need attention.');
+});

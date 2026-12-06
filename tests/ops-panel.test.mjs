@@ -7,7 +7,7 @@ import vm from 'node:vm';
 const SRC = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const a = SRC.indexOf('// ---- BEGIN view-model helpers'), b = SRC.indexOf('// ---- END view-model helpers ----');
 const ctx = vm.createContext({});
-vm.runInContext(SRC.slice(a, b) + '\nthis.api = { opsClassify, cronParse, cronNext, cronIntervalMs, ghWorkflowCrons, ghWorkflowFunction, ghUsageModel, opsSummary, opsFilter, opsBar, opsAgeText, opsDurText, OPS_STATUSES, OPS_STATUS_TONE };', ctx);
+vm.runInContext(SRC.slice(a, b) + '\nthis.api = { opsClassify, cronParse, cronNext, cronIntervalMs, ghWorkflowCrons, ghWorkflowFunction, ghUsageModel, opsSummary, opsFilter, opsBar, opsAgeText, opsDurText, OPS_STATUSES, OPS_STATUS_TONE, opsView, opsExplain, opsHeadline };', ctx);
 const O = ctx.api;
 const plain = (v) => JSON.parse(JSON.stringify(v));
 const H = 3600000, D = 24 * H;
@@ -105,4 +105,38 @@ test('page wiring: Settings loads the panel; the panel has no control that write
   const r = SRC.slice(SRC.indexOf('// ---- Settings › System health and usage'), SRC.indexOf('function renderSettings(){'));
   assert.doesNotMatch(r, /method:\s*'(POST|PUT|DELETE|PATCH)'/);
   assert.match(r, /\/api\/ops\/health/);
+});
+
+test('step 7 view: disabled rows and the GitHub summary row are not counted; groups by role', () => {
+  const fns = [
+    { id: 'a', name: 'A', category: 'core', status: 'LIVE' }, { id: 'b', name: 'B', category: 'core', status: 'DOWN' },
+    { id: 'c', name: 'C', category: 'data', status: 'DELAYED' }, { id: 'd', name: 'D', category: 'infra', status: 'UNKNOWN' },
+    { id: 'e', name: 'E', category: 'research', status: 'DISABLED' }, { id: 'gh_actions', name: 'GitHub', category: 'infra', status: 'LIVE' },
+  ];
+  const v = plain(O.opsView(fns));
+  assert.equal(v.total, 4); assert.equal(v.live, 1);
+  assert.deepEqual(v.attention.map((f) => f.id), ['b', 'c']);
+  assert.deepEqual(v.unknown.map((f) => f.id), ['d']);
+  assert.deepEqual(v.disabled.map((f) => f.id), ['e']);
+  assert.deepEqual(v.groups.map((g) => [g.key, g.label, g.rows.length]), [['core', 'Forecast engines', 2], ['data', 'Data and evidence', 1], ['infra', 'Infrastructure', 1]]);
+  assert.deepEqual([v.groups[0].live, v.groups[0].down], [1, 1]);
+  assert.deepEqual(plain(O.opsView([])), { total: 0, live: 0, attention: [], unknown: [], disabled: [], groups: [] });
+});
+
+test('step 7 explanation: only a GitHub row that is late but whose latest run succeeded; Worker twin named', () => {
+  const gh = { id: 'gh:quiquandon-oss/PulseWorkerV2:event-detection-schedule.yml', origin: 'github', status: 'DOWN', details: { latest_conclusion: 'success' } };
+  const fns = [gh, { id: 'events', status: 'LIVE' }];
+  assert.equal(O.opsExplain(gh, fns), 'Latest run succeeded. GitHub scheduled start is behind. The Worker performs the event detection itself (Live).');
+  assert.equal(O.opsExplain({ ...gh, id: 'gh:x:live-evidence-collection.yml', status: 'DELAYED' }, fns), 'Latest run succeeded. GitHub scheduled start is behind.');
+  assert.equal(O.opsExplain({ ...gh, details: { latest_conclusion: 'failure' } }, fns), null);
+  assert.equal(O.opsExplain({ ...gh, status: 'LIVE' }, fns), null);
+  assert.equal(O.opsExplain({ ...gh, origin: 'worker' }, fns), null);
+});
+
+test('step 7 headline: engine down first, attention names, unknown and read errors stated', () => {
+  const v = O.opsView([{ id: 'a', name: 'GLM daily', category: 'core', status: 'DOWN' }, { id: 'b', name: 'X', category: 'data', status: 'UNKNOWN' }]);
+  assert.deepEqual(plain(O.opsHeadline(v, 1)), { head: 'A forecast engine is down. 1 function needs attention.', text: 'Needs attention: GLM daily. 1 status is unknown. 1 source could not be read.' });
+  const ok = O.opsView([{ id: 'a', name: 'A', category: 'core', status: 'LIVE' }, { id: 'b', name: 'B', category: 'data', status: 'LIVE' }]);
+  assert.equal(O.opsHeadline(ok, 1, true).head, 'Worker health could not be read. Nothing needs attention.');
+  assert.deepEqual(plain(O.opsHeadline(ok, 0)), { head: 'V2 decisions and forecasts are running. Nothing needs attention.', text: 'All 2 counted functions are live.' });
 });

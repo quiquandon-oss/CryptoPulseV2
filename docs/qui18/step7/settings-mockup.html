@@ -42,7 +42,7 @@ h2{font-size:15px;margin:0 0 4px}
 /* Health hero */
 .hero{display:grid;gap:14px;align-items:center}
 @media(min-width:768px){.hero{grid-template-columns:auto 1fr auto}}
-.ring{width:84px;height:84px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#34D399 0 90%,#FBBF24 90% 97.5%,rgba(255,255,255,.18) 97.5% 100%);position:relative}
+.ring{width:84px;height:84px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#34D399 0 89.7%,#FBBF24 89.7% 97.4%,rgba(255,255,255,.18) 97.4% 100%);position:relative}
 .ring::after{content:"";position:absolute;inset:8px;border-radius:50%;background:#12142A}
 .ring b{position:relative;z-index:1;font-size:20px}
 .ring small{display:block;font-size:9px;color:var(--mute);font-weight:500;text-align:center;letter-spacing:.06em}
@@ -65,7 +65,8 @@ h2{font-size:15px;margin:0 0 4px}
 .fn .when small{display:block;color:var(--mute);font-size:11px}
 details.grp{border-top:1px solid var(--line);margin-top:4px}
 details.grp:first-of-type{border-top:0}
-details.grp>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;min-height:52px;padding:4px 0}
+details.grp>summary{list-style:none;cursor:pointer;display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;min-height:52px;padding:4px 0}
+details.grp>summary .t{min-width:0}
 details.grp>summary::-webkit-details-marker{display:none}
 details.grp>summary .t{flex:1;font-weight:600;font-size:14px}
 details.grp>summary .chev:after{content:"＋";color:#A78BFA;font-size:16px}
@@ -124,14 +125,14 @@ nav.bb a[aria-current="page"]{color:#fff;background:var(--grad)}
 <section class="card" aria-labelledby="hTitle">
   <p class="eyebrow">System health · read-only</p>
   <div class="hero" data-state-ok>
-    <div class="ring" role="img" aria-label="36 of 40 functions live, 3 need attention, 1 without information"><b>36<small>OF 40 LIVE</small></b></div>
+    <div class="ring" role="img" aria-label="35 of 39 functions live, 3 need attention, 1 unknown"><b>35<small>OF 39 LIVE</small></b></div>
     <div style="min-width:0">
-      <h2 id="hTitle" style="font-size:17px">V2 is running. 3 functions need attention.</h2>
-      <p class="sub">All V2 decisions, forecasts and data feeds ran on schedule. The daily AI answer was rejected, and GitHub started two jobs late. One row has no information.</p>
+      <h2 id="hTitle" style="font-size:17px">V2 decisions and forecasts are running. 3 functions need attention.</h2>
+      <p class="sub">The V2 decision, forecasts and Worker data feeds are on schedule. The GLM daily evidence analysis gave no valid answer today. Two GitHub jobs started late. One cron status is unknown, and one GitHub repository could not be read.</p>
       <div class="counts" style="margin-top:10px">
-        <div class="count"><b style="color:var(--up)">36</b><span>Live</span></div>
+        <div class="count"><b style="color:var(--up)">35</b><span>Live</span></div>
         <div class="count"><b style="color:var(--warn)">3</b><span>Need attention</span></div>
-        <div class="count"><b style="color:var(--soft)">1</b><span>No info</span></div>
+        <div class="count"><b style="color:var(--soft)">1</b><span>Unknown</span></div>
       </div>
     </div>
     <div class="sub" style="text-align:left">Worker checked <span class="mono">06:40 UTC</span><br>GitHub read <span class="mono">06:41 UTC</span><br><a class="btn" href="#" style="margin-top:8px"><span class="ms" style="font-size:18px">refresh</span>Check now</a></div>
@@ -151,17 +152,17 @@ nav.bb a[aria-current="page"]{color:#fff;background:var(--grad)}
     <p class="fact">Today: <b>2 model calls, 0 answered, 2 rejected.</b> V2 keeps its unadjusted decision when no valid answer exists.</p>
   </div>
   <div class="att">
-    <div class="fn"><span class="dot d-amb"></span><div><div class="nm">Event detection · GitHub backup trigger <span class="chip amb">Late</span></div><div class="why">Every run succeeds, but GitHub starts it every 6–9 h instead of every hour. The Worker runs detection itself every hour (Live).</div></div><div class="when">6.5 h ago<small>every 1 h</small></div></div>
-    <p class="fact">Shown today as <b>DOWN</b>. Proposal: show <b>Late</b> when the latest run succeeded and only the GitHub start time is behind.</p>
+    <div class="fn"><span class="dot d-bad"></span><div><div class="nm">Event detection · GitHub backup trigger <span class="chip bad">Down</span></div><div class="why">Latest run succeeded. GitHub scheduled start is behind: it starts every 6–9 h instead of every hour. The Worker performs the hourly detection (Live).</div></div><div class="when">6.5 h ago<small>every 1 h</small></div></div>
+    <p class="fact">Status rule unchanged. The explanation line is the only addition.</p>
   </div>
   <div class="att">
-    <div class="fn"><span class="dot d-amb"></span><div><div class="nm">Evidence collection · GitHub <span class="chip amb">Late</span></div><div class="why">Every run in the last 5 days succeeded. GitHub started it about every 12 h, not every 6 h.</div></div><div class="when">10.5 h ago<small>every 6 h</small></div></div>
+    <div class="fn"><span class="dot d-amb"></span><div><div class="nm">Evidence collection · GitHub <span class="chip amb">Delayed</span></div><div class="why">Latest run succeeded. GitHub scheduled start is behind: about every 12 h instead of every 6 h.</div></div><div class="when">10.5 h ago<small>every 6 h</small></div></div>
   </div>
 </section>
 
 <!-- 3. What V2 uses -->
 <section class="card" aria-labelledby="uTitle">
-  <p class="eyebrow">What V2 uses · 40 functions</p>
+  <p class="eyebrow">What V2 uses · 39 functions</p>
   <h2 id="uTitle">Functions by role</h2>
   <p class="sub">Each row shows when it last worked and how often it should run. Open a row for its source and full timestamps.</p>
 
@@ -175,7 +176,7 @@ nav.bb a[aria-current="page"]{color:#fff;background:var(--grad)}
     <div class="fn"><span class="dot d-ok"></span><div><div class="nm">Sentiment V1 hourly reading <span class="v1badge">V1 input</span></div><div class="why">Input to the V1 vs V2 comparison</div></div><div class="when">42 min ago<small>every 1 h</small></div></div>
   </div></details>
 
-  <details class="grp"><summary><span class="dot d-amb"></span><span class="t">Data and evidence</span><span class="chip ok">8 live</span><span class="chip amb">2 late</span><span class="chev" aria-hidden="true"></span></summary><div class="grp-body">
+  <details class="grp"><summary><span class="dot d-amb"></span><span class="t">Data and evidence</span><span class="chip ok">8 live</span><span class="chip bad">1 down</span><span class="chip amb">1 delayed</span><span class="chev" aria-hidden="true"></span></summary><div class="grp-body">
     <div class="fn"><span class="dot d-ok"></span><div><div class="nm">Price logging · BTC ETH LINK</div><div class="why">On schedule</div></div><div class="when">42 min ago<small>every 3 h</small></div></div>
     <div class="fn"><span class="dot d-ok"></span><div><div class="nm">Event detection (Worker)</div><div class="why">On schedule</div></div><div class="when">1.7 h ago<small>every 2 h</small></div></div>
     <div class="fn"><span class="dot d-ok"></span><div><div class="nm">News and evidence collector</div><div class="why">On schedule</div></div><div class="when">1.7 h ago<small>every 2 h</small></div></div>
@@ -193,12 +194,12 @@ nav.bb a[aria-current="page"]{color:#fff;background:var(--grad)}
     <div class="fn"><span class="dot d-ok"></span><div><div class="nm">PEV-1P candle archive · counts</div><div class="why">2 functions, weekly</div></div><div class="when">5 d ago<small>every 7 d</small></div></div>
   </div></details>
 
-  <details class="grp"><summary><span class="dot d-ok"></span><span class="t">Infrastructure</span><span class="chip ok">7 live</span><span class="chip neu">1 no info</span><span class="chev" aria-hidden="true"></span></summary><div class="grp-body">
+  <details class="grp"><summary><span class="dot d-ok"></span><span class="t">Infrastructure</span><span class="chip ok">6 live</span><span class="chip neu">1 unknown</span><span class="chev" aria-hidden="true"></span></summary><div class="grp-body">
     <div class="fn"><span class="dot d-ok"></span><div><div class="nm">Cloudflare Worker · D1 database · API</div><div class="why">3 functions, every read succeeded</div></div><div class="when">just now<small>on demand</small></div></div>
     <div class="fn"><span class="dot d-ok"></span><div><div class="nm">Hourly cron</div><div class="why">On schedule</div></div><div class="when">42 min ago<small>every 1 h</small></div></div>
-    <div class="fn"><span class="dot d-neu"></span><div><div class="nm">Daily and GLM-hours cron <span class="chip neu">No info</span></div><div class="why">The health check looks for an old schedule key. The current schedule is not recognised, so no run is found.</div></div><div class="when">—<small>every 24 h</small></div></div>
+    <div class="fn"><span class="dot d-neu"></span><div><div class="nm">Daily and GLM-hours cron <span class="chip neu">Unknown</span></div><div class="why">The health check looks for an old schedule key. The current schedule is not recognised, so no run is found.</div></div><div class="when">—<small>every 24 h</small></div></div>
     <div class="fn"><span class="dot d-ok"></span><div><div class="nm">GLM inference provider (Workers AI)</div><div class="why">On schedule</div></div><div class="when">1.7 h ago<small>every 24 h</small></div></div>
-    <div class="fn"><span class="dot d-ok"></span><div><div class="nm">Prediction staleness alert · Frontend deploy</div><div class="why">2 GitHub functions</div></div><div class="when">2.7 h ago<small>every 3 h</small></div></div>
+    <div class="fn"><span class="dot d-ok"></span><div><div class="nm">Prediction staleness alert</div><div class="why">GitHub, on schedule</div></div><div class="when">2.7 h ago<small>every 3 h</small></div></div>
   </div></details>
 </section>
 </div>
@@ -214,23 +215,24 @@ nav.bb a[aria-current="page"]{color:#fff;background:var(--grad)}
     <div class="meter" role="meter" aria-label="GLM Neurons used against the daily budget" aria-valuenow="3.7" aria-valuemin="0" aria-valuemax="100"><div class="s">GLM Neurons</div><div class="v mono">186 <small>of 5,000</small></div><div class="track"><i style="width:3.7%"></i></div><div class="s">3.7 % · 2 calls today</div></div>
     <div class="meter"><div class="s">GitHub Actions runs · December</div><div class="v mono">256 <small>runs</small></div><div class="track"><i style="width:0"></i></div><div class="s">11 failed · no limit shown (public data)</div></div>
   </div>
+  <div class="retire" style="margin-top:12px;padding:10px 12px"><p class="eyebrow" style="margin:0 0 6px">Not available · not counted</p>
+    <div class="fn"><span class="dot d-neu"></span><div><div class="nm">GitHub read limited</div><div class="why">CryptoPulseV2 returned 403 (60 requests per hour without sign-in). Its rows, such as the frontend deploy, are not shown as healthy. Try again later.</div></div><div class="when">06:41 UTC</div></div>
+    <div class="fn"><span class="dot d-neu"></span><div><div class="nm">Worker requests, errors, CPU</div><div class="why">Missing credential: no Cloudflare analytics token is configured.</div></div><div class="when">—</div></div>
+    <div class="fn"><span class="dot d-neu"></span><div><div class="nm">GitHub billable minutes, allowance</div><div class="why">Missing credential: needs an owner token, not readable from the browser.</div></div><div class="when">—</div></div>
+  </div>
   <p class="note">Rows written today: 745. Limits: 50 % of the free 5 M D1 rows a day, 50 queries per run, 5,000 Neurons a day.</p>
 </section>
 
 <!-- 5. Proposed retirement -->
 <section class="card" aria-labelledby="rTitle">
-  <p class="eyebrow">Proposed changes <span class="prop">For Olivier</span></p>
-  <h2 id="rTitle">Hide what V2 does not use, and rows with no information</h2>
-  <details class="grp retire"><summary><span class="dot d-neu"></span><span class="t">Switched off · 4</span><span class="prop">Retire</span><span class="chev" aria-hidden="true"></span></summary><div class="grp-body">
+  <p class="eyebrow">Disabled <span class="prop">For Olivier</span></p>
+  <h2 id="rTitle">Disabled and retired functions</h2>
+  <details class="grp retire"><summary><span class="dot d-neu"></span><span class="t">Disabled / retired · 4</span><span class="prop">Not counted</span><span class="chev" aria-hidden="true"></span></summary><div class="grp-body">
     <div class="fn"><span class="dot d-neu"></span><div><div class="nm">Corrected k-NN core (shadow)</div><div class="why">Off by configuration. Shadow only: never fed V2.</div></div><div class="when">—</div></div>
     <div class="fn"><span class="dot d-neu"></span><div><div class="nm">Gemini daily analysis</div><div class="why">Off by configuration. Replaced by the GLM daily analysis.</div></div><div class="when">—</div></div>
     <div class="fn"><span class="dot d-neu"></span><div><div class="nm">Research experiments EXP-002 · EXP-003</div><div class="why">Off by configuration. Closed experiments.</div></div><div class="when">—</div></div>
   </div></details>
-  <details class="grp retire"><summary><span class="dot d-neu"></span><span class="t">Never available · 3 rows</span><span class="prop">Remove</span><span class="chev" aria-hidden="true"></span></summary><div class="grp-body">
-    <div class="fn"><span class="dot d-neu"></span><div><div class="nm">Worker requests, errors, CPU p50/p99</div><div class="why">Needs a Cloudflare analytics token that is not configured.</div></div><div class="when">—</div></div>
-    <div class="fn"><span class="dot d-neu"></span><div><div class="nm">GitHub billable minutes · allowance</div><div class="why">Needs an owner token. Not readable from the browser.</div></div><div class="when">—</div></div>
-  </div></details>
-  <p class="note">The functions stay in the Worker. Only the display changes. The daily cron row needs a Worker fix, not removal.</p>
+  <p class="note">Kept for traceability, closed by default, not counted in the health summary. The Worker configuration does not change.</p>
 </section>
 
 <!-- 6. Settings -->

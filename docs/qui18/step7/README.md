@@ -47,3 +47,31 @@ The app has no STALE status. "Stale" shows as DELAYED or DOWN.
 Display only: the Worker, D1, loaders and the status rules do not change.
 Exception for decision: the "Late" status for GitHub rows changes the display rule in `opsClassify` (frontend copy).
 This needs Olivier's approval, because QUI-18 keeps calculations unchanged.
+
+## 4. Corrections after ChatGPT 04f0c70a (F1–F4)
+
+**F1: health totals reconciled.** The earlier mockup said 36 of 40 live. That count included the frontend deploy row,
+which the page did not read (GitHub 403), so it is withdrawn. The correct count is **39 functions: 35 live, 3 need attention, 1 unknown**.
+
+| Live page today (44 rows) | Count | In the 39? | Summary bucket |
+|---|---|---|---|
+| Worker rows LIVE | 26 | yes | Live |
+| `api` (ops health route) LIVE | 1 | yes | Live |
+| GitHub workflow rows LIVE (TimesFM, Chronos, archive feed, export, forward evaluation, PEV-1P candle archive, PEV-1P counts, staleness alert) | 8 | yes | Live |
+| GLM daily (Worker) DELAYED | 1 | yes | Needs attention |
+| Event detection (GitHub) DOWN | 1 | yes | Needs attention |
+| Evidence collection (GitHub) DELAYED | 1 | yes | Needs attention |
+| Daily cron (Worker) UNKNOWN | 1 | yes | Unknown |
+| Worker rows DISABLED (knn_shadow, gemini_daily, exp002, exp003) | 4 | no | "Disabled / retired" group, closed, not counted |
+| "GitHub Actions workflows (scheduled)" summary row DOWN | 1 | no | duplicate of the GitHub rows above; the read error moves to "Not available" |
+| **Total** | **44** | **39** | 35 + 3 + 1 |
+
+Group counts: Forecast engines 13 live + 1 delayed; Data and evidence 8 live + 1 down + 1 delayed; Evaluation and learning 8 live; Infrastructure 6 live + 1 unknown.
+
+**F2: summary sentence.** It now separates the V2 decision, forecasts and Worker data feeds (on schedule) from the GLM daily analysis (no valid answer today), the two late GitHub jobs, the unknown cron and the GitHub read error.
+
+**F3: no new status.** The "Late" proposal is withdrawn. The GitHub rows keep DOWN and DELAYED from the current rule. Each one gets one explanation line: "Latest run succeeded. GitHub scheduled start is behind. The Worker performs the hourly detection."
+
+**F4: missing metric and failed read are separated.** A "Not available · not counted" block lists the GitHub read limit (403, its rows are not shown as healthy) and the two missing credentials (Cloudflare analytics token, GitHub owner token). The unknown daily cron stays visible.
+
+**Disabled rows:** kept in a closed "Disabled / retired" group for traceability, not counted (ChatGPT recommendation, and my earlier alternative).

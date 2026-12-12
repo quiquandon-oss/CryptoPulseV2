@@ -1602,8 +1602,8 @@ const REF_LEFT = /\b(chr|tfm|gem|v1t|v1h|v1c|v1s|v1r|cat|ev|evt|tech|v2s|learn):
 
 test('glmRefLabel: every prefix verified in PulseWorkerV2 has a plain name; an unknown prefix is "other source"', () => {
   const cases = { 'chr:BTC_24h_x': 'Chronos-2 forecast', 'tfm:200': 'TimesFM forecast', 'gem:foufi:-PBfW': 'Foufi video summary (Gemini)',
-    'gem:daily:7': 'Gemini daily market summary', 'gem:zz:1': 'Gemini summary', 'v1t:1605': 'V1 AI technical read', 'v1h:3': 'V1 sentiment reading',
-    'v1c:1': 'V1 composite reading', 'v1s:1:fng': 'V1 source reading', 'v1r:1': 'V1 risk-regime reading', 'cat:9': 'news headline',
+    'gem:daily:7': 'Gemini daily market summary', 'gem:zz:1': 'Gemini summary', 'v1t:1605': 'V1 AI technical read', 'v1h:3': 'V1 history composite reading',
+    'v1c:1': 'V1 server composite reading', 'v1s:1:fng': 'V1 source reading', 'v1r:1': 'V1 risk-regime reading', 'cat:9': 'V1 catalyst classification',
     'ev:9': 'collected news article', 'evt:ev_04': 'detected event', 'v2s:417': 'Sentiment V2 reading', 'learn:BTC:24:1': 'past decision record',
     'zz9:abc123': 'other source' };
   for (const [ref, label] of Object.entries(cases)) assert.equal(H.glmRefLabel(ref), label, ref);
@@ -1641,6 +1641,31 @@ test('glmPlainText: other states, unknown prefixes, prose, URLs, repeats and emp
   assert.equal(H.glmPlainText('   '), '');
   assert.equal(H.glmPlainText(null), null);
   assert.equal(H.glmPlainText(undefined), null);
+});
+
+test('glmPlainText: v1h, v1c and cat keep their source meaning (ChatGPT review 76ef2f03)', () => {
+  assert.equal(H.glmPlainText('Context from v1h:3 and v1c:1796860800000.'), 'Context from V1 history composite reading and V1 server composite reading.');
+  assert.equal(H.glmPlainText('cat:42 flags a listing.'), 'V1 catalyst classification flags a listing.');
+  assert.doesNotMatch(H.glmPlainText('cat:42 flags a listing.'), /news headline/);
+  assert.notEqual(H.glmRefLabel('v1h:3'), H.glmRefLabel('v1c:1'), 'v1h and v1c stay distinct');
+});
+
+test('glmPlainText: aligned_bullish and aligned_bearish get explicit neutral words; mixed and unavailable get no direction', () => {
+  const up = 'indicator agreement aligned up (the trend, MACD and momentum indicators all point up)';
+  const down = 'indicator agreement aligned down (the trend, MACD and momentum indicators all point down)';
+  assert.equal(H.glmPlainText('aligned_bullish/aligned_bullish agreement'), up + ' on both timeframes');
+  assert.equal(H.glmPlainText('aligned_bearish/aligned_bearish agreement'), down + ' on both timeframes');
+  assert.equal(H.glmPlainText('aligned_bullish/aligned_bearish agreement'),
+    up + ' on the first timeframe and aligned down (the trend, MACD and momentum indicators all point down) on the second');
+  assert.equal(H.glmPlainText('aligned_bearish/mixed agreement'),
+    down + ' on the first timeframe and mixed (the indicators do not all point the same way) on the second');
+  assert.equal(H.glmPlainText('Agreement: aligned_bullish.'), 'Agreement: aligned up (the trend, MACD and momentum indicators all point up).');
+  assert.equal(H.glmPlainText('Agreement: aligned_bearish.'), 'Agreement: aligned down (the trend, MACD and momentum indicators all point down).');
+  for (const s of ['aligned_bullish', 'aligned_bearish', 'aligned_bullish/aligned_bearish agreement']) assert.doesNotMatch(H.glmPlainText(s), /aligned_(bullish|bearish)/);
+  for (const s of ['mixed/unavailable agreement', 'unavailable/unavailable agreement', 'mixed/mixed agreement']) {
+    const o = H.glmPlainText(s); assert.doesNotMatch(o, /\bup\b|\bdown\b|bullish|bearish/i, s);
+  }
+  assert.equal(H.glmPlainText('unavailable/unavailable agreement'), 'indicator agreement not available on both timeframes');
 });
 
 test('glmWhyModel: plain text in the card, raw text kept for audit, duplicate limitations removed', () => {

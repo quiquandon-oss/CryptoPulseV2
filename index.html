@@ -2370,13 +2370,17 @@ function glmReasonText(code){ return GLM_REASON_TEXT[code] || String(code || '')
 // name, a 13-digit epoch becomes a UTC date, a technical agreement state becomes plain words. The text is not otherwise changed
 // and nothing is inferred: the raw text stays available for audit. Prefixes verified in PulseWorkerV2 at 77fc1b5:
 // glm/runner.js (tfm, chr), glm/adapters.js (gem, v1t, v1h, v1c, v1s, v1r, cat, ev, evt, v2s, learn), technical/snapshot.js (tech).
-const GLM_REF_LABEL = { chr: 'Chronos-2 forecast', tfm: 'TimesFM forecast', v1t: 'V1 AI technical read', v1h: 'V1 sentiment reading',
-  v1c: 'V1 composite reading', v1s: 'V1 source reading', v1r: 'V1 risk-regime reading', cat: 'news headline', ev: 'collected news article',
+const GLM_REF_LABEL = { chr: 'Chronos-2 forecast', tfm: 'TimesFM forecast', v1t: 'V1 AI technical read', v1h: 'V1 history composite reading',
+  v1c: 'V1 server composite reading', v1s: 'V1 source reading', v1r: 'V1 risk-regime reading', cat: 'V1 catalyst classification', ev: 'collected news article',
   evt: 'detected event', v2s: 'Sentiment V2 reading', learn: 'past decision record' };
 const GLM_TF_TEXT = { '15m': '15-minute', '1h': '1-hour', '4h': '4-hour', '1d': 'daily', '1w': 'weekly' };
 const GLM_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-// technical/snapshot.js agreement.state: aligned = all indicators point the same way; conflicting = some up and some down; mixed = otherwise.
-const GLM_AGREEMENT_TEXT = { aligned: 'aligned', mixed: 'mixed (the indicators do not all point the same way)',
+// technical/snapshot.js agreement.state over EMA trend, MACD histogram and 10-candle momentum: aligned_bullish = all three point up;
+// aligned_bearish = all three point down; conflicting = some up and some down; mixed = otherwise; unavailable = not enough history.
+// glm/compact.js reduces aligned_bullish/aligned_bearish to aligned. The words describe the indicators only, not a forecast.
+const GLM_AGREEMENT_TEXT = { aligned: 'aligned',
+  aligned_bullish: 'aligned up (the trend, MACD and momentum indicators all point up)',
+  aligned_bearish: 'aligned down (the trend, MACD and momentum indicators all point down)', mixed: 'mixed (the indicators do not all point the same way)',
   conflicting: 'conflicting (the indicators point in opposite directions)', unavailable: 'not available' };
 function glmUtcText(ms){
   const n = Number(ms);
@@ -2413,11 +2417,14 @@ function glmPlainText(text){
   t = t.replace(/\btechnicals?\s+(?=\u0001[^\u0002]*technicals[^\u0002]*\u0002)/gi, '');
   t = t.replace(/[\u0001\u0002]/g, '');
   t = t.replace(/\b(1\d{12})\b/g, (m) => glmUtcText(m) || m);
-  t = t.replace(/\b(aligned|mixed|conflicting|unavailable)\/(aligned|mixed|conflicting|unavailable) agreement\b/gi, (m, a, b) => {
+  const AG = '(aligned_bullish|aligned_bearish|aligned|mixed|conflicting|unavailable)';
+  t = t.replace(new RegExp('\\b' + AG + '\\/' + AG + ' agreement\\b', 'gi'), (m, a, b) => {
     const x = a.toLowerCase(), y = b.toLowerCase();
     return x === y ? 'indicator agreement ' + GLM_AGREEMENT_TEXT[x] + ' on both timeframes'
       : 'indicator agreement ' + GLM_AGREEMENT_TEXT[x] + ' on the first timeframe and ' + GLM_AGREEMENT_TEXT[y] + ' on the second';
   });
+  // A machine state left on its own (e.g. "agreement aligned_bullish") becomes the same words; plain prose words are left as is.
+  t = t.replace(/\b(aligned_bullish|aligned_bearish)\b/gi, (m) => GLM_AGREEMENT_TEXT[m.toLowerCase()]);
   // glm/package.js: a V1 source is "not ok" when its status at the V1 source slot is anything other than ok.
   t = t.replace(/\b(\d+) V1 sources were not ok at the cutoff\b/g, '$1 V1 data sources were not working normally at the cutoff (status other than ok)');
   t = t.replace(/\b(forecast|technicals|reading)\s+\1\b/gi, '$1');

@@ -71,3 +71,20 @@ The start is now **evidenced from repository and deployment records**. It is no 
 - **End:** the last extract row (2026-12-14 03:00 UTC slot). The extract itself limits coverage.
 - **Not observable from the repository:** any manual deploy or dashboard change made outside GitHub Actions.
 - **Result:** 0 missing 3-hour slots between 2026-12-04 15:00 and 2026-12-14 03:00 UTC. A lanes row found before activation would be counted as `anomaly:lanes_json_before_activation`; there are none.
+
+## Erratum (14 Dec, found by the scorecard implementation tests)
+
+Two lane-period ticks were written by `glm-regime-1`, before the `glm-regime-2` deploy (PulseWorkerV2 `b1cfb02`, Deploy Worker run 47395287754, about 18:15 UTC on 4 Dec):
+- 2026-12-04 15:01 UTC: applied −0.057634, resolved.
+- 2026-12-04 18:01 UTC: `no_baseline`, not applied.
+
+Under the version rule (`regime.js:12`), these rows must not be mixed with `glm-regime-2`. The scripts in this folder did not check the regime version. This means:
+- the regime-active cohort of 71 rows and the 63 scored rows each include one `glm-regime-1` row;
+- for `glm-regime-2` only, the figures are 70 regime-active rows and 62 scored (8 pending);
+- served ΔBrier is **+0.024067**, regime-only **+0.022733** and the language-model increment **+0.001335**;
+- Δlog loss is +0.051634 served and +0.048405 regime-only;
+- the day-block bootstrap (B = 10000, seed 7, 10 days) gives served [+0.0020, +0.0433] and regime-only [+0.0011, +0.0416].
+
+The 09:00 origin cohort (n = 8, +0.0071) is unchanged.
+
+These figures come from `glm/scorecard.js` in PulseWorkerV2 commit `c8f8d9ec9daa7f8a2dd16b90ccd7c3f905c68785`, file `tests/glm-regime-scorecard.test.js`.

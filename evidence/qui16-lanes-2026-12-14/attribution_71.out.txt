@@ -1,0 +1,11 @@
+n 71
+paths {'unchanged_lane_term': 63, 'no_flip_partial': 5, 'lm_added': 3}
+cross {('unchanged_lane_term', 'no_lane_cap'): 33, ('no_flip_partial', 'lane_cap'): 3, ('unchanged_lane_term', 'lane_cap'): 30, ('lm_added', 'no_lane_cap'): 2, ('lm_added', 'lane_cap'): 1, ('no_flip_partial', 'no_lane_cap'): 2}
+2026-12-04 21:00 no_flip_partial prop -0.062234 capped -0.06 g 0 applied -0.004 final 0.5
+2026-12-05 15:01 lm_added prop -0.053037 capped -0.053037 g -0.02 applied -0.073037 final 0.259963
+2026-12-08 09:01 no_flip_partial prop -0.063737 capped -0.06 g 0 applied -0.055556 final 0.5
+2026-12-11 15:00 lm_added prop -0.067996 capped -0.06 g -0.02 applied -0.08 final 0.387
+2026-12-12 00:01 lm_added prop -0.058532 capped -0.058532 g -0.02 applied -0.078532 final 0.254468
+2026-12-12 09:01 no_flip_partial prop -0.069244 capped -0.06 g 0 applied -0.033 final 0.5
+2026-12-13 03:01 no_flip_partial prop -0.056354 capped -0.056354 g 0 applied -0.033 final 0.5
+2026-12-14 00:00 no_flip_partial prop -0.04715 capped -0.04715 g 0 applied -0.033 final 0.5

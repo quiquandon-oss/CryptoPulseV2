@@ -1,0 +1,31 @@
+# QUI-16 evidence: regime-lane extract, 14 Dec 2026
+
+This folder holds evidence only. It is not part of the app, and it was published with Olivier's approval on 14 Dec 2026 for ChatGPT's independent re-run.
+
+## Files
+
+- **`lanes_extract.json`**
+  - The single read-only D1 response (Cloudflare D1 API, database `sentiment-history`).
+  - Ran at about 2026-12-14 05:15:46 UTC. The time comes from local file timestamps.
+  - Meta: `rows_read` 646, `rows_written` 0, `changed_db` false.
+  - 190 rows.
+- **The query:** `glm_adjustments` LEFT JOIN `predictions` LEFT JOIN `glm_adjustment_lanes`, filtered to BTC 24h, `chosen_variant IS NOT 'staging_probe'`, `ORDER BY prediction_ts DESC LIMIT 500`. This is the same filter as `/api/glm/evaluation` (PulseWorkerV2 `glm/runner.js:731-736` @ `556c374`).
+- **`offline_sensitivity.py`**: produces the leave-one-day-out analysis, the dependence checks (tick and day-block bootstrap) and the 09:00 origin cohort. Its output is in `offline_sensitivity.out.txt`.
+- **`attribution_71.py`**: produces the 71-row proposed-to-applied path. It writes `attribution_71.csv`, and its output is in `attribution_71.out.txt`.
+
+## How to re-run
+
+```
+python3 -I offline_sensitivity.py lanes_extract.json
+python3 -I attribution_71.py lanes_extract.json attribution_71.csv
+```
+
+- Needs only the Python standard library.
+- Makes no network call.
+- The bootstrap uses a fixed seed (7).
+
+## Linear comments
+
+QUI-16 comments `6a33696b`, `1776ff13`, `aa246a47` and `552bffab`.
+
+This is informational analysis, not financial advice.

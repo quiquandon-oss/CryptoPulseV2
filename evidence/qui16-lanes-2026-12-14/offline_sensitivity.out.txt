@@ -1,0 +1,39 @@
+sha256 18c135b8b1f4a345d36f799f1f9d4ff8eacebeba9c34ee56ec7b12a206d210a6
+cohort: resolved lane ticks with non-zero regime term, n= 63
+FULL n=63 dBrier=+0.0225 dLogLoss=+0.0483
+
+LEAVE-ONE-DAY-OUT (day of prediction_ts, UTC)
+ omit 2026-12-04: day n=2 day_dBrier=-0.0388 realised_up=0/2 | rest n=61 dBrier=+0.0245 dLogLoss=+0.0526
+ omit 2026-12-05: day n=8 day_dBrier=+0.0145 realised_up=4/8 | rest n=55 dBrier=+0.0237 dLogLoss=+0.0498
+ omit 2026-12-06: day n=8 day_dBrier=+0.0576 realised_up=8/8 | rest n=55 dBrier=+0.0174 dLogLoss=+0.0375
+ omit 2026-12-07: day n=8 day_dBrier=-0.0082 realised_up=3/8 | rest n=55 dBrier=+0.0270 dLogLoss=+0.0575
+ omit 2026-12-08: day n=8 day_dBrier=+0.0378 realised_up=6/8 | rest n=55 dBrier=+0.0203 dLogLoss=+0.0439
+ omit 2026-12-09: day n=7 day_dBrier=+0.0105 realised_up=3/7 | rest n=56 dBrier=+0.0240 dLogLoss=+0.0521
+ omit 2026-12-10: day n=5 day_dBrier=-0.0349 realised_up=0/5 | rest n=58 dBrier=+0.0275 dLogLoss=+0.0604
+ omit 2026-12-11: day n=8 day_dBrier=+0.0696 realised_up=8/8 | rest n=55 dBrier=+0.0157 dLogLoss=+0.0329
+ omit 2026-12-12: day n=8 day_dBrier=+0.0368 realised_up=6/8 | rest n=55 dBrier=+0.0204 dLogLoss=+0.0432
+ omit 2026-12-13: day n=1 day_dBrier=-0.0665 realised_up=0/1 | rest n=62 dBrier=+0.0240 dLogLoss=+0.0514
+ LODO dBrier range +0.0157 .. +0.0275; all >0: True
+ days with dBrier>0: 6/10; two-sided sign-test p = 0.754
+
+DEPENDENCE
+ tick bootstrap 95% [0.0084, 0.0364]
+ day-block bootstrap 95% [0.0004, 0.0414]
+ spacing between ticks (h): {6: 2, 3: 59, 12: 1} -> each 24h outcome window overlaps up to 7 neighbours
+ daily 09:00 origin cohort (guard basis, served final): n=8 dBrier=+0.0071 dLogLoss=+0.0125; non-overlapping
+  origins: [('12-12', 1, 0.0319), ('12-11', 1, 0.0793), ('12-10', 0, -0.0065), ('12-09', 0, -0.0154), ('12-08', 1, 0.0525), ('12-07', 0, -0.0684), ('12-06', 1, 0.0516), ('12-05', 0, -0.0684)]
+  origin bootstrap 95% [-0.0305, 0.0422]
+
+PROPOSED -> APPLIED (all lane rows with non-zero regime would_term, resolved or not)
+ n= 71 {'applied_as_proposed': 63, 'flip_capped': 5, 'lane_cap_reduced_proposal': 34, 'other_lane_added': 3}
+ mean |delta|: proposed p_a-p0 0.0579 -> lane would_term 0.0552 -> lane term 0.0552 -> applied 0.0543
+ guard field sample: {"n": 8, "brier_baseline": 0.224775, "brier_regime": 0.235876, "diff": 0.011101, "off": false}
+ basis counts Counter({'prior_dominated': 71}) train_n_dir range 0 8
+   12-14 00:00 p0 0.533 p_a 0.4859 term -0.04715 applied -0.033 final 0.5 applied_no_flip_capped g 0
+   12-13 03:01 p0 0.533 p_a 0.4766 term -0.056354 applied -0.033 final 0.5 applied_no_flip_capped g 0
+   12-12 09:01 p0 0.533 p_a 0.4638 term -0.06 applied -0.033 final 0.5 applied_no_flip_capped g 0
+   12-12 00:01 p0 0.333 p_a 0.2745 term -0.058532 applied -0.078532 final 0.254468 applied g -0.02
+   12-11 15:00 p0 0.467 p_a 0.399 term -0.06 applied -0.08 final 0.387 applied g -0.02
+   12-08 09:01 p0 0.5555555555555556 p_a 0.4918 term -0.06 applied -0.055556 final 0.5 applied_no_flip_capped g 0
+   12-05 15:01 p0 0.333 p_a 0.28 term -0.053037 applied -0.073037 final 0.259963 applied g -0.02
+   12-04 21:00 p0 0.504 p_a 0.4418 term -0.06 applied -0.004 final 0.5 applied_no_flip_capped g 0

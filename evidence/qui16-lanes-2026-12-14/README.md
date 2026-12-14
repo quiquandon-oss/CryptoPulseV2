@@ -50,10 +50,24 @@ node replay.mjs lanes_extract.json <path to PulseWorkerV2 checkout at 556c374>
 
 - **Expected ticks:** one per 3-hour UTC slot (`worker.js:11982-11988` @ `556c374`). The script lists any missing slot in the lane period.
 - **Missing or malformed lane data:** missing lane rows, unparseable or missing regime records, and missing regime terms are each counted as `unavailable`, with the reason.
-- **Negative test:** `replay_negative_test.mjs` builds altered copies of the extract and asserts each failure class. It covers 6 cases, and its output is in `replay_negative_test.out.txt`.
+- **Negative test:** `replay_negative_test.mjs` builds altered copies of the extract and asserts each failure class. It covers 9 cases (6 row-level defects, 2 whole-row deletions, 1 lane row before activation), and its output is in `replay_negative_test.out.txt`.
 
 Run it with:
 
 ```
 node replay_negative_test.mjs lanes_extract.json <path to PulseWorkerV2 checkout at 556c374>
 ```
+
+## Lane-period boundary (added after ChatGPT 836b9fa0)
+
+The start is now **evidenced from repository and deployment records**. It is no longer inferred from the first row that has lanes data. No production read was made.
+
+- **When lane rows are written:** only when `glmLaneFlags().enabled` is true, meaning `GLM_TOTAL_CAP` > 0 and at least one lane cap > 0 (`glm/lanes.js:38-48`).
+- **Before:** `wrangler.toml` had `GLM_TOTAL_CAP = "0"` from `f748424` (3 Dec, "lanes ship non-activating").
+- **Activation commit:** `6254ec6` set `GLM_TOTAL_CAP = "0.10"` and `GLM_REGIME_LANE_CAP = "0.06"`. No later commit up to `556c374` changes these lines (`git log -G`).
+- **Deployment:** Deploy Worker run `47341006210` (push, `6254ec6`) finished its Deploy step at 2026-12-04T13:13:48Z. Migration 0037 was applied at 13:14:58Z (run `47341316412`).
+- **Population start:** the first scheduled 3-hour tick after that is **2026-12-04 15:00 UTC**. This is the start used.
+- **Cross-check:** the first observed lane row falls in the same slot. The last pre-lane row (12:00 UTC tick) predates the deploy.
+- **End:** the last extract row (2026-12-14 03:00 UTC slot). The extract itself limits coverage.
+- **Not observable from the repository:** any manual deploy or dashboard change made outside GitHub Actions.
+- **Result:** 0 missing 3-hour slots between 2026-12-04 15:00 and 2026-12-14 03:00 UTC. A lanes row found before activation would be counted as `anomaly:lanes_json_before_activation`; there are none.

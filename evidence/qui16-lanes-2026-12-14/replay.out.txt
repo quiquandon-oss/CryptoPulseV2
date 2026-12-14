@@ -1,5 +1,7 @@
 population: extract rows 190; classified 190; all classified: true
-lane period from 2026-12-04T15:01Z (inferred: first row with lanes_json); missing 3h slots in lane period: none
+lane period 2026-12-04T15:00Z .. 2026-12-14T03:00Z; start evidenced: 6254ec6 config + Deploy Worker run 47341006210 (Deploy step end 2026-12-04T13:13:48Z); first 3h slot after; end: last extract row (coverage limit of the extract)
+first observed lane row slot 2026-12-04T15:00Z; matches evidenced start: true
+missing 3h slots in lane period: none
 classes: {"out_of_scope:pre_lane_period":113,"verified:scored":63,"regime_inactive:directional:no_baseline":1,"regime_inactive:ineligible:snapshot_1d_unavailable":2,"regime_inactive:transition:transition":3,"verified:pending_outcome_not_scored":8}
 regime-active 71; replay-verified 71; max |replayed - served| 0.00e+0; scored n=63; counterfactual differs on 3
 combined served    dBrier +0.02252  dLogLoss +0.04828

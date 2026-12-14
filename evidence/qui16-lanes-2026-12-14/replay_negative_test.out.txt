@@ -5,4 +5,7 @@ PASS unavailable:missing_lane_row: counted 1; all 190 rows classified; verified 
 PASS unavailable:lanes_json_unparseable: counted 1; all 190 rows classified; verified 70
 PASS unavailable:missing_regime_record: counted 1; all 190 rows classified; verified 70
 PASS unavailable:missing_regime_term: counted 1; all 190 rows classified; verified 70
+PASS delete first lane-period row: missing slot reported 2026-12-04T15:00Z; all 189 rows classified
+PASS delete mid lane-period row: missing slot reported 2026-12-08T09:00Z; all 189 rows classified
+PASS lanes_json before activation: counted 1 as anomaly; all 190 rows classified
 ALL NEGATIVE TESTS PASSED

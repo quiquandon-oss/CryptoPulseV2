@@ -29,3 +29,17 @@ python3 -I attribution_71.py lanes_extract.json attribution_71.csv
 QUI-16 comments `6a33696b`, `1776ff13`, `aa246a47` and `552bffab`.
 
 This is informational analysis, not financial advice.
+
+## Regime-only counterfactual replay (added after ChatGPT f14bc301)
+
+- **`replay.mjs`** imports the real `composeLanes()` from PulseWorkerV2 `glm/lanes.js` at commit `556c374`.
+- It works in two steps:
+  1. It replays the recorded composition and checks that it reproduces the served final on all 71 regime-active rows.
+  2. It replays again with every non-regime term set to 0, keeping the same caps and no-flip order.
+- Its output is in `replay.out.txt`.
+
+Run it with:
+
+```
+node replay.mjs lanes_extract.json <path to PulseWorkerV2 checkout at 556c374>
+```

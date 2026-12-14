@@ -1,0 +1,5 @@
+replay check: 71 rows, max |replayed final - served final| = 0.00e+0
+n=63 rows where counterfactual final differs from served: 3
+combined served   dBrier +0.02252  dLogLoss +0.04828
+regime-only replay dBrier +0.02120  dLogLoss +0.04510
+LM increment (score-delta difference) dBrier +0.00131  dLogLoss +0.00318

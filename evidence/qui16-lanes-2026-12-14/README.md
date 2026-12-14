@@ -43,3 +43,17 @@ Run it with:
 ```
 node replay.mjs lanes_extract.json <path to PulseWorkerV2 checkout at 556c374>
 ```
+
+## Full population and the replay gate (added after ChatGPT d3d2c770)
+
+`replay.mjs` now places **every** extract row in exactly one class; no row is skipped silently.
+
+- **Expected ticks:** one per 3-hour UTC slot (`worker.js:11982-11988` @ `556c374`). The script lists any missing slot in the lane period.
+- **Missing or malformed lane data:** missing lane rows, unparseable or missing regime records, and missing regime terms are each counted as `unavailable`, with the reason.
+- **Negative test:** `replay_negative_test.mjs` builds altered copies of the extract and asserts each failure class. It covers 6 cases, and its output is in `replay_negative_test.out.txt`.
+
+Run it with:
+
+```
+node replay_negative_test.mjs lanes_extract.json <path to PulseWorkerV2 checkout at 556c374>
+```

@@ -1,0 +1,8 @@
+clean: rows 190, all classified true, active 71, verified 71, scored 63
+PASS unavailable:replay_mismatch_gt_1e-9: counted 1; all 190 rows classified; verified 70
+PASS unavailable:missing_baseline_p_up: counted 1; all 190 rows classified; verified 70
+PASS unavailable:missing_lane_row: counted 1; all 190 rows classified; verified 70
+PASS unavailable:lanes_json_unparseable: counted 1; all 190 rows classified; verified 70
+PASS unavailable:missing_regime_record: counted 1; all 190 rows classified; verified 70
+PASS unavailable:missing_regime_term: counted 1; all 190 rows classified; verified 70
+ALL NEGATIVE TESTS PASSED

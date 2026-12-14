@@ -1,5 +1,6 @@
-replay check: 71 rows, max |replayed final - served final| = 0.00e+0
-n=63 rows where counterfactual final differs from served: 3
-combined served   dBrier +0.02252  dLogLoss +0.04828
-regime-only replay dBrier +0.02120  dLogLoss +0.04510
-LM increment (score-delta difference) dBrier +0.00131  dLogLoss +0.00318
+regime-active rows: 71; replay-verified: 71; max |replayed - served| among checked: 0.00e+0
+excluded/unavailable by reason: {"pending_outcome (not scored)":8}
+scored (verified AND resolved) n=63; rows where counterfactual differs from served: 3
+combined served    dBrier +0.02252  dLogLoss +0.04828
+regime-only replay dBrier +0.02120  dLogLoss +0.04510  [counterfactual (replay), not an observed served output]
+LM increment (difference of score deltas, not causal attribution) dBrier +0.00131  dLogLoss +0.00318

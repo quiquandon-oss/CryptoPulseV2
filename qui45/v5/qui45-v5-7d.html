@@ -1,0 +1,124 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>QUI-45 v5 mockup</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3.0.0/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0B0E11;color:#E6E8EC;font:12px/1.3 Inter,system-ui,-apple-system,sans-serif}
+.wrap{padding:8px}
+.status{display:flex;justify-content:space-between;font-weight:600;font-size:12px;padding:2px 8px 6px}
+.tabs{display:flex;border:1px solid #3B494C;border-radius:999px;padding:3px;margin-bottom:6px;background:#14181C}
+.tabs span{flex:1;text-align:center;padding:6px 0;border-radius:999px;color:#BAC9CD;font-weight:600;font-size:12.5px}
+.tabs .on{background:linear-gradient(90deg,#A78BFA,#22D3EE,#34D399);color:#fff}
+.card{border:1px solid #3B494C;border-radius:14px;background:#14181C;padding:8px}
+.head{display:grid;grid-template-columns:1fr 158px;gap:6px}
+h3{margin:0;font-size:14px;line-height:1.2}h3 small{font-weight:400;color:#BAC9CD;font-size:10.5px}
+.sub{color:#98A4A8;font-size:10px;margin-top:1px}
+.seg{display:inline-flex;gap:1px;background:#0B0E11;border:1px solid #3B494C;border-radius:8px;padding:2px;margin-top:5px}
+.seg b{padding:3px 7px;font-size:10.5px;border-radius:6px;color:#BAC9CD;font-weight:600}.seg .on{background:#00E0FF;color:#0B0E11}
+.note{color:#98A4A8;font-size:9.5px;margin-top:4px}.more{color:#00E0FF;font-size:10.5px;font-weight:600;margin-top:2px}
+.perf{border:1px solid #3B494C;border-radius:10px;background:#0B0E11;padding:5px 6px;font-size:9.5px}
+.perf .t{font-weight:700;font-size:10.5px;display:flex;justify-content:space-between;align-items:center}.perf .t i{font-style:normal;color:#98A4A8;font-weight:400;font-size:9px}
+.row{margin-top:4px;padding-top:3px;border-top:1px solid #222a2e}.row:first-of-type{border-top:0}
+.row .n{display:flex;align-items:center;gap:3px;font-weight:600;font-size:10px;white-space:nowrap}.dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.row .v{color:#E6E8EC;font-size:9.5px;margin-left:11px}.row .b{color:#98A4A8;font-size:9px;margin-left:11px}
+.chip{display:inline-block;white-space:nowrap;border:1px solid #3B494C;border-radius:999px;padding:0 5px;font-size:9px;color:#BAC9CD;margin-left:auto;font-weight:500}
+.chartbox{position:relative;height:290px;margin-top:4px}
+.ovl{position:absolute;left:62px;top:2px;border:1px solid #3B494C;background:rgba(11,14,17,.92);border-radius:8px;padding:3px 6px;font-size:9px;color:#BAC9CD;max-width:205px;z-index:2}
+.ovl b{color:#E6E8EC}
+.fs{position:absolute;right:4px;top:2px;width:26px;height:26px;border:1px solid #3B494C;border-radius:7px;display:flex;align-items:center;justify-content:center;color:#BAC9CD;font-size:13px;z-index:2;background:#0B0E11}
+.legend{display:flex;flex-wrap:wrap;gap:2px 9px;font-size:9.5px;color:#BAC9CD;margin-top:3px}.legend span{display:flex;align-items:center;gap:4px;white-space:nowrap}.legend .cap{color:#98A4A8}
+.sw{display:inline-block}
+.cards{display:grid;grid-template-columns:1.15fr .9fr 1fr;gap:0;margin-top:6px;border:1px solid #3B494C;border-radius:12px;padding:6px 4px}
+.c{padding:0 5px;font-size:9.5px;color:#BAC9CD}.c+.c{border-left:1px solid #3B494C}
+.c h4{margin:0 0 3px;font-size:10px;display:flex;gap:4px;align-items:center;color:#E6E8EC}
+.pill{border:1px solid;border-radius:999px;padding:2px 5px;margin-top:3px;font-size:9px;text-align:center;color:#E6E8EC;line-height:1.25}
+.pill .s{color:#98A4A8;font-size:8.5px}.pill .e{color:#FBBF24;font-size:8.5px;font-weight:700}
+.big{color:#FBBF24;font-weight:700;font-size:11.5px;text-align:center;margin-top:8px}
+.foot{display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:9px;color:#98A4A8;gap:6px}
+.btn{border:1px solid #3B494C;border-radius:7px;padding:3px 6px;color:#BAC9CD;font-size:9px;white-space:nowrap}
+.bdg{display:inline-block;border-radius:999px;padding:1px 6px;font-size:8.5px;font-weight:700;color:#0B0E11;margin-left:3px}
+.bp{background:#F87171}.bm{background:#FBBF24}.bg{background:#34D399}.be{background:#22C55E}
+.dist{position:absolute;left:52px;top:2px;border:1px solid #3B494C;background:rgba(11,14,17,.94);border-radius:8px;padding:3px 6px;font-size:8.5px;color:#BAC9CD;width:228px;z-index:2}
+.dist b{color:#E6E8EC}.bar{display:flex;height:12px;border-radius:4px;overflow:hidden;margin:2px 0 1px;font-size:8px;font-weight:700;color:#0B0E11}
+.bar span{display:flex;align-items:center;justify-content:center}.dl{display:flex;align-items:center;gap:4px}.dl i{font-style:normal;width:40px;color:#E6E8EC;font-weight:600}
+.keys{display:flex;gap:3px;white-space:nowrap;font-size:7.4px;margin-top:2px;color:#98A4A8}.keys span{display:flex;align-items:center;gap:2px}.keys i{width:6px;height:6px;border-radius:50%;display:inline-block}
+.rp{display:flex;white-space:nowrap;font-size:8.5px !important;justify-content:space-between;align-items:center;border:1px solid;border-radius:999px;padding:1px 2px 1px 6px;margin-top:3px;font-size:9px;color:#E6E8EC}
+.rp .bdg{font-size:8.5px;padding:1px 7px}.why{font-size:8px;color:#98A4A8;margin-top:1px;text-align:right}
+.vs{margin-top:5px;font-size:9px;color:#BAC9CD;text-align:center}
+</style></head><body><div class="wrap">
+<div class="tabs"><span class="on">Holdings</span><span>Capital</span><span>Planning</span></div>
+<div class="card">
+ <div class="head">
+  <div><h3>BTC: forecast vs actual</h3><div class="sub">24 h forecasts · live BTC price · same chart as Sentiment V2 › Price models</div>
+   <div class="seg"><b>12H</b><b>24H</b><b class="on">7D</b><b>1M</b><b>All</b></div>
+   <div class="note">Callouts on the latest forecast pair only; earlier forecasts keep their tooltips. Mockup: 7D window ending at the latest stored target (frozen QUI-44 data, live forecasts only; the latest pair is not yet resolved, so it has no diamond).</div><div class="more">More</div></div>
+  <div class="perf"><div class="t">24 h accuracy <i>V2 research ⓘ</i></div>
+   <div class="row"><div class="n"><span class="dot" style="background:#A78BFA"></span>TimesFM 2.5<span class="chip">n 68</span><span class="bdg bm">Middle</span></div><div class="v">Err: 1.54% | P90: 4.57%</div><div class="b">no-change median 1.26% · same eligible forecasts</div></div>
+   <div class="row"><div class="n"><span class="dot" style="background:#F472B6"></span>Chronos-2<span class="chip">n 31</span><span class="bdg bm">Middle</span></div><div class="v">Err: 1.98% | P90: 6.02%</div><div class="b">no-change median 1.68% · same eligible forecasts</div></div>
+  </div>
+ </div>
+ <div class="chartbox"><div class="dist"><b>24H error distribution</b> · proposed bands
+ <div class="dl"><i>TimesFM</i><div class="bar" style="flex:1"><span style="width:24%;background:#22C55E">24%</span><span style="width:18%;background:#34D399">18%</span><span style="width:29%;background:#FBBF24">29%</span><span style="width:29%;background:#F87171">29%</span></div><span>68</span></div>
+ <div class="dl"><i>Chronos</i><div class="bar" style="flex:1"><span style="width:13%;background:#22C55E">13%</span><span style="width:19%;background:#34D399">19%</span><span style="width:29%;background:#FBBF24">29%</span><span style="width:39%;background:#F87171">39%</span></div><span>31</span></div>
+ <div class="dl"><i style="color:#98A4A8">No-chg</i><div class="bar" style="flex:1;opacity:.55"><span style="width:25%;background:#22C55E">25%</span><span style="width:25%;background:#34D399">25%</span><span style="width:25%;background:#FBBF24">25%</span><span style="width:25%;background:#F87171">25%</span></div><span>68</span></div>
+ <div class="keys"><span><i style="background:#22C55E"></i>Excellent ≤0.68%</span><span><i style="background:#34D399"></i>Good ≤1.26%</span><span><i style="background:#FBBF24"></i>Middle ≤2.37%</span><span><i style="background:#F87171"></i>Poor</span></div>
+ <div style="color:#98A4A8;font-size:7.6px;margin-top:1px">Cut-offs = quartiles of the no-change error on the same 68 forecasts · in-sample, not validated</div></div><div class="fs">⤢</div><canvas id="c"></canvas></div>
+ <div class="legend"><span class="cap">Plotted in window:</span>
+  <span><i class="sw" style="width:13px;height:2px;background:#E1E2E7"></i>BTC actual</span>
+  <span><i class="sw" style="width:13px;border-top:2px dashed #A78BFA"></i>TimesFM 2.5 (8)</span>
+  <span><i class="sw" style="width:13px;border-top:2px dashed #F472B6"></i>Chronos-2 (8)</span>
+  <span><i class="sw" style="width:5px;height:10px;background:rgba(244,114,182,.6);border-radius:2px"></i>Chronos-2 q10–q90 (8)</span>
+  <span><i class="sw" style="width:14px;height:8px;background:linear-gradient(90deg,rgba(244,114,182,.08),rgba(244,114,182,.45))"></i>Chronos q10–q90 cone (stored 12h + 24h)</span><span><i class="sw" style="width:7px;height:7px;background:#FBBF24;transform:rotate(45deg)"></i>actual at target (6)</span>
+  <span><i class="sw" style="width:7px;height:7px;border:1px solid #E1E2E7;border-radius:50%"></i>forecast start</span></div>
+ <div class="cards">
+  <div class="c"><h4>◎ vs No-change (24H)</h4><span class="s">matched n 31</span>
+   <div class="pill" style="border-color:#A78BFA">TimesFM: +0.87 pp error vs no-change<br><span class="e">established</span></div>
+   <div class="pill" style="border-color:#F472B6">Chronos: +0.36 pp error vs no-change<br><span class="s">not established</span></div></div>
+  <div class="c"><h4>◷ Timing accuracy</h4><div class="big">Not measurable</div><div style="text-align:center;margin-top:3px">(fixed 24H horizon)</div></div>
+  <div class="c"><h4>▮ Overall rating (24H)</h4><span class="s">proposed · descriptive</span>
+   <div class="rp" style="border-color:#A78BFA">TimesFM 2.5<span class="bdg bm">Middle</span></div><div class="why">median error 1.54% in the Middle band</div>
+   <div class="rp" style="border-color:#F472B6">Chronos-2<span class="bdg bm">Middle</span></div><div class="why">median error 1.98% in the Middle band</div></div>
+ </div>
+ <div class="vs">Rating = band of the median error only; the vs no-change result stays separate (left card). Chronos q10–q90 held the actual 21/31 (68% vs nominal 80%, too few to judge) · TimesFM vs Chronos: +0.51 pp · not established · no ranking</div>
+ <div class="foot"><span>CryptoPulse V2 research · not financial advice · data to 13 Dec</span><span class="btn">Show excluded (0)</span></div>
+</div></div>
+<script>
+const D={"mode": "7D", "fc": [{"m": "chronos", "o": 1796612464208, "t": 1796698864208, "p0": 47381.0, "fp": 48627.03125, "ret": 2.629812055465271, "q10": 44765.09765625, "q90": 53190.4921875, "a": 46860.0}, {"m": "chronos", "o": 1796698865583, "t": 1796785265583, "p0": 46860.0, "fp": 47381.21484375, "ret": 1.112280929897567, "q10": 44651.35546875, "q90": 50114.8671875, "a": 47032.0}, {"m": "chronos", "o": 1796785273959, "t": 1796871673959, "p0": 47032.0, "fp": 47469.3984375, "ret": 0.9300017807025005, "q10": 45287.953125, "q90": 49527.4453125, "a": 48967.0}, {"m": "chronos", "o": 1796871656160, "t": 1796958056160, "p0": 48967.0, "fp": 49306.4765625, "ret": 0.6932762115302142, "q10": 46783.3046875, "q90": 51938.35546875, "a": 46505.0}, {"m": "chronos", "o": 1796947260105, "t": 1797033660105, "p0": 46935.0, "fp": 46710.3125, "ret": -0.4787205710024502, "q10": 43800.9453125, "q90": 49953.4375, "a": 46947.0}, {"m": "chronos", "o": 1797033665210, "t": 1797120065210, "p0": 46947.0, "fp": 47627.57421875, "ret": 1.4496649812554583, "q10": 45811.2265625, "q90": 50988.2421875, "a": 47634.0}, {"m": "chronos", "o": 1797130881297, "t": 1797217281297, "p0": 47966.0, "fp": 48286.875, "ret": 0.6689634324313055, "q10": 46467.4296875, "q90": 50533.2421875, "a": null}, {"m": "chronos", "o": 1797217256059, "t": 1797303656059, "p0": 47650.1, "fp": 47956.50390625, "ret": 0.6430288839897533, "q10": 45693.98046875, "q90": 50484.98828125, "a": null}, {"m": "timesfm", "o": 1796612464208, "t": 1796698864208, "p0": 47381, "fp": 49198.015625, "ret": 3.834903495071864, "q10": null, "q90": null, "a": 46860.0}, {"m": "timesfm", "o": 1796698865583, "t": 1796785265583, "p0": 46860, "fp": 48157.28125, "ret": 2.768419227486129, "q10": null, "q90": null, "a": 47032.0}, {"m": "timesfm", "o": 1796785273959, "t": 1796871673959, "p0": 47032, "fp": 47392.46875, "ret": 0.7664329605375063, "q10": null, "q90": null, "a": 48967.0}, {"m": "timesfm", "o": 1796871656160, "t": 1796958056160, "p0": 48967, "fp": 48987.09375, "ret": 0.04103528907223232, "q10": null, "q90": null, "a": 46505.0}, {"m": "timesfm", "o": 1796947260105, "t": 1797033660105, "p0": 46935, "fp": 46785.984375, "ret": -0.31749360818152766, "q10": null, "q90": null, "a": 46947.0}, {"m": "timesfm", "o": 1797033665210, "t": 1797120065210, "p0": 46947, "fp": 47264.91015625, "ret": 0.677168202973566, "q10": null, "q90": null, "a": 47634.0}, {"m": "timesfm", "o": 1797130881297, "t": 1797217281297, "p0": 47966, "fp": 47908.8515625, "ret": -0.11914363820205981, "q10": null, "q90": null, "a": null}, {"m": "timesfm", "o": 1797217256059, "t": 1797303656059, "p0": 47650.1, "fp": 47655.5, "ret": 0.011332610005018784, "q10": null, "q90": null, "a": null}], "prices": [[1796601679512, 46365.7], [1796601679645, 46365.7], [1796612464208, 47381.0], [1796612464404, 47381.0], [1796623278926, 47820.0], [1796623279131, 47820.0], [1796634059166, 48509.0], [1796634059298, 48509.0], [1796644864843, 47554.0], [1796644865231, 47554.0], [1796655656700, 46634.0], [1796655656705, 46634.0], [1796666465514, 47339.0], [1796666465736, 47339.0], [1796677265381, 47693.0], [1796677265573, 47693.0], [1796688056336, 47424.0], [1796688056438, 47424.0], [1796698865583, 46860.0], [1796698865789, 46860.0], [1796709664188, 47503.0], [1796709664613, 47503.0], [1796720467061, 47820.4], [1796720467500, 47820.4], [1796731279251, 47751.0], [1796731279271, 47751.0], [1796742065031, 46756.0], [1796742065535, 46756.0], [1796752865510, 46935.0], [1796752865569, 46935.0], [1796763666873, 47404.0], [1796763666918, 47404.0], [1796774460388, 47340.0], [1796774460395, 47340.0], [1796785273959, 47032.0], [1796785274010, 47032.0], [1796796056021, 47503.0], [1796796056027, 47503.0], [1796806867675, 48416.0], [1796806867708, 48416.0], [1796817680841, 48514.0], [1796817680854, 48514.0], [1796828465668, 50534.0], [1796828465732, 50534.0], [1796839265700, 50808.0], [1796839265781, 50808.0], [1796850060356, 50231.0], [1796850060591, 50231.0], [1796860856623, 50385.0], [1796860856789, 50385.0], [1796871656160, 48967.0], [1796871656458, 48967.0], [1796882456298, 48750.0], [1796882456397, 48750.0], [1796893268750, 47579.0], [1796893268965, 47579.0], [1796904064889, 48180.0], [1796904065119, 48180.0], [1796914865949, 47925.0], [1796914865988, 47925.0], [1796925656859, 47484.0], [1796925657042, 47484.0], [1796936482014, 47280.0], [1796936482169, 47280.0], [1796947260105, 46935.0], [1796947260405, 46935.0], [1796958056436, 46505.0], [1796958056542, 46505.0], [1796968856061, 46585.7], [1796968856400, 46585.7], [1796979659789, 46430.1], [1796979659929, 46430.1], [1796990468373, 46938.0], [1796990468424, 46938.0], [1797001256602, 45682.0], [1797001256990, 45682.0], [1797012056687, 47029.0], [1797012056782, 47029.0], [1797022856608, 46436.0], [1797022856712, 46436.0], [1797033665210, 46947.0], [1797033665423, 46947.0], [1797044456422, 47395.0], [1797044456458, 47395.0], [1797055255928, 47464.0], [1797055255950, 47464.0], [1797066064319, 47554.8], [1797066064526, 47554.8], [1797076859140, 47634.1], [1797076859387, 47634.1], [1797087656638, 47996.0], [1797087656723, 47996.0], [1797098464971, 47861.0], [1797098465102, 47861.0], [1797109259367, 47817.0], [1797109259505, 47817.0], [1797120056441, 47634.0], [1797120056516, 47634.0], [1797130881297, 47966.0], [1797130881360, 47966.0], [1797141664328, 48429.9], [1797141664462, 48429.9], [1797152464311, 48211.0], [1797152464313, 48211.0], [1797163288124, 47632.0], [1797163289242, 47632.0], [1797174067309, 47950.0], [1797174067533, 47950.0], [1797184867457, 47904.0], [1797184867534, 47904.0], [1797195664619, 47936.0], [1797195665014, 47936.0]], "xmin": 1796698856059.0, "xmax": 1797310856059.0};
+const fmt=v=>'$'+Math.round(v).toLocaleString('en-US');const sgn=v=>(v>=0?'+':'−')+Math.abs(v).toFixed(2)+'%';
+const tf=D.fc.filter(f=>f.m==='timesfm'),ch=D.fc.filter(f=>f.m==='chronos');
+const latestO=Math.max(...D.fc.map(f=>f.o)),L={t:tf.find(f=>f.o===latestO),c:ch.find(f=>f.o===latestO)};
+const seg=a=>a.flatMap(f=>[{x:f.o,y:f.p0},{x:f.t,y:f.fp},{x:f.t,y:null}]);
+const prices=D.prices.filter(p=>p[0]>=D.xmin&&p[0]<=D.xmax).map(p=>({x:p[0],y:p[1]}));
+const seen=new Set(),act=[];for(const f of D.fc){if(f.a==null||seen.has(f.o))continue;seen.add(f.o);act.push({x:f.t,y:f.a});}
+const band=ch.filter(f=>f.q10!=null).flatMap(f=>[{x:f.t,y:f.q10},{x:f.t,y:f.q90},{x:f.t,y:null}]);
+const ys=[...prices.map(p=>p.y),...D.fc.flatMap(f=>[f.p0,f.fp,f.q10,f.q90,f.a].filter(v=>v!=null))];
+const ymin=Math.floor((Math.min(...ys)-300)/1000)*1000,ymax=Math.ceil((Math.max(...ys)+300)/1000)*1000;
+const od=new Date(L.t.o),dd=x=>x.toISOString().slice(5,10).replace('-','/')+' '+x.toISOString().slice(11,16);
+const C=[{x:L.t.o,y:L.t.p0,lines:['Forecast start',dd(od)+' UTC',fmt(L.t.p0)],col:'#E1E2E7',side:'L',dy:-78}];
+C.push({x:L.c.t,y:L.c.fp,lines:[fmt(L.c.fp),'('+sgn(L.c.ret)+')'],col:'#F472B6',side:'R',dy:-28});
+C.push({x:L.t.t,y:L.t.fp,lines:[fmt(L.t.fp),'('+sgn(L.t.ret)+')'],col:'#A78BFA',side:'R',dy:6});
+if(L.t.a!=null)C.push({x:L.t.t,y:L.t.a,lines:['actual '+fmt(L.t.a),'('+sgn((L.t.a/L.t.p0-1)*100)+')'],col:'#FBBF24',side:'B',dy:34});
+if(L.c.o!==1797217256059)throw new Error('mid origin mismatch');
+const plug={id:'co',afterDatasetsDraw(c){const {ctx,scales:{x,y},chartArea:A}=c;ctx.save();
+ const ox=x.getPixelForValue(L.t.o);ctx.strokeStyle='rgba(225,226,231,.5)';ctx.setLineDash([3,3]);ctx.beginPath();ctx.moveTo(ox,A.top);ctx.lineTo(ox,A.bottom);ctx.stroke();ctx.setLineDash([]);
+ ctx.font='600 9px Inter,system-ui';
+ for(const k of C){const px=x.getPixelForValue(k.x),py=y.getPixelForValue(k.y),w=Math.max(...k.lines.map(l=>ctx.measureText(l).width))+10,h=k.lines.length*10.5+5;
+  let bx=k.side==='R'?A.right+4:k.side==='B'?px-w-8:px-w/2,by=k.side==='L'?py+k.dy:py+k.dy-h/2; if(k.side==='L'){bx=Math.max(A.left+2,Math.min(bx,A.right-w));}
+  ctx.fillStyle='rgba(11,14,17,.95)';ctx.strokeStyle=k.col;ctx.lineWidth=1;ctx.beginPath();ctx.roundRect(bx,by,w,h,5);ctx.fill();ctx.stroke();
+  ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(k.side==='R'?bx:k.side==='B'?bx+w:bx+w/2,k.side==='L'?by+h:by+h/2);ctx.strokeStyle=k.col+'aa';ctx.stroke();
+  ctx.fillStyle=k.col;k.lines.forEach((l,i)=>{ctx.font=(i===0?'700 ':'600 ')+'9px Inter,system-ui';ctx.fillText(l,bx+5,by+11+i*10.5);});}
+ ctx.restore();}};
+const ticks=D.mode==='24H'?[L.t.o,L.t.t]:null;
+new Chart(document.getElementById('c'),{type:'line',data:{datasets:[
+ {data:prices,borderColor:'#E1E2E7',borderWidth:1.4,pointRadius:0,tension:0},
+ {data:seg(tf),borderColor:'#A78BFA',borderDash:[5,4],borderWidth:1.8,spanGaps:false,pointRadius:c=>c.raw&&c.raw.y!=null?(c.raw.x===undefined?0:3):0,pointStyle:c=>c.dataIndex%3===0?'circle':'rectRot',pointBackgroundColor:c=>c.dataIndex%3===0?'#14181C':'#A78BFA',pointBorderColor:'#A78BFA'},
+ {data:seg(ch),borderColor:'#F472B6',borderDash:[5,4],borderWidth:1.8,spanGaps:false,pointRadius:3,pointStyle:c=>c.dataIndex%3===0?'circle':'rectRot',pointBackgroundColor:c=>c.dataIndex%3===0?'#14181C':'#F472B6',pointBorderColor:'#F472B6'},
+ {data:band,borderColor:'rgba(244,114,182,.45)',borderWidth:6,pointRadius:0,spanGaps:false},
+ {data:[{x:L.c.o,y:L.c.p0},{x:L.c.o+43200000,y:49344.7109375},{x:L.c.t,y:L.c.q90}],borderColor:'rgba(244,114,182,.35)',borderWidth:1,pointRadius:0},
+ {data:[{x:L.c.o,y:L.c.p0},{x:L.c.o+43200000,y:46394.8828125},{x:L.c.t,y:L.c.q10}],borderColor:'rgba(244,114,182,.35)',borderWidth:1,pointRadius:0,fill:'-1',backgroundColor:c=>{const a=c.chart.chartArea;if(!a)return 'rgba(244,114,182,.2)';const x=c.chart.scales.x,g=c.chart.ctx.createLinearGradient(x.getPixelForValue(L.c.o),0,x.getPixelForValue(L.c.t),0);g.addColorStop(0,'rgba(244,114,182,.04)');g.addColorStop(1,'rgba(244,114,182,.38)');return g;}},
+ {type:'scatter',data:act,backgroundColor:'#FBBF24',pointStyle:'rectRot',pointRadius:4.5}]},
+ options:{animation:false,responsive:true,maintainAspectRatio:false,parsing:false,layout:{padding:{right:64,top:92}},
+  scales:{x:{type:'time',time:{unit:'day'},min:D.xmin,max:D.xmax,afterBuildTicks:ticks?(s=>{s.ticks=ticks.map(v=>({value:v}));}):undefined,
+     ticks:{color:'#98A4A8',font:{size:9},maxRotation:0,maxTicksLimit:5,callback:v=>ticks?new Date(v).toISOString().slice(5,10).replace('-','/')+' '+new Date(v).toISOString().slice(11,16):new Date(v).toISOString().slice(5,10).replace('-','/')},grid:{color:'rgba(59,73,76,.35)'}},
+   y:{min:ymin,max:ymax,ticks:{color:'#98A4A8',font:{size:9},stepSize:1000,callback:v=>'$'+Number(v).toLocaleString('en-US')},grid:{color:'rgba(59,73,76,.35)'}}},
+  plugins:{legend:{display:false},tooltip:{enabled:false}}},plugins:[plug]});
+</script></body></html>

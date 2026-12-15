@@ -2,7 +2,8 @@
 // Synthetic forecasts and prices only (no production data); the research summary is the published chart_summary.json
 // without its per-forecast rows (tests/fixtures/qui44-chart-summary-norows.json).
 // Run: node tests/e2e/qui45-chart-smoke.cjs <page-url>
-//   SMOKE_SHOT_DIR=dir   saves 390×844 light / dark screenshots of the chart card.
+//   SMOKE_SHOT_DIR=dir   saves 390×844 screenshots of the chart card. The app has one (dark) theme: the second capture only
+//                        sets the OS preference to light, to check nothing breaks; it is not a light-theme rendering.
 //   QS_EXTRACT_DIR=dir   (manual evidence only) serves a local frozen QUI-44 extract instead of the synthetic data, with
 //                        the clock fixed at QS_NOW (ISO); never used in CI.
 const { chromium, devices } = require('playwright');
@@ -77,7 +78,7 @@ const chartInfo = (p) => p.evaluate(() => { const c = _fl.charts.pfBtcChart, by 
     const ctx = await browser.newContext({ ...devices['iPhone 13'], colorScheme: scheme });
     await mock(ctx); const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
     await openChart(p);
-    const L = `390×844 ${scheme}`;
+    const L = scheme === 'dark' ? '390×844 dark' : '390×844 dark theme, OS light preference';
     const strip = await p.$eval('#pfBtcSummary', (e) => ({ state: e.querySelector('[data-qs-state]').dataset.qsState, text: e.textContent,
       visible: [...e.querySelector('[data-qs-state]').children].filter((x) => !x.matches('[data-qs-more]')).map((x) => x.textContent).join(' '),
       cmp: [...e.querySelectorAll('[data-qs-cmp]')].map((x) => [x.dataset.qsCmp, x.dataset.established]), chips: [...e.querySelectorAll('[data-qs-chip]')].map((x) => x.textContent),
@@ -113,7 +114,7 @@ const chartInfo = (p) => p.evaluate(() => { const c = _fl.charts.pfBtcChart, by 
       // The app's fixed navigation bars would overlap an element capture: hide them for the screenshot only.
       await p.evaluate(() => document.querySelectorAll('body *').forEach((e) => { if(/^(fixed|sticky)$/.test(getComputedStyle(e).position)) e.style.visibility = 'hidden'; }));
       const sec = await p.$('section[aria-labelledby="pfBtcTitle"]');
-      await sec.screenshot({ path: path.join(process.env.SMOKE_SHOT_DIR, `qui45-pf-btc-390x844-${scheme}${EXTRACT ? '-frozen-extract' : '-synthetic'}.png`) }); }
+      await sec.screenshot({ path: path.join(process.env.SMOKE_SHOT_DIR, `qui45-pf-btc-390x844-${scheme === 'dark' ? 'dark' : 'dark-theme-os-light-pref'}${EXTRACT ? '-frozen-extract' : '-synthetic'}.png`) }); }
     ok(errs.length === 0, `${L}: no page errors ${errs.join('; ')}`);
     await ctx.close();
   }

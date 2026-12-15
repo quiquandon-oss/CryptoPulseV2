@@ -19,10 +19,14 @@ The extract stays in PulseWorkerV2 and is not copied here.
 
 ## Screenshots (Portfolio › Holdings, 390×844, iPhone 13 profile, 7D window)
 
-| File | Data | Clock |
-|---|---|---|
-| `qui45-pf-btc-390x844-{dark,light}-frozen-extract.png` | the frozen QUI-44 extract | 2026-12-13 21:30 UTC |
-| `qui45-pf-btc-390x844-{dark,light}-synthetic.png` | the synthetic CI data of `tests/e2e/qui45-chart-smoke.cjs` | real time |
+**Theme scope: the application has a single dark theme. There is no light theme, so light-theme acceptance is not applicable.** No light UI is shown or claimed.
 
-- The page has a single dark theme. The "light" captures use `prefers-color-scheme: light` and show that nothing changes or breaks under a light OS setting.
+| File | What it shows | Data | Clock |
+|---|---|---|---|
+| `qui45-pf-btc-390x844-dark-frozen-extract.png` | dark theme | frozen QUI-44 extract | 2026-12-13 21:30 UTC |
+| `qui45-pf-btc-390x844-dark-synthetic.png` | dark theme | synthetic CI data (`tests/e2e/qui45-chart-smoke.cjs`) | real time |
+| `qui45-pf-btc-390x844-dark-theme-os-light-pref-frozen-extract.png` | the same dark theme with the OS preference set to light (`prefers-color-scheme: light`) | frozen QUI-44 extract | 2026-12-13 21:30 UTC |
+| `qui45-pf-btc-390x844-dark-theme-os-light-pref-synthetic.png` | the same dark theme with the OS preference set to light | synthetic CI data | real time |
+
+- The OS-light-preference captures are a robustness check only: the page stays dark and nothing breaks or becomes unreadable. They are not evidence of a light theme.
 - The app's fixed and sticky navigation bars are hidden for the capture only.

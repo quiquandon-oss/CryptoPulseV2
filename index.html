@@ -1038,6 +1038,7 @@
         <h3 id="flMainTitle" class="text-sm font-semibold">BTC: forecast vs actual</h3>
         <div id="flPeriods" role="group" aria-label="Period" class="flex gap-1 bg-[#0B0E11] border border-[#3B494C] rounded-lg p-1"></div>
       </div>
+      <div id="flMainSummary" data-qs-summary></div>
       <p id="flMainNote" class="text-[12px] text-[#98A4A8] mb-2"></p>
       <div class="relative h-[300px] sm:h-[400px]"><canvas id="flMainChart" role="img" aria-label="BTC actual price with each TimesFM and Chronos-2 forecast drawn from its origin to its target, and the actual price at each target"></canvas>
         <p id="flMainEmpty" class="hidden absolute inset-0 items-center justify-center text-sm text-[#BAC9CD] text-center px-6"></p></div>
@@ -1383,6 +1384,7 @@
       <div class="flex items-center justify-between flex-wrap gap-2 mb-2"><h3 id="sv3BtcTitle" class="text-sm font-semibold">BTC: TimesFM &amp; Chronos-2 direction vs actual <span class="text-xs font-normal text-[#98A4A8]">· 24 h forecasts, same chart as Portfolio › Holdings</span></h3>
         <div id="sv3BtcPeriods" role="group" aria-label="Period" class="flex gap-1 bg-[#0B0E11] border border-[#3B494C] rounded-lg p-1"></div></div>
       <div id="sv3BtcDir" class="fs-hide grid grid-cols-2 gap-2 mb-2"></div>
+      <div id="sv3BtcSummary" class="fs-hide" data-qs-summary></div>
       <p id="sv3BtcNote" class="text-[12px] text-[#98A4A8] mb-2"></p>
       <div class="relative h-[260px] sm:h-[340px]"><canvas id="sv3BtcChart" role="img" aria-label="BTC actual price with each TimesFM 2.5 and Chronos-2 24 hour forecast from its origin to its target, and the actual price at each target"></canvas>
         <p id="sv3BtcEmpty" class="hidden absolute inset-0 items-center justify-center text-sm text-[#BAC9CD] text-center px-6"></p></div>
@@ -1553,6 +1555,7 @@
       <section class="rounded-2xl border border-[#3B494C] bg-[#14181C] p-4 sm:p-5" aria-labelledby="pfBtcTitle" data-ux-fold="off">
         <div class="flex items-center justify-between flex-wrap gap-3 mb-2"><h3 id="pfBtcTitle" class="text-sm font-semibold">BTC: forecast vs actual <span class="text-xs font-normal text-[#98A4A8]">· 24 h forecasts, live BTC price, same chart as Sentiment V2 › Price models</span></h3>
           <div id="pfBtcPeriods" role="group" aria-label="Period" class="flex gap-1 bg-[#0B0E11] border border-[#3B494C] rounded-lg p-1"></div></div>
+        <div id="pfBtcSummary" data-qs-summary></div>
         <p id="pfBtcNote" class="text-[12px] text-[#98A4A8] mb-2"></p>
         <div class="relative h-[300px] sm:h-[360px]"><canvas id="pfBtcChart" role="img" aria-label="BTC actual price with each TimesFM and Chronos-2 24 hour forecast from its origin to its target, and the actual price at each target"></canvas>
           <p id="pfBtcEmpty" class="hidden absolute inset-0 items-center justify-center text-sm text-[#BAC9CD] text-center px-6"></p></div>
@@ -4924,6 +4927,119 @@ function auroraDecisionModel(pr, sig, tech, now){
       ['served_p_up_source', d.served_p_up_source ?? '—'], ['GLM baseline_p_up', g ? g.baseline_p_up : '—'], ['GLM baseline_source', g ? g.baseline_source : '—'],
       ['GLM reason', g ? (L && L.reason ? L.reason : g.reason) : '—'], ['GLM final_p_up', g ? g.final_p_up : '—'], ['rule_version', g ? g.rule_version : '—']] };
 }
+// ---- QUI-45: CryptoPulse V2 research accuracy layer for the BTC forecast-vs-actual chart ----
+// Source: the frozen QUI-44 v3 scorecard, exported read-only as chart_summary.json (schema qui44-chart-summary-1) on the
+// CryptoPulseV2 branch research-data/qui44-chart-summary. The summary figures are shown as published, never recomputed.
+// The chart applies the same per-forecast rules to the forecasts it draws:
+// - actual at target = the btc_data price nearest the target within ±5 min (none when no price is that close);
+// - population, in this order: duplicate origin (a later copy of the same model / horizon / origin; the first issued is
+//   kept) > retrospective (issued at or after its target) > stale (issued more than 2 h after its origin) > live.
+//   Only live forecasts are drawn by default; the others appear with "Show excluded".
+// No badge, no composite score, no model-winner claim: a difference is "established" only when the day-block bootstrap
+// mean CI excludes 0 AND the cluster sign-flip p < 0.05 (both as published in the summary).
+var QS_SCHEMA = 'qui44-chart-summary-1';
+var QS_JOIN_TOL_MS = 5 * 60000;
+var QS_STALE_LAG_MS = 2 * 3600000;
+var QS_HEADER = 'CryptoPulse V2 research · not financial advice';
+var QS_POP_TEXT = { live: 'Eligible: live forecast', stale: 'Excluded: stale (issued more than 2 h after its origin)',
+  retrospective: 'Excluded: retrospective (issued at or after its target)', duplicate_origin: 'Excluded: duplicate origin (a later copy; the first issued is kept)',
+  issue_time_missing: 'Excluded: issue time not recorded' };
+var QS_CMP_LABELS = { timesfm_vs_no_change: ['TimesFM 2.5', 'no-change'], chronos_vs_no_change: ['Chronos-2', 'no-change'], timesfm_vs_chronos: ['TimesFM 2.5', 'Chronos-2'] };
+// /chart-data response -> [[ts, price]] ascending, near-duplicates removed exactly as the scorer does (same price within
+// 60 s of the last kept row: each run writes two rows).
+function qsPriceIndex(res){
+  const p = res && res.ok && res.data && Array.isArray(res.data.prices) ? res.data.prices : [];
+  const rows = [];
+  for(const x of p){ if(x && typeof x.ts === 'number' && isFinite(x.ts) && typeof x.btc_price === 'number' && isFinite(x.btc_price) && x.btc_price > 0) rows.push([Math.trunc(x.ts), x.btc_price]); }
+  rows.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const out = [];
+  for(const r of rows){ const l = out[out.length - 1]; if(l && r[0] - l[0] <= 60000 && r[1] === l[1]) continue; out.push(r); }
+  return out;
+}
+// Nearest price to ts within ±tol (ties: the earlier one) -> { ts, price, offsetMin } or null.
+function qsNearestPrice(idx, ts, tol = QS_JOIN_TOL_MS){
+  if(!idx || !idx.length || typeof ts !== 'number') return null;
+  let lo = 0, hi = idx.length;
+  while(lo < hi){ const m = (lo + hi) >> 1; if(idx[m][0] < ts) lo = m + 1; else hi = m; }
+  let best = null;
+  for(const k of [lo - 1, lo]){ if(k < 0 || k >= idx.length) continue; const d = Math.abs(idx[k][0] - ts); if(best === null || d < best.d) best = { k, d }; }
+  if(!best || best.d > tol) return null;
+  return { ts: idx[best.k][0], price: idx[best.k][1], offsetMin: (idx[best.k][0] - ts) / 60000 };
+}
+// Population of each forecast row (flTimesfmRows / flChronosRows shape), returned in input order.
+function qsPopulations(rows){
+  const first = new Map();
+  const order = rows.map((r, i) => i).filter((i) => typeof rows[i].issuedTs === 'number')
+    .sort((a, b) => rows[a].issuedTs - rows[b].issuedTs || String(rows[a].id).localeCompare(String(rows[b].id)));
+  for(const i of order){ const r = rows[i], k = r.model + '|' + r.horizon + '|' + r.originTs; if(!first.has(k)) first.set(k, i); }
+  return rows.map((r, i) => {
+    if(typeof r.issuedTs !== 'number') return 'issue_time_missing';
+    if(first.get(r.model + '|' + r.horizon + '|' + r.originTs) !== i) return 'duplicate_origin';
+    if(typeof r.targetTs === 'number' && r.issuedTs >= r.targetTs) return 'retrospective';
+    if(r.issuedTs - r.originTs > QS_STALE_LAG_MS) return 'stale';
+    return 'live';
+  });
+}
+// One forecast against the price index: join status, actual, APE, no-change APE, q10–q90 hit.
+function qsEvaluate(r, idx, population){
+  // As the scorer: a target whose ±5 min window is not fully inside the price series yet is "not due".
+  const lastTs = idx && idx.length ? idx[idx.length - 1][0] : -Infinity;
+  const due = typeof r.targetTs === 'number' && r.targetTs + QS_JOIN_TOL_MS <= lastTs;
+  const near = due ? qsNearestPrice(idx, r.targetTs) : null;
+  const join = !due ? 'not_due' : near ? 'ok' : 'no_price_within_tolerance';
+  const a = near ? near.price : null;
+  const ape = a !== null && typeof r.forecastPrice === 'number' ? Math.abs(r.forecastPrice - a) / a * 100 : null;
+  const nc = a !== null && typeof r.p0 === 'number' ? Math.abs(r.p0 - a) / a * 100 : null;
+  const hit = a !== null && typeof r.q10 === 'number' && typeof r.q90 === 'number' ? a >= r.q10 && a <= r.q90 : null;
+  return { population, eligible: population === 'live', join, actualPrice: a, actualTs: near ? near.ts : null, offsetMin: near ? near.offsetMin : null,
+    apePct: ape, noChangeApePct: nc, qHit: hit };
+}
+// Tooltip lines for one forecast's evaluation (no verdict words beyond the measured values).
+function qsTooltipLines(ev){
+  if(!ev) return [];
+  const out = [QS_POP_TEXT[ev.population] || ev.population];
+  if(ev.join === 'ok') out.push(`APE ${ev.apePct.toFixed(2)}% · no-change APE ${ev.noChangeApePct.toFixed(2)}%`);
+  else out.push(ev.join === 'not_due' ? 'Target not reached yet: not scored' : 'No BTC price within ±5 min of the target: not scored');
+  if(ev.qHit !== null) out.push(`Actual ${ev.qHit ? 'inside' : 'outside'} the q10–q90 range`);
+  return out;
+}
+// Same-target Chronos-2 bars: slot of each row inside its target group, so bars sit side by side, never on top of each other.
+function qsBarSlots(rows){
+  const g = new Map();
+  rows.forEach((r, i) => { const k = r.targetTs; if(!g.has(k)) g.set(k, []); g.get(k).push(i); });
+  const out = rows.map(() => ({ slot: 0, of: 1 }));
+  for(const ids of g.values()) ids.forEach((i, s) => { out[i] = { slot: s, of: ids.length }; });
+  return out;
+}
+function qsFmtPp(v){ return (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(2); }
+function qsCompareText(key, c){
+  const [a, b] = QS_CMP_LABELS[key] || [key, ''];
+  const stats = `mean APE difference ${qsFmtPp(c.mean_diff_pp)} pp, 95% CI ${qsFmtPp(c.mean_ci95[0])} to ${qsFmtPp(c.mean_ci95[1])}, p = ${c.signflip_p.toFixed(3)}, n = ${c.n} matched`;
+  if(!c.established) return { key, established: false, text: `${a} vs ${b}: not established (${stats}).` };
+  const word = c.mean_diff_pp > 0 ? 'larger' : 'smaller';
+  return { key, established: true, text: `${a} error was ${word} than ${b}: established (${stats}).` };
+}
+// chart_summary.json -> what the strip shows for horizon H. Any schema or shape problem -> state 'unavailable', nothing invented.
+function qsSummaryModel(res, H){
+  const s = res && res.ok ? res.data : null;
+  if(!s) return { state: 'unavailable', reason: 'The research summary could not be loaded.' };
+  if(s.schema_version !== QS_SCHEMA) return { state: 'unavailable', reason: `Research summary schema ${s.schema_version || 'missing'} is not supported (expects ${QS_SCHEMA}).` };
+  const h = s.horizons && s.horizons[String(H)];
+  if(!h || !h.models || !h.matched) return { state: 'unavailable', reason: `No research summary for the ${H} h horizon.` };
+  const minN = s.rules && typeof s.rules.min_eligible_n === 'number' ? s.rules.min_eligible_n : 20;
+  const models = ['timesfm', 'chronos'].filter((m) => h.models[m]).map((m) => { const x = h.models[m];
+    return { key: m, n: x.eligible_n, sufficient: !!x.sufficient && x.eligible_n >= minN, medianApe: x.ape_median_pct, p90Ape: x.ape_p90_pct, noChangeMedianApe: x.no_change_ape_median_pct,
+      window: x.window_utc || null, interval: x.interval_q10_q90 || null }; });
+  const comparisons = Object.keys(QS_CMP_LABELS).filter((k) => h.matched.comparisons && h.matched.comparisons[k]).map((k) => qsCompareText(k, h.matched.comparisons[k]));
+  const sens = Object.entries(h.matched_sensitivities || {}).map(([name, blk]) => ({ name, n: blk.n,
+    rows: Object.keys(QS_CMP_LABELS).filter((k) => blk.comparisons && blk.comparisons[k]).map((k) => qsCompareText(k, blk.comparisons[k])) }));
+  const iv = h.models.chronos && h.models.chronos.interval_q10_q90;
+  const ivText = iv ? `Chronos-2 q10–q90 contained the actual ${Math.round(iv.hit_rate * iv.n)} of ${iv.n} (${(iv.hit_rate * 100).toFixed(0)}%, nominal ${(iv.nominal * 100).toFixed(0)}%): ${iv.judgement === 'too_few_to_judge' ? `too few to judge (needs n ≥ ${s.rules && s.rules.interval_min_n || 60})` : String(iv.judgement).replace(/_/g, ' ')}` : null;
+  return { state: 'ok', header: QS_HEADER, label: s.label || '', horizon: H, models, comparisons, sensitivities: sens, matchedN: h.matched.n,
+    chips: [`Timing: ${s.timing && s.timing.status ? s.timing.status : 'not measurable'}`].concat(ivText ? [ivText] : []),
+    timingReason: s.timing && s.timing.reason || '', rules: s.rules || {}, source: s.source || {}, snapshot: s.snapshot || {}, generated: s.generated_utc || null,
+    bucketsWarning: s.relative_buckets && s.relative_buckets.warning || null, notEvaluable: s.not_evaluable || null };
+}
 // ---- END view-model helpers ----
 
 // ---- Shared GET memo: one request per URL per minute, shared by every panel that needs it (several panels read
@@ -5110,7 +5226,7 @@ function renderSv3Btc(){
       <p class="text-[11px] text-[#98A4A8] font-mono-data">to ${esc(gmUsd(f.target))} · ${f.live ? 'target ' + esc(fmtUtc(f.targetTs).slice(5, 16)) : 'resolved'} · issued ${esc(ageStr(f.issuedTs))}</p>`
       : (() => { const last = sv3LastIssued(name === 'Chronos-2' ? _pfBtc.data.chronos : _pfBtc.data.timesfm);
           return `<p class="mt-1 text-[13px] text-[#FBBF24]">No forecast in the last 36 h</p><p class="text-[11px] text-[#98A4A8]" data-sv3-btclast>${last ? 'Last one ' + esc(ageStr(last)) + ' (' + esc(fmtUtc(last).slice(5, 16)) + ' UTC). The model runs about once a day; the next run has not arrived.' : 'No forecast recorded yet.'}</p>`; })()) + '</div>').join('');
-  renderFlMain(now, 24, { data: _pfBtc.data, period: _sv3Btc.period, chart: 'sv3BtcChart', empty: 'sv3BtcEmpty', note: 'sv3BtcNote', legend: 'sv3BtcLegend' });
+  renderFlMain(now, 24, { data: _pfBtc.data, period: _sv3Btc.period, chart: 'sv3BtcChart', empty: 'sv3BtcEmpty', note: 'sv3BtcNote', legend: 'sv3BtcLegend', summary: 'sv3BtcSummary' });
   pfLoadBtcForecast(false);
 }
 function loadSv3(force){
@@ -8707,8 +8823,8 @@ async function pfLoadBtcForecast(force){
   if(!force && _fl.data && Date.now() - _fl.loadedAt < FL_REFRESH_MS && _fl.loadedAt > _pfBtc.at){ _pfBtc.data = _fl.data; _pfBtc.at = _fl.loadedAt; }
   if(!force && _pfBtc.data && Date.now() - _pfBtc.at < FL_REFRESH_MS) return;
   _pfBtc.busy = true;
-  const [t24, led, prices] = await Promise.all([getJson(WORKER_URL + '/research/timesfm-recent?horizon=24&limit=500'), getJson(FL_LEDGER_URL), getJson(WORKER_URL + COIN_CONFIG.BTC.chart)]);
-  _pfBtc.data = { t24, led, prices, timesfm: flTimesfmRows(t24).sort((a, b) => a.originTs - b.originTs), chronos: flChronosRows(led) };
+  const [t24, led, prices, qs] = await Promise.all([getJson(WORKER_URL + '/research/timesfm-recent?horizon=24&limit=500'), getJson(FL_LEDGER_URL), getJson(WORKER_URL + COIN_CONFIG.BTC.chart), getJson(QS_SUMMARY_URL)]);
+  _pfBtc.data = { t24, led, prices, qs, timesfm: flTimesfmRows(t24).sort((a, b) => a.originTs - b.originTs), chronos: flChronosRows(led) };
   _pfBtc.at = Date.now(); _pfBtc.busy = false;
   if(activeView === 'portfolio' && pfView() === 'holdings') renderPfBtc();
   if(_route.views.includes('sv3')) renderSv3Btc();
@@ -8716,7 +8832,7 @@ async function pfLoadBtcForecast(force){
 function renderPfBtc(){
   flSeg('pfBtcPeriods', FL_BTC_PERIODS.concat(FL_PERIODS).map(p => [p[0], p[1]]), _pfBtc.period, k => { _pfBtc.period = k; renderPfBtc(); });
   if(!_pfBtc.data){ document.getElementById('pfBtcNote').textContent = 'Loading forecasts and prices…'; pfLoadBtcForecast(false); return; }
-  renderFlMain(Date.now(), 24, { data: _pfBtc.data, period: _pfBtc.period, chart: 'pfBtcChart', empty: 'pfBtcEmpty', note: 'pfBtcNote', legend: 'pfBtcLegend' });
+  renderFlMain(Date.now(), 24, { data: _pfBtc.data, period: _pfBtc.period, chart: 'pfBtcChart', empty: 'pfBtcEmpty', note: 'pfBtcNote', legend: 'pfBtcLegend', summary: 'pfBtcSummary' });
   pfLoadBtcForecast(false);
 }
 // ---- Projection chart: value history of the copy + each line's projection (OD-15) ----
@@ -9078,6 +9194,9 @@ function renderSettings(){
 
 // ---- Forecasting Lab: loading and rendering (all analysis is in the fl* view models above) ----
 var FL_LEDGER_URL = 'https://raw.githubusercontent.com/quiquandon-oss/PulseWorkerV2/refs/heads/research-data/exp008-chronos/exp008_chronos/derived/ledger.json';
+// QUI-45: read-only QUI-44 v3 research summary (CryptoPulse V2 research only; generated from the frozen scorecard outputs).
+var QS_SUMMARY_URL = 'https://raw.githubusercontent.com/quiquandon-oss/CryptoPulseV2/refs/heads/research-data/qui44-chart-summary/qui44/chart_summary.json';
+var _qs = { showExcluded: false, rerender: {} };
 var FL_PEV1_URL = 'https://raw.githubusercontent.com/quiquandon-oss/PulseWorkerV2/main/research/evaluations/2026-11-01-pev1-report.json';
 var FL_PERIODS = CHART_PRESETS.map(p => [p.key, p.label, p.ms]);   // shared 24H / 7D / 1M / All (OD-08)
 var _fl = { horizon: 24, period: '12H', data: null, loadedAt: 0, charts: {}, ledger: { model: '', horizon: '', status: '', population: '', from: null, to: null, text: '' } };
@@ -9119,16 +9238,16 @@ async function loadForecastLabIfNeeded(force){
   if(!force && _fl.data && Date.now() - _fl.loadedAt < FL_REFRESH_MS){ renderForecastLab(); return; }
   _fl.loadedAt = Date.now();
   document.getElementById('flStatus').textContent = 'Loading persisted forecasts…';
-  const [t12, t24, led, prices, pev1, sent] = await Promise.all([
+  const [t12, t24, led, prices, pev1, sent, qs] = await Promise.all([
     getJson(WORKER_URL + '/research/timesfm-recent?horizon=12&limit=500'), getJson(WORKER_URL + '/research/timesfm-recent?horizon=24&limit=500'),
     getJson(FL_LEDGER_URL), getJson(WORKER_URL + COIN_CONFIG.BTC.chart), getJson(FL_PEV1_URL),
-    getJson(WORKER_URL + '/api/sentiment-v2/comparison?period=all')]);
+    getJson(WORKER_URL + '/api/sentiment-v2/comparison?period=all'), getJson(QS_SUMMARY_URL)]);
   const [gStatus, gSignals, gAdj] = await Promise.all([getJson(WORKER_URL + '/api/glm/status'),
     getJson(WORKER_URL + '/api/glm/signals?horizon=24&limit=14'), getJson(WORKER_URL + '/api/glm/adjustments?limit=24')]);
   const lastRunId = gStatus.ok && gStatus.data && gStatus.data.last_run ? gStatus.data.last_run.run_id : null;
   const gRun = lastRunId ? await getJson(WORKER_URL + '/api/glm/run?id=' + encodeURIComponent(lastRunId)) : { ok: false, error: 'no run yet' };
   _fl.glm = { status: gStatus, signals: gSignals, adj: gAdj, run: gRun };
-  _fl.data = { t12, t24, led, prices, pev1, sent,
+  _fl.data = { t12, t24, led, prices, pev1, sent, qs,
     timesfm: [...flTimesfmRows(t12), ...flTimesfmRows(t24)].sort((a, b) => a.originTs - b.originTs),
     chronos: flChronosRows(led), runs: led.ok && led.data && Array.isArray(led.data.recent_runs) ? led.data.recent_runs : null };
   renderForecastLab();
@@ -9255,40 +9374,91 @@ function flLegendHtml(items){
     return `<span role="listitem" data-fl-legend="${it.key}" data-n="${it.n == null ? '' : it.n}" title="${none ? 'Nothing of this series in the selected period' : ''}" class="flex items-center gap-1.5 whitespace-nowrap ${it.n == null ? 'text-[#98A4A8] text-[11px]' : ''}" style="${none ? 'opacity:.5' : ''}">${sw[it.swatch](it.color)}${esc(it.label)}${count}</span>`;
   }).join('');
 }
+// QUI-45 summary strip, drawn above the BTC forecast-vs-actual chart. Text only: no badge, no composite score, no winner.
+function qsStripHtml(m, nExcl, showX, chartId){
+  const btn = `<button type="button" data-qs-excl="${esc(chartId)}" aria-pressed="${showX}" class="px-2 py-1 rounded-md border border-[#3B494C] text-[11px] text-[#BAC9CD] min-h-[32px]">${showX ? 'Hide excluded' : 'Show excluded'} (${nExcl})</button>`;
+  if(!m || m.state !== 'ok') return `<div class="rounded-xl border border-[#3B494C] bg-[#0B0E11] p-2.5 mb-2 text-[12px] text-[#BAC9CD]" data-qs-state="unavailable"><p class="font-semibold text-[#E6E8EC]">${esc(QS_HEADER)}</p><p class="mt-1">${esc(m ? m.reason : 'Loading the research summary…')} The chart still applies the ±5 min actual and the eligibility rules.</p><div class="mt-1.5">${btn}</div></div>`;
+  const pct = (v) => (typeof v === 'number' ? v.toFixed(2) + '%' : '—');
+  const day = (t) => (t ? String(t).slice(0, 10) : '—');
+  const models = m.models.map((x) => `<div class="min-w-0" data-qs-model="${x.key}"><div class="font-semibold" style="color:${FL_MODELS[x.key].color}">${FL_MODELS[x.key].label}</div>
+    <div class="font-mono-data text-[#E6E8EC]">n ${x.n} eligible${x.sufficient ? '' : ' · insufficient'}</div>
+    <div class="font-mono-data">median APE ${pct(x.medianApe)}</div><div class="font-mono-data">P90 APE ${pct(x.p90Ape)}</div>
+    <div class="font-mono-data text-[#98A4A8]">no-change median ${pct(x.noChangeMedianApe)}</div></div>`).join('');
+  const cmp = m.comparisons.map((c) => `<li data-qs-cmp="${c.key}" data-established="${c.established}">${esc(c.text)}</li>`).join('');
+  const sens = m.sensitivities.map((sv) => `<li><span class="text-[#E6E8EC]">${esc(sv.name.replace(/_/g, ' '))}</span> (n ${sv.n}): ${sv.rows.map((r) => esc(r.text)).join(' ')}</li>`).join('');
+  const src = m.source;
+  const more = `<details class="mt-1.5" data-qs-more><summary class="cursor-pointer text-[#BAC9CD]">More: method and source</summary><ul class="list-disc pl-4 mt-1 space-y-1 text-[#BAC9CD]">
+    <li>${esc(m.label)}</li>
+    <li>The figures above are the frozen scorecard, as published. The chart applies the same rules to the forecasts it draws.</li>
+    <li>Actual at target: the recorded BTC price nearest the target within ±${esc(m.rules.join_tolerance_minutes ?? 5)} min. No price that close: no diamond and not scored. Prices are write times of the price log, within seconds of the quote, not exchange bar times.</li>
+    <li>Eligible = live: issued at most ${esc(m.rules.stale_issue_lag_hours ?? 2)} h after its origin, before its target, and not a duplicate of an earlier forecast for the same origin (the first issued is kept). Stale, retrospective and duplicate forecasts are hidden unless "Show excluded" is on.</li>
+    <li>APE = |forecast − actual| / actual. No-change = the price at the origin used as the forecast. Matched comparisons use the origins both models scored (n ${m.matchedN}).</li>
+    <li>${esc(m.rules.decision_rule || '')}. Groups with fewer than ${esc(m.rules.min_eligible_n ?? 20)} eligible forecasts are descriptive only.</li>
+    <li>Sensitivities (consistency checks, never a replacement for the primary result):<ul class="list-disc pl-4">${sens}</ul></li>
+    <li>${esc(m.timingReason)}</li>
+    ${m.bucketsWarning ? `<li>Relative quality buckets exist in the scorecard but are not shown here: ${esc(m.bucketsWarning)}.</li>` : ''}
+    ${m.notEvaluable ? `<li>Not evaluable: ${esc((m.notEvaluable.assets || []).join(', '))} (${esc(m.notEvaluable.reason || '')}).</li>` : ''}
+    <li>Source: ${esc(src.repository || '')} ${esc(src.path || '')} · scorecard ${esc(src.scorecard_version || '')} at <span class="font-mono-data break-all">${esc(src.scorecard_outputs_commit || '')}</span> · results sha256 <span class="font-mono-data break-all">${esc(src.results_sha256 || '')}</span> · generated ${esc(m.generated || '')}. <a class="underline decoration-[#00E0FF]/60" href="${QS_SUMMARY_URL}" target="_blank" rel="noopener noreferrer">chart_summary.json</a></li>
+  </ul></details>`;
+  return `<div class="rounded-xl border border-[#3B494C] bg-[#0B0E11] p-2.5 mb-2 text-[12px] text-[#BAC9CD]" data-qs-state="ok" data-qs-h="${m.horizon}">
+    <div class="flex items-baseline justify-between flex-wrap gap-x-2"><span class="font-semibold text-[#E6E8EC]" data-qs-header>${esc(m.header)}</span><span class="text-[11px] text-[#98A4A8]">QUI-44 scorecard · ${m.horizon} h · data to ${esc(day(m.snapshot.evaluation_cutoff_utc))}</span></div>
+    <div class="grid grid-cols-2 gap-2 mt-1.5">${models}</div>
+    <ul class="mt-1.5 space-y-0.5" aria-label="Matched comparisons">${cmp}</ul>
+    <div class="flex flex-wrap gap-1.5 mt-1.5">${m.chips.map((c) => `<span class="px-2 py-0.5 rounded-full border border-[#3B494C] text-[11px]" data-qs-chip>${esc(c)}</span>`).join('')}</div>
+    <div class="flex items-center flex-wrap gap-2 mt-1.5">${btn}</div>${more}</div>`;
+}
 function renderFlMain(now, H, o = {}){
-  const D = o.data || _fl.data, ids = { chart: o.chart || 'flMainChart', empty: o.empty || 'flMainEmpty', note: o.note || 'flMainNote', legend: o.legend || 'flMainLegend' };
+  const D = o.data || _fl.data, ids = { chart: o.chart || 'flMainChart', empty: o.empty || 'flMainEmpty', note: o.note || 'flMainNote', legend: o.legend || 'flMainLegend', summary: o.summary || 'flMainSummary' };
+  _qs.rerender[ids.chart] = () => renderFlMain(Date.now(), H, o);
   const per = FL_BTC_PERIODS.concat(FL_PERIODS).find(p => p[0] === (o.period || _fl.period)) || FL_PERIODS[0];
   const from = Math.max(FL_SEAL_END, per[2] === Infinity ? -Infinity : now - per[2]);
   const prices = D.prices.ok && Array.isArray(D.prices.data.prices) ? D.prices.data.prices.filter(p => p.ts >= from && typeof p.btc_price === 'number') : [];
   const inRange = (r) => r.horizon === H && (r.targetTs >= from || r.originTs >= from);
+  // QUI-45: each forecast is evaluated once per data load against the full price series (not only the window).
+  if(!D.qsEval){ const idx = qsPriceIndex(D.prices), all = [...D.timesfm, ...D.chronos], pops = qsPopulations(all);
+    D.qsEval = new Map(all.map((r, i) => [r, qsEvaluate(r, idx, pops[i])])); }
+  const ev = (r) => D.qsEval.get(r), showX = !!_qs.showExcluded;
   const ds = [{ label: 'BTC actual', data: prices.map(p => ({ x: p.ts, y: p.btc_price })), borderColor: '#E1E2E7', backgroundColor: '#E1E2E7', borderWidth: 1.5, pointRadius: 0, tension: 0, spanGaps: false, order: 3 }];
   const live = flLiveBtcSeries(_live.candles, _live.mid, _live.midTs, from === -Infinity ? now - 36 * 3600000 : from, now);
   if(live.length) ds.push({ label: 'BTC live', data: live, borderColor: '#00E0FF', backgroundColor: '#00E0FF', borderWidth: 1.25, tension: 0, spanGaps: false, order: 3,
     pointRadius: c => (c.raw && c.raw.live ? 4 : 0), pointBackgroundColor: '#00E0FF' });
+  const barStep = Math.max(60000, (per[2] === Infinity ? Math.max(now - FL_SEAL_END, 86400000) : per[2]) * 0.004);
+  let nExcl = 0;
+  const shown = [];
   for(const m of ['timesfm', 'chronos']){
     const rows = (m === 'timesfm' ? D.timesfm : D.chronos).filter(inRange).filter(r => r.forecastPrice !== null && r.targetTs !== null);
-    const seg = [];
-    for(const r of rows){ seg.push({ x: r.originTs, y: r.p0, r, part: 'origin' }, { x: r.targetTs, y: r.forecastPrice, r, part: 'forecast' }, { x: r.targetTs, y: null }); }
-    ds.push({ label: FL_MODELS[m].label, data: seg, borderColor: FL_MODELS[m].color, backgroundColor: FL_MODELS[m].color, borderWidth: 2, borderDash: [5, 4],
+    const keep = rows.filter(r => ev(r).eligible), excl = rows.filter(r => !ev(r).eligible);
+    nExcl += excl.length;
+    const segs = (rs) => rs.flatMap(r => [{ x: r.originTs, y: r.p0, r, part: 'origin' }, { x: r.targetTs, y: r.forecastPrice, r, part: 'forecast' }, { x: r.targetTs, y: null }]);
+    const style = (color, dash) => ({ borderColor: color, backgroundColor: color, borderWidth: 2, borderDash: dash,
       pointRadius: c => (c.raw && c.raw.part === 'origin' ? 3 : 2.5), pointStyle: c => (c.raw && c.raw.part === 'origin' ? 'circle' : 'rectRot'),
-      pointBackgroundColor: c => (c.raw && c.raw.part === 'origin' ? 'transparent' : FL_MODELS[m].color), tension: 0, spanGaps: false, order: 2 });
+      pointBackgroundColor: c => (c.raw && c.raw.part === 'origin' ? 'transparent' : color), tension: 0, spanGaps: false, order: 2 });
+    ds.push({ label: FL_MODELS[m].label, data: segs(keep), ...style(FL_MODELS[m].color, [5, 4]) });
+    if(showX && excl.length) ds.push({ label: FL_MODELS[m].label + ' (excluded)', data: segs(excl), ...style('#6B7280', [2, 4]) });
+    const drawn = showX ? keep.concat(excl) : keep;
+    shown.push(...drawn);
     if(m === 'chronos'){
-      const band = [];
-      for(const r of rows) if(r.q10 !== null && r.q90 !== null) band.push({ x: r.targetTs, y: r.q10, r }, { x: r.targetTs, y: r.q90, r }, { x: r.targetTs, y: null });
+      // One q10–q90 bar per drawn Chronos-2 forecast at its own target; bars sharing a target are set side by side.
+      const withBand = drawn.filter(r => r.q10 !== null && r.q90 !== null), slots = qsBarSlots(withBand), band = [];
+      withBand.forEach((r, i) => { const x = r.targetTs + (slots[i].slot - (slots[i].of - 1) / 2) * barStep; band.push({ x, y: r.q10, r }, { x, y: r.q90, r }, { x, y: null }); });
       ds.push({ label: 'Chronos-2 q10–q90', data: band, borderColor: 'rgba(244,114,182,0.45)', borderWidth: 6, pointRadius: 0, spanGaps: false, order: 4 });
     }
   }
-  const actual = [...D.timesfm, ...D.chronos].filter(inRange).filter(r => r.status === 'resolved' && r.actualPrice);
+  // Diamond = the price nearest the target within ±5 min (QUI-44 rule), once per origin and horizon; none when no price that close.
   const seen = new Set(), act = [];
-  for(const r of actual){ const k = r.originTs + ':' + r.horizon; if(seen.has(k)) continue; seen.add(k); act.push({ x: r.targetTs, y: r.actualPrice, r }); }
+  for(const r of shown){ const e = ev(r); if(e.join !== 'ok') continue; const k = r.originTs + ':' + r.horizon; if(seen.has(k)) continue; seen.add(k); act.push({ x: r.targetTs, y: e.actualPrice, r, e }); }
   ds.push({ label: 'Actual at target', type: 'scatter', data: act, backgroundColor: '#FBBF24', borderColor: '#FBBF24', pointStyle: 'rectRot', pointRadius: 4, order: 1 });
+  const sm = document.getElementById(ids.summary);
+  if(sm){ sm.innerHTML = qsStripHtml(D.qs ? qsSummaryModel(D.qs, H) : null, nExcl, showX, ids.chart);
+    const b = sm.querySelector('[data-qs-excl]'); if(b) b.onclick = () => { _qs.showExcluded = !_qs.showExcluded; _qs.rerender[ids.chart](); }; }
   const lg = document.getElementById(ids.legend);
-  if(lg) lg.innerHTML = flLegendHtml(flLegendItems(ds));
+  if(lg){ const items = flLegendItems(ds); if(showX) items.push({ key: 'excluded', label: 'excluded (stale, retrospective, duplicate)', swatch: 'dash', color: '#6B7280', n: nExcl });
+    lg.innerHTML = '<span role="listitem" class="text-[11px] text-[#98A4A8] whitespace-nowrap">Plotted in window:</span>' + flLegendHtml(items); }
   const empty = document.getElementById(ids.empty);
   const nF = ds.filter(d => d.label === FL_MODELS.timesfm.label || d.label === FL_MODELS.chronos.label).reduce((s, d) => s + d.data.filter(p => p.part === 'origin').length, 0);
   empty.classList.toggle('hidden', nF > 0 || prices.length > 0 || live.length > 0); empty.classList.toggle('flex', !(nF > 0 || prices.length > 0 || live.length > 0));
   empty.textContent = 'No price data or forecasts in this period.';
-  document.getElementById(ids.note).textContent = `${H} h forecasts in view: ${nF}. Each dashed line runs from the forecast origin (price fed to the model) to the forecast price at the target time; the diamond is the actual price recorded at the target. ${per[0] === 'all' ? 'ALL starts at the seal end (9 Oct 2026 21:00 UTC).' : ''}${_live.midTs ? ` Live BTC (cyan, Hyperliquid 5-minute closes + mid price, display only): ${flUsd(_live.mid)} at ${new Date(_live.midTs).toISOString().slice(11, 19)} UTC, refreshed every ${LIVE_REFRESH_MS / 1000} s while this page is open.` : ''}`;
+  document.getElementById(ids.note).textContent = `${H} h eligible forecasts in view: ${nF}${nExcl ? ` (${nExcl} excluded ${showX ? 'shown in grey' : 'hidden'})` : ''}. Each dashed line runs from the forecast origin (price fed to the model) to the forecast price at the target time; the diamond is the recorded BTC price nearest the target within ±5 min (no diamond when none is that close). ${per[0] === 'all' ? 'ALL starts at the seal end (9 Oct 2026 21:00 UTC).' : ''}${_live.midTs ? ` Live BTC (cyan, Hyperliquid 5-minute closes + mid price, display only): ${flUsd(_live.mid)} at ${new Date(_live.midTs).toISOString().slice(11, 19)} UTC, refreshed every ${LIVE_REFRESH_MS / 1000} s while this page is open.` : ''}`;
   // 12H / 24H: the axis ends 30 min after the latest forecast target in view (at least 1 h ahead), so the recent price
   // action fills the chart; longer periods keep the full horizon ahead.
   const targets = ds.flatMap(d => d.data.filter(p => p && p.part === 'forecast').map(p => p.x));
@@ -9300,10 +9470,11 @@ function renderFlMain(now, H, o = {}){
     plugins: { legend: { display: false }, tooltip: { ...FL_TOOLTIP, filter: i => i.raw && i.raw.y !== null,
       callbacks: { title: items => (items.length ? fmtUtc(items[0].parsed.x) : ''),
         label: i => { const r = i.raw && i.raw.r; if(!r) return i.dataset.label + (i.raw && i.raw.live ? ' (now)' : '') + ': ' + flUsd(i.parsed.y);
-          if(i.dataset.label === 'Actual at target') return `Actual at ${r.horizon} h target: ${flUsd(r.actualPrice)} (${flPp(r.actualRet)})`;
-          if(i.dataset.label === 'Chronos-2 q10–q90') return `Chronos-2 q10–q90: ${flUsd(r.q10)}–${flUsd(r.q90)}`;
+          const e = ev(r);
+          if(i.dataset.label === 'Actual at target') return [`Actual at ${r.horizon} h target: ${flUsd(e.actualPrice)}`, `nearest recorded price, ${e.offsetMin >= 0 ? '+' : '−'}${Math.abs(e.offsetMin).toFixed(1)} min from the target`];
+          if(i.dataset.label === 'Chronos-2 q10–q90') return [`Chronos-2 q10–q90: ${flUsd(r.q10)}–${flUsd(r.q90)}`, ...qsTooltipLines(e)];
           return i.raw.part === 'origin' ? `${FL_MODELS[r.model].label} origin ${flUsd(r.p0)} · ${r.horizon} h`
-            : [`${FL_MODELS[r.model].label} ${r.horizon} h: ${flUsd(r.forecastPrice)} (${flPp(r.predRet)}, ${r.direction})`, r.status === 'resolved' ? `actual ${flUsd(r.actualPrice)} (${flPp(r.actualRet)}) · ${r.correct === 1 ? 'right' : 'wrong'}` : 'outcome pending'];
+            : [`${FL_MODELS[r.model].label} ${r.horizon} h: ${flUsd(r.forecastPrice)} (${flPp(r.predRet)}, ${r.direction})`, ...(e.join === 'ok' ? [`actual ${flUsd(e.actualPrice)}`] : []), ...qsTooltipLines(e)];
         } } } } } });
 }
 function renderFlPerformance(now, H){

@@ -1,0 +1,501 @@
+{
+ "_fixture_note": "Copy of qui44/chart_summary.json (research-data/qui44-chart-summary 3a98856) without the per-forecast rows; used only by tests/e2e/qui45-chart-smoke.cjs.",
+ "generated_utc": "2026-12-14T20:14:57Z",
+ "horizons": {
+  "12": {
+   "matched": {
+    "comparisons": {
+     "chronos_vs_no_change": {
+      "day_clusters": 31,
+      "direction": "a_worse",
+      "established": false,
+      "mean_ci95": [
+       -0.191817,
+       0.442612
+      ],
+      "mean_diff_pp": 0.113134,
+      "median_diff_pp": 0.151143,
+      "n": 32,
+      "share_a_worse": 0.59375,
+      "signflip_p": 0.498775
+     },
+     "timesfm_vs_chronos": {
+      "day_clusters": 31,
+      "direction": "a_worse",
+      "established": false,
+      "mean_ci95": [
+       -0.088467,
+       0.691936
+      ],
+      "mean_diff_pp": 0.265092,
+      "median_diff_pp": -0.020783,
+      "n": 32,
+      "share_a_worse": 0.5,
+      "signflip_p": 0.219539
+     },
+     "timesfm_vs_no_change": {
+      "day_clusters": 31,
+      "direction": "a_worse",
+      "established": true,
+      "mean_ci95": [
+       0.066226,
+       0.744871
+      ],
+      "mean_diff_pp": 0.378226,
+      "median_diff_pp": 0.168843,
+      "n": 32,
+      "share_a_worse": 0.59375,
+      "signflip_p": 0.033648
+     }
+    },
+    "n": 32,
+    "window_utc": [
+     "2026-10-31T12:01:10Z",
+     "2026-12-13T03:01:21Z"
+    ]
+   },
+   "matched_sensitivities": {
+    "chronos_pinned_revision_only": {
+     "comparisons": {
+      "chronos_vs_no_change": {
+       "day_clusters": 22,
+       "direction": "a_worse",
+       "established": false,
+       "mean_ci95": [
+        -0.258201,
+        0.568282
+       ],
+       "mean_diff_pp": 0.139279,
+       "median_diff_pp": 0.119832,
+       "n": 23,
+       "share_a_worse": 0.521739,
+       "signflip_p": 0.531823
+      },
+      "timesfm_vs_chronos": {
+       "day_clusters": 22,
+       "direction": "a_worse",
+       "established": false,
+       "mean_ci95": [
+        -0.178678,
+        0.852086
+       ],
+       "mean_diff_pp": 0.263925,
+       "median_diff_pp": 0.057776,
+       "n": 23,
+       "share_a_worse": 0.521739,
+       "signflip_p": 0.40243
+      },
+      "timesfm_vs_no_change": {
+       "day_clusters": 22,
+       "direction": "a_worse",
+       "established": false,
+       "mean_ci95": [
+        -0.015732,
+        0.89699
+       ],
+       "mean_diff_pp": 0.403204,
+       "median_diff_pp": 0.091043,
+       "n": 23,
+       "share_a_worse": 0.565217,
+       "signflip_p": 0.107395
+      }
+     },
+     "n": 23,
+     "window_utc": [
+      "2026-11-15T18:01:02Z",
+      "2026-12-13T03:01:21Z"
+     ]
+    },
+    "timesfm_label_original_only": {
+     "comparisons": {
+      "chronos_vs_no_change": {
+       "day_clusters": 31,
+       "direction": "a_worse",
+       "established": false,
+       "mean_ci95": [
+        -0.191817,
+        0.442612
+       ],
+       "mean_diff_pp": 0.113134,
+       "median_diff_pp": 0.151143,
+       "n": 32,
+       "share_a_worse": 0.59375,
+       "signflip_p": 0.498775
+      },
+      "timesfm_vs_chronos": {
+       "day_clusters": 31,
+       "direction": "a_worse",
+       "established": false,
+       "mean_ci95": [
+        -0.088467,
+        0.691936
+       ],
+       "mean_diff_pp": 0.265092,
+       "median_diff_pp": -0.020783,
+       "n": 32,
+       "share_a_worse": 0.5,
+       "signflip_p": 0.219539
+      },
+      "timesfm_vs_no_change": {
+       "day_clusters": 31,
+       "direction": "a_worse",
+       "established": true,
+       "mean_ci95": [
+        0.066226,
+        0.744871
+       ],
+       "mean_diff_pp": 0.378226,
+       "median_diff_pp": 0.168843,
+       "n": 32,
+       "share_a_worse": 0.59375,
+       "signflip_p": 0.033648
+      }
+     },
+     "n": 32,
+     "window_utc": [
+      "2026-10-31T12:01:10Z",
+      "2026-12-13T03:01:21Z"
+     ]
+    }
+   },
+   "models": {
+    "chronos": {
+     "ape_median_pct": 1.272726,
+     "ape_p90_pct": 5.704934,
+     "eligible_n": 32,
+     "interval_q10_q90": {
+      "hit_rate": 0.65625,
+      "judgement": "too_few_to_judge",
+      "n": 32,
+      "nominal": 0.8,
+      "wilson95": [
+       0.483111,
+       0.795896
+      ]
+     },
+     "no_change_ape_median_pct": 1.639938,
+     "segments": {
+      "revision_pinned": {
+       "ape_median_pct": 1.177222,
+       "n": 23,
+       "status": "estimate"
+      },
+      "revision_unpinned": {
+       "ape_median_pct": 1.758348,
+       "n": 9,
+       "status": "insufficient (n < 20): descriptive only"
+      }
+     },
+     "sufficient": true,
+     "window_utc": [
+      "2026-10-31T12:01:10Z",
+      "2026-12-13T03:01:21Z"
+     ]
+    },
+    "timesfm": {
+     "ape_median_pct": 0.912081,
+     "ape_p90_pct": 3.714547,
+     "eligible_n": 69,
+     "no_change_ape_median_pct": 0.73072,
+     "segments": {
+      "label_non_original": {
+       "ape_median_pct": 0.624678,
+       "n": 6,
+       "status": "insufficient (n < 20): descriptive only"
+      },
+      "label_original": {
+       "ape_median_pct": 1.043853,
+       "n": 63,
+       "status": "estimate"
+      }
+     },
+     "sufficient": true,
+     "window_utc": [
+      "2026-09-06T15:00:12Z",
+      "2026-12-13T03:01:21Z"
+     ]
+    }
+   }
+  },
+  "24": {
+   "matched": {
+    "comparisons": {
+     "chronos_vs_no_change": {
+      "day_clusters": 30,
+      "direction": "a_worse",
+      "established": false,
+      "mean_ci95": [
+       -0.060115,
+       0.823982
+      ],
+      "mean_diff_pp": 0.362196,
+      "median_diff_pp": 0.376796,
+      "n": 31,
+      "share_a_worse": 0.709677,
+      "signflip_p": 0.117194
+     },
+     "timesfm_vs_chronos": {
+      "day_clusters": 30,
+      "direction": "a_worse",
+      "established": false,
+      "mean_ci95": [
+       -0.137905,
+       1.280679
+      ],
+      "mean_diff_pp": 0.507694,
+      "median_diff_pp": 0.169972,
+      "n": 31,
+      "share_a_worse": 0.677419,
+      "signflip_p": 0.187491
+     },
+     "timesfm_vs_no_change": {
+      "day_clusters": 30,
+      "direction": "a_worse",
+      "established": true,
+      "mean_ci95": [
+       0.155243,
+       1.751964
+      ],
+      "mean_diff_pp": 0.86989,
+      "median_diff_pp": 0.312001,
+      "n": 31,
+      "share_a_worse": 0.741935,
+      "signflip_p": 0.025499
+     }
+    },
+    "n": 31,
+    "window_utc": [
+     "2026-10-31T12:01:10Z",
+     "2026-12-12T00:01:05Z"
+    ]
+   },
+   "matched_sensitivities": {
+    "chronos_pinned_revision_only": {
+     "comparisons": {
+      "chronos_vs_no_change": {
+       "day_clusters": 21,
+       "direction": "a_worse",
+       "established": false,
+       "mean_ci95": [
+        0.04606,
+        1.163318
+       ],
+       "mean_diff_pp": 0.559387,
+       "median_diff_pp": 0.466304,
+       "n": 22,
+       "share_a_worse": 0.727273,
+       "signflip_p": 0.059747
+      },
+      "timesfm_vs_chronos": {
+       "day_clusters": 21,
+       "direction": "a_worse",
+       "established": false,
+       "mean_ci95": [
+        -0.381127,
+        1.60916
+       ],
+       "mean_diff_pp": 0.518074,
+       "median_diff_pp": 0.29014,
+       "n": 22,
+       "share_a_worse": 0.681818,
+       "signflip_p": 0.386031
+      },
+      "timesfm_vs_no_change": {
+       "day_clusters": 21,
+       "direction": "a_worse",
+       "established": false,
+       "mean_ci95": [
+        0.094453,
+        2.295745
+       ],
+       "mean_diff_pp": 1.077461,
+       "median_diff_pp": 0.314706,
+       "n": 22,
+       "share_a_worse": 0.772727,
+       "signflip_p": 0.058797
+      }
+     },
+     "n": 22,
+     "window_utc": [
+      "2026-11-15T18:01:02Z",
+      "2026-12-12T00:01:05Z"
+     ]
+    },
+    "timesfm_label_original_only": {
+     "comparisons": {
+      "chronos_vs_no_change": {
+       "day_clusters": 28,
+       "direction": "a_worse",
+       "established": false,
+       "mean_ci95": [
+        -0.154261,
+        0.732839
+       ],
+       "mean_diff_pp": 0.263744,
+       "median_diff_pp": 0.367324,
+       "n": 29,
+       "share_a_worse": 0.689655,
+       "signflip_p": 0.265487
+      },
+      "timesfm_vs_chronos": {
+       "day_clusters": 28,
+       "direction": "a_worse",
+       "established": false,
+       "mean_ci95": [
+        -0.180299,
+        1.306542
+       ],
+       "mean_diff_pp": 0.489081,
+       "median_diff_pp": 0.157105,
+       "n": 29,
+       "share_a_worse": 0.655172,
+       "signflip_p": 0.255637
+      },
+      "timesfm_vs_no_change": {
+       "day_clusters": 28,
+       "direction": "a_worse",
+       "established": false,
+       "mean_ci95": [
+        0.037127,
+        1.656768
+       ],
+       "mean_diff_pp": 0.752824,
+       "median_diff_pp": 0.25309,
+       "n": 29,
+       "share_a_worse": 0.724138,
+       "signflip_p": 0.068997
+      }
+     },
+     "n": 29,
+     "window_utc": [
+      "2026-10-31T12:01:10Z",
+      "2026-12-12T00:01:05Z"
+     ]
+    }
+   },
+   "models": {
+    "chronos": {
+     "ape_median_pct": 1.979334,
+     "ape_p90_pct": 6.024033,
+     "eligible_n": 31,
+     "interval_q10_q90": {
+      "hit_rate": 0.677419,
+      "judgement": "too_few_to_judge",
+      "n": 31,
+      "nominal": 0.8,
+      "wilson95": [
+       0.50141,
+       0.814306
+      ]
+     },
+     "no_change_ape_median_pct": 1.682671,
+     "segments": {
+      "revision_pinned": {
+       "ape_median_pct": 1.988369,
+       "n": 22,
+       "status": "estimate"
+      },
+      "revision_unpinned": {
+       "ape_median_pct": 1.979334,
+       "n": 9,
+       "status": "insufficient (n < 20): descriptive only"
+      }
+     },
+     "sufficient": true,
+     "window_utc": [
+      "2026-10-31T12:01:10Z",
+      "2026-12-12T00:01:05Z"
+     ]
+    },
+    "timesfm": {
+     "ape_median_pct": 1.535128,
+     "ape_p90_pct": 4.572109,
+     "eligible_n": 68,
+     "no_change_ape_median_pct": 1.263022,
+     "segments": {
+      "label_non_original": {
+       "ape_median_pct": 3.633496,
+       "n": 4,
+       "status": "insufficient (n < 20): descriptive only"
+      },
+      "label_original": {
+       "ape_median_pct": 1.467487,
+       "n": 64,
+       "status": "estimate"
+      }
+     },
+     "sufficient": true,
+     "window_utc": [
+      "2026-09-06T15:00:12Z",
+      "2026-12-12T00:01:05Z"
+     ]
+    }
+   }
+  }
+ },
+ "label": "CryptoPulse V2 research (EXP-004 TimesFM 2.5, EXP-008 Chronos-2), BTC. Not CryptoPredict X; not production-model accuracy. Informational, not financial advice.",
+ "not_evaluable": {
+  "assets": [
+   "LINK",
+   "ETH",
+   "SOL",
+   "HYPE"
+  ],
+  "horizons_h": [
+   1,
+   4
+  ],
+  "reason": "no TimesFM 2.5 or Chronos-2 forecast was ever stored for them in CryptoPulse V2"
+ },
+ "relative_buckets": {
+  "cutoffs_z": {
+   "12h": {
+    "q1_max_z": 0.20432,
+    "q2_max_z": 0.733675,
+    "q3_max_z": 1.205721
+   },
+   "24h": {
+    "q1_max_z": 0.366024,
+    "q2_max_z": 0.732339,
+    "q3_max_z": 1.126249
+   }
+  },
+  "warning": "relative to a small pooled calibration sample; not a quality grade; never shown as a badge"
+ },
+ "rules": {
+  "actual": "nearest deduplicated btc_data price to target_ts, within +/- join_tolerance_minutes; the signed offset of every join is kept",
+  "decision_rule": "established only if the day-block bootstrap mean CI excludes 0 AND the cluster sign-flip p < 0.05",
+  "interval_min_n": 60,
+  "join_tolerance_minutes": 5,
+  "min_eligible_n": 20,
+  "primary_cohort": "live (issued <= 2 h after origin, not retrospective, not a duplicate) and joined within +/- 5 min",
+  "stale_issue_lag_hours": 2
+ },
+ "schema_version": "qui44-chart-summary-1",
+ "snapshot": {
+  "evaluation_cutoff_utc": "2026-12-13T21:01:04Z",
+  "price_series_last_utc": "2026-12-13T21:01:04Z"
+ },
+ "source": {
+  "branch": "ccr-8eb66a3a-kz2m0v",
+  "config_sha256": "232cb1e1efc5bac6d1b14febdca8158cc95d1bebece405602e57e5e2bb45834e",
+  "config_version": "qui44-scorecard-config-3",
+  "extract_sha256": {
+   "PROVENANCE.json": "d8485996437326bc758f655d0d6196614ee83038f26ceac73946feb2d2d79215",
+   "btc_data.csv": "875399a526bb0ca45995221666248eef0160bc87df7d9b0bfac2b034963670ee",
+   "chronos_ledger.json": "f5a32bf64419e674bb8e74b9d465181909ca81f014528cf031ab586868caa3c7",
+   "timesfm_12h.json": "6fcf40808568315a831ba5009f0bf484599652f0bc63e263257d9170808bf177",
+   "timesfm_24h.json": "06684833a0068ab4e93c3103daed2a10cd7e517fa5888071f83b5d7ac1e62c6d"
+  },
+  "path": "research/qui44_scorecard",
+  "repository": "quiquandon-oss/PulseWorkerV2",
+  "results_sha256": "9ac2a582316ec1b1b71f063f249a44878cc6efaea925e6d86160da318d6fa4e7",
+  "rows_sha256": "f884ae16a325723a028ea8315eb5c2944de4a843f8fec67bec29644b4d1f101a",
+  "scorecard_outputs_commit": "586aee4e71a2407012843ab7544b58dfc0229159",
+  "scorecard_version": "qui44-scorecard-3"
+ },
+ "timing": {
+  "reason": "not measurable: both experiments store one value per forecast at the target time only (TimesFM point at the last step; Chronos-2 median, q10, q90 at the last step). No path, no event definition.",
+  "status": "not measurable"
+ }
+}

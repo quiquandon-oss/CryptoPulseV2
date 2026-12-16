@@ -51,9 +51,10 @@ async function mock(ctx){
     await p.screenshot({ path: path.join(OUT, `qui45-cone-390x844-${k}${tag}-viewport.png`) });
   }
   if(!LEDGER_OVERRIDE){
-    await p.click('#pfBtcSummary [data-qs-more] summary'); await p.waitForTimeout(300);
+    // every fold open: comparisons, how to read the bands, More, and the chart note
+    await p.evaluate(() => document.querySelectorAll('#pfBtcSummary details, #pfBtcNote details').forEach((d) => { d.open = true; })); await p.waitForTimeout(300);
     const sec = await p.$('section[aria-labelledby="pfBtcTitle"]');
-    await sec.screenshot({ path: path.join(OUT, 'qui45-cone-390x844-7D-more-expanded.png') });
+    await sec.screenshot({ path: path.join(OUT, 'qui45-cone-390x844-7D-all-expanded.png') });
     console.log('bands', await p.$eval('#pfBtcSummary [data-qs-bands]', (e) => e.textContent.replace(/\s+/g, ' ')));
   }
   console.log('errors', errs.length, errs.join('; '));

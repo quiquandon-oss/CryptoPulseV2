@@ -25,7 +25,7 @@ The clock is fixed at 2026-12-13 21:30 UTC. Fixed and sticky navigation bars are
 | `qui45-cone-390x844-12H*.png` | 12H window. The cone of the latest 24 h forecast extends past "now" to its target. |
 | `qui45-cone-390x844-24H*.png` | 24H window. |
 | `qui45-cone-390x844-7D*.png` | 7D window. The cone is labelled "Chronos-2 latest 24 h range, per 3 h step". |
-| `qui45-cone-390x844-7D-more-expanded.png` | "More: method and source" open, with the band method and the cone disclosure. |
+| `qui45-cone-390x844-7D-all-expanded.png` | Every fold open: matched comparisons, "How to read the bands", "More: method and source" and "How to read this chart". |
 | `qui45-cone-390x844-24H-fallback-no-path*.png` | Same data without `quantile_path` (all forecasts before 16 Dec). No cone; the q10–q90 bar stays and the note says why. |
 
 `*-viewport.png` is what the phone screen shows around the plot; the plain file is the whole card.

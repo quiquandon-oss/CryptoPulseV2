@@ -106,6 +106,14 @@ const chartInfo = (p) => p.evaluate(() => { const c = _fl.charts.pfBtcChart, by 
       ok(/latest 24 h range, per 3 h step/.test(cone.legend) && /q05–q95, q10–q90, q25–q75/.test(cone.note), `${L}: 7D window labels the cone as the latest 24 h forecast`);
       ok(/price at that step, not the chance of touching it earlier/.test(cone.note) && /No percentages are shown/.test(cone.note) && /lines between steps are visual only/.test(cone.note), `${L}: note states the terminal-price event and no percentages`);
       ok(!/\d\s*%/.test(cone.legend + cone.note.slice(cone.note.indexOf('Shaded:'))), `${L}: no probability percentage in the cone legend or note`);
+      const fold = await p.evaluate(() => { const n = document.getElementById('pfBtcNote'), d = n.querySelector('details[data-fl-note-more]'), c = document.querySelector('#pfBtcSummary details[data-qs-fold="cmp"]');
+        return { lead: (n.querySelector('[data-fl-note-lead]') || {}).textContent || '', noteClosed: !!d && !d.open, cmpClosed: !!c && !c.open, cmpSum: c ? c.querySelector('summary').textContent : '' }; });
+      ok(fold.noteClosed && /not the chance of touching it earlier\. No percentages\./.test(fold.lead), `${L}: chart note collapsed by default; the lead keeps the cone event and "No percentages"`);
+      ok(fold.cmpClosed && /Matched comparisons \(n \d+\): 1 of 3 established/.test(fold.cmpSum), `${L}: comparisons collapsed by default with "1 of 3 established" visible (${fold.cmpSum})`);
+      await p.click('#pfBtcSummary details[data-qs-fold="cmp"] summary'); await p.click('#pfBtcNote details summary');
+      await p.evaluate(() => _qs.rerender.pfBtcChart()); await p.waitForTimeout(200);
+      ok(await p.evaluate(() => document.querySelector('#pfBtcSummary details[data-qs-fold="cmp"]').open && document.querySelector('#pfBtcNote details').open), `${L}: opened folds stay open across a re-render`);
+      await p.click('#pfBtcSummary details[data-qs-fold="cmp"] summary'); await p.click('#pfBtcNote details summary');
       ok(await p.$eval('#pfBtcSummary [data-qs-bands]', (e) => e.dataset.qsBands) === 'unavailable', `${L}: rows-free summary → bands state "unavailable", no bands invented`);
     }
     if(!EXTRACT){

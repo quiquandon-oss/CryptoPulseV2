@@ -2207,7 +2207,7 @@ function flChronosRows(res){
     out.push({ model: 'chronos', version: [r.model_id, r.model_revision_resolved ? String(r.model_revision_resolved).slice(0, 7) : null].filter(Boolean).join('@') || null, id: r.id, source: r.forecast_file + (resolved && r.resolution_file ? ' + ' + r.resolution_file : ''),
       coin: r.coin || 'BTC', horizon: r.horizon_hours, originTs: origin, issuedTs: flNum(r.issued_ts), targetTs: flNum(r.target_ts), p0,
       forecastPrice: flNum(r.forecast_median), predRet: flNum(r.predicted_return_pct), direction: r.direction || null,
-      q10: flNum(r.forecast_q10), q90: flNum(r.forecast_q90),
+      q10: flNum(r.forecast_q10), q90: flNum(r.forecast_q90), qpath: qsQuantilePath(r),
       persistenceDirection: r.persistence_direction || null, persistenceCorrect: resolved && (r.persistence_correct === 0 || r.persistence_correct === 1) ? r.persistence_correct : null,
       status: resolved ? 'resolved' : (r.status === 'resolution_unreadable' ? 'unreadable' : 'pending'),
       actualRet: resolved ? r.actual_return_pct : null, actualDir: resolved ? r.actual_direction : null,
@@ -5038,7 +5038,65 @@ function qsSummaryModel(res, H){
   return { state: 'ok', header: QS_HEADER, label: s.label || '', horizon: H, models, comparisons, sensitivities: sens, matchedN: h.matched.n,
     chips: [`Timing: ${s.timing && s.timing.status ? s.timing.status : 'not measurable'}`].concat(ivText ? [ivText] : []),
     timingReason: s.timing && s.timing.reason || '', rules: s.rules || {}, source: s.source || {}, snapshot: s.snapshot || {}, generated: s.generated_utc || null,
-    bucketsWarning: s.relative_buckets && s.relative_buckets.warning || null, notEvaluable: s.not_evaluable || null };
+    bucketsWarning: s.relative_buckets && s.relative_buckets.warning || null, notEvaluable: s.not_evaluable || null, bands: qsBandModel(s, H) };
+}
+// QUI-45 (PulseWorkerV2 #258): the 21 levels Chronos-2 was trained on, stored per forecast step from 16 Dec 2026.
+var QS_QPATH_LEVELS = [0.01, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.45, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8, 0.85, 0.9, 0.95, 0.99];
+// Shaded ranges of the cone, outer to inner. Quantile names only: no probability is shown (calibration not yet judged).
+var QS_CONE_PAIRS = [[0.05, 0.95], [0.1, 0.9], [0.25, 0.75]];
+// Ledger row -> { stepMs, steps } or null. Anything off (levels, step count, a non-finite or out-of-order value, a last step
+// that disagrees with the headline q10 / median / q90) -> null, so the chart falls back to the q10–q90 bar at the target.
+function qsQuantilePath(r){
+  if(!r || !Array.isArray(r.quantile_path) || !Array.isArray(r.quantile_path_levels)) return null;
+  const lv = r.quantile_path_levels, P = r.quantile_path, stepMs = r.step_ms;
+  if(lv.length !== QS_QPATH_LEVELS.length || lv.some((q, i) => q !== QS_QPATH_LEVELS[i])) return null;
+  if(typeof stepMs !== 'number' || !isFinite(stepMs) || stepMs <= 0 || !P.length) return null;
+  if(typeof r.forecast_horizon_steps === 'number' && P.length !== r.forecast_horizon_steps) return null;
+  for(const st of P){
+    if(!Array.isArray(st) || st.length !== lv.length) return null;
+    for(let i = 0; i < st.length; i++){ if(typeof st[i] !== 'number' || !isFinite(st[i]) || (i && st[i] < st[i - 1])) return null; }
+  }
+  const last = P[P.length - 1], at = (q) => last[QS_QPATH_LEVELS.indexOf(q)];
+  if(at(0.1) !== r.forecast_q10 || at(0.5) !== r.forecast_median || at(0.9) !== r.forecast_q90) return null;
+  return { stepMs, steps: P.map((st) => st.slice()) };
+}
+// Cone of one forecast row: per QS_CONE_PAIRS range, points from the origin (zero width, the price fed to the model)
+// through every stored step at originTs + k * stepMs. Stored values only: nothing between steps is computed here.
+function qsConeBands(r){
+  if(!r || !r.qpath || typeof r.originTs !== 'number' || typeof r.p0 !== 'number') return [];
+  const { stepMs, steps } = r.qpath, ix = (q) => QS_QPATH_LEVELS.indexOf(q);
+  return QS_CONE_PAIRS.map(([lo, hi]) => ({ lo, hi,
+    pts: [{ x: r.originTs, lo: r.p0, hi: r.p0 }].concat(steps.map((st, k) => ({ x: r.originTs + (k + 1) * stepMs, lo: st[ix(lo)], hi: st[ix(hi)] }))) }));
+}
+// Linear-interpolation quantile of a numeric array (p in [0, 1]).
+function qsQuantile(a, p){
+  const v = a.slice().sort((x, y) => x - y); if(!v.length) return null;
+  const k = (v.length - 1) * p, f = Math.floor(k), c = Math.min(f + 1, v.length - 1);
+  return v[f] + (v[c] - v[f]) * (k - f);
+}
+// Benchmark-relative quartile bands for horizon H, from the published rows: the matched cohort is every origin where both
+// models have a live forecast joined within ±5 min. Cut-offs = quartiles of the no-change error on that cohort, so the
+// no-change row reads about 25 / 25 / 25 / 25 by construction. In-sample, not a quality grade.
+function qsBandModel(s, H){
+  const rows = s && Array.isArray(s.rows) ? s.rows : null;
+  if(!rows) return { state: 'unavailable', reason: 'The published rows are not in the research summary.' };
+  const by = new Map();
+  for(const x of rows){
+    if(!x || x.horizon !== H || x.population !== 'live' || x.join !== 'ok' || typeof x.ape_pct !== 'number' || typeof x.no_change_ape_pct !== 'number') continue;
+    if(!by.has(x.origin_ts)) by.set(x.origin_ts, {});
+    by.get(x.origin_ts)[x.model] = x;
+  }
+  const M = [...by.values()].filter((v) => v.timesfm && v.chronos);
+  const minN = s.rules && typeof s.rules.min_eligible_n === 'number' ? s.rules.min_eligible_n : 20;
+  if(M.length < minN) return { state: 'insufficient', n: M.length, minN };
+  const nc = M.map((v) => v.timesfm.no_change_ape_pct);
+  const cuts = [0.25, 0.5, 0.75].map((p) => qsQuantile(nc, p));
+  const band = (v) => (v <= cuts[0] ? 0 : v <= cuts[1] ? 1 : v <= cuts[2] ? 2 : 3);
+  const count = (a) => { const c = [0, 0, 0, 0]; a.forEach((v) => { c[band(v)] += 1; }); return c; };
+  const out = ['timesfm', 'chronos'].map((m) => { const a = M.map((v) => v[m].ape_pct), med = qsQuantile(a, 0.5);
+    return { key: m, counts: count(a), median: med, medianBand: band(med) + 1 }; });
+  out.push({ key: 'no_change', counts: count(nc), median: qsQuantile(nc, 0.5), medianBand: null });
+  return { state: 'ok', n: M.length, cuts, rows: out };
 }
 // ---- END view-model helpers ----
 
@@ -9192,9 +9250,24 @@ function renderSettings(){
     `<details class="st-grp" data-grp="dev"><summary><span class="st-gt">Developer</span><span class="st-chev" aria-hidden="true"></span></summary><div><a class="st-btn ${staging ? '' : 'st-warn'}" href="${esc(href(!staging))}" onclick="return ${staging ? 'true' : "confirm('Switch to the test server? Data there is for testing only.')"}">${staging ? 'Switch back to the live server ›' : 'Use the test server (testing only) ›'}</a><p class="st-sub">Asks before switching. Data there is for testing only.</p></div></details>`;
 }
 
+// QUI-45: paints the stored Chronos-2 quantile ranges (qsConeBands output) behind the datasets. Canvas painting only:
+// every vertex is a stored value; nothing is computed between steps.
+function qsDrawCone(chart, cone){
+  if(!cone || !cone.length) return;
+  const { ctx, chartArea: A, scales: { x, y } } = chart;
+  ctx.save(); ctx.beginPath(); ctx.rect(A.left, A.top, A.width, A.height); ctx.clip();
+  cone.forEach((b, i) => { ctx.beginPath();
+    b.pts.forEach((p, k) => { const px = x.getPixelForValue(p.x), py = y.getPixelForValue(p.hi); if(k) ctx.lineTo(px, py); else ctx.moveTo(px, py); });
+    for(let k = b.pts.length - 1; k >= 0; k--) ctx.lineTo(x.getPixelForValue(b.pts[k].x), y.getPixelForValue(b.pts[k].lo));
+    ctx.closePath(); ctx.fillStyle = QS_CONE_FILL[i]; ctx.fill(); });
+  ctx.restore();
+}
 // ---- Forecasting Lab: loading and rendering (all analysis is in the fl* view models above) ----
 var FL_LEDGER_URL = 'https://raw.githubusercontent.com/quiquandon-oss/PulseWorkerV2/refs/heads/research-data/exp008-chronos/exp008_chronos/derived/ledger.json';
 // QUI-45: read-only QUI-44 v3 research summary (CryptoPulse V2 research only; generated from the frozen scorecard outputs).
+var QS_CONE_EXTENT = 'Chronos-2 range extent';   // hidden dataset: keeps the cone inside the y axis
+var QS_CONE_FILL = ['rgba(244,114,182,0.10)', 'rgba(244,114,182,0.16)', 'rgba(244,114,182,0.26)'];
+var QS_BAND_COLORS = ['#CFFAFE', '#67E8F9', '#0E7490', '#164E63'];   // Q1–Q4: one neutral sequential hue, no good/bad colours
 var QS_SUMMARY_URL = 'https://raw.githubusercontent.com/quiquandon-oss/CryptoPulseV2/refs/heads/research-data/qui44-chart-summary/qui44/chart_summary.json';
 var _qs = { showExcluded: false, rerender: {} };
 var FL_PEV1_URL = 'https://raw.githubusercontent.com/quiquandon-oss/PulseWorkerV2/main/research/evaluations/2026-11-01-pev1-report.json';
@@ -9367,14 +9440,15 @@ function flLegendItems(ds){
 function flLegendHtml(items){
   const sw = { line: (c) => `<span class="inline-block w-4 h-0.5" style="background:${c}"></span>`, dash: (c) => `<span class="inline-block w-4 border-t-2 border-dashed" style="border-color:${c}"></span>`,
     bar: (c) => `<span class="inline-block w-1.5 h-3 rounded-sm" style="background:${c}"></span>`, diamond: (c) => `<span class="inline-block w-2 h-2 rotate-45" style="background:${c}"></span>`,
-    origin: (c) => `<span class="inline-block w-2 h-2 rounded-full border" style="border-color:${c}"></span>`, fdiamond: (c) => `<span class="inline-block w-1.5 h-1.5 rotate-45" style="background:${c}"></span>` };
+    origin: (c) => `<span class="inline-block w-2 h-2 rounded-full border" style="border-color:${c}"></span>`, cone: (c) => `<span class="inline-block w-4 h-2.5" style="background:linear-gradient(180deg,rgba(244,114,182,.12),rgba(244,114,182,.4) 50%,rgba(244,114,182,.12))"></span>`, fdiamond: (c) => `<span class="inline-block w-1.5 h-1.5 rotate-45" style="background:${c}"></span>` };
   return items.map((it) => {
     const none = it.n === 0;
     const count = it.n == null ? '' : none ? ' <span class="text-[#98A4A8]">(none)</span>' : ` <span class="font-mono-data text-[#98A4A8]">(${it.n})</span>`;
     return `<span role="listitem" data-fl-legend="${it.key}" data-n="${it.n == null ? '' : it.n}" title="${none ? 'Nothing of this series in the selected period' : ''}" class="flex items-center gap-1.5 whitespace-nowrap ${it.n == null ? 'text-[#98A4A8] text-[11px]' : ''}" style="${none ? 'opacity:.5' : ''}">${sw[it.swatch](it.color)}${esc(it.label)}${count}</span>`;
   }).join('');
 }
-// QUI-45 summary strip, drawn above the BTC forecast-vs-actual chart. Text only: no badge, no composite score, no winner.
+// QUI-45 summary strip, drawn above the BTC forecast-vs-actual chart. No badge, no composite score, no winner; the quartile
+// bands are benchmark-relative and labelled as such.
 function qsStripHtml(m, nExcl, showX, chartId){
   const btn = `<button type="button" data-qs-excl="${esc(chartId)}" aria-pressed="${showX}" class="px-2 py-1 rounded-md border border-[#3B494C] text-[11px] text-[#BAC9CD] min-h-[32px]">${showX ? 'Hide excluded' : 'Show excluded'} (${nExcl})</button>`;
   if(!m || m.state !== 'ok') return `<div class="rounded-xl border border-[#3B494C] bg-[#0B0E11] p-2.5 mb-2 text-[12px] text-[#BAC9CD]" data-qs-state="unavailable"><p class="font-semibold text-[#E6E8EC]">${esc(QS_HEADER)}</p><p class="mt-1">${esc(m ? m.reason : 'Loading the research summary…')} The chart still applies the ±5 min actual and the eligibility rules.</p><div class="mt-1.5">${btn}</div></div>`;
@@ -9386,13 +9460,24 @@ function qsStripHtml(m, nExcl, showX, chartId){
     <div class="font-mono-data text-[#98A4A8]">no-change median ${pct(x.noChangeMedianApe)}</div></div>`).join('');
   const cmp = m.comparisons.map((c) => `<li data-qs-cmp="${c.key}" data-established="${c.established}">${esc(c.text)}</li>`).join('');
   const sens = m.sensitivities.map((sv) => `<li><span class="text-[#E6E8EC]">${esc(sv.name.replace(/_/g, ' '))}</span> (n ${sv.n}): ${sv.rows.map((r) => esc(r.text)).join(' ')}</li>`).join('');
-  const src = m.source;
+  const src = m.source, bm = m.bands || { state: 'unavailable', reason: '' };
+  const bandLabel = { timesfm: FL_MODELS.timesfm.label, chronos: FL_MODELS.chronos.label, no_change: 'No-change (reference)' };
+  const bands = bm.state === 'ok' ? `<div class="mt-2" data-qs-bands="ok" data-n="${bm.n}">
+    <div class="flex items-baseline justify-between flex-wrap gap-x-2"><span class="font-semibold text-[#E6E8EC]">Benchmark-relative quartile bands</span><span class="text-[11px] text-[#98A4A8]">error at the ${m.horizon} h target · matched n ${bm.n}</span></div>
+    ${bm.rows.map((r) => `<div class="flex items-center gap-2 mt-1" data-qs-band-row="${r.key}"><span class="w-24 shrink-0 text-[11px] ${r.key === 'no_change' ? 'text-[#98A4A8]' : 'text-[#E6E8EC]'}">${esc(bandLabel[r.key])}</span>
+      <div class="flex flex-1 h-4 rounded overflow-hidden text-[10px] font-semibold" role="img" aria-label="${esc(bandLabel[r.key])}: ${r.counts.map((c, i) => `Q${i + 1} ${c} of ${bm.n}`).join(', ')}">${r.counts.map((c, i) => `<span class="flex items-center justify-center" style="width:${(c / bm.n * 100).toFixed(2)}%;background:${QS_BAND_COLORS[i]};color:${i < 2 ? '#0B0E11' : '#E6E8EC'}" title="Q${i + 1}: ${c} of ${bm.n}">${c / bm.n >= 0.12 ? Math.round(c / bm.n * 100) + '%' : ''}</span>`).join('')}</div></div>`).join('')}
+    <div class="flex flex-wrap gap-x-2 mt-1 text-[11px] text-[#98A4A8]" data-qs-band-cuts>${bm.cuts.map((c, i) => `<span class="flex items-center gap-1"><i class="inline-block w-2 h-2 rounded-sm" style="background:${QS_BAND_COLORS[i]}"></i>Q${i + 1} ≤ ${c.toFixed(2)}%</span>`).join('')}<span class="flex items-center gap-1"><i class="inline-block w-2 h-2 rounded-sm" style="background:${QS_BAND_COLORS[3]}"></i>Q4 > ${bm.cuts[2].toFixed(2)}%</span></div>
+    <p class="mt-1" data-qs-median-band>Median-error band (matched n ${bm.n}): ${bm.rows.filter((r) => r.medianBand).map((r) => `<span style="color:${FL_MODELS[r.key].color}">${esc(bandLabel[r.key])}</span> Q${r.medianBand} (median ${r.median.toFixed(2)}%)`).join(' · ')}</p>
+    <p class="mt-0.5 text-[11px] text-[#98A4A8]">Bands are the quartiles of the no-change error on the same ${bm.n} forecasts, so no-change reads about 25% in each by construction. Lower band = smaller error than more of those forecasts. In-sample, this sample only.</p></div>`
+    : `<p class="mt-2 text-[11px] text-[#98A4A8]" data-qs-bands="${bm.state}">Benchmark-relative quartile bands: ${bm.state === 'insufficient' ? `matched n ${bm.n} is below ${bm.minN}: not shown.` : esc(bm.reason || 'not available.')}</p>`;
   const more = `<details class="mt-1.5" data-qs-more><summary class="cursor-pointer text-[#BAC9CD]">More: method and source</summary><ul class="list-disc pl-4 mt-1 space-y-1 text-[#BAC9CD]">
     <li>${esc(m.label)}</li>
     <li>The figures above are the frozen scorecard, as published. The chart applies the same rules to the forecasts it draws.</li>
     <li>Actual at target: the recorded BTC price nearest the target within ±${esc(m.rules.join_tolerance_minutes ?? 5)} min. No price that close: no diamond and not scored. Prices are write times of the price log, within seconds of the quote, not exchange bar times.</li>
     <li>Eligible = live: issued at most ${esc(m.rules.stale_issue_lag_hours ?? 2)} h after its origin, before its target, and not a duplicate of an earlier forecast for the same origin (the first issued is kept). Stale, retrospective and duplicate forecasts are hidden unless "Show excluded" is on.</li>
     <li>APE = |forecast − actual| / actual. No-change = the price at the origin used as the forecast. Matched comparisons use the origins both models scored (n ${m.matchedN}).</li>
+    <li>Quartile bands: the matched cohort is every origin where both models have a live forecast joined within ±5 min. Q1–Q4 are cut at the 25th, 50th and 75th percentiles of the no-change error on that cohort. They are relative to this sample and this benchmark, estimated in-sample, and not validated as quality standards. Median-error band = the band holding the model's median error on the same cohort; it is not an overall rating.</li>
+    <li>Shaded cone: Chronos-2's stored quantiles (q05–q95, q10–q90, q25–q75 of the 21 levels it was trained on) at each 3 h step of the latest eligible ${m.horizon} h forecast in view, for BTC's price at that step. It is not the probability of touching a level before then, and on 7D / 1M / All it is still a ${m.horizon} h forecast. No percentages are shown: the model's stated ranges are not yet calibrated (${esc(m.chips[1] || 'interval coverage not available')}), and they stay hidden until each horizon reaches n ≥ ${esc(m.rules.interval_min_n ?? 60)} out of sample. Forecasts issued before 16 Dec 2026 have no stored steps: only their q10–q90 bar at the target is drawn.</li>
     <li>${esc(m.rules.decision_rule || '')}. Groups with fewer than ${esc(m.rules.min_eligible_n ?? 20)} eligible forecasts are descriptive only.</li>
     <li>Sensitivities (consistency checks, never a replacement for the primary result):<ul class="list-disc pl-4">${sens}</ul></li>
     <li>${esc(m.timingReason)}</li>
@@ -9403,7 +9488,7 @@ function qsStripHtml(m, nExcl, showX, chartId){
   return `<div class="rounded-xl border border-[#3B494C] bg-[#0B0E11] p-2.5 mb-2 text-[12px] text-[#BAC9CD]" data-qs-state="ok" data-qs-h="${m.horizon}">
     <div class="flex items-baseline justify-between flex-wrap gap-x-2"><span class="font-semibold text-[#E6E8EC]" data-qs-header>${esc(m.header)}</span><span class="text-[11px] text-[#98A4A8]">QUI-44 scorecard · ${m.horizon} h · data to ${esc(day(m.snapshot.evaluation_cutoff_utc))}</span></div>
     <div class="grid grid-cols-2 gap-2 mt-1.5">${models}</div>
-    <ul class="mt-1.5 space-y-0.5" aria-label="Matched comparisons">${cmp}</ul>
+    <ul class="mt-1.5 space-y-0.5" aria-label="Matched comparisons">${cmp}</ul>${bands}
     <div class="flex flex-wrap gap-1.5 mt-1.5">${m.chips.map((c) => `<span class="px-2 py-0.5 rounded-full border border-[#3B494C] text-[11px]" data-qs-chip>${esc(c)}</span>`).join('')}</div>
     <div class="flex items-center flex-wrap gap-2 mt-1.5">${btn}</div>${more}</div>`;
 }
@@ -9423,7 +9508,7 @@ function renderFlMain(now, H, o = {}){
   if(live.length) ds.push({ label: 'BTC live', data: live, borderColor: '#00E0FF', backgroundColor: '#00E0FF', borderWidth: 1.25, tension: 0, spanGaps: false, order: 3,
     pointRadius: c => (c.raw && c.raw.live ? 4 : 0), pointBackgroundColor: '#00E0FF' });
   const barStep = Math.max(60000, (per[2] === Infinity ? Math.max(now - FL_SEAL_END, 86400000) : per[2]) * 0.004);
-  let nExcl = 0;
+  let nExcl = 0, coneRow = null, cone = [];
   const shown = [];
   for(const m of ['timesfm', 'chronos']){
     const rows = (m === 'timesfm' ? D.timesfm : D.chronos).filter(inRange).filter(r => r.forecastPrice !== null && r.targetTs !== null);
@@ -9442,6 +9527,11 @@ function renderFlMain(now, H, o = {}){
       const withBand = drawn.filter(r => r.q10 !== null && r.q90 !== null), slots = qsBarSlots(withBand), band = [];
       withBand.forEach((r, i) => { const x = r.targetTs + (slots[i].slot - (slots[i].of - 1) / 2) * barStep; band.push({ x, y: r.q10, r }, { x, y: r.q90, r }, { x, y: null }); });
       ds.push({ label: 'Chronos-2 q10–q90', data: band, borderColor: 'rgba(244,114,182,0.45)', borderWidth: 6, pointRadius: 0, spanGaps: false, order: 4 });
+      // QUI-45 cone: the latest eligible Chronos-2 forecast in view only; drawn when its stored 21-level path is valid.
+      coneRow = keep.slice().sort((a, b) => b.originTs - a.originTs)[0] || null;
+      cone = qsConeBands(coneRow);
+      if(cone.length) ds.push({ label: QS_CONE_EXTENT, data: cone[0].pts.flatMap(p => [{ x: p.x, y: p.lo }, { x: p.x, y: p.hi }]),
+        showLine: false, pointRadius: 0, pointHitRadius: 0, borderWidth: 0, order: 9 });
     }
   }
   // Diamond = the price nearest the target within ±5 min (QUI-44 rule), once per origin and horizon; none when no price that close.
@@ -9452,13 +9542,17 @@ function renderFlMain(now, H, o = {}){
   if(sm){ sm.innerHTML = qsStripHtml(D.qs ? qsSummaryModel(D.qs, H) : null, nExcl, showX, ids.chart);
     const b = sm.querySelector('[data-qs-excl]'); if(b) b.onclick = () => { _qs.showExcluded = !_qs.showExcluded; _qs.rerender[ids.chart](); }; }
   const lg = document.getElementById(ids.legend);
-  if(lg){ const items = flLegendItems(ds); if(showX) items.push({ key: 'excluded', label: 'excluded (stale, retrospective, duplicate)', swatch: 'dash', color: '#6B7280', n: nExcl });
+  if(lg){ const items = flLegendItems(ds);
+    if(cone.length) items.splice(5, 0, { key: 'cone', label: `Chronos-2 latest ${H} h range, per ${Math.round(coneRow.qpath.stepMs / 3600000)} h step`, swatch: 'cone', color: '', n: 1 });
+    if(showX) items.push({ key: 'excluded', label: 'excluded (stale, retrospective, duplicate)', swatch: 'dash', color: '#6B7280', n: nExcl });
     lg.innerHTML = '<span role="listitem" class="text-[11px] text-[#98A4A8] whitespace-nowrap">Plotted in window:</span>' + flLegendHtml(items); }
   const empty = document.getElementById(ids.empty);
   const nF = ds.filter(d => d.label === FL_MODELS.timesfm.label || d.label === FL_MODELS.chronos.label).reduce((s, d) => s + d.data.filter(p => p.part === 'origin').length, 0);
   empty.classList.toggle('hidden', nF > 0 || prices.length > 0 || live.length > 0); empty.classList.toggle('flex', !(nF > 0 || prices.length > 0 || live.length > 0));
   empty.textContent = 'No price data or forecasts in this period.';
-  document.getElementById(ids.note).textContent = `${H} h eligible forecasts in view: ${nF}${nExcl ? ` (${nExcl} excluded ${showX ? 'shown in grey' : 'hidden'})` : ''}. Each dashed line runs from the forecast origin (price fed to the model) to the forecast price at the target time; the diamond is the recorded BTC price nearest the target within ±5 min (no diamond when none is that close). ${per[0] === 'all' ? 'ALL starts at the seal end (9 Oct 2026 21:00 UTC).' : ''}${_live.midTs ? ` Live BTC (cyan, Hyperliquid 5-minute closes + mid price, display only): ${flUsd(_live.mid)} at ${new Date(_live.midTs).toISOString().slice(11, 19)} UTC, refreshed every ${LIVE_REFRESH_MS / 1000} s while this page is open.` : ''}`;
+  const coneNote = cone.length ? ` Shaded: Chronos-2's own range for the BTC price at each stored ${Math.round(coneRow.qpath.stepMs / 3600000)} h step of its latest ${H} h forecast (issued ${fmtUtc(coneRow.originTs)}; shades q05–q95, q10–q90, q25–q75): price at that step, not the chance of touching it earlier. No percentages are shown: calibration is not yet judged.`
+    : coneRow ? ` The latest Chronos-2 forecast in view has no stored per-step range (stored from 16 Dec 2026 onward), so only its q10–q90 bar at the target is drawn.` : '';
+  document.getElementById(ids.note).textContent = `${H} h eligible forecasts in view: ${nF}${nExcl ? ` (${nExcl} excluded ${showX ? 'shown in grey' : 'hidden'})` : ''}. Each dashed line runs from the forecast origin (price fed to the model) to the forecast price at the target time; the diamond is the recorded BTC price nearest the target within ±5 min (no diamond when none is that close). ${per[0] === 'all' ? 'ALL starts at the seal end (9 Oct 2026 21:00 UTC).' : ''}${_live.midTs ? ` Live BTC (cyan, Hyperliquid 5-minute closes + mid price, display only): ${flUsd(_live.mid)} at ${new Date(_live.midTs).toISOString().slice(11, 19)} UTC, refreshed every ${LIVE_REFRESH_MS / 1000} s while this page is open.` : ''}${coneNote}`;
   // 12H / 24H: the axis ends 30 min after the latest forecast target in view (at least 1 h ahead), so the recent price
   // action fills the chart; longer periods keep the full horizon ahead.
   const targets = ds.flatMap(d => d.data.filter(p => p && p.part === 'forecast').map(p => p.x));
@@ -9467,7 +9561,7 @@ function renderFlMain(now, H, o = {}){
     interaction: { mode: 'nearest', intersect: false },
     scales: { x: { type: 'time', min: per[2] === Infinity ? undefined : from, max: xMax, ticks: { ...FL_TICK, maxRotation: 0, autoSkipPadding: 16, maxTicksLimit: window.innerWidth < 640 ? 4 : 8 }, grid: FL_GRID },
       y: { ticks: { ...FL_TICK, callback: v => '$' + Number(v).toLocaleString('en-US') }, grid: FL_GRID } },
-    plugins: { legend: { display: false }, tooltip: { ...FL_TOOLTIP, filter: i => i.raw && i.raw.y !== null,
+    plugins: { legend: { display: false }, tooltip: { ...FL_TOOLTIP, filter: i => i.raw && i.raw.y !== null && i.dataset.label !== QS_CONE_EXTENT,
       callbacks: { title: items => (items.length ? fmtUtc(items[0].parsed.x) : ''),
         label: i => { const r = i.raw && i.raw.r; if(!r) return i.dataset.label + (i.raw && i.raw.live ? ' (now)' : '') + ': ' + flUsd(i.parsed.y);
           const e = ev(r);
@@ -9475,7 +9569,8 @@ function renderFlMain(now, H, o = {}){
           if(i.dataset.label === 'Chronos-2 q10–q90') return [`Chronos-2 q10–q90: ${flUsd(r.q10)}–${flUsd(r.q90)}`, ...qsTooltipLines(e)];
           return i.raw.part === 'origin' ? `${FL_MODELS[r.model].label} origin ${flUsd(r.p0)} · ${r.horizon} h`
             : [`${FL_MODELS[r.model].label} ${r.horizon} h: ${flUsd(r.forecastPrice)} (${flPp(r.predRet)}, ${r.direction})`, ...(e.join === 'ok' ? [`actual ${flUsd(e.actualPrice)}`] : []), ...qsTooltipLines(e)];
-        } } } } } });
+        } } } } },
+    plugins: [{ id: 'qsCone', beforeDatasetsDraw(chart){ qsDrawCone(chart, cone); } }] });
 }
 function renderFlPerformance(now, H){
   const D = _fl.data;

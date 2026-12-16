@@ -29,6 +29,14 @@ function synthetic(){
     forecast_median: px(origin) * 0.995, forecast_q10: px(origin) * 0.98, forecast_q90: px(origin) * 1.02, predicted_return_pct: -0.5, direction: 'DOWN', status: 'pending',
     forecast_file: 'forecasts/BTC/24h/' + id + '.json', model_id: 'amazon/chronos-2', model_revision_resolved: '29ec3766aaaa' });
   const chronos = [ch('c1', NOW - 5 * DAY, 10 * MIN), ch('c2', NOW - 4 * DAY, 10 * MIN), ch('c2dup', NOW - 4 * DAY, 50 * MIN), ch('c5', NOW - 30 * HR, 10 * MIN)];
+  // Synthetic 21-level per-step path (PR #258 shape) on the latest live forecast: 8 steps of 3 h, widening with the step,
+  // the last step's 0.1 / 0.5 / 0.9 equal to the headline q10 / median / q90 exactly.
+  const c5 = chronos[3], LV = [0.01, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.45, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8, 0.85, 0.9, 0.95, 0.99];
+  c5.step_ms = 3 * HR; c5.forecast_horizon_steps = 8; c5.quantile_path_levels = LV;
+  c5.quantile_path = Array.from({ length: 8 }, (_, k) => LV.map((q) => {
+    if(k === 7 && q === 0.1) return c5.forecast_q10; if(k === 7 && q === 0.5) return c5.forecast_median; if(k === 7 && q === 0.9) return c5.forecast_q90;
+    const f = (k + 1) / 8, c = c5.price_at_prediction + (c5.forecast_median - c5.price_at_prediction) * f;
+    return q <= 0.5 ? c - (c5.forecast_median - c5.forecast_q10) * Math.sqrt(f) * (0.5 - q) / 0.4 : c + (c5.forecast_q90 - c5.forecast_median) * Math.sqrt(f) * (q - 0.5) / 0.4; }));
   return { prices: { prices }, t24: { ok: true, coin: 'BTC', horizon_hours: 24, forecasts: timesfm }, ledger: { forecasts: chronos } };
 }
 function fromExtract(){
@@ -37,7 +45,7 @@ function fromExtract(){
     t24: JSON.parse(fs.readFileSync(path.join(EXTRACT, 'timesfm_24h.json'), 'utf8')), ledger: JSON.parse(fs.readFileSync(path.join(EXTRACT, 'chronos_ledger.json'), 'utf8')) };
 }
 const DATA = EXTRACT ? fromExtract() : synthetic();
-async function mock(ctx, { summary = true } = {}){
+async function mock(ctx, { summary = true, qpath = true } = {}){
   const cors = { 'Access-Control-Allow-Origin': '*', 'Content-Type': 'application/json' };
   const j = (r, body, status = 200) => r.fulfill({ status, headers: cors, body: typeof body === 'string' ? body : JSON.stringify(body) });
   const lastPx = DATA.prices.prices.length ? DATA.prices.prices[DATA.prices.prices.length - 1].btc_price : px(NOW);
@@ -48,7 +56,7 @@ async function mock(ctx, { summary = true } = {}){
     return j(r, { ok: false, error: 'fixture' }, 404); });
   await ctx.route('https://sentiment-ff75.quiquandon.workers.dev/**', (r) => j(r, {}, 404));
   await ctx.route('https://raw.githubusercontent.com/**', (r) => { const u = r.request().url();
-    if(/research-data\/exp008-chronos\/.*ledger\.json$/.test(u)) return j(r, DATA.ledger);
+    if(/research-data\/exp008-chronos\/.*ledger\.json$/.test(u)) return j(r, qpath ? DATA.ledger : { ...DATA.ledger, forecasts: DATA.ledger.forecasts.map(({ quantile_path, quantile_path_levels, ...f }) => f) });
     if(/research-data\/qui44-chart-summary\/qui44\/chart_summary\.json$/.test(u)) return summary ? j(r, SUMMARY) : j(r, '404: Not Found', 404);
     return j(r, {}, 404); });
   await ctx.route('https://api.frankfurter.dev/**', (r) => j(r, { date: '2026-12-01', rate: 1.1 }));
@@ -89,7 +97,17 @@ const chartInfo = (p) => p.evaluate(() => { const c = _fl.charts.pfBtcChart, by 
     ok(strip.chips[0] === 'Timing: not measurable' && /too few to judge/.test(strip.chips[1] || ''), `${L}: timing and q10–q90 chips`);
     ok(!/\b(winner|best|beats|outperform|grade|rating|badge)\b/i.test(strip.visible), `${L}: no winner, grade or rating wording outside the method panel (which only says buckets are not a grade)`);
     const lg = await p.$$eval('#pfBtcLegend [data-fl-legend]', (x) => x.map((e) => e.dataset.flLegend).join('|'));
-    ok(lg === 'actual|live|timesfm|chronos|band|target|marks|marks2' && /Plotted in window:/.test(await p.textContent('#pfBtcLegend')), `${L}: legend unchanged in order, counts labelled "plotted in window"`);
+    const LG = EXTRACT ? 'actual|live|timesfm|chronos|band|target|marks|marks2' : 'actual|live|timesfm|chronos|band|cone|target|marks|marks2';
+    ok(lg === LG && /Plotted in window:/.test(await p.textContent('#pfBtcLegend')), `${L}: legend order ${lg}, counts labelled "plotted in window"`);
+    if(!EXTRACT){
+      const cone = await p.evaluate(() => { const c = _fl.charts.pfBtcChart, d = c.data.datasets.find((x) => x.label === QS_CONE_EXTENT);
+        return { pts: d ? d.data.length : 0, legend: (document.querySelector('#pfBtcLegend [data-fl-legend="cone"]') || {}).textContent || '', note: document.getElementById('pfBtcNote').textContent }; });
+      ok(cone.pts === 18, `${L}: cone extent covers origin + 8 steps (lo/hi points ${cone.pts})`);
+      ok(/latest 24 h range, per 3 h step/.test(cone.legend) && /q05–q95, q10–q90, q25–q75/.test(cone.note), `${L}: 7D window labels the cone as the latest 24 h forecast`);
+      ok(/price at that step, not the chance of touching it earlier/.test(cone.note) && /No percentages are shown/.test(cone.note), `${L}: note states the terminal-price event and no percentages`);
+      ok(!/\d\s*%/.test(cone.legend + cone.note.slice(cone.note.indexOf('Shaded:'))), `${L}: no probability percentage in the cone legend or note`);
+      ok(await p.$eval('#pfBtcSummary [data-qs-bands]', (e) => e.dataset.qsBands) === 'unavailable', `${L}: rows-free summary → bands state "unavailable", no bands invented`);
+    }
     if(!EXTRACT){
       const a = await chartInfo(p);
       ok(a.tf === 5 && a.ch === 3 && a.excl === 0, `${L}: only live forecasts drawn by default (TimesFM ${a.tf}, Chronos-2 ${a.ch}, excluded ${a.excl})`);
@@ -123,6 +141,13 @@ const chartInfo = (p) => p.evaluate(() => { const c = _fl.charts.pfBtcChart, by 
   await openChart(p);
   ok(await p.$eval('#pfBtcSummary [data-qs-state]', (e) => e.dataset.qsState) === 'unavailable' && /could not be loaded/.test(await p.textContent('#pfBtcSummary')), 'summary 404: strip says unavailable, no figures invented');
   if(!EXTRACT) ok((await chartInfo(p)).diamonds === 3, 'summary 404: chart still uses the ±5 min actual');
+  await ctx.close();
+  // No stored per-step path (forecasts issued before PR #258): no cone, the q10–q90 bar stays, the note says why.
+  if(!EXTRACT){ const c2 = await browser.newContext({ ...devices['iPhone 13'] }); await mock(c2, { qpath: false }); const q = await c2.newPage();
+    await openChart(q);
+    const f = await q.evaluate(() => ({ cone: !!_fl.charts.pfBtcChart.data.datasets.find((x) => x.label === QS_CONE_EXTENT), legend: !!document.querySelector('#pfBtcLegend [data-fl-legend="cone"]'), note: document.getElementById('pfBtcNote').textContent }));
+    ok(!f.cone && !f.legend && /has no stored per-step range/.test(f.note) && (await chartInfo(q)).bands.length === 3, 'no quantile_path: no cone, q10–q90 bars kept, fallback note shown');
+    await c2.close(); }
   await browser.close();
   console.log(res.join('\n'));
   const failed = res.filter((r) => r.startsWith('FAIL')).length;

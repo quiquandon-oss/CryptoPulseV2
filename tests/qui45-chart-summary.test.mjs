@@ -8,7 +8,7 @@ import vm from 'node:vm';
 const SRC = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const a = SRC.indexOf('// ---- BEGIN view-model helpers'), b = SRC.indexOf('// ---- END view-model helpers ----');
 const ctx = vm.createContext({});
-vm.runInContext(SRC.slice(a, b) + '\nthis.api = { qsPriceIndex, qsNearestPrice, qsPopulations, qsEvaluate, qsTooltipLines, qsBarSlots, qsCompareText, qsSummaryModel, QS_SCHEMA, QS_HEADER, flTimesfmRows };', ctx);
+vm.runInContext(SRC.slice(a, b) + '\nthis.api = { qsPriceIndex, qsNearestPrice, qsPopulations, qsEvaluate, qsTooltipLines, qsBarSlots, qsCompareText, qsSummaryModel, QS_SCHEMA, QS_HEADER, flTimesfmRows, flChronosRows, qsQuantilePath, qsConeBands, qsQuantile, qsBandModel, QS_QPATH_LEVELS, QS_CONE_PAIRS };', ctx);
 const H = ctx.api;
 const plain = (v) => JSON.parse(JSON.stringify(v));
 const MIN = 60000, HR = 3600000, T0 = Date.UTC(2026, 11, 1, 12);
@@ -118,4 +118,79 @@ test('page wiring: summary URL on the research-data branch; diamonds and tooltip
   const strip = SRC.slice(SRC.indexOf('function qsStripHtml('), SRC.indexOf('function renderFlMain('));
   assert.doesNotMatch(strip, /chip\(/, 'the strip uses no status badge helper');
   assert.match(strip, /Show excluded/); assert.match(strip, /More: method and source/);
+});
+
+
+// ---------------------------------------------------------------- quantile path + cone (PulseWorkerV2 #258)
+const LV = [0.01, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.45, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8, 0.85, 0.9, 0.95, 0.99];
+// Synthetic, monotone path: step k (1-based) widens with k. Shape only; not real data.
+const mkPath = (steps, p0) => Array.from({ length: steps }, (_, k) => LV.map((q) => Math.round((p0 * (1 + (q - 0.5) * 0.02 * (k + 1))) * 100) / 100));
+const ledgerRow = (over = {}) => { const path = mkPath(8, 47000), last = path[7];
+  return { id: 'BTC_24h_x', coin: 'BTC', horizon_hours: 24, input_end_ts: T0, issued_ts: T0 + 2 * MIN, target_ts: T0 + 24 * HR, price_at_prediction: 47000,
+    forecast_median: last[10], forecast_q10: last[2], forecast_q90: last[18], predicted_return_pct: 0, status: 'pending', forecast_file: 'f.json',
+    forecast_horizon_steps: 8, step_ms: 3 * HR, quantile_path_levels: LV, quantile_path: path, ...over }; };
+
+test('quantile path: accepted only when levels, step count, order and the headline values all agree', () => {
+  assert.equal(H.QS_QPATH_LEVELS.length, 21);
+  const ok = H.qsQuantilePath(ledgerRow());
+  assert.equal(ok.stepMs, 3 * HR); assert.equal(ok.steps.length, 8);
+  assert.equal(H.qsQuantilePath(ledgerRow({ quantile_path: undefined })), null, 'older files: no path');
+  assert.equal(H.qsQuantilePath(ledgerRow({ quantile_path_levels: LV.slice(1) })), null, 'levels');
+  assert.equal(H.qsQuantilePath(ledgerRow({ forecast_horizon_steps: 4 })), null, 'step count');
+  assert.equal(H.qsQuantilePath(ledgerRow({ step_ms: 0 })), null, 'step size');
+  const bad = mkPath(8, 47000); bad[3][5] = bad[3][4] - 1;
+  assert.equal(H.qsQuantilePath(ledgerRow({ quantile_path: bad })), null, 'out-of-order levels');
+  assert.equal(H.qsQuantilePath(ledgerRow({ forecast_q90: 1 })), null, 'last step must equal the headline q90');
+  const nan = mkPath(8, 47000); nan[0][0] = NaN;
+  assert.equal(H.qsQuantilePath(ledgerRow({ quantile_path: nan })), null, 'non-finite');
+  const rows = H.flChronosRows({ ok: true, data: { forecasts: [ledgerRow(), ledgerRow({ id: 'old', input_end_ts: T0 + HR, quantile_path: undefined })] } });
+  assert.ok(rows[0].qpath && rows[1].qpath === null);
+});
+
+test('cone: stored values only, from the origin (zero width) through every step', () => {
+  const [r] = H.flChronosRows({ ok: true, data: { forecasts: [ledgerRow()] } });
+  const bands = plain(H.qsConeBands(r));
+  assert.deepEqual(bands.map((b) => [b.lo, b.hi]), [[0.05, 0.95], [0.1, 0.9], [0.25, 0.75]]);
+  for(const b of bands){
+    assert.equal(b.pts.length, 9);
+    assert.deepEqual(b.pts[0], { x: T0, lo: 47000, hi: 47000 });
+    b.pts.slice(1).forEach((p, k) => { assert.equal(p.x, T0 + (k + 1) * 3 * HR);
+      assert.equal(p.lo, r.qpath.steps[k][LV.indexOf(b.lo)]); assert.equal(p.hi, r.qpath.steps[k][LV.indexOf(b.hi)]); });
+  }
+  assert.equal(bands[1].pts[8].lo, r.q10); assert.equal(bands[1].pts[8].hi, r.q90);
+  assert.deepEqual(plain(H.qsConeBands({ ...r, qpath: null })), []);
+});
+
+// ---------------------------------------------------------------- benchmark-relative quartile bands
+// The real published summary (research-data/qui44-chart-summary 3a98856, sha256 75eb947e…), copied as a fixture.
+const REAL = JSON.parse(readFileSync(new URL('./fixtures/qui44-chart-summary-3a98856.json', import.meta.url), 'utf8'));
+
+test('quartile bands: matched cohort on the published rows reproduces the scorecard matched n and the cut-offs', () => {
+  const b = H.qsBandModel(REAL, 24);
+  assert.equal(b.state, 'ok');
+  assert.equal(b.n, REAL.horizons['24'].matched.n);                        // 31, as the scorecard's matched comparisons
+  assert.deepEqual(plain(b.cuts).map((c) => +c.toFixed(3)), [0.766, 1.683, 3.37]);
+  const by = Object.fromEntries(b.rows.map((r) => [r.key, r]));
+  assert.deepEqual(plain(by.timesfm.counts), [5, 5, 10, 11]); assert.deepEqual(plain(by.chronos.counts), [6, 6, 10, 9]);
+  assert.deepEqual(plain(by.no_change.counts), [8, 8, 7, 8]);                      // ~25% each by construction
+  for(const r of b.rows) assert.equal(r.counts.reduce((x, y) => x + y, 0), 31);
+  assert.equal(by.timesfm.medianBand, 3); assert.equal(by.chronos.medianBand, 3); assert.equal(by.no_change.medianBand, null);
+  assert.equal(H.qsBandModel(REAL, 12).n, REAL.horizons['12'].matched.n);    // 32 at 12 h
+});
+
+test('quartile bands: too few matched origins -> insufficient; no rows -> unavailable (nothing invented)', () => {
+  const few = { ...REAL, rows: REAL.rows.filter((r) => r.horizon === 24).slice(0, 20) };
+  assert.equal(H.qsBandModel(few, 24).state, 'insufficient');
+  assert.equal(H.qsBandModel({ ...REAL, rows: undefined }, 24).state, 'unavailable');
+  assert.equal(H.qsSummaryModel({ ok: true, data: REAL }, 24).bands.state, 'ok');
+});
+
+test('page source: cone and bands carry no probability percentages, grades or overall rating', () => {
+  const a2 = SRC.indexOf('function qsStripHtml'), b2 = SRC.indexOf('function renderFlPerformance');
+  const ui = SRC.slice(a2, b2);
+  assert.doesNotMatch(ui, /Excellent|Overall rating/);                        // headings only; the disclosure says it is not one
+  assert.doesNotMatch(ui, /probability of (?!touching)/i);
+  assert.match(ui, /In-sample, this sample only/); assert.match(ui, /Median-error band/); assert.match(ui, /No percentages are shown/);
+  assert.match(ui, /not the probability of touching/); assert.match(ui, /still a \$\{m\.horizon\} h forecast/);
+  assert.doesNotMatch(ui, /chance of \d|\d+% chance|% probability/i);
 });

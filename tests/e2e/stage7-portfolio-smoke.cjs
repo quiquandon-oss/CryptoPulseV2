@@ -86,8 +86,8 @@ async function mock(ctx){
   await p.click('#pfIoMore > summary'); await p.waitForTimeout(100);   // QUI-18 PR 5b: V1 imports, exports and ECB rates sit under "More import and export"
   await p.click('#pfImportV1'); await p.waitForTimeout(600);
   ok(/2 added/.test(await p.textContent('#pfImportMsg')), 'V1 backup imported (2 synthetic rows)');
-  // Historical FX from the real ECB API (not mocked): the V1 EUR buy of 2026-03-02 gets that day's ECB rate.
-  await p.click('#pfFxFetch');
+  // Historical FX from the real ECB API (not mocked): importing the V1 EUR buy triggers recovery automatically.
+  // No manual click: the Holdings/Capital ledger detects missing historical FX and fetches the ECB range once.
   await p.waitForFunction(() => !/Fetching ECB/.test(document.getElementById('pfFxMsg').textContent), null, { timeout: 75000 }).catch(() => {});
   const fxm = (await p.textContent('#pfFxMsg')).replace(/\s+/g, ' ');
   ok(/ECB rates stored: \d+ business days/.test(fxm), 'real ECB reference rates fetched and stored: ' + fxm.slice(0, 110));

@@ -104,7 +104,7 @@ const chartInfo = (p) => p.evaluate(() => { const c = _fl.charts.pfBtcChart, by 
         return { pts: d ? d.data.length : 0, legend: (document.querySelector('#pfBtcLegend [data-fl-legend="cone"]') || {}).textContent || '', note: document.getElementById('pfBtcNote').textContent }; });
       ok(cone.pts === 18, `${L}: cone extent covers origin + 8 steps (lo/hi points ${cone.pts})`);
       ok(/latest 24 h range, per 3 h step/.test(cone.legend) && /q05–q95, q10–q90, q25–q75/.test(cone.note), `${L}: 7D window labels the cone as the latest 24 h forecast`);
-      ok(/price at that step, not the chance of touching it earlier/.test(cone.note) && /No percentages are shown/.test(cone.note), `${L}: note states the terminal-price event and no percentages`);
+      ok(/price at that step, not the chance of touching it earlier/.test(cone.note) && /No percentages are shown/.test(cone.note) && /lines between steps are visual only/.test(cone.note), `${L}: note states the terminal-price event and no percentages`);
       ok(!/\d\s*%/.test(cone.legend + cone.note.slice(cone.note.indexOf('Shaded:'))), `${L}: no probability percentage in the cone legend or note`);
       ok(await p.$eval('#pfBtcSummary [data-qs-bands]', (e) => e.dataset.qsBands) === 'unavailable', `${L}: rows-free summary → bands state "unavailable", no bands invented`);
     }

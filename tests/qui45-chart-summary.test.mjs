@@ -190,7 +190,8 @@ test('page source: cone and bands carry no probability percentages, grades or ov
   const ui = SRC.slice(a2, b2);
   assert.doesNotMatch(ui, /Excellent|Overall rating/);                        // headings only; the disclosure says it is not one
   assert.doesNotMatch(ui, /probability of (?!touching)/i);
-  assert.match(ui, /In-sample, this sample only/); assert.match(ui, /Median-error band/); assert.match(ui, /No percentages are shown/);
+  assert.match(ui, /In-sample, this sample only/); assert.match(ui, /visual connections only, and intermediate-time quantiles are not model outputs/);
+  assert.match(ui, /not probabilities/); assert.match(ui, /`\$\{c\}\/\$\{bm\.n\}`/); assert.doesNotMatch(ui, /Math\.round\(c \/ bm\.n \* 100\)/); assert.match(ui, /Median-error band/); assert.match(ui, /No percentages are shown/);
   assert.match(ui, /not the probability of touching/); assert.match(ui, /still a \$\{m\.horizon\} h forecast/);
   assert.doesNotMatch(ui, /chance of \d|\d+% chance|% probability/i);
 });

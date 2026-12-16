@@ -7648,7 +7648,7 @@ function loadGlmEvaluation(force){
 // ---- Portfolio: storage and UI. The ledger lives only in this browser (same model as V1, owner decision OD-06;
 // see docs/security/POST_PRODUCTION_SECURITY_REVIEW.md S-09/S-10). Export regularly: clearing site data deletes it. ----
 var PF_STORE_KEY = 'cpv2_portfolio_v1';
-var _pf = { store: null, prices: null, pricesAt: 0, pricesErr: null, fxNow: null, fxDate: null, fxErr: null, account: '', chart: null, alloc: null, range: 'ALL' /* owner exception to OD-08 (2026-11-20): portfolio value history opens on All */, narrative: null, narrativeBusy: false };
+var _pf = { store: null, prices: null, pricesAt: 0, pricesErr: null, fxNow: null, fxDate: null, fxErr: null, fxAutoKey: null, account: '', chart: null, alloc: null, range: 'ALL' /* owner exception to OD-08 (2026-11-20): portfolio value history opens on All */, narrative: null, narrativeBusy: false };
 function pfEmptyStore(){ return { version: 1, accounts: [], txs: [], importRuns: [], snapshots: [] }; }
 function pfLoad(){
   if(_pf.store) return _pf.store;
@@ -7754,8 +7754,15 @@ function renderPortfolio(){
     : `Stored only in this browser (same model as V1; no server copy). ${s.txs.length} ledger row${s.txs.length === 1 ? '' : 's'} · ${s.accounts.length} account${s.accounts.length === 1 ? '' : 's'}. Export regularly: clearing site data deletes the ledger.`;
   const priceLine = _pf.pricesErr ? `${chip('PRICES UNAVAILABLE', 'bad')} ${esc(_pf.pricesErr)}: values are not shown rather than guessed.` :
     _pf.prices ? `Prices: Hyperliquid mid prices (USD), fetched ${esc(fmtUtc(_pf.pricesAt))}.` : 'Loading prices…';
-  const fxLine = m.fxUse.ecb || m.fxUse.manual || m.fxUse.missing ? ` · Currency conversion: ${m.fxUse.manual} with your own rate, ${m.fxUse.ecb} with the ECB reference rate${m.fxSource ? ' (fetched ' + esc(fmtUtc(m.fxSource.fetchedAt)) + ')' : ''}, ${m.fxUse.missing} missing${m.fxUse.missing ? ' (<button type="button" class="underline" onclick="goRoute(\'portfolio/capital\')">fetch ECB rates</button>)' : ''}.` : '';
+  const fxLine = m.fxUse.ecb || m.fxUse.manual || m.fxUse.missing ? ` · Currency conversion: ${m.fxUse.manual} with your own rate, ${m.fxUse.ecb} with the ECB reference rate${m.fxSource ? ' (fetched ' + esc(fmtUtc(m.fxSource.fetchedAt)) + ')' : ''}, ${m.fxUse.missing} missing${m.fxUse.missing ? ' (<button type="button" class="underline" onclick="pfFetchEcbRates()">fetch ECB rates</button>)' : ''}.` : '';
   document.getElementById('pfPriceNote').innerHTML = priceLine + fxLine + (_pf.fxNow ? ` · EUR/USD ${_pf.fxNow.toFixed(4)} (ECB via Frankfurter${_pf.fxDate ? ', ' + esc(_pf.fxDate) : ''}), used only to show cash held in EUR.` : _pf.fxErr ? ' · EUR/USD unavailable: EUR cash is not converted.' : '');
+  // Auto-recover missing historical cost-basis FX once per distinct ledger date/currency range.
+  // This is separate from the current EUR/USD display rate above; transaction history uses ECB daily fixings.
+  if(m.fxUse.missing > 0){
+    const need = s.txs.filter(t => t.type !== 'reversal' && ((t.price_ccy && t.price_ccy !== 'USD' && pfIsFiat(t.price_ccy)) || (t.fee_ccy && t.fee_ccy !== 'USD' && pfIsFiat(t.fee_ccy)) || (t.type === 'fee' && pfIsFiat(pfAsset(t.asset)) && pfAsset(t.asset) !== 'USD')));
+    const key = need.length ? [need.length, Math.min(...need.map(t => t.ts)), Math.max(...need.map(t => t.ts)), [...new Set(need.flatMap(t => [t.price_ccy, t.fee_ccy]).filter(Boolean))].sort().join(',')].join('|') : null;
+    if(key && _pf.fxAutoKey !== key){ _pf.fxAutoKey = key; pfFetchEcbRates(); }
+  }
   // QUI-18 PR 5b: route "capital" shows the panel #pf-transactions (ID kept: the import, backup and form handlers use it)
   const panel = tab === 'capital' ? 'transactions' : tab;
   for(const k of ['holdings', 'transactions', 'planning']) document.getElementById('pf-' + k).classList.toggle('hidden', k !== panel);

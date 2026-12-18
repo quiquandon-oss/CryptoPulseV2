@@ -23,6 +23,11 @@ async function page(browser, opts, query) {
   return { ctx, p, seen };
 }
 const noHScroll = (p) => p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
+// Select the control visible at the current breakpoint: compact tile on phones,
+// existing table link on desktop. Both intentionally share the same selection action.
+const assetAction = (p, symbol, label) => label === 'phone'
+  ? p.locator(`button.etf-asset-tile[data-etf-select="${symbol}"]`)
+  : p.locator(`[data-etf="asset-table"] button.etf-link[data-etf-select="${symbol}"]`);
 
 (async () => {
   const browser = await chromium.launch();
@@ -42,16 +47,28 @@ const noHScroll = (p) => p.evaluate(() => document.documentElement.scrollWidth <
     // 2. Fixture on desktop: banner, KPIs, dynamic table, missing asset, asset detail on demand.
     for (const [label, opts] of [['desktop', { viewport: { width: 1280, height: 900 }, deviceScaleFactor: 2 }], ['phone', { ...devices['iPhone 13'] }]]) {
       const { ctx, p, seen } = await page(browser, opts, '?etfFixture=1');
-      await p.waitForSelector('[data-etf="asset-table"]', { timeout: 10000 });
+      const mobile = label === 'phone';
+      const assetGrid = p.locator('[data-etf="asset-grid"]');
+      const assetTable = p.locator('[data-etf="asset-table"]');
+      await p.waitForSelector(mobile ? '[data-etf="asset-grid"]' : '[data-etf="asset-table"]', { state: 'visible', timeout: 10000 });
+      ok(await assetGrid.isVisible() === mobile, `${label}: ${mobile ? 'mobile tile grid visible' : 'mobile tile grid hidden'}`);
+      ok(await assetTable.isVisible() === !mobile, `${label}: ${mobile ? 'desktop table hidden' : 'desktop table visible'}`);
+      if (mobile) {
+        const columns = await assetGrid.evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(' ').length);
+        ok(columns === 2, 'phone: ETF tiles render in exactly two columns');
+        ok(await p.locator('button.etf-asset-tile').count() === 8, 'phone: all 8 fixture assets render as compact tiles');
+      }
       ok(await p.locator('[data-etf="fixture-banner"]').isVisible(), `${label}: illustrative-fixture banner visible`);
       ok(/Illustrative fixture — not live data/.test(await p.locator('[data-etf="fixture-banner"]').innerText()), `${label}: banner text says not live data`);
       ok(await p.locator('[data-etf^="kpi-"]').count() === 4, `${label}: four overview KPIs`);
-      ok(await p.locator('[data-etf-asset]').count() === 8, `${label}: all 8 fixture assets listed dynamically`);
-      ok(/not published/.test(await p.locator('[data-etf-asset="DOGE"]').innerText()), `${label}: DOGE shown as not published, not zero`);
+      ok(await p.locator(mobile ? 'button.etf-asset-tile' : '[data-etf-asset]').count() === 8, `${label}: all 8 fixture assets listed dynamically`);
+      const doge = mobile ? p.locator('button.etf-asset-tile[data-etf-select="DOGE"]') : p.locator('[data-etf-asset="DOGE"]');
+      ok(/not published/.test(await doge.innerText()), `${label}: DOGE shown as not published, not zero`);
       ok(await p.locator('[data-etf="partial"]').isVisible(), `${label}: partial-coverage banner`);
-      ok(await p.locator('[data-etf-asset="HYP"] button').innerText() === 'HYPE', `${label}: HYP displayed as HYPE`);
+      const hyp = mobile ? p.locator('button.etf-asset-tile[data-etf-select="HYP"] .etf-tile-head b') : p.locator('[data-etf-asset="HYP"] button');
+      ok(await hyp.innerText() === 'HYPE', `${label}: HYP displayed as HYPE`);
       ok(await p.locator('[data-etf="asset-detail"]').count() === 0, `${label}: no fund history requested before a selection`);
-      await p.locator('[data-etf-select="BTC"]').click();
+      await assetAction(p, 'BTC', label).click();
       await p.waitForSelector('[data-etf="history-chart"]', { timeout: 10000 });
       ok(await p.locator('[data-etf="history-chart"] rect[data-kind="placeholder"]').count() === 4, `${label}: 4 weekend placeholders drawn flat`);
       ok(await p.locator('[data-etf="fund-table"] [data-etf-fund]').count() === 3, `${label}: 3 BTC funds in the directory`);
@@ -60,7 +77,7 @@ const noHScroll = (p) => p.evaluate(() => document.documentElement.scrollWidth <
       if (SHOTS) {
         await p.locator('#view-etf').screenshot({ path: path.join(SHOTS, `qui53-fixture-${label}.png`) });
       }
-      await p.locator('[data-etf-select="LINK"]').click();
+      await assetAction(p, 'LINK', label).click();
       await p.waitForSelector('[data-etf="history-empty"]', { timeout: 10000 });
       ok(true, `${label}: asset without fixture history shows the empty state`);
       ok(seen.research.length === 0, `${label}: fixture mode makes no request to the research route`);

@@ -34,3 +34,26 @@
   #view-etf .etf-table td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}
   #view-etf .etf-table td::before{content:attr(data-label);color:#9399B8;font-size:11px;text-align:left;flex:none}
   #view-etf .etf-card{padding:13px}}
+/* QUI-54: Aurora mobile ETF tiles; desktop table remains unchanged. */
+#view-etf .etf-asset-grid{display:none}
+@media(max-width:767px){
+  #view-etf [data-etf="asset-grid"]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  #view-etf [data-etf="asset-table"]{display:none}
+  #view-etf .etf-asset-tile{appearance:none;display:flex;flex-direction:column;gap:8px;min-width:0;width:100%;padding:11px 10px;text-align:left;color:#F5F7FF;font:inherit;border:1px solid rgba(148,163,184,.38);border-radius:16px;background:linear-gradient(145deg,rgba(30,41,59,.76),rgba(15,23,42,.58));box-shadow:0 8px 22px rgba(0,0,0,.18);cursor:pointer}
+  #view-etf .etf-asset-tile.etf-flow-up{border-color:rgba(52,211,153,.82);background:linear-gradient(145deg,rgba(6,78,59,.40),rgba(15,23,42,.72))}
+  #view-etf .etf-asset-tile.etf-flow-down{border-color:rgba(248,113,113,.82);background:linear-gradient(145deg,rgba(127,29,29,.34),rgba(15,23,42,.72))}
+  #view-etf .etf-asset-tile.etf-sel{outline:2px solid rgba(147,197,253,.65);outline-offset:1px}
+  #view-etf .etf-tile-head{display:flex;align-items:center;justify-content:space-between;gap:5px;padding-bottom:7px;border-bottom:1px solid rgba(148,163,184,.25)}
+  #view-etf .etf-tile-head b{font:750 17px/1.1 'Space Grotesk',Inter,sans-serif}
+  #view-etf .etf-tile-aum{font-size:12px;font-weight:700;white-space:nowrap}
+  #view-etf .etf-tile-aum small,#view-etf .etf-tile-daily small,#view-etf .etf-tile-weekly small{color:#AEB5D0;font-size:10px;font-weight:600}
+  #view-etf .etf-tile-daily{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:2px 4px}
+  #view-etf .etf-tile-daily strong{justify-self:end;font-size:15px;white-space:nowrap}
+  #view-etf .etf-tile-daily time{grid-column:1/-1;color:#AEB5D0;font-size:10px;text-align:right}
+  #view-etf .etf-tile-weekly{display:flex;justify-content:space-between;align-items:center;gap:4px}
+  #view-etf .etf-tile-weekly strong{font-size:13px}
+  #view-etf .etf-tile-foot{display:flex;justify-content:space-between;gap:4px;padding-top:7px;border-top:1px solid rgba(148,163,184,.25);font-size:10px;color:#DDE2F5;white-space:nowrap}
+  #view-etf .etf-tile-foot span{min-width:0}
+  #view-etf .etf-tile-foot span+span{padding-left:6px;border-left:1px solid rgba(148,163,184,.35)}
+  #view-etf .etf-tile-daily .etf-missing,#view-etf .etf-tile-weekly .etf-missing{font-size:10px}
+}

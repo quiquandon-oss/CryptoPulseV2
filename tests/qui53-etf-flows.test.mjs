@@ -95,7 +95,7 @@ test('malformed, error and empty responses produce explicit states', () => {
   assert.equal(vm.empty, true);
   assert.match(E.renderDashboard(vm, {}), /data-etf="empty"/);
   assert.match(E.renderState('error', 'x'), /role="alert"/);
-  assert.match(E.renderState('owner-access-required'), /no request is made/);
+  assert.match(E.renderState('owner-access-required'), /makes no request/);
 });
 
 test('rendered output escapes provider strings', () => {
@@ -110,13 +110,44 @@ test('only https filing links are rendered', () => {
   assert.doesNotMatch(E.renderFunds(vmOf(j).funds.filter((f) => f.provider_symbol === 'ETH')), /javascript:/);
 });
 
-test('no credential path: no token, Authorization header, storage or Worker research URL in the ETF code', () => {
+test('no credential path: no token, Authorization header or storage in the ETF code; the public app never uses the live source', () => {
   const code = (src) => src.replace(/\/\*[\s\S]*?\*\//g, '').split('\n').filter((l) => !/^\s*\/\//.test(l)).join('\n');   // comments may explain the boundary
-  for (const src of [code(js), code(html.slice(html.indexOf('function loadEtfFlows'), html.indexOf('function goRoute')))]) {
-    assert.doesNotMatch(src, /Authorization|Bearer|localStorage|sessionStorage|prompt\(|OPS_ADMIN|STAGE7|api\/research\/cryptoetf|credentials:/);
-  }
+  const loader = code(html.slice(html.indexOf('function loadEtfFlows'), html.indexOf('function goRoute')));
+  for (const src of [code(js), loader]) assert.doesNotMatch(src, /Authorization|Bearer|localStorage|sessionStorage|prompt\(|OPS_ADMIN|STAGE7/);
+  // The public app's loader can only pick the unavailable or fixture source: no live source, research URL or credentials.
+  assert.doesNotMatch(loader, /liveSource|api\/research|credentials/);
+  assert.doesNotMatch(html, /liveSource|api\/research\/cryptoetf/);
+  // In the module, the research path and credentials appear only inside liveSource (used by the Worker-origin owner page).
+  const live = code(js).slice(code(js).indexOf('function liveSource'), code(js).indexOf('return { kind: \'live\''));
+  assert.equal((code(js).match(/api\/research\/cryptoetf/g) || []).length, (live.match(/api\/research\/cryptoetf/g) || []).length);
+  assert.equal((code(js).match(/credentials:/g) || []).length, 1);
+  assert.match(live, /credentials: 'same-origin'/);
   assert.equal(E.unavailableSource.kind, 'unavailable');
   assert.equal(typeof E.unavailableSource.overview, 'undefined');      // the public app cannot issue a request
+});
+
+test('liveSource sends a same-origin request with the custom header and no Authorization; 401 asks to sign in', async () => {
+  const calls = [];
+  const fake = (status, body) => async (url, opts) => { calls.push({ url, opts }); return { ok: status === 200, status, json: async () => body }; };
+  const src = E.liveSource(fake(200, clone()));
+  const j = await src.overview(); assert.ok(j.coverage);
+  await src.asset('HYP');
+  assert.equal(calls[0].url, '/api/research/cryptoetf'); assert.equal(calls[1].url, '/api/research/cryptoetf?asset=HYP');
+  for (const c of calls) {
+    assert.equal(c.opts.credentials, 'same-origin'); assert.equal(c.opts.headers['X-CryptoPulse-Research'], '1');
+    assert.ok(!Object.keys(c.opts.headers).some((k) => /authorization/i.test(k)));
+  }
+  const el = { innerHTML: '' };
+  await E.load(el, { source: E.liveSource(fake(401, { ok: false })), force: true });
+  assert.match(el.innerHTML, /data-etf="state-signin-required"/); assert.match(el.innerHTML, /href="\/research-lab\/signin"/);
+  await E.load(el, { source: E.liveSource(fake(502, { ok: false, error: 'Provider request failed.' })), force: true });
+  assert.match(el.innerHTML, /role="alert"/); assert.match(el.innerHTML, /Provider request failed\./);
+});
+
+test('public state links to the Worker owner view and makes no request', async () => {
+  const el = { innerHTML: '' };
+  await E.load(el, { source: E.unavailableSource, force: true });
+  assert.match(el.innerHTML, /data-etf="owner-view-link" href="https:\/\/pulseworker-v2\.quiquandon\.workers\.dev\/research-lab\/etf-flows"/);
 });
 
 test('ETF Flows is a separate area; Forecast and every other route are unchanged', () => {
@@ -125,4 +156,5 @@ test('ETF Flows is a separate area; Forecast and every other route are unchanged
   assert.match(html, /if \(on\('etf'\)\) loadEtfFlows\(force\);/);
   assert.match(html, /id="view-etf"/);
   assert.match(html, /<script src="assets\/etf-flows\.js"><\/script>/);
+  assert.match(html, /<link rel="stylesheet" href="assets\/etf-flows\.css">/);
 });

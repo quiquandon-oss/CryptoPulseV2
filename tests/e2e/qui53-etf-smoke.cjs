@@ -34,6 +34,7 @@ const noHScroll = (p) => p.evaluate(() => document.documentElement.scrollWidth <
       ok(true, 'public mode shows the owner-access-required state');
       ok(await p.locator('#view-etf input[type=password], #view-etf input[type=text]').count() === 0, 'no token or text input in the ETF view');
       ok(seen.research.length === 0, 'public mode makes no request to /api/research/cryptoetf');
+      ok(await p.getAttribute('[data-etf="owner-view-link"]', 'href') === 'https://pulseworker-v2.quiquandon.workers.dev/research-lab/etf-flows', 'public mode links to the Worker owner view');
       ok(seen.errors.length === 0, 'no page errors (public) ' + seen.errors.join(' | '));
       if (SHOTS) await p.screenshot({ path: path.join(SHOTS, 'qui53-public-desktop.png'), fullPage: false });
       await ctx.close();

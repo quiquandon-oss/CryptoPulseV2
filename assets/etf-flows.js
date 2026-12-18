@@ -256,19 +256,37 @@
       (ui.selected ? renderAssetDetail(vm, ui.selected, ui.fundFlows) : '') + renderAttribution(vm, ui);
   }
 
+  // The owner view is served by the Worker itself (QUI-53 option A): the Research Lab session works only on that origin.
+  const OWNER_VIEW_URL = 'https://pulseworker-v2.quiquandon.workers.dev/research-lab/etf-flows';
+  const SIGNIN_PATH = '/research-lab/signin';
+
   function renderState(kind, detail) {
     const msg = {
       loading: 'Loading ETF flows…',
-      'owner-access-required': 'Live ETF data is owner-only. This public app has no approved way to reach the owner-only research API without exposing a credential, so no request is made. An owner decision on the access path is pending (QUI-53).',
+      'owner-access-required': 'Live ETF data is owner-only, so this public app makes no request for it. Open the owner view on the Worker (sign in once per device).',
+      'signin-required': 'Sign in once on this device to see live ETF flows.',
       error: 'ETF flows could not be loaded: ' + (detail || 'unknown error') + '.',
     }[kind];
-    return `<section class="etf-card" role="${kind === 'error' ? 'alert' : 'status'}" data-etf="state-${kind}"><p>${esc(msg)}</p></section>`;
+    const link = kind === 'owner-access-required' ? `<p><a class="etf-btn" data-etf="owner-view-link" href="${OWNER_VIEW_URL}" target="_blank" rel="noopener noreferrer">Open owner view ↗</a></p>`
+      : kind === 'signin-required' ? `<p><a class="etf-btn" data-etf="signin-link" href="${SIGNIN_PATH}">Sign in</a></p>` : '';
+    return `<section class="etf-card" role="${kind === 'error' ? 'alert' : 'status'}" data-etf="state-${kind}"><p>${esc(msg)}</p>${link}</section>`;
   }
 
   // ------------------------------------------------------------------------------------------------ controller
-  // A source is { kind, overview(): Promise<json>, asset(providerSymbol): Promise<json> }. The only live source today is
-  // the "unavailable" one; an owner-approved source plugs in here without touching rendering.
+  // A source is { kind, overview(): Promise<json>, asset(providerSymbol): Promise<json> }. The public app uses only the
+  // "unavailable" and "fixture" sources. liveSource is used only by the Worker-origin owner page (/research-lab/etf-flows):
+  // a same-origin request that carries the HttpOnly session cookie and the custom header, never a token.
   const unavailableSource = { kind: 'unavailable' };
+  function liveSource(fetchImpl, apiPath = '/api/research/cryptoetf') {
+    const get = (qs) => fetchImpl(apiPath + qs, { credentials: 'same-origin', cache: 'no-store', headers: { 'X-CryptoPulse-Research': '1', Accept: 'application/json' } })
+      .then(async (r) => {
+        let j = null; try { j = await r.json(); } catch (_e) { j = null; }
+        if (r.status === 401) { const e = new Error('not signed in'); e.signin = true; throw e; }
+        if (!r.ok) throw new Error((j && j.error) || 'HTTP ' + r.status);
+        return j;
+      });
+    return { kind: 'live', overview: () => get(''), asset: (sym) => get('?asset=' + encodeURIComponent(sym)) };
+  }
   function fixtureSource(fetchImpl) {
     const get = () => fetchImpl('assets/etf-flows-fixture.json', { cache: 'no-store' }).then((r) => { if (!r.ok) throw new Error('fixture HTTP ' + r.status); return r.json(); });
     // Fixture freshness is judged against the fixture's own clock, so a dated fixture never shows a false stale banner.
@@ -314,7 +332,7 @@
       if (!mapped.ok) { el.innerHTML = renderState('error', mapped.error); return; }
       state.vm = mapped.vm;
       paint();
-    } catch (e) { el.innerHTML = renderState('error', e && e.message ? e.message : String(e)); }
+    } catch (e) { el.innerHTML = e && e.signin ? renderState('signin-required') : renderState('error', e && e.message ? e.message : String(e)); }
   }
 
   function bind(el) {
@@ -325,5 +343,5 @@
   }
 
   root.EtfFlows = { mapResponse, mapFundFlows, valueState, fmtUsdM, dayKind, isWeekend, displaySymbol, renderDashboard, renderState,
-    renderHistory, renderFunds, load, bind, selectAsset, unavailableSource, fixtureSource, _state: state };
+    renderHistory, renderFunds, load, bind, selectAsset, unavailableSource, fixtureSource, liveSource, OWNER_VIEW_URL, _state: state };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -1,0 +1,131 @@
+// QUI-49 G5: research forecast tile. Payload checks, insufficient-data / stale / unavailable states, wording rules.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+
+await import('../assets/qui49-forecast.js');
+const Q = globalThis.Qui49Forecast;
+const fixture = JSON.parse(await readFile(new URL('../assets/qui49-live-fixture.json', import.meta.url), 'utf8'));
+const js = await readFile(new URL('../assets/qui49-forecast.js', import.meta.url), 'utf8');
+const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+const clone = () => JSON.parse(JSON.stringify(fixture));
+const NOW = fixture.origin_ts + 20 * 60e3;
+const ui = (o = {}) => ({ variant: 'covariates', horizon: '12h', range: '24H', show: { timesfm: true, chronos: true, cone: true }, ...o });
+const data = (p = fixture) => { const r = Q.normalize(p); assert.ok(r.ok, r.error); return r.data; };
+const text = (h) => h.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+
+test('fixture is a labelled real live issue with all 8 runs', () => {
+  assert.match(fixture._fixture, /TEST FIXTURE/);
+  assert.equal(fixture.kind, 'research_live');
+  assert.equal(data().records.length, 8);
+});
+
+test('every model, variant and horizon is drawn and listed', () => {
+  for (const variant of ['covariates', 'univariate']) for (const horizon of ['12h', '24h']) {
+    const h = Q.render(data(), ui({ variant, horizon }), NOW);
+    assert.match(h, /data-q5="line-timesfm"/); assert.match(h, /data-q5="line-chronos"/); assert.match(h, /data-q5="band"/);
+    assert.equal((h.match(/<tr/g) || []).length, 4);
+    assert.doesNotMatch(h, /data-q5="withheld"/);
+  }
+});
+
+test('end prices match the payload: Chronos median, TimesFM point', () => {
+  const d = data();
+  const c = Q.pick(d, 'chronos-2', 'covariates', '12h'), t = Q.pick(d, 'timesfm-2.5-200m', 'covariates', '12h');
+  const h = Q.render(d, ui(), NOW);
+  const usd = (v) => '$' + Math.round(v).toLocaleString('en-US');
+  assert.ok(h.includes(usd(c.quantiles[3][2])), 'chronos median');
+  assert.ok(h.includes(usd(t.point[3])), 'timesfm point');
+  assert.ok(h.includes(`${usd(c.quantiles[3][0])} – ${usd(c.quantiles[3][4])}`), 'chronos q10-q90');
+});
+
+test('wording rules: no probability percentages, benchmark is "no change", research label always shown', () => {
+  for (const horizon of ['12h', '24h']) {
+    const t = text(Q.render(data(), ui({ horizon }), NOW));
+    assert.doesNotMatch(t, /\d+(\.\d+)?\s?% (chance|probability|likely)|probability of/i);
+    assert.match(t, /Research forecast, not advice/);
+    assert.match(t, /does not feed the app's forecast or any decision/);
+    assert.match(t, /No change/i);
+  }
+  assert.match(text(Q.render(data(), ui({ horizon: '24h' }), NOW)), /Shown for reference only.*48 independent windows/);
+  assert.match(text(Q.render(data(), ui({ horizon: '12h' }), NOW)), /borderline \(it does not survive a sensitivity check\)/);
+});
+
+test('scorecard numbers are the accepted G4 run', () => {
+  assert.equal(Q.SCORECARD.run, '50352261795');
+  assert.deepEqual([Q.SCORECARD['12h'].n, Q.SCORECARD['12h'].n_eff, Q.SCORECARD['24h'].n, Q.SCORECARD['24h'].n_eff], [392, 99, 372, 48]);
+  assert.equal(Q.SCORECARD['12h'].mae_final_bps.no_change, 174.7);
+  assert.equal(Q.SCORECARD['24h'].mae_final_bps.no_change, 277.8);
+});
+
+test('a refused run is shown as withheld with its reason, the other model still draws', () => {
+  const p = clone();
+  p.records = p.records.filter((r) => !(r.model === 'chronos-2' && r.variant === 'covariates' && r.horizon_hours === 12));
+  p.refusals = [{ model: 'chronos-2', variant: 'covariates', horizon_hours: 12, reason: 'insufficient_data', missing_prices: 20 }];
+  const h = Q.render(data(p), ui(), NOW);
+  assert.match(h, /data-q5="withheld"/); assert.match(text(h), /Withheld: not enough recent price data/);
+  assert.match(h, /data-q5="line-timesfm"/); assert.doesNotMatch(h, /data-q5="line-chronos"/);
+});
+
+test('all runs refused: insufficient-data state with the next issue time, no chart', () => {
+  const p = clone();
+  p.refusals = p.records.map((r) => ({ model: r.model, variant: r.variant, horizon_hours: r.horizon_hours, reason: 'insufficient_data' }));
+  p.records = [];
+  const h = Q.render(data(p), ui(), NOW);
+  assert.match(h, /data-q5="state-insufficient"/); assert.doesNotMatch(h, /<svg/);
+  assert.match(text(h), /next issue is due 2026-12-18 21:05 UTC/);
+  assert.match(h, /data-q5="scorecard"/);
+});
+
+test('stale after two missed issues, not before', () => {
+  assert.doesNotMatch(Q.render(data(), ui(), fixture.origin_ts + 6 * 3600e3), /data-q5="stale"/);
+  const h = Q.render(data(), ui(), fixture.origin_ts + 9 * 3600e3);
+  assert.match(h, /data-q5="stale"/); assert.match(text(h), /Last issue was 9\.0 h ago/);
+});
+
+test('malformed payloads are refused, malformed records are dropped', () => {
+  assert.equal(Q.normalize(null).ok, false);
+  assert.equal(Q.normalize({ ...clone(), payload_version: 'other' }).ok, false);
+  assert.equal(Q.normalize({ ...clone(), records: 'x' }).ok, false);
+  const p = clone();
+  p.records[0].point = p.records[0].point.slice(1);                    // wrong length
+  p.records[1].target_ts = p.records[1].target_ts.map((t) => t + 1);   // off grid
+  p.records[4].quantiles[0][2] = null;                                 // non-numeric quantile
+  p.history.push({ ts: p.origin_ts + 3600e3, price: 1 });              // after the origin: never shown
+  const d = data(p);
+  assert.equal(d.records.length, 5);
+  assert.ok(d.history.every((x) => x.ts <= p.origin_ts));
+});
+
+test('chart range: 12H shows fewer history points than 7D', () => {
+  const n = (range) => (Q.render(data(), ui({ range }), NOW).match(/stroke="#22D3EE" stroke-width="2"/) ? Q.render(data(), ui({ range }), NOW).split('L').length : 0);
+  assert.ok(n('12H') < n('24H') && n('24H') < n('7D'));
+});
+
+test('legend toggles remove series', () => {
+  const h = Q.render(data(), ui({ show: { timesfm: false, chronos: true, cone: false } }), NOW);
+  assert.doesNotMatch(h, /data-q5="line-timesfm"/); assert.doesNotMatch(h, /data-q5="band"/); assert.match(h, /data-q5="line-chronos"/);
+});
+
+test('load: unavailable state on a network error, then data; one fetch shared by both mounts', async () => {
+  const mk = () => { const el = { innerHTML: '', addEventListener() {} }; return el; };
+  Q._cache.promise = null;
+  const bad = mk();
+  await Q.load(bad, { fetchImpl: async () => ({ ok: false, status: 404 }), force: true });
+  assert.match(bad.innerHTML, /data-q5="state-unavailable"/); assert.match(bad.innerHTML, /HTTP 404/);
+  let calls = 0;
+  const fetchImpl = async (url, init) => { calls++; assert.equal(url, Q.LIVE_URL); assert.equal(init.credentials, 'omit'); return { ok: true, json: async () => clone() }; };
+  const a = mk(), b = mk();
+  await Q.load(a, { fetchImpl, force: true, now: NOW });
+  await Q.load(b, { fetchImpl, now: NOW });
+  assert.equal(calls, 1);
+  assert.match(a.innerHTML, /<svg/); assert.equal(a.innerHTML, b.innerHTML);
+});
+
+test('wiring: Forecast card below the QUI-45 chart, collapsed Portfolio copy, live URL on the research-data branch', () => {
+  assert.ok(html.indexOf('id="afChart"') < html.indexOf('id="q49Forecast"') && html.indexOf('id="q49Forecast"') < html.indexOf('id="afScoreboard"'));
+  assert.match(html, /<details class="pfa-more" id="pfQ49Details"><summary>BTC: research forecast \(QUI-49\)<\/summary><div class="q5-root" id="pfQ49"><\/div><\/details>/);
+  assert.match(html, /<script src="assets\/qui49-forecast\.js"><\/script>/);
+  assert.equal(Q.LIVE_URL, 'https://raw.githubusercontent.com/quiquandon-oss/PulseWorkerV2/refs/heads/research-data/qui49-live/qui49_live/latest.json');
+  assert.doesNotMatch(js, /localStorage|sessionStorage|Authorization|token/i);
+});

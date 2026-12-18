@@ -494,6 +494,41 @@
 #view-aur-learning .al-note{margin-top:12px;padding:10px 12px;border:1px solid rgba(252,211,77,.25);border-radius:12px;background:rgba(252,211,77,.08);color:#FCD34D;font-size:12px}
 #view-aur-learning .al-unavailable{color:#AEB5D0;font-size:13px;padding:10px 0}
 @media(max-width:420px){#view-aur-learning .al-card{padding:13px}#view-aur-learning .al-track-row{grid-template-columns:88px minmax(45px,1fr) auto;gap:6px;font-size:10px}#view-aur-learning .al-stats{grid-template-columns:1fr 1fr}}
+/* QUI-53 ETF Flows (owner-only research view): Aurora glass cards, scoped to #view-etf. Rendering lives in assets/etf-flows.js. */
+#view-etf .etf-wrap{max-width:1080px;margin:0 auto;color:#F5F7FF;font:14px/1.5 Inter,system-ui,sans-serif}
+#view-etf .etf-card,#view-etf .etf-kpi{background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:16px;margin-top:12px;min-width:0;box-shadow:0 10px 32px rgba(0,0,0,.2);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+#view-etf .etf-eyebrow{font:600 10px Inter,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:#9399B8;margin:0 0 6px}
+#view-etf .etf-title{font:700 23px/1.2 'Space Grotesk',Inter,sans-serif;letter-spacing:-.02em;margin:0}
+#view-etf .etf-h3{font:700 17px/1.3 'Space Grotesk',Inter,sans-serif;margin:0 0 8px}
+#view-etf .etf-h4{font:600 13px Inter,sans-serif;margin:16px 0 6px;color:#DDE2F5}
+#view-etf .etf-muted{color:#AEB5D0;font-size:12px}
+#view-etf .etf-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+#view-etf .etf-kpis .etf-kpi{margin-top:12px}
+#view-etf .etf-kpi-v{font:700 22px/1.2 'Space Grotesk',Inter,sans-serif;margin:0 0 4px;overflow-wrap:anywhere}
+#view-etf .etf-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+#view-etf .etf-banner{border-radius:14px;padding:10px 14px;margin-top:12px;font-size:13px}
+#view-etf .etf-warn{background:rgba(251,191,36,.12);border:1px solid rgba(251,191,36,.45);color:#FDE68A}
+#view-etf .etf-info{background:rgba(96,165,250,.10);border:1px solid rgba(96,165,250,.35);color:#BFDBFE}
+#view-etf .etf-badge{display:inline-block;border-radius:999px;padding:0 8px;font-size:10px;font-weight:600;vertical-align:middle}
+#view-etf .etf-pos{color:#34D399}#view-etf .etf-neg{color:#F87171}#view-etf .etf-zero{color:#DDE2F5}
+#view-etf .etf-missing{color:#9399B8;font-style:italic}#view-etf .etf-err{color:#FCA5A5}
+#view-etf .etf-date{display:block}
+#view-etf .etf-link{color:#93C5FD;text-decoration:underline;background:none;border:0;padding:0;font:inherit;cursor:pointer}
+#view-etf .etf-table{width:100%;border-collapse:collapse;font-size:13px}
+#view-etf .etf-table th{text-align:left;font:600 10px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#9399B8;padding:6px 8px;border-bottom:1px solid rgba(255,255,255,.12)}
+#view-etf .etf-table td{padding:8px;border-bottom:1px solid rgba(255,255,255,.06);vertical-align:top}
+#view-etf .etf-table tr.etf-sel td{background:rgba(167,139,250,.12)}
+#view-etf .etf-chart{width:100%;height:auto;display:block;margin:4px 0}
+#view-etf .etf-axis{stroke:rgba(255,255,255,.25);stroke-width:1}
+#view-etf .etf-bar-pos{fill:#34D399}#view-etf .etf-bar-neg{fill:#F87171}#view-etf .etf-bar-zero{fill:#DDE2F5}
+#view-etf .etf-bar-placeholder{fill:#6B7280}#view-etf .etf-bar-missing{fill:none;stroke:#9399B8;stroke-dasharray:2 2}
+#view-etf .etf-attr{margin-top:12px}
+@media(max-width:767px){#view-etf .etf-kpis{grid-template-columns:1fr 1fr}#view-etf .etf-stats{grid-template-columns:1fr 1fr}
+  #view-etf .etf-table thead{display:none}#view-etf .etf-table,#view-etf .etf-table tbody,#view-etf .etf-table tr,#view-etf .etf-table td{display:block;width:100%}
+  #view-etf .etf-table tr{border-bottom:1px solid rgba(255,255,255,.12);padding:6px 0}
+  #view-etf .etf-table td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}
+  #view-etf .etf-table td::before{content:attr(data-label);color:#9399B8;font-size:11px;text-align:left;flex:none}
+  #view-etf .etf-card{padding:13px}}
 
 </style>
 </head>
@@ -1145,6 +1180,19 @@
     </div>
   </div>
 
+  <!-- QUI-53 ETF Flows: owner-only, research-only view of CryptoETF.today data (assets/etf-flows.js). No live data is
+       requested from this public app until an owner-approved access path exists; never a token prompt. -->
+  <div id="view-etf" class="hidden">
+    <div class="etf-wrap">
+      <section class="etf-card" aria-labelledby="etfTitle">
+        <p class="etf-eyebrow">Research only · owner-only · not used by any forecast</p>
+        <h2 id="etfTitle" class="etf-title">ETF Flows</h2>
+        <p class="etf-muted mt-2">Spot crypto ETF assets under management, daily and 7-day net flows, and fund details from CryptoETF.today. Separate from Forecast, models and predictions: nothing here feeds them.</p>
+      </section>
+      <div id="etfRoot" aria-live="polite"></div>
+    </div>
+  </div>
+
   <!-- Sentiment V2 › V2 Forecast: forecasts derived from the V2 score, evaluated read-only (protocol SV2F-1, BTC only). -->
   <div id="view-v2forecast" class="hidden">
     <section class="rounded-2xl border border-[#3B494C] bg-[#14181C] p-4 sm:p-5 mb-6" aria-labelledby="sv2fTitle">
@@ -1701,6 +1749,7 @@
 <div id="moreScrim" class="hidden md:hidden" aria-hidden="true"></div>
 <div id="moreSheet" class="hidden md:hidden fixed inset-x-0 z-50 mx-2 rounded-2xl border border-[#3B494C] bg-[#1C2126] p-2 shadow-xl" role="menu" aria-label="More sections"></div>
 
+<script src="assets/etf-flows.js"></script>
 <script>
 function toggleNote(btn, noteId){
   const el = document.getElementById(noteId);
@@ -2511,6 +2560,8 @@ var AREAS = [
   // QUI-18 (Olivier D1, D2, G1, G2, D5; 5 Dec 2026): the Sentiment V1 menu is removed from the frontend. Its screens and
   // Model Comparison are Research tabs. The k-NN forecast engine, its history and Trader use V1 sentiment as input
   // (v1: true shows the "V1 input" label). The containers and their loaders are unchanged; only where they show moved.
+  // QUI-53: ETF Flows is its own area (owner-only research view), separate from Forecast, Research and prediction cards.
+  { key: 'etf-flows', label: 'ETF Flows', short: 'ETF', icon: 'account_balance', views: ['etf'] },
   { key: 'research', label: 'Research', icon: 'science', tabs: [
     { key: 'experiments', label: 'Experiments', views: ['experiments'] },
     { key: 'comparison', label: 'Comparison', views: ['comparison', 'sentiment-v1'] },
@@ -6855,10 +6906,22 @@ function loadActiveView(force){
   if (on('foufi')) loadFoufi(force);   // QUI-18 D5: Foufi card on Research › k-NN Forecast
   if (on('comparison')) loadComparisonIfNeeded(force);
   if (on('cmc')) loadCmc(force);
+  if (on('etf')) loadEtfFlows(force);
   if (on('sv3')) loadSv3(force);
   if (on('alerts')) { loadSystemStatus(force); loadV1Alerts(force); }
   if (on('settings')) { renderSettings(); loadOpsPanel(force); }
   if (on('portfolio')) loadPortfolio(force);
+}
+// QUI-53: the ETF view never requests owner-only data from this public app. ?etfFixture=1 renders the labelled illustrative
+// fixture (tests, design review); otherwise the view shows the owner-access-required state and makes no request.
+var _etfBound = false;
+function loadEtfFlows(force){
+  const el = document.getElementById('etfRoot');
+  if (!el || !window.EtfFlows) return;
+  if (!_etfBound) { window.EtfFlows.bind(el); _etfBound = true; }
+  const fixture = new URLSearchParams(location.search).get('etfFixture') === '1';
+  const src = fixture ? (window._etfFixtureSource || (window._etfFixtureSource = window.EtfFlows.fixtureSource(fetch.bind(window)))) : window.EtfFlows.unavailableSource;
+  window.EtfFlows.load(el, { source: src, force: !!force });
 }
 function goRoute(target){
   _route = resolveRoute(target);

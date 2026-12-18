@@ -169,7 +169,8 @@
     const rows = vm.assets.map((a) => {
       const ag = a.aggregate || {}, d = a.daily || {}, w = a.weekly || {};
       const sel = a.provider_symbol === selected;
-      return `<tr class="${sel ? 'etf-sel' : ''}" data-etf-asset="${esc(a.provider_symbol)}">
+      const flowTone = isNum(d.net_flow_usd_m) ? (d.net_flow_usd_m > 0 ? 'etf-flow-up' : d.net_flow_usd_m < 0 ? 'etf-flow-down' : 'etf-flow-flat') : 'etf-flow-unknown';
+      return `<tr class="${[sel ? 'etf-sel' : '', flowTone].filter(Boolean).join(' ')}" data-etf-asset="${esc(a.provider_symbol)}">
         <td data-label="Asset"><button type="button" class="etf-link" data-etf-select="${esc(a.provider_symbol)}" aria-pressed="${sel}">${esc(a.symbol)}</button>${a.listed_missing ? ' ' + badge('missing', 'info') : ''}</td>
         <td data-label="AUM">${isNum(ag.total_net_assets_usd_m) ? esc(fmtUsdM(ag.total_net_assets_usd_m)) : '<span class="etf-missing">not published</span>'}</td>
         <td data-label="Latest daily">${flowCell(d.net_flow_usd_m)}<span class="etf-muted etf-date">${d.date ? esc(d.date) : ''}</span></td>

@@ -959,6 +959,8 @@
         <div class="af-chart mt-3"><canvas id="afChart" role="img" aria-label="BTC actual price, live BTC, TimesFM and Chronos forecasts, uncertainty band and actual target markers"></canvas><div id="afEmpty" class="hidden absolute inset-0 items-center justify-center text-sm text-[#98A4A8]">No price data or forecasts in this period.</div></div>
         <p id="afChartNote" class="af-muted mt-2"></p><div id="afLegend" class="flex flex-wrap gap-2 mt-2" role="group" aria-label="Toggle chart series"></div>
       </section>
+      <!-- QUI-49 G5: research forecast tile (assets/qui49-forecast.js), live every 3 h from research-data/qui49-live. -->
+      <div class="q5-root" id="q49Forecast" aria-live="polite"></div>
       <section class="af-card" id="afScoreboard"><p class="af-eyebrow">Price-model scoreboard · BTC 24 h</p><p class="af-muted">Loading resolved forecasts…</p></section>
       <section class="af-card" id="afSentiment"><p class="af-eyebrow">Market sentiment · BTC 24 h</p><p class="af-muted">Loading V1/V2 readings…</p></section>
       <section class="af-card" id="afTechnical">
@@ -1575,6 +1577,8 @@
       <div id="pfBtcLegend" class="fl-legend flex items-center gap-x-3 gap-y-1.5 flex-wrap text-[12px] text-[#BAC9CD] mt-2" role="list" aria-label="Chart legend"></div>
       </section>
           </details>
+          <!-- QUI-49 G5: the same research forecast tile, collapsed; loaded on first open. -->
+          <details class="pfa-more" id="pfQ49Details"><summary>BTC: research forecast (QUI-49)</summary><div class="q5-root" id="pfQ49"></div></details>
         </div>
       </div>
     </div>
@@ -1716,6 +1720,8 @@
 
 <link rel="stylesheet" href="assets/etf-flows.css">
 <script src="assets/etf-flows.js"></script>
+<link rel="stylesheet" href="assets/qui49-forecast.css">
+<script src="assets/qui49-forecast.js"></script>
 <script>
 function toggleNote(btn, noteId){
   const el = document.getElementById(noteId);
@@ -6713,8 +6719,21 @@ function renderAuroraForecast(){
   }
 }
 
+// QUI-49 G5: research forecast tile (Forecast view, and collapsed in Portfolio > Holdings). ?q49Fixture=1 uses the
+// labelled test fixture instead of the live research-data/qui49-live feed.
+function loadQui49(el, force){
+  if (!el || !window.Qui49Forecast) return;
+  window.Qui49Forecast.load(el, { force: !!force, fixture: new URLSearchParams(location.search).get('q49Fixture') === '1' });
+}
+function loadPfQui49(force){
+  const d = document.getElementById('pfQ49Details');
+  if (!d) return;
+  if (!d._q49) { d._q49 = true; d.addEventListener('toggle', () => { if (d.open) loadQui49(document.getElementById('pfQ49'), false); }); }
+  if (d.open) loadQui49(document.getElementById('pfQ49'), force);
+}
 function loadAuroraForecast(force){
   const seq=++_aurForecast.seq;
+  loadQui49(document.getElementById('q49Forecast'), force);
   const work = _fl.data && !force && Date.now()-_fl.loadedAt<FL_REFRESH_MS ? Promise.resolve() : loadForecastLabIfNeeded(!!force);
   liveTick(!!force);
   if(force || !_aurForecast.tech || Date.now()-_aurForecast.techAt>60000){
@@ -6876,7 +6895,7 @@ function loadActiveView(force){
   if (on('sv3')) loadSv3(force);
   if (on('alerts')) { loadSystemStatus(force); loadV1Alerts(force); }
   if (on('settings')) { renderSettings(); loadOpsPanel(force); }
-  if (on('portfolio')) loadPortfolio(force);
+  if (on('portfolio')) { loadPortfolio(force); loadPfQui49(force); }
 }
 // QUI-53: the ETF view never requests owner-only data from this public app. ?etfFixture=1 renders the labelled illustrative
 // fixture (tests, design review); otherwise the view shows the owner-access-required state and makes no request.

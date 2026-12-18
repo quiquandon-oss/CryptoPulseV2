@@ -1,0 +1,30 @@
+/* QUI-49 G5 research forecast tile (assets/qui49-forecast.js). Scoped to .q5-root; layout accepted on QUI-49. */
+.q5-root{color:#F5F7FF;font:14px/1.5 Inter,system-ui,sans-serif;min-width:0}
+.q5-root .q5-banner{border:1px solid rgba(251,191,36,.35);background:rgba(251,191,36,.08);border-radius:14px;padding:10px 12px;font-size:12px;color:#FDE68A;margin-top:12px}
+.q5-root .q5-banner.q5-stale{border-color:rgba(248,113,113,.45);background:rgba(248,113,113,.08);color:#FECACA}
+.q5-root .q5-card{background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:14px;margin-top:12px;min-width:0}
+.q5-root .q5-eyebrow{font:600 10px Inter,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:#9399B8;margin:0 0 6px}
+.q5-root .q5-h3{margin:0 0 10px;font:700 18px 'Space Grotesk',Inter,sans-serif}
+.q5-root .q5-muted{color:#AEB5D0;font-size:12px}
+.q5-root p{margin:6px 0}
+.q5-root .q5-controls{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;margin:8px 0}
+.q5-root .q5-seg{display:inline-flex;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:3px}
+.q5-root .q5-seg button{border:0;background:none;color:#C4C9E0;font:600 12px Inter,sans-serif;padding:6px 11px;border-radius:999px;cursor:pointer;min-height:32px}
+.q5-root .q5-seg button[aria-pressed="true"]{background:linear-gradient(135deg,#A78BFA,#60A5FA);color:#0B0E14}
+.q5-root .q5-chart{display:block;width:100%;height:auto}
+.q5-root .q5-empty{border:1px dashed rgba(255,255,255,.18);border-radius:12px;padding:28px 14px;text-align:center;font-size:13px;color:#C4C9E0}
+.q5-root .q5-legend{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.q5-root .q5-chip{display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:5px 8px;font-size:11px;color:#C4C9E0;background:rgba(255,255,255,.035);cursor:pointer}
+.q5-root .q5-chip.q5-static{cursor:default}
+.q5-root .q5-chip[aria-pressed="false"]{opacity:.42;text-decoration:line-through}
+.q5-root .q5-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.q5-root .q5-table{width:100%;border-collapse:collapse;font-size:12px}
+.q5-root .q5-table td{padding:8px 3px;border-bottom:1px solid rgba(255,255,255,.1);vertical-align:top}
+.q5-root .q5-table td:nth-child(2){text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.q5-root .q5-table td:nth-child(3){text-align:right;width:38%}
+.q5-root .q5-table tr:not(.q5-on){opacity:.62}
+.q5-root .q5-bars{display:grid;gap:8px;margin:8px 0}
+.q5-root .q5-bar{display:grid;grid-template-columns:minmax(120px,1.3fr) minmax(60px,2fr) auto;gap:8px;align-items:center;font-size:11px}
+.q5-root .q5-track{height:8px;background:rgba(255,255,255,.09);border-radius:99px;overflow:hidden}
+.q5-root .q5-fill{display:block;height:100%;background:#F87171;border-radius:99px}
+@media(max-width:360px){.q5-root .q5-bar{grid-template-columns:96px minmax(40px,1fr) auto;gap:5px;font-size:10px}}

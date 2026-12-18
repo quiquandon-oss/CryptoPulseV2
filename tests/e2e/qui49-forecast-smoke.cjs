@@ -1,0 +1,122 @@
+// QUI-49 G5 browser smoke: the research forecast tile in Sentiment V2 › Forecast and, collapsed, in Portfolio › Holdings.
+// The live feed URL (raw.githubusercontent.com research-data/qui49-live) is answered with the labelled fixture, so the
+// default (live) code path is exercised offline; Worker requests get 503. Phone 390x844 and desktop.
+// Run: node tests/e2e/qui49-forecast-smoke.cjs <page-url>   SMOKE_SHOT_DIR=dir saves 12H / 24H / 7D phone screenshots.
+const { chromium } = require('playwright');
+const fs = require('fs');
+const path = require('path');
+const BASE = process.argv[2] || 'http://127.0.0.1:8765/index.html';
+const SHOTS = process.env.SMOKE_SHOT_DIR || '';
+const FIXTURE = fs.readFileSync(path.join(__dirname, '..', '..', 'assets', 'qui49-live-fixture.json'), 'utf8');
+const LIVE = /raw\.githubusercontent\.com\/quiquandon-oss\/PulseWorkerV2\/refs\/heads\/research-data\/qui49-live\/qui49_live\/latest\.json/;
+const WORKER = /^https:\/\/(pulseworker-v2(?:-staging)?|sentiment-ff75)\.quiquandon\.workers\.dev\//;
+const res = []; const ok = (c, m) => res.push((c ? 'PASS ' : 'FAIL ') + m);
+
+// The fixture re-dated so its origin is `ageMs` before now (no clock override: the app's own timers keep real time).
+function redated(ageMs) {
+  const f = JSON.parse(FIXTURE), d = Date.now() - ageMs - f.origin_ts;
+  f.origin_ts += d; f.issued_at += d;
+  f.history.forEach((h) => { h.ts += d; });
+  f.records.forEach((r) => { r.origin_ts += d; r.target_ts = r.target_ts.map((t) => t + d); });
+  return JSON.stringify(f);
+}
+
+async function open(browser, viewport, hash, { liveStatus = 200, scale = 1, ageMs = 20 * 60e3 } = {}) {
+  const ctx = await browser.newContext({ viewport, deviceScaleFactor: scale });
+  const seen = { live: 0, errors: [] };
+  await ctx.route(WORKER, (r) => r.fulfill({ status: 503, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' }, body: '{"ok":false}' }));
+  await ctx.route(LIVE, (r) => { seen.live++; return r.fulfill({ status: liveStatus, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' }, body: liveStatus === 200 ? redated(ageMs) : 'nope' }); });
+  const p = await ctx.newPage();
+  // Pre-existing, unrelated: aurForecastEvidenceHtml throws when the Worker is offline (503 here); it happens with this
+  // module blocked too. Every other page error fails the smoke.
+  p.on('pageerror', (e) => { const st = String(e.stack || e); if (!/aurForecastEvidenceHtml/.test(st)) seen.errors.push(st.slice(0, 400)); });
+  await p.goto(BASE + hash, { waitUntil: 'domcontentloaded' });
+  return { ctx, p, seen };
+}
+const noHScroll = (p) => p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
+
+(async () => {
+  const browser = await chromium.launch();
+  try {
+    // 1. Phone, Forecast view, live path.
+    {
+      const { ctx, p, seen } = await open(browser, { width: 390, height: 844 }, '#sentiment-v2/aurora-forecast', { scale: SHOTS ? 2 : 1 });
+      await p.waitForSelector('#q49Forecast svg.q5-chart', { timeout: 15000 });
+      ok(seen.live === 1, 'one request to the live research feed (' + seen.live + ')');
+      ok(await p.locator('#q49Forecast [data-q5="line-timesfm"]').count() === 1 && await p.locator('#q49Forecast [data-q5="line-chronos"]').count() === 1, 'TimesFM and Chronos lines drawn');
+      ok(await p.locator('#q49Forecast [data-q5="band"]').count() === 1, 'Chronos range drawn');
+      ok(await p.locator('#q49Forecast .q5-table tr').count() === 4, 'four runs listed');
+      ok(/Research forecast, not advice/.test(await p.textContent('#q49Forecast .q5-banner')), 'research banner shown');
+      ok(await p.locator('#q49Forecast [data-q5="stale"]').count() === 0, 'fresh issue is not marked stale');
+      const box = await p.evaluate(() => { const a = document.getElementById('afChart').getBoundingClientRect().top, b = document.getElementById('q49Forecast').getBoundingClientRect().top, c = document.getElementById('afScoreboard').getBoundingClientRect().top; return a < b && b < c; });
+      ok(box, 'tile sits below the QUI-45 chart and above the scoreboard');
+      ok(await noHScroll(p), 'no horizontal scroll at 390 px (12H default range shows 24H)');
+      const shot = async (name) => { if (SHOTS) await (await p.$('#q49Forecast')).screenshot({ path: path.join(SHOTS, name) }); };
+      await p.click('#q49Forecast [data-q5="range"][data-v="12H"]');
+      ok(await p.getAttribute('#q49Forecast [data-q5="range"][data-v="12H"]', 'aria-pressed') === 'true', '12H range selected');
+      await shot('qui49-g5-12H.png');
+      await p.click('#q49Forecast [data-q5="range"][data-v="24H"]');
+      await p.click('#q49Forecast [data-q5="horizon"][data-v="24h"]');
+      ok(/Shown for reference only/.test(await p.textContent('#q49Forecast [data-q5="scorecard"]')), '24 h backtest is reference only');
+      await shot('qui49-g5-24H.png');
+      await p.click('#q49Forecast [data-q5="range"][data-v="7D"]');
+      await p.click('#q49Forecast [data-q5="horizon"][data-v="12h"]');
+      await shot('qui49-g5-7D.png');
+      ok(await noHScroll(p), 'no horizontal scroll after toggles');
+      await p.click('#q49Forecast [data-q5="variant"][data-v="univariate"]');
+      await p.click('#q49Forecast [data-q5="show"][data-v="timesfm"]');
+      ok(await p.locator('#q49Forecast [data-q5="line-timesfm"]').count() === 0, 'legend chip hides TimesFM');
+      await shot('qui49-g5-price-only.png');
+      ok(seen.errors.length === 0, 'no page errors (phone) ' + seen.errors.join(' | '));
+      await ctx.close();
+    }
+    // 2. Stale issue (9 h old).
+    {
+      const { ctx, p } = await open(browser, { width: 390, height: 844 }, '#sentiment-v2/aurora-forecast', { ageMs: 9 * 3600e3 });
+      await p.waitForSelector('#q49Forecast svg.q5-chart', { timeout: 15000 });
+      ok(await p.locator('#q49Forecast [data-q5="stale"]').count() === 1, 'issue older than two cycles is marked stale');
+      await ctx.close();
+    }
+    // 3. Feed unavailable: tile says so, backtest still shown, page keeps working.
+    {
+      const { ctx, p, seen } = await open(browser, { width: 390, height: 844 }, '#sentiment-v2/aurora-forecast', { liveStatus: 404 });
+      await p.waitForSelector('#q49Forecast [data-q5="state-unavailable"]', { timeout: 15000 });
+      ok(true, 'unavailable state shown when the feed fails');
+      ok(seen.errors.length === 0, 'no page errors (unavailable) ' + seen.errors.join(' | '));
+      await ctx.close();
+    }
+    // 4. Portfolio › Holdings: collapsed copy, loaded on first open.
+    {
+      const { ctx, p, seen } = await open(browser, { width: 390, height: 844 }, '#portfolio/holdings');
+      await p.waitForSelector('#pfQ49Details', { state: 'attached', timeout: 15000 });
+      ok(await p.evaluate(() => !document.getElementById('pfQ49Details').open), 'Portfolio copy starts collapsed');
+      ok(await p.locator('#pfQ49 svg').count() === 0, 'nothing rendered while collapsed');
+      await p.evaluate(() => { document.getElementById('pfQ49Details').open = true; });
+      await p.waitForSelector('#pfQ49 svg.q5-chart', { state: 'attached', timeout: 15000 });
+      ok(seen.live === 1, 'opening it renders the tile from the live feed');
+      // The holdings columns hide while the portfolio is empty (as for "BTC: forecast vs actual"); show them as with
+      // holdings so the collapsed copy can be measured and photographed.
+      await p.evaluate(() => { document.querySelectorAll('#pf-holdings .pf-empty-hide').forEach((e) => e.classList.remove('pf-empty-hide')); document.getElementById('pfQ49Details').scrollIntoView(); });
+      ok(await noHScroll(p), 'no horizontal scroll in Portfolio at 390 px');
+      if (SHOTS) await (await p.$('#pfQ49Details')).screenshot({ path: path.join(SHOTS, 'qui49-g5-portfolio.png') });
+      ok(seen.errors.length === 0, 'no page errors (portfolio) ' + seen.errors.join(' | '));
+      await ctx.close();
+    }
+    // 5. Desktop.
+    {
+      const { ctx, p, seen } = await open(browser, { width: 1280, height: 900 }, '#sentiment-v2/aurora-forecast');
+      await p.waitForSelector('#q49Forecast svg.q5-chart', { timeout: 15000 });
+      ok(await noHScroll(p), 'no horizontal scroll on desktop');
+      ok(seen.errors.length === 0, 'no page errors (desktop) ' + seen.errors.join(' | '));
+      await ctx.close();
+    }
+  } catch (e) {
+    ok(false, 'smoke crashed: ' + (e && e.stack || e));
+  } finally {
+    await browser.close();
+  }
+  console.log(res.join('\n'));
+  const failed = res.filter((l) => l.startsWith('FAIL')).length;
+  console.log(`${res.length - failed} passed, ${failed} failed`);
+  process.exit(failed ? 1 : 0);
+})();

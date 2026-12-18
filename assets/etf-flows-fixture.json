@@ -1,0 +1,780 @@
+{
+ "_fixture": "ILLUSTRATIVE TEST FIXTURE (QUI-53). Shape follows PulseWorkerV2 /api/research/cryptoetf; every number, fund name and ticker is invented. Not provider data.",
+ "ok": true,
+ "status": "research_only",
+ "source": {
+  "name": "CryptoETF.today",
+  "url": "https://cryptoetf.today",
+  "license": "Free tier: internal non-commercial research only; attribution required"
+ },
+ "mandatory_assets": [
+  "BTC",
+  "ETH"
+ ],
+ "coverage": {
+  "provider_asset_count": 8,
+  "summary_asset_count": 7,
+  "weekly_asset_count": 7,
+  "missing_assets": [
+   "DOGE"
+  ],
+  "unknown_provider_symbols": []
+ },
+ "provider_updated_at": "2026-12-18T06:00:00Z",
+ "summary": {
+  "updated_at": "2026-12-18T06:00:00Z",
+  "response_age_hours": 2,
+  "response_freshness": "within_expected_daily_window",
+  "assets": [
+   {
+    "symbol": "BTC",
+    "provider_symbol": "BTC",
+    "asset": "bitcoin",
+    "date": "2026-12-17",
+    "observation_age_days": 1,
+    "observation_type": "latest_flow_observation",
+    "net_flow_usd_m": 412.5
+   },
+   {
+    "symbol": "ETH",
+    "provider_symbol": "ETH",
+    "asset": "ethereum",
+    "date": "2026-12-17",
+    "observation_age_days": 1,
+    "observation_type": "latest_flow_observation",
+    "net_flow_usd_m": -88
+   },
+   {
+    "symbol": "SOL",
+    "provider_symbol": "SOL",
+    "asset": "solana",
+    "date": "2026-12-17",
+    "observation_age_days": 1,
+    "observation_type": "latest_flow_observation",
+    "net_flow_usd_m": 12.3
+   },
+   {
+    "symbol": "XRP",
+    "provider_symbol": "XRP",
+    "asset": "xrp",
+    "date": "2026-12-17",
+    "observation_age_days": 1,
+    "observation_type": "latest_flow_observation",
+    "net_flow_usd_m": 0
+   },
+   {
+    "symbol": "HYPE",
+    "provider_symbol": "HYP",
+    "asset": "hyperliquid",
+    "date": "2026-12-17",
+    "observation_age_days": 1,
+    "observation_type": "latest_flow_observation",
+    "net_flow_usd_m": 3.4
+   },
+   {
+    "symbol": "LINK",
+    "provider_symbol": "LINK",
+    "asset": "chainlink",
+    "date": "2026-12-16",
+    "observation_age_days": 2,
+    "observation_type": "latest_flow_observation",
+    "net_flow_usd_m": -1.2
+   },
+   {
+    "symbol": "LTC",
+    "provider_symbol": "LTC",
+    "asset": "litecoin",
+    "date": "2026-12-11",
+    "observation_age_days": 7,
+    "observation_type": "latest_flow_observation",
+    "net_flow_usd_m": 0.6
+   }
+  ],
+  "missing_assets": [
+   "DOGE"
+  ]
+ },
+ "weekly": {
+  "from": "2026-12-12",
+  "to": "2026-12-18",
+  "assets": [
+   {
+    "symbol": "BTC",
+    "provider_symbol": "BTC",
+    "net_flow_usd_m": 1820.4,
+    "average_daily_usd_m": 260.1,
+    "positive_days": 4,
+    "negative_days": 1
+   },
+   {
+    "symbol": "ETH",
+    "provider_symbol": "ETH",
+    "net_flow_usd_m": -240.7,
+    "average_daily_usd_m": -34.4,
+    "positive_days": 2,
+    "negative_days": 3
+   },
+   {
+    "symbol": "SOL",
+    "provider_symbol": "SOL",
+    "net_flow_usd_m": 48,
+    "average_daily_usd_m": 6.9,
+    "positive_days": 3,
+    "negative_days": 0
+   },
+   {
+    "symbol": "XRP",
+    "provider_symbol": "XRP",
+    "net_flow_usd_m": 0,
+    "average_daily_usd_m": 0,
+    "positive_days": 0,
+    "negative_days": 0
+   },
+   {
+    "symbol": "HYPE",
+    "provider_symbol": "HYP",
+    "net_flow_usd_m": 9.8,
+    "average_daily_usd_m": 1.4,
+    "positive_days": 2,
+    "negative_days": 0
+   },
+   {
+    "symbol": "LINK",
+    "provider_symbol": "LINK",
+    "net_flow_usd_m": -3.1,
+    "average_daily_usd_m": -0.4,
+    "positive_days": 0,
+    "negative_days": 2
+   },
+   {
+    "symbol": "LTC",
+    "provider_symbol": "LTC",
+    "net_flow_usd_m": 0.6,
+    "average_daily_usd_m": 0.1,
+    "positive_days": 1,
+    "negative_days": 0
+   }
+  ],
+  "missing_assets": [
+   "DOGE"
+  ]
+ },
+ "funds": {
+  "updated_at": "2026-12-18T06:00:00Z",
+  "missing_asset_aggregates": [
+   "DOGE"
+  ],
+  "funds": [
+   {
+    "ticker": "ILLBA",
+    "name": "Illustrative Bitcoin Fund A",
+    "issuer": "Example Issuer A",
+    "symbol": "BTC",
+    "provider_symbol": "BTC",
+    "asset": "bitcoin",
+    "exchange": "EXAMPLE",
+    "listed_at": "2025-01-02",
+    "delisted_at": null,
+    "sponsor_fee_pct": 0.25,
+    "net_assets_usd_m": 60000,
+    "coins_held": 720000,
+    "coins_held_date": "2026-12-17",
+    "net_assets_date": "2026-12-17",
+    "net_assets_basis": "reported",
+    "effective_fee_pct": 0.25,
+    "fee_waiver": null,
+    "fee_revenue_usd_m_per_year": 150,
+    "supply_share_pct": null,
+    "staking": null
+   },
+   {
+    "ticker": "ILLBB",
+    "name": "Illustrative Bitcoin Fund B",
+    "issuer": "Example Issuer B",
+    "symbol": "BTC",
+    "provider_symbol": "BTC",
+    "asset": "bitcoin",
+    "exchange": "EXAMPLE",
+    "listed_at": "2025-01-02",
+    "delisted_at": null,
+    "sponsor_fee_pct": 0.2,
+    "net_assets_usd_m": 30000,
+    "coins_held": 360000,
+    "coins_held_date": "2026-12-17",
+    "net_assets_date": "2026-12-17",
+    "net_assets_basis": "reported",
+    "effective_fee_pct": 0.2,
+    "fee_waiver": {
+     "feePct": 0,
+     "aumCapUsdM": 1000,
+     "until": "2027-01-31"
+    },
+    "fee_revenue_usd_m_per_year": 60,
+    "supply_share_pct": null,
+    "staking": null
+   },
+   {
+    "ticker": "ILLBC",
+    "name": "Illustrative Bitcoin Fund C",
+    "issuer": "Example Issuer C",
+    "symbol": "BTC",
+    "provider_symbol": "BTC",
+    "asset": "bitcoin",
+    "exchange": "EXAMPLE",
+    "listed_at": "2025-01-02",
+    "delisted_at": null,
+    "sponsor_fee_pct": null,
+    "net_assets_usd_m": null,
+    "coins_held": null,
+    "coins_held_date": null,
+    "net_assets_date": null,
+    "net_assets_basis": "reported",
+    "effective_fee_pct": null,
+    "fee_waiver": null,
+    "fee_revenue_usd_m_per_year": null,
+    "supply_share_pct": null,
+    "staking": null
+   },
+   {
+    "ticker": "ILLEA",
+    "name": "Illustrative Ether Fund A",
+    "issuer": "Example Issuer A",
+    "symbol": "ETH",
+    "provider_symbol": "ETH",
+    "asset": "ethereum",
+    "exchange": "EXAMPLE",
+    "listed_at": "2025-01-02",
+    "delisted_at": null,
+    "sponsor_fee_pct": 0.25,
+    "net_assets_usd_m": 15000,
+    "coins_held": 4500000,
+    "coins_held_date": "2026-12-17",
+    "net_assets_date": "2026-12-17",
+    "net_assets_basis": "reported",
+    "effective_fee_pct": 0.25,
+    "fee_waiver": null,
+    "fee_revenue_usd_m_per_year": 37.5,
+    "supply_share_pct": null,
+    "staking": {
+     "status": "active",
+     "share_pct": 70,
+     "share_pct_date": "2026-12-17",
+     "yield_net_pct": 2.1,
+     "yield_basis": "disclosed",
+     "rewards": "reinvested",
+     "providers": [
+      "Example Staker"
+     ],
+     "filing_url": "https://example.com/illustrative-filing"
+    }
+   },
+   {
+    "ticker": "ILLSA",
+    "name": "Illustrative Solana Fund A",
+    "issuer": "Example Issuer D",
+    "symbol": "SOL",
+    "provider_symbol": "SOL",
+    "asset": "solana",
+    "exchange": "EXAMPLE",
+    "listed_at": "2025-01-02",
+    "delisted_at": null,
+    "sponsor_fee_pct": 0.35,
+    "net_assets_usd_m": 800,
+    "coins_held": 5000000,
+    "coins_held_date": "2026-12-17",
+    "net_assets_date": "2026-12-17",
+    "net_assets_basis": "reported",
+    "effective_fee_pct": 0.35,
+    "fee_waiver": null,
+    "fee_revenue_usd_m_per_year": 2.8,
+    "supply_share_pct": null,
+    "staking": {
+     "status": "not_staking",
+     "share_pct": null,
+     "share_pct_date": null,
+     "yield_net_pct": null,
+     "yield_basis": null,
+     "rewards": null,
+     "providers": [],
+     "filing_url": null
+    }
+   },
+   {
+    "ticker": "ILLXA",
+    "name": "Illustrative XRP Fund A",
+    "issuer": "Example Issuer B",
+    "symbol": "XRP",
+    "provider_symbol": "XRP",
+    "asset": "xrp",
+    "exchange": "EXAMPLE",
+    "listed_at": "2025-01-02",
+    "delisted_at": null,
+    "sponsor_fee_pct": 0.3,
+    "net_assets_usd_m": 500,
+    "coins_held": null,
+    "coins_held_date": null,
+    "net_assets_date": "2026-12-17",
+    "net_assets_basis": "reported",
+    "effective_fee_pct": 0.3,
+    "fee_waiver": null,
+    "fee_revenue_usd_m_per_year": 1.5,
+    "supply_share_pct": null,
+    "staking": null
+   },
+   {
+    "ticker": "ILLHA",
+    "name": "Illustrative Hyperliquid Fund A",
+    "issuer": "Example Issuer E",
+    "symbol": "HYPE",
+    "provider_symbol": "HYP",
+    "asset": "hyperliquid",
+    "exchange": "EXAMPLE",
+    "listed_at": "2025-01-02",
+    "delisted_at": null,
+    "sponsor_fee_pct": 0.5,
+    "net_assets_usd_m": 60,
+    "coins_held": null,
+    "coins_held_date": null,
+    "net_assets_date": "2026-12-17",
+    "net_assets_basis": "reported",
+    "effective_fee_pct": 0.5,
+    "fee_waiver": null,
+    "fee_revenue_usd_m_per_year": 0.3,
+    "supply_share_pct": null,
+    "staking": null
+   },
+   {
+    "ticker": "ILLLA",
+    "name": "Illustrative Chainlink Fund A",
+    "issuer": "Example Issuer F",
+    "symbol": "LINK",
+    "provider_symbol": "LINK",
+    "asset": "chainlink",
+    "exchange": "EXAMPLE",
+    "listed_at": "2025-01-02",
+    "delisted_at": null,
+    "sponsor_fee_pct": 0.4,
+    "net_assets_usd_m": 40,
+    "coins_held": 2500000,
+    "coins_held_date": "2026-12-17",
+    "net_assets_date": "2026-12-17",
+    "net_assets_basis": "reported",
+    "effective_fee_pct": 0.4,
+    "fee_waiver": null,
+    "fee_revenue_usd_m_per_year": 0.16,
+    "supply_share_pct": null,
+    "staking": null
+   },
+   {
+    "ticker": "ILLTA",
+    "name": "Illustrative Litecoin Fund A",
+    "issuer": "Example Issuer F",
+    "symbol": "LTC",
+    "provider_symbol": "LTC",
+    "asset": "litecoin",
+    "exchange": "EXAMPLE",
+    "listed_at": "2025-01-02",
+    "delisted_at": null,
+    "sponsor_fee_pct": 0.95,
+    "net_assets_usd_m": 10,
+    "coins_held": null,
+    "coins_held_date": null,
+    "net_assets_date": "2026-12-17",
+    "net_assets_basis": "reported",
+    "effective_fee_pct": 0.95,
+    "fee_waiver": null,
+    "fee_revenue_usd_m_per_year": 0.095,
+    "supply_share_pct": null,
+    "staking": null
+   }
+  ],
+  "assets": [
+   {
+    "symbol": "BTC",
+    "provider_symbol": "BTC",
+    "asset": "bitcoin",
+    "total_net_assets_usd_m": 100000,
+    "date": "2026-12-17",
+    "coins_held": 1200000,
+    "coins_date": "2026-12-17",
+    "supply_share_pct": 6
+   },
+   {
+    "symbol": "ETH",
+    "provider_symbol": "ETH",
+    "asset": "ethereum",
+    "total_net_assets_usd_m": 20000,
+    "date": "2026-12-17",
+    "coins_held": 6000000,
+    "coins_date": "2026-12-17",
+    "supply_share_pct": 5
+   },
+   {
+    "symbol": "SOL",
+    "provider_symbol": "SOL",
+    "asset": "solana",
+    "total_net_assets_usd_m": 800,
+    "date": "2026-12-17",
+    "coins_held": 5000000,
+    "coins_date": "2026-12-16",
+    "supply_share_pct": 0.9
+   },
+   {
+    "symbol": "XRP",
+    "provider_symbol": "XRP",
+    "asset": "xrp",
+    "total_net_assets_usd_m": 500,
+    "date": "2026-12-17",
+    "coins_held": null,
+    "coins_date": null,
+    "supply_share_pct": null
+   },
+   {
+    "symbol": "HYPE",
+    "provider_symbol": "HYP",
+    "asset": "hyperliquid",
+    "total_net_assets_usd_m": 60,
+    "date": "2026-12-17",
+    "coins_held": null,
+    "coins_date": null,
+    "supply_share_pct": null
+   },
+   {
+    "symbol": "LINK",
+    "provider_symbol": "LINK",
+    "asset": "chainlink",
+    "total_net_assets_usd_m": 40,
+    "date": "2026-12-16",
+    "coins_held": 2500000,
+    "coins_date": "2026-12-16",
+    "supply_share_pct": 0.4
+   },
+   {
+    "symbol": "LTC",
+    "provider_symbol": "LTC",
+    "asset": "litecoin",
+    "total_net_assets_usd_m": 10,
+    "date": "2026-12-11",
+    "coins_held": null,
+    "coins_date": null,
+    "supply_share_pct": null
+   }
+  ],
+  "fund_count": 9
+ },
+ "fund_flows": {
+  "ok": true,
+  "symbol": "BTC",
+  "provider_symbol": "BTC",
+  "updated_at": "2026-12-18T06:00:00Z",
+  "window_days": 14,
+  "days": [
+   {
+    "date": "2026-12-04",
+    "total_usd_m": 315,
+    "funds": [
+     {
+      "ticker": "ILLBA",
+      "issuer": "Example Issuer A",
+      "net_flow_usd_m": 206.1
+     },
+     {
+      "ticker": "ILLBB",
+      "issuer": "Example Issuer B",
+      "net_flow_usd_m": 108.9
+     },
+     {
+      "ticker": "ILLBC",
+      "issuer": "Example Issuer C",
+      "net_flow_usd_m": null
+     }
+    ]
+   },
+   {
+    "date": "2026-12-05",
+    "total_usd_m": 0,
+    "funds": [
+     {
+      "ticker": "ILLBA",
+      "issuer": "Example Issuer A",
+      "net_flow_usd_m": 0
+     },
+     {
+      "ticker": "ILLBB",
+      "issuer": "Example Issuer B",
+      "net_flow_usd_m": 0
+     },
+     {
+      "ticker": "ILLBC",
+      "issuer": "Example Issuer C",
+      "net_flow_usd_m": null
+     }
+    ]
+   },
+   {
+    "date": "2026-12-06",
+    "total_usd_m": 0,
+    "funds": [
+     {
+      "ticker": "ILLBA",
+      "issuer": "Example Issuer A",
+      "net_flow_usd_m": 0
+     },
+     {
+      "ticker": "ILLBB",
+      "issuer": "Example Issuer B",
+      "net_flow_usd_m": 0
+     },
+     {
+      "ticker": "ILLBC",
+      "issuer": "Example Issuer C",
+      "net_flow_usd_m": null
+     }
+    ]
+   },
+   {
+    "date": "2026-12-07",
+    "total_usd_m": -183.9,
+    "funds": [
+     {
+      "ticker": "ILLBA",
+      "issuer": "Example Issuer A",
+      "net_flow_usd_m": -83.2
+     },
+     {
+      "ticker": "ILLBB",
+      "issuer": "Example Issuer B",
+      "net_flow_usd_m": -100.7
+     },
+     {
+      "ticker": "ILLBC",
+      "issuer": "Example Issuer C",
+      "net_flow_usd_m": null
+     }
+    ]
+   },
+   {
+    "date": "2026-12-08",
+    "total_usd_m": 94.3,
+    "funds": [
+     {
+      "ticker": "ILLBA",
+      "issuer": "Example Issuer A",
+      "net_flow_usd_m": 203.6
+     },
+     {
+      "ticker": "ILLBB",
+      "issuer": "Example Issuer B",
+      "net_flow_usd_m": -109.3
+     },
+     {
+      "ticker": "ILLBC",
+      "issuer": "Example Issuer C",
+      "net_flow_usd_m": null
+     }
+    ]
+   },
+   {
+    "date": "2026-12-09",
+    "total_usd_m": 359.3,
+    "funds": [
+     {
+      "ticker": "ILLBA",
+      "issuer": "Example Issuer A",
+      "net_flow_usd_m": 376.8
+     },
+     {
+      "ticker": "ILLBB",
+      "issuer": "Example Issuer B",
+      "net_flow_usd_m": -17.5
+     },
+     {
+      "ticker": "ILLBC",
+      "issuer": "Example Issuer C",
+      "net_flow_usd_m": null
+     }
+    ]
+   },
+   {
+    "date": "2026-12-10",
+    "total_usd_m": 367.6,
+    "funds": [
+     {
+      "ticker": "ILLBA",
+      "issuer": "Example Issuer A",
+      "net_flow_usd_m": 277.1
+     },
+     {
+      "ticker": "ILLBB",
+      "issuer": "Example Issuer B",
+      "net_flow_usd_m": 90.5
+     },
+     {
+      "ticker": "ILLBC",
+      "issuer": "Example Issuer C",
+      "net_flow_usd_m": null
+     }
+    ]
+   },
+   {
+    "date": "2026-12-11",
+    "total_usd_m": 111.4,
+    "funds": [
+     {
+      "ticker": "ILLBA",
+      "issuer": "Example Issuer A",
+      "net_flow_usd_m": -3.8
+     },
+     {
+      "ticker": "ILLBB",
+      "issuer": "Example Issuer B",
+      "net_flow_usd_m": 115.2
+     },
+     {
+      "ticker": "ILLBC",
+      "issuer": "Example Issuer C",
+      "net_flow_usd_m": null
+     }
+    ]
+   },
+   {
+    "date": "2026-12-12",
+    "total_usd_m": 0,
+    "funds": [
+     {
+      "ticker": "ILLBA",
+      "issuer": "Example Issuer A",
+      "net_flow_usd_m": 0
+     },
+     {
+      "ticker": "ILLBB",
+      "issuer": "Example Issuer B",
+      "net_flow_usd_m": 0
+     },
+     {
+      "ticker": "ILLBC",
+      "issuer": "Example Issuer C",
+      "net_flow_usd_m": null
+     }
+    ]
+   },
+   {
+    "date": "2026-12-13",
+    "total_usd_m": 0,
+    "funds": [
+     {
+      "ticker": "ILLBA",
+      "issuer": "Example Issuer A",
+      "net_flow_usd_m": 0
+     },
+     {
+      "ticker": "ILLBB",
+      "issuer": "Example Issuer B",
+      "net_flow_usd_m": 0
+     },
+     {
+      "ticker": "ILLBC",
+      "issuer": "Example Issuer C",
+      "net_flow_usd_m": null
+     }
+    ]
+   },
+   {
+    "date": "2026-12-14",
+    "total_usd_m": 3.5,
+    "funds": [
+     {
+      "ticker": "ILLBA",
+      "issuer": "Example Issuer A",
+      "net_flow_usd_m": 122.3
+     },
+     {
+      "ticker": "ILLBB",
+      "issuer": "Example Issuer B",
+      "net_flow_usd_m": -118.8
+     },
+     {
+      "ticker": "ILLBC",
+      "issuer": "Example Issuer C",
+      "net_flow_usd_m": null
+     }
+    ]
+   },
+   {
+    "date": "2026-12-15",
+    "total_usd_m": 302.9,
+    "funds": [
+     {
+      "ticker": "ILLBA",
+      "issuer": "Example Issuer A",
+      "net_flow_usd_m": 352.8
+     },
+     {
+      "ticker": "ILLBB",
+      "issuer": "Example Issuer B",
+      "net_flow_usd_m": -49.9
+     },
+     {
+      "ticker": "ILLBC",
+      "issuer": "Example Issuer C",
+      "net_flow_usd_m": null
+     }
+    ]
+   },
+   {
+    "date": "2026-12-16",
+    "total_usd_m": 397.2,
+    "funds": [
+     {
+      "ticker": "ILLBA",
+      "issuer": "Example Issuer A",
+      "net_flow_usd_m": 332.4
+     },
+     {
+      "ticker": "ILLBB",
+      "issuer": "Example Issuer B",
+      "net_flow_usd_m": 64.8
+     },
+     {
+      "ticker": "ILLBC",
+      "issuer": "Example Issuer C",
+      "net_flow_usd_m": null
+     }
+    ]
+   },
+   {
+    "date": "2026-12-17",
+    "total_usd_m": 200,
+    "funds": [
+     {
+      "ticker": "ILLBA",
+      "issuer": "Example Issuer A",
+      "net_flow_usd_m": 80
+     },
+     {
+      "ticker": "ILLBB",
+      "issuer": "Example Issuer B",
+      "net_flow_usd_m": 120
+     },
+     {
+      "ticker": "ILLBC",
+      "issuer": "Example Issuer C",
+      "net_flow_usd_m": null
+     }
+    ]
+   }
+  ]
+ },
+ "data_semantics": {
+  "currency": "USD millions",
+  "daily_publication": "T+1 UTC; newest date may be revised",
+  "calendar_zero_symbols": [
+   "BTC",
+   "ETH",
+   "SOL",
+   "XRP",
+   "HYPE"
+  ],
+  "missing_values": "Null remains null; missing symbols are listed separately, never coerced to zero."
+ }
+}

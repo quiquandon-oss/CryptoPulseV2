@@ -1145,6 +1145,19 @@
     </div>
   </div>
 
+  <!-- QUI-53 ETF Flows: owner-only, research-only view of CryptoETF.today data (assets/etf-flows.js). No live data is
+       requested from this public app until an owner-approved access path exists; never a token prompt. -->
+  <div id="view-etf" class="hidden">
+    <div class="etf-wrap">
+      <section class="etf-card" aria-labelledby="etfTitle">
+        <p class="etf-eyebrow">Research only · owner-only · not used by any forecast</p>
+        <h2 id="etfTitle" class="etf-title">ETF Flows</h2>
+        <p class="etf-muted mt-2">Spot crypto ETF assets under management, daily and 7-day net flows, and fund details from CryptoETF.today. Separate from Forecast, models and predictions: nothing here feeds them.</p>
+      </section>
+      <div id="etfRoot" aria-live="polite"></div>
+    </div>
+  </div>
+
   <!-- Sentiment V2 › V2 Forecast: forecasts derived from the V2 score, evaluated read-only (protocol SV2F-1, BTC only). -->
   <div id="view-v2forecast" class="hidden">
     <section class="rounded-2xl border border-[#3B494C] bg-[#14181C] p-4 sm:p-5 mb-6" aria-labelledby="sv2fTitle">
@@ -1701,6 +1714,8 @@
 <div id="moreScrim" class="hidden md:hidden" aria-hidden="true"></div>
 <div id="moreSheet" class="hidden md:hidden fixed inset-x-0 z-50 mx-2 rounded-2xl border border-[#3B494C] bg-[#1C2126] p-2 shadow-xl" role="menu" aria-label="More sections"></div>
 
+<link rel="stylesheet" href="assets/etf-flows.css">
+<script src="assets/etf-flows.js"></script>
 <script>
 function toggleNote(btn, noteId){
   const el = document.getElementById(noteId);
@@ -2511,6 +2526,8 @@ var AREAS = [
   // QUI-18 (Olivier D1, D2, G1, G2, D5; 5 Dec 2026): the Sentiment V1 menu is removed from the frontend. Its screens and
   // Model Comparison are Research tabs. The k-NN forecast engine, its history and Trader use V1 sentiment as input
   // (v1: true shows the "V1 input" label). The containers and their loaders are unchanged; only where they show moved.
+  // QUI-53: ETF Flows is its own area (owner-only research view), separate from Forecast, Research and prediction cards.
+  { key: 'etf-flows', label: 'ETF Flows', short: 'ETF', icon: 'account_balance', views: ['etf'] },
   { key: 'research', label: 'Research', icon: 'science', tabs: [
     { key: 'experiments', label: 'Experiments', views: ['experiments'] },
     { key: 'comparison', label: 'Comparison', views: ['comparison', 'sentiment-v1'] },
@@ -6855,10 +6872,22 @@ function loadActiveView(force){
   if (on('foufi')) loadFoufi(force);   // QUI-18 D5: Foufi card on Research › k-NN Forecast
   if (on('comparison')) loadComparisonIfNeeded(force);
   if (on('cmc')) loadCmc(force);
+  if (on('etf')) loadEtfFlows(force);
   if (on('sv3')) loadSv3(force);
   if (on('alerts')) { loadSystemStatus(force); loadV1Alerts(force); }
   if (on('settings')) { renderSettings(); loadOpsPanel(force); }
   if (on('portfolio')) loadPortfolio(force);
+}
+// QUI-53: the ETF view never requests owner-only data from this public app. ?etfFixture=1 renders the labelled illustrative
+// fixture (tests, design review); otherwise the view shows the owner-access-required state and makes no request.
+var _etfBound = false;
+function loadEtfFlows(force){
+  const el = document.getElementById('etfRoot');
+  if (!el || !window.EtfFlows) return;
+  if (!_etfBound) { window.EtfFlows.bind(el); _etfBound = true; }
+  const fixture = new URLSearchParams(location.search).get('etfFixture') === '1';
+  const src = fixture ? (window._etfFixtureSource || (window._etfFixtureSource = window.EtfFlows.fixtureSource(fetch.bind(window)))) : window.EtfFlows.unavailableSource;
+  window.EtfFlows.load(el, { source: src, force: !!force });
 }
 function goRoute(target){
   _route = resolveRoute(target);

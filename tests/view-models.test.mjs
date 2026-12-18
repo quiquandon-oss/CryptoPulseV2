@@ -738,7 +738,8 @@ test('GLM influence: shadow mode or zero adjustment never changes the headline',
 
 // ---- Stage 2 frontend foundation: navigation, global chart standard, Comparison (descriptive) ----
 test('navigation (QUI-18): Portfolio first; no Sentiment V1 or Model Comparison area; V1 screens are Research tabs; no Learning & Audit', () => {
-  assert.deepEqual(plain(H.AREAS.map((a) => a.label)), ['Portfolio', 'Sentiment V2', 'Market Intelligence', 'Research', 'Alerts', 'Settings']);
+  // QUI-53: one additive owner-only area (ETF Flows, More menu on phones); every other area, tab and order is unchanged.
+  assert.deepEqual(plain(H.AREAS.map((a) => a.label)), ['Portfolio', 'Sentiment V2', 'Market Intelligence', 'ETF Flows', 'Research', 'Alerts', 'Settings']);
   // CMC hackathon integration: one additive area (More menu on phones); since OD-26 two tabs, market context (default) and
   // Sentiment V3; existing areas and tabs unchanged.
   assert.deepEqual(plain(H.AREAS.find((a) => a.key === 'market').tabs.map((t) => [t.key, t.views])), [['overview', ['cmc']], ['sentiment-v3', ['sv3']]]);

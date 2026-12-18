@@ -22,7 +22,7 @@ const results = []; const ok = (c, m) => { results.push((c ? 'PASS ' : 'FAIL ') 
   await page.goto(BASE, { waitUntil: 'domcontentloaded' });
   await page.waitForTimeout(4000);
   const labels = await page.$$eval('#areaNavDesktop [data-area]', bs => bs.map(b => b.textContent.trim()));
-  ok(labels.join('|') === 'Portfolio|Sentiment V2|Market Intelligence|Research|Alerts|Settings', 'desktop nav has six areas; no Sentiment V1 or Model Comparison menu (QUI-18): ' + labels.join(', '));
+  ok(labels.join('|') === 'Portfolio|Sentiment V2|Market Intelligence|ETF Flows|Research|Alerts|Settings', 'desktop nav has seven areas (QUI-53 adds ETF Flows); no Sentiment V1 or Model Comparison menu (QUI-18): ' + labels.join(', '));
   ok(!(await page.content()).includes('>Forecasting Lab<'), 'no "Forecasting Lab" label anywhere');
   ok(page.url().endsWith('#portfolio/holdings'), 'default route: Portfolio (' + page.url().split('#')[1] + ')');
   ok(await page.isVisible('#view-portfolio'), 'Portfolio visible on landing');
@@ -127,7 +127,7 @@ const results = []; const ok = (c, m) => { results.push((c ? 'PASS ' : 'FAIL ') 
   ok((await p.$$eval('#areaNavMobile button', bs => bs.map(b => b.innerText.replace(/\s+/g, ' ').trim().split(' ').pop()).join('|'))) === 'Decision|Forecast|Learning|More'
     && !(await p.isVisible('#areaTabs')), 'phone: V2 bottom bar is Decision|Forecast|Learning|More and the top tab row is hidden');
   await p.click('#moreBtn'); await p.waitForTimeout(300);
-  ok((await p.$$eval('#moreSheet [data-area]', bs => bs.length)) === 5 && await p.isVisible('#moreSheet [data-route="sentiment-v2/aur-more"]'), 'phone: V2 More sheet lists V2 · More and the 5 other areas');
+  ok((await p.$$eval('#moreSheet [data-area]', bs => bs.length)) === 6 && await p.isVisible('#moreSheet [data-route="sentiment-v2/aur-more"]'), 'phone: V2 More sheet lists V2 · More and the 6 other areas (QUI-53 adds ETF Flows)');
   await p.click('#moreSheet [data-area="research"]'); await p.waitForTimeout(800);
   ok(p.url().endsWith('#research/experiments') && (await p.$$eval('#areaNavMobile [data-area]', bs => bs.length)) === 3, 'phone: leaving V2 restores the global bottom bar');
   // QUI-18 PR 2: on a non-primary area the More slot shows that area and is the current page; it still opens the sheet.

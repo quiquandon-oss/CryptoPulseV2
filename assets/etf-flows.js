@@ -166,11 +166,24 @@
   }
 
   function renderAssetTable(vm, selected) {
-    const rows = vm.assets.map((a) => {
+    const cards = vm.assets.map((a) => {
       const ag = a.aggregate || {}, d = a.daily || {}, w = a.weekly || {};
       const sel = a.provider_symbol === selected;
       const flowTone = isNum(d.net_flow_usd_m) ? (d.net_flow_usd_m > 0 ? 'etf-flow-up' : d.net_flow_usd_m < 0 ? 'etf-flow-down' : 'etf-flow-flat') : 'etf-flow-unknown';
-      return `<tr class="${[sel ? 'etf-sel' : '', flowTone].filter(Boolean).join(' ')}" data-etf-asset="${esc(a.provider_symbol)}">
+      const aum = isNum(ag.total_net_assets_usd_m) ? esc(fmtUsdM(ag.total_net_assets_usd_m)) : '<span class="etf-missing">not published</span>';
+      const days = w.positive_days == null ? '<span class="etf-missing">—</span>' : esc(w.positive_days + ' / ' + w.negative_days);
+      return `<button type="button" class="etf-asset-tile ${flowTone} ${sel ? 'etf-sel' : ''}" data-etf-select="${esc(a.provider_symbol)}" aria-pressed="${sel}" aria-label="Select ${esc(a.symbol)} ETF details">
+        <span class="etf-tile-head"><b>${esc(a.symbol)}</b><span class="etf-tile-aum"><small>AUM</small> ${aum}</span></span>
+        ${a.listed_missing ? badge('missing', 'info') : ''}
+        <span class="etf-tile-daily"><small>Daily</small><strong>${flowCell(d.net_flow_usd_m)}</strong><time>${d.date ? esc(d.date) : '—'}</time></span>
+        <span class="etf-tile-weekly"><small>7-day</small><strong>${flowCell(w.net_flow_usd_m)}</strong></span>
+        <span class="etf-tile-foot"><span>↕ ${days} days</span><span>▱ ${a.fund_count} funds</span></span>
+      </button>`;
+    }).join('');
+    const rows = vm.assets.map((a) => {
+      const ag = a.aggregate || {}, d = a.daily || {}, w = a.weekly || {};
+      const sel = a.provider_symbol === selected;
+      return `<tr class="${sel ? 'etf-sel' : ''}" data-etf-asset="${esc(a.provider_symbol)}">
         <td data-label="Asset"><button type="button" class="etf-link" data-etf-select="${esc(a.provider_symbol)}" aria-pressed="${sel}">${esc(a.symbol)}</button>${a.listed_missing ? ' ' + badge('missing', 'info') : ''}</td>
         <td data-label="AUM">${isNum(ag.total_net_assets_usd_m) ? esc(fmtUsdM(ag.total_net_assets_usd_m)) : '<span class="etf-missing">not published</span>'}</td>
         <td data-label="Latest daily">${flowCell(d.net_flow_usd_m)}<span class="etf-muted etf-date">${d.date ? esc(d.date) : ''}</span></td>
@@ -178,7 +191,7 @@
         <td data-label="Up / down days">${w.positive_days == null ? '<span class="etf-missing">—</span>' : esc(w.positive_days + ' / ' + w.negative_days)}</td>
         <td data-label="Funds">${a.fund_count}</td></tr>`;
     }).join('');
-    return `<table class="etf-table" data-etf="asset-table"><thead><tr><th>Asset</th><th>AUM</th><th>Latest daily</th><th>7-day</th><th>Up / down days</th><th>Funds</th></tr></thead><tbody>${rows}</tbody></table>`;
+    return `<div class="etf-asset-grid" data-etf="asset-grid">${cards}</div><table class="etf-table" data-etf="asset-table"><thead><tr><th>Asset</th><th>AUM</th><th>Latest daily</th><th>7-day</th><th>Up / down days</th><th>Funds</th></tr></thead><tbody>${rows}</tbody></table>`;
   }
 
   function renderHistory(ff, vm) {

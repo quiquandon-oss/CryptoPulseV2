@@ -23,9 +23,11 @@ async function page(browser, opts, query) {
   return { ctx, p, seen };
 }
 const noHScroll = (p) => p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
-// The responsive asset tile and desktop table action share data-etf-select. Target the tile explicitly
-// so Playwright does not resolve two BTC/LINK controls in strict mode.
-const assetTile = (p, symbol) => p.locator(`button.etf-asset-tile[data-etf-select="${symbol}"]`);
+// Select the control visible at the current breakpoint: compact tile on phones,
+// existing table link on desktop. Both intentionally share the same selection action.
+const assetAction = (p, symbol, label) => label === 'phone'
+  ? p.locator(`button.etf-asset-tile[data-etf-select="${symbol}"]`)
+  : p.locator(`[data-etf="asset-table"] button.etf-link[data-etf-select="${symbol}"]`);
 
 (async () => {
   const browser = await chromium.launch();
@@ -54,7 +56,7 @@ const assetTile = (p, symbol) => p.locator(`button.etf-asset-tile[data-etf-selec
       ok(await p.locator('[data-etf="partial"]').isVisible(), `${label}: partial-coverage banner`);
       ok(await p.locator('[data-etf-asset="HYP"] button').innerText() === 'HYPE', `${label}: HYP displayed as HYPE`);
       ok(await p.locator('[data-etf="asset-detail"]').count() === 0, `${label}: no fund history requested before a selection`);
-      await assetTile(p, 'BTC').click();
+      await assetAction(p, 'BTC', label).click();
       await p.waitForSelector('[data-etf="history-chart"]', { timeout: 10000 });
       ok(await p.locator('[data-etf="history-chart"] rect[data-kind="placeholder"]').count() === 4, `${label}: 4 weekend placeholders drawn flat`);
       ok(await p.locator('[data-etf="fund-table"] [data-etf-fund]').count() === 3, `${label}: 3 BTC funds in the directory`);
@@ -63,7 +65,7 @@ const assetTile = (p, symbol) => p.locator(`button.etf-asset-tile[data-etf-selec
       if (SHOTS) {
         await p.locator('#view-etf').screenshot({ path: path.join(SHOTS, `qui53-fixture-${label}.png`) });
       }
-      await assetTile(p, 'LINK').click();
+      await assetAction(p, 'LINK', label).click();
       await p.waitForSelector('[data-etf="history-empty"]', { timeout: 10000 });
       ok(true, `${label}: asset without fixture history shows the empty state`);
       ok(seen.research.length === 0, `${label}: fixture mode makes no request to the research route`);

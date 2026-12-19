@@ -34,7 +34,7 @@
   const MODELS = { 'timesfm-2.5-200m': { name: 'TimesFM 2.5', color: '#FBBF24' }, 'chronos-2': { name: 'Chronos-2', color: '#A78BFA' } };
   const VARIANT = { covariates: 'with evidence', univariate: 'price only' };
   const HOURS = { '12h': 12, '24h': 24 };
-  const RANGE_MS = { '12H': 12 * 3600e3, '24H': 24 * 3600e3, '7D': 7 * 864e5 };
+  const RANGE_MS = { '3H': 3 * 3600e3, '24H': 24 * 3600e3, '7D': 7 * 864e5, '30D': 30 * 864e5 };
   const REASON = { insufficient_data: 'not enough recent price data', insufficient_context: 'not enough history', no_anchor_price: 'no BTC price at the forecast time', no_covariate_in_window: 'no evidence data in the window' };
   const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
 
@@ -79,7 +79,7 @@
     const cron = ui.show.chronos || ui.show.cone ? pick(d, 'chronos-2', ui.variant, ui.horizon) : null;
     const tfm = ui.show.timesfm ? pick(d, 'timesfm-2.5-200m', ui.variant, ui.horizon) : null;
     const any = pick(d, 'chronos-2', ui.variant, ui.horizon) || pick(d, 'timesfm-2.5-200m', ui.variant, ui.horizon);
-    const hist = d.history.filter((h) => h.ts >= d.origin_ts - RANGE_MS[ui.range]);
+    const hist = d.history.concat(Array.isArray(d.actualHistory) ? d.actualHistory : []).filter((h) => h.ts <= d.origin_ts && h.ts >= d.origin_ts - RANGE_MS[ui.range]).sort((a,b)=>a.ts-b.ts);
     const actual = (Array.isArray(d.actual) ? d.actual : []).filter((h) => h && isNum(h.ts) && isNum(h.price) && h.ts > d.origin_ts).sort((a, b) => a.ts - b.ts);
     if (!any || d.price_at_origin == null || hist.length < 2) return '';
     const endTs = any.target_ts[any.target_ts.length - 1];
@@ -94,6 +94,7 @@
     const band = (lo, hi) => 'M' + xs.map((t, i) => `${X(t).toFixed(1)},${Y(i ? q(cron, hi, i - 1) : d.price_at_origin).toFixed(1)}`).join('L') + 'L' +
       xs.slice().reverse().map((t, j) => { const i = xs.length - 1 - j; return `${X(t).toFixed(1)},${Y(i ? q(cron, lo, i - 1) : d.price_at_origin).toFixed(1)}`; }).join('L') + 'Z';
     const line = (pts) => 'M' + pts.map(([t, v]) => `${X(t).toFixed(1)},${Y(v).toFixed(1)}`).join('L');
+    const trend = (pts) => { if (pts.length < 2) return null; const n=pts.length, mx=pts.reduce((a,p)=>a+p[0],0)/n, my=pts.reduce((a,p)=>a+p[1],0)/n; let num=0,den=0; for(const p of pts){num+=(p[0]-mx)*(p[1]-my);den+=(p[0]-mx)**2;} if(!den) return null; const m=num/den,b=my-m*mx; return [[pts[0][0],m*pts[0][0]+b],[pts[pts.length-1][0],m*pts[pts.length-1][0]+b]]; };
     const from = [d.origin_ts, d.price_at_origin];
     const cEnd = cron && ui.show.chronos ? endOf(cron) : null, tEnd = tfm ? endOf(tfm) : null;
     const ends = [cEnd, tEnd].filter(isNum);
@@ -107,6 +108,7 @@
       <text x="${(X(d.origin_ts) - 3).toFixed(1)}" y="${H - 8}" fill="#9399B8" font-size="9" text-anchor="end">forecast made ${esc(dayTs(d.origin_ts))}</text>
       ${cHasBand ? `<path data-q5="band" d="${band(0.1, 0.9)}" fill="rgba(167,139,250,.16)"/><path d="${band(0.25, 0.75)}" fill="rgba(167,139,250,.26)"/>` : ''}
       <path d="${line(hist.map((h) => [h.ts, h.price]))}" fill="none" stroke="#22D3EE" stroke-width="2"/>
+      ${trend(hist.map((h) => [h.ts,h.price])) ? `<path data-q5="btc-trend" d="${line(trend(hist.map((h) => [h.ts,h.price])))}" fill="none" stroke="#FFFFFF" stroke-width="1.8"/>` : ''}
       ${cron && ui.show.chronos ? `<path data-q5="line-chronos" d="${line([from, ...cron.target_ts.map((t, i) => [t, q(cron, 0.5, i) ?? cron.point[i]])])}" fill="none" stroke="#A78BFA" stroke-width="2" stroke-dasharray="5 3"/>` : ''}
       ${tfm ? `<path data-q5="line-timesfm" d="${line([from, ...tfm.target_ts.map((t, i) => [t, tfm.point[i]])])}" fill="none" stroke="#FBBF24" stroke-width="2" stroke-dasharray="5 3"/>` : ''}
       ${actual.length ? `<path data-q5="actual-live" d="${line([[d.origin_ts, d.price_at_origin], ...actual.map((h) => [h.ts, h.price])])}" fill="none" stroke="#22D3EE" stroke-width="2.5" stroke-linejoin="round"/>` : ''}
@@ -176,16 +178,23 @@
       <section class="q5-card"><p class="q5-eyebrow">BTC · TimesFM 2.5 &amp; Chronos-2 · research (QUI-49)</p><h3 class="q5-h3">Price forecasts, with and without evidence</h3>
         <div class="q5-controls">${seg('variant', [['covariates', 'With evidence'], ['univariate', 'Price only']], ui.variant)}${seg('horizon', [['12h', '12 h'], ['24h', '24 h']], ui.horizon)}</div>
         ${body}
-        <div class="q5-controls">${seg('range', [['12H', '12H'], ['24H', '24H'], ['7D', '7D']], ui.range)}</div>
-        <div class="q5-legend"><span class="q5-chip q5-static"><span class="q5-dot" style="background:#22D3EE"></span>BTC actual</span>${chip('timesfm', 'TimesFM', '#FBBF24')}${chip('chronos', 'Chronos median', '#A78BFA')}${chip('cone', 'Chronos range', 'rgba(167,139,250,.5)')}</div>
-        <p class="q5-muted">Dashed = forecast price at each 3 h step. Shaded = Chronos-2's q10–q90 and q25–q75 price range at each step, not a chance of touching it. “With evidence” runs also read the A1 source scores and V1 composite known at that time.</p>
+        <div class="q5-controls">${seg('range', [['3H', '3 hours'], ['24H', '24 h'], ['7D', '7 days'], ['30D', '30 days']], ui.range)}</div>
+        <div class="q5-explain" aria-label="Legend — How to read this chart">
+          <h4>Legend — How to read this chart</h4>
+          <div class="q5-explain-row"><b>1 · Market (real data)</b><span><i class="q5-swatch" style="background:#22D3EE"></i> BTC actual: real observed Bitcoin prices. <i class="q5-swatch" style="background:#FFFFFF"></i> BTC trend: smoothed direction over the visible history.</span></div>
+          <div class="q5-explain-row"><b>2 · Forecasts (two models)</b><span><i class="q5-swatch" style="background:#FBBF24"></i> TimesFM 2.5: one predicted price. <i class="q5-swatch" style="background:#A78BFA"></i> Chronos-2: a second model's predicted price.</span></div>
+          <div class="q5-explain-row"><b>3 · Forecast versions</b><span><i class="q5-swatch" style="background:#3B82F6"></i> Initial forecast (T0). <i class="q5-swatch" style="background:#F97316"></i> New forecast (+3 h), when an archived issue is available.</span></div>
+          <div class="q5-explain-row"><b>4 · Uncertainty (ranges)</b><span>Chronos q25–q75: middle 50% range. q10–q90: wider 80% model range. These are not guarantees or touch probabilities.</span></div>
+          <div class="q5-explain-row"><b>5 · Change / difference</b><span>Green means the updated forecast is higher; red means it is lower, compared at the same future UTC time.</span></div>
+        </div>
+        <p class="q5-muted">“With evidence” runs also read the A1 source scores and V1 composite known at that time. TimesFM is a point forecast; its uncertainty ranges are not available in the current data.</p>
         ${endTable(d, ui)}
       </section>
       ${scoreCard(ui)}`;
   }
 
   // ---- data source and mounting (several mounts share one fetch)
-  const cache = { at: 0, promise: null, actualAt: 0, actualPromise: null, actualKey: null };
+  const cache = { at: 0, promise: null, actualAt: 0, actualPromise: null, actualKey: null, historyAt: 0, historyPromise: null, historyKey: null };
 
   // Fetch real BTC candles after the forecast origin. The research payload is a point-in-time snapshot
   // and intentionally contains no post-origin observations; this live overlay is display-only.
@@ -204,6 +213,17 @@
       .catch(() => []);
     return cache.actualPromise;
   }
+  function fetchActualHistory(fetchImpl, originTs, force) {
+    const start = originTs - 30 * 864e5;
+    if (!force && cache.historyPromise && cache.historyKey === originTs && Date.now() - cache.historyAt < REFRESH_MS) return cache.historyPromise;
+    cache.historyAt = Date.now(); cache.historyKey = originTs;
+    cache.historyPromise = fetchImpl(HYPERLIQUID_URL, { method:'POST', headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({type:'candleSnapshot',req:{coin:'BTC',interval:'1h',startTime:start,endTime:originTs}}) })
+      .then(r=>{if(!r.ok) throw new Error('HTTP '+r.status); return r.json();})
+      .then(rows=>Array.isArray(rows)?rows.map(c=>({ts:Number(c.t),price:Number(c.c)})).filter(p=>isNum(p.ts)&&isNum(p.price)&&p.ts<originTs).sort((a,b)=>a.ts-b.ts):[])
+      .catch(()=>[]);
+    return cache.historyPromise;
+  }
   function fetchLatest(fetchImpl, url, force) {
     if (!force && cache.promise && Date.now() - cache.at < REFRESH_MS) return cache.promise;
     cache.at = Date.now();
@@ -214,7 +234,7 @@
     return cache.promise;
   }
 
-  function newUi() { return { variant: 'covariates', horizon: '12h', range: '24H', show: { timesfm: true, chronos: true, cone: true } }; }
+  function newUi() { return { variant: 'covariates', horizon: '24h', range: '24H', show: { timesfm: true, chronos: true, cone: true } }; }
 
   function bind(el) {
     if (el._q5) return el._q5;
@@ -242,11 +262,12 @@
       if (!res.ok) { if (!m.data) el.innerHTML = renderState('unavailable', res.error); return; }
       const now = o.now || Date.now();
       const actual = fixture ? [] : await fetchActualSinceOrigin(fetchImpl, res.data.origin_ts, now, !!o.force);
+      const actualHistory = fixture ? [] : await fetchActualHistory(fetchImpl, res.data.origin_ts, !!o.force);
       if (seq !== m.seq) return;
-      m.data = { ...res.data, actual }; m.fixture = fixture;
+      m.data = { ...res.data, actual, actualHistory }; m.fixture = fixture;
       el.innerHTML = render(m.data, m.ui, now, { fixture });
     });
   }
 
-  root.Qui49Forecast = { normalize, render, renderState, status, load, bind, pick, SCORECARD, LIVE_URL, HYPERLIQUID_URL, FIXTURE_URL, STALE_MS, _cache: cache };
+  root.Qui49Forecast = { normalize, render, renderState, status, load, bind, pick, SCORECARD, LIVE_URL, HYPERLIQUID_URL, FIXTURE_URL, STALE_MS, RANGE_MS, _cache: cache };
 })(typeof window !== 'undefined' ? window : globalThis);

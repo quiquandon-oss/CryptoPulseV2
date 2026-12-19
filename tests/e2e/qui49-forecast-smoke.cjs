@@ -1,4 +1,4 @@
-// QUI-49 G5 browser smoke: the research forecast tile in Sentiment V2 › Forecast and, collapsed, in Portfolio › Holdings.
+// QUI-49 G5 browser smoke: the research forecast tile in Sentiment V2 › Forecast and above Your coins in Portfolio › Holdings.
 // The live feed URL (raw.githubusercontent.com research-data/qui49-live) is answered with the labelled fixture, so the
 // default (live) code path is exercised offline; Worker requests get 503. Phone 390x844 and desktop.
 // Run: node tests/e2e/qui49-forecast-smoke.cjs <page-url>   SMOKE_SHOT_DIR=dir saves 12H / 24H / 7D phone screenshots.
@@ -67,7 +67,11 @@ const noHScroll = (p) => p.evaluate(() => document.documentElement.scrollWidth <
       ok(await p.locator('#q49Forecast [data-q5="previous-chronos"]').count() === 1, 'previous forecast vintage is overlaid');
       ok(await p.locator('#q49Forecast [data-q5="evolution"]').count() === 1, 'matched-target forecast evolution table is shown');
       ok(await p.locator('#q49Forecast .q5-card > table.q5-table tbody tr').count() === 4, 'four model/variant runs listed');
-      ok(/Research forecast, not advice/.test(await p.textContent('#q49Forecast .q5-banner')), 'research banner shown');
+      ok(await p.locator('#q49Forecast .q5-banner').count() === 0, 'ready forecast has no redundant research/staleness banner');
+      ok(await p.locator('#q49Forecast [data-q5="schedule"]').count() === 1, 'schedule details are shown in one compact collapsible tile');
+      const schedule = await p.locator('#q49Forecast [data-q5="schedule"]').textContent();
+      ok(/Forecast issue\\s+\\d{2}\\/\\d{2} \\d{2}:\\d{2}/.test(schedule) && /Next scheduled\\s+\\d{2}\\/\\d{2} \\d{2}:\\d{2}/.test(schedule) && /Previous issue\\s+(?:\\d{2}\\/\\d{2} \\d{2}:\\d{2}|Not available)/.test(schedule), 'issue, next and previous timestamps use Barcelona DD/MM HH:mm');
+      ok(await p.locator('#q49Forecast [data-q5="schedule"]').evaluate((e) => !e.open), 'schedule details start collapsed');
       ok(await p.locator('#q49Forecast [data-q5="stale"]').count() === 0, 'fresh issue is not marked stale');
       const box = await p.evaluate(() => { const a = document.getElementById('afChart').getBoundingClientRect().top, b = document.getElementById('q49Forecast').getBoundingClientRect().top, c = document.getElementById('afScoreboard').getBoundingClientRect().top; return a < b && b < c; });
       ok(box, 'tile sits below the QUI-45 chart and above the scoreboard');
@@ -112,17 +116,21 @@ const noHScroll = (p) => p.evaluate(() => document.documentElement.scrollWidth <
     // 4. Portfolio › Holdings: collapsed copy, loaded on first open.
     {
       const { ctx, p, seen } = await open(browser, { width: 390, height: 844 }, '#portfolio/holdings');
-      await p.waitForSelector('#pfQ49Details', { state: 'attached', timeout: 15000 });
-      ok(await p.evaluate(() => !document.getElementById('pfQ49Details').open), 'Portfolio copy starts collapsed');
-      ok(await p.locator('#pfQ49 svg').count() === 0, 'nothing rendered while collapsed');
-      await p.evaluate(() => { document.getElementById('pfQ49Details').open = true; });
       await p.waitForSelector('#pfQ49 svg.q5-chart', { state: 'attached', timeout: 15000 });
-      ok(seen.live === 1, 'opening it renders the tile from the live feed');
-      // The holdings columns hide while the portfolio is empty (as for "BTC: forecast vs actual"); show them as with
-      // holdings so the collapsed copy can be measured and photographed.
-      await p.evaluate(() => { document.querySelectorAll('#pf-holdings .pf-empty-hide').forEach((e) => e.classList.remove('pf-empty-hide')); document.getElementById('pfQ49Details').scrollIntoView(); });
+      ok(seen.live === 1, 'Portfolio forecast renders from the live feed');
+      const holdingsOrder = await p.evaluate(() => {
+        const chart = document.getElementById('pfQ49'), coins = document.getElementById('pfCoinsDetails');
+        return !!chart && !!coins && chart.compareDocumentPosition(coins) & Node.DOCUMENT_POSITION_FOLLOWING;
+      });
+      ok(!!holdingsOrder, 'BTC forecast chart appears before Your coins');
+      ok(await p.locator('#pfCoinsDetails').count() === 1, 'Your coins is a collapsible section');
+      await p.locator('#pfCoinsDetails > summary').click();
+      ok(await p.locator('#pfCoinsDetails').evaluate((e) => !e.open), 'Your coins can be collapsed');
+      await p.locator('#pfCoinsDetails > summary').click();
+      ok(await p.locator('#pfCoinsDetails').evaluate((e) => e.open), 'Your coins can be reopened');
+      await p.evaluate(() => { document.querySelectorAll('#pf-holdings .pf-empty-hide').forEach((e) => e.classList.remove('pf-empty-hide')); document.getElementById('pfQ49').scrollIntoView(); });
       ok(await noHScroll(p), 'no horizontal scroll in Portfolio at 390 px');
-      if (SHOTS) await (await p.$('#pfQ49Details')).screenshot({ path: path.join(SHOTS, 'qui49-g5-portfolio.png') });
+      if (SHOTS) await (await p.$('#pfQ49')).screenshot({ path: path.join(SHOTS, 'qui49-g5-portfolio.png') });
       ok(seen.errors.length === 0, 'no page errors (portfolio) ' + seen.errors.join(' | '));
       await ctx.close();
     }

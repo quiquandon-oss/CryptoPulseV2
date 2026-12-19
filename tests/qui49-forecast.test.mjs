@@ -101,8 +101,10 @@ test('chart windows expose 3 hours, 24 hours, 7 days and 30 days', () => {
   const d=data(); d.actualHistory=Array.from({length:720},(_,i)=>({ts:d.origin_ts-(720-i)*3600e3,price:45000+i}));
   const h=Q.render(d,ui({range:'30D'}),NOW);
   for(const label of ['3 hours','24 h','7 days','30 days']) assert.match(h,new RegExp(label));
-  assert.match(h,/data-q5="btc-trend"/,'white linear BTC trend is drawn');
-  const n=(range)=>{const x=Q.render(d,ui({range}),NOW).match(/<path d="M[^>]+stroke="#22D3EE" stroke-width="2"/);return x?x[0].length:0;};
+  assert.match(h,/data-q5="btc-trend"[^>]*stroke="#FFFFFF" stroke-width="3"/,'white linear BTC trend is clearly visible');
+  assert.match(h,/<path d="M[^>]+stroke="#2563EB" stroke-width="2.8"/,'historical BTC actual line is blue');
+  assert.match(h,/data-q5="actual-live"[^>]*stroke="#2563EB"/,'post-origin BTC actual line is blue');
+  const n=(range)=>{const x=Q.render(d,ui({range}),NOW).match(/<path d="M[^>]+stroke="#2563EB" stroke-width="2\.8"/);return x?x[0].length:0;};
   assert.ok(n('3H')<n('24H')&&n('24H')<n('7D')&&n('7D')<n('30D'));
 });
 

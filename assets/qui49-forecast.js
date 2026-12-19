@@ -81,7 +81,6 @@
   }
 
   // ---- chart (inline SVG, 360 x 230 viewBox)
-
   function chart(d, ui) {
     const W = 360, H = 230, padL = 6, padR = 58, padT = 12, padB = 22;
     const cron = ui.show.chronos || ui.show.cone ? pick(d, 'chronos-2', ui.variant, ui.horizon) : null;
@@ -106,20 +105,18 @@
     const line = (pts) => 'M' + pts.map(([t, v]) => `${X(t).toFixed(1)},${Y(v).toFixed(1)}`).join('L');
     const trend = (pts) => { if (pts.length < 2) return null; const n=pts.length, mx=pts.reduce((a,p)=>a+p[0],0)/n, my=pts.reduce((a,p)=>a+p[1],0)/n; let num=0,den=0; for(const p of pts){num+=(p[0]-mx)*(p[1]-my);den+=(p[0]-mx)**2;} if(!den) return null; const m=num/den,b=my-m*mx; return [[pts[0][0],m*pts[0][0]+b],[pts[pts.length-1][0],m*pts[pts.length-1][0]+b]]; };
     function previousRanges(rec) {
-    if (!rec || !rec.levels) return '';
-    const outer = line([[prev.origin_ts, prev.price_at_origin], ...rec.target_ts.map((t, i) => [t, q(rec, .9, i)])]) +
-      'L' + rec.target_ts.slice().reverse().map((t, j) => X(t).toFixed(1) + ',' + Y(q(rec, .1, rec.target_ts.length - 1 - j)).toFixed(1)).join('L') + 'Z';
-    const inner = line([[prev.origin_ts, prev.price_at_origin], ...rec.target_ts.map((t, i) => [t, q(rec, .75, i)])]) +
-      'L' + rec.target_ts.slice().reverse().map((t, j) => X(t).toFixed(1) + ',' + Y(q(rec, .25, rec.target_ts.length - 1 - j)).toFixed(1)).join('L') + 'Z';
-    const bars = rec.target_ts.map((t, i) =>
-      '<line data-q5="previous-range-bar" x1="' + X(t).toFixed(1) + '" x2="' + X(t).toFixed(1) +
-      '" y1="' + Y(q(rec, .9, i)).toFixed(1) + '" y2="' + Y(q(rec, .1, i)).toFixed(1) +
-      '" stroke="#3B82F6" stroke-width="5" opacity=".55"/>' +
-      '<line data-q5="previous-inner-range-bar" x1="' + X(t).toFixed(1) + '" x2="' + X(t).toFixed(1) +
-      '" y1="' + Y(q(rec, .75, i)).toFixed(1) + '" y2="' + Y(q(rec, .25, i)).toFixed(1) +
-      '" stroke="#93C5FD" stroke-width="3"/>').join('');
-    return '<path data-q5="previous-cone-outer" d="' + outer + '" fill="rgba(59,130,246,.12)" stroke="none"/>' +
-      '<path data-q5="previous-cone-inner" d="' + inner + '" fill="rgba(96,165,250,.22)" stroke="none"/>' + bars;
+      if (!rec || !rec.levels) return '';
+      const polygon = (lo, hi) => line([[prev.origin_ts, prev.price_at_origin], ...rec.target_ts.map((t, i) => [t, q(rec, hi, i)])]) +
+        'L' + rec.target_ts.slice().reverse().map((t, j) => X(t).toFixed(1) + ',' + Y(q(rec, lo, rec.target_ts.length - 1 - j)).toFixed(1)).join('L') + 'Z';
+      const bars = rec.target_ts.map((t, i) =>
+        '<line data-q5="previous-range-bar" x1="' + X(t).toFixed(1) + '" x2="' + X(t).toFixed(1) +
+        '" y1="' + Y(q(rec, .9, i)).toFixed(1) + '" y2="' + Y(q(rec, .1, i)).toFixed(1) +
+        '" stroke="#3B82F6" stroke-width="5" opacity=".55"/>' +
+        '<line data-q5="previous-inner-range-bar" x1="' + X(t).toFixed(1) + '" x2="' + X(t).toFixed(1) +
+        '" y1="' + Y(q(rec, .75, i)).toFixed(1) + '" y2="' + Y(q(rec, .25, i)).toFixed(1) +
+        '" stroke="#93C5FD" stroke-width="3"/>').join('');
+      return '<path data-q5="previous-cone-outer" d="' + polygon(.1, .9) + '" fill="rgba(59,130,246,.12)" stroke="none"/>' +
+        '<path data-q5="previous-cone-inner" d="' + polygon(.25, .75) + '" fill="rgba(96,165,250,.22)" stroke="none"/>' + bars;
     }
     const from = [d.origin_ts, d.price_at_origin];
     const cEnd = cron && ui.show.chronos ? endOf(cron) : null, tEnd = tfm ? endOf(tfm) : null;
@@ -130,10 +127,13 @@
     const cHasBand = cron && ui.show.cone && q(cron, 0.1, 0) != null;
     const prev = d.vintages && d.vintages[0];
     const prevChronos = pickVintage(prev,'chronos-2',ui.variant,ui.horizon), prevTimesfm = pickVintage(prev,'timesfm-2.5-200m',ui.variant,ui.horizon);
-    const prevPath = (rec, level) => rec ? line([[prev.origin_ts, prev.price_at_origin], ...rec.target_ts.map((t, i) => [t, level === null ? rec.point[i] : (q(rec, level, i) ?? rec.point[i])])]) : '';
+    const prevPath = (rec, level) => rec ? line([[prev.origin_ts,prev.price_at_origin],...rec.target_ts.map((t,i)=>[t,level===null?rec.point[i]:(q(rec,level,i)??rec.point[i])])]) : '';
+    return `<svg viewBox="0 0 ${W} ${H}" class="q5-chart" role="img" aria-label="BTC price history and research forecasts to ${esc(fmtTs(endTs))}">
+      ${ticks.map((v) => `<line x1="${padL}" x2="${W - padR}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="rgba(255,255,255,.07)"/><text x="${W - padR + 4}" y="${(Y(v) + 3).toFixed(1)}" fill="#6B7194" font-size="9">${usd(v)}</text>`).join('')}
+      <line x1="${X(d.origin_ts).toFixed(1)}" x2="${X(d.origin_ts).toFixed(1)}" y1="${padT}" y2="${H - padB}" stroke="#9399B8" stroke-dasharray="2 3"/>
       <text x="${(X(d.origin_ts) - 3).toFixed(1)}" y="${H - 8}" fill="#9399B8" font-size="9" text-anchor="end">forecast made ${esc(dayTs(d.origin_ts))}</text>
       ${cHasBand ? `<path data-q5="band" d="${band(0.1, 0.9)}" fill="rgba(249,115,22,.12)"/><path d="${band(0.25, 0.75)}" fill="rgba(249,115,22,.22)"/>${cron.target_ts.map((t,i)=>`<line data-q5="current-range-bar" x1="${X(t).toFixed(1)}" x2="${X(t).toFixed(1)}" y1="${Y(q(cron,.9,i)).toFixed(1)}" y2="${Y(q(cron,.1,i)).toFixed(1)}" stroke="#F97316" stroke-width="6" opacity=".65"/><line x1="${X(t).toFixed(1)}" x2="${X(t).toFixed(1)}" y1="${Y(q(cron,.75,i)).toFixed(1)}" y2="${Y(q(cron,.25,i)).toFixed(1)}" stroke="#FDBA74" stroke-width="3"/>`).join('')}` : ''}
-      ${previousRanges(prevChronos)}
+            ${previousRanges(prevChronos)}
       <path d="${line(hist.map((h) => [h.ts, h.price]).concat([[d.origin_ts,d.price_at_origin]]))}" fill="none" stroke="#22D3EE" stroke-width="2"/>
       ${trend(hist.map((h) => [h.ts,h.price])) ? `<path data-q5="btc-trend" d="${line(trend(hist.map((h) => [h.ts,h.price]).concat([[d.origin_ts,d.price_at_origin]])))}" fill="none" stroke="#FFFFFF" stroke-width="1.8"/>` : ''}
       ${prevChronos && ui.show.chronos ? `<path data-q5="previous-chronos" d="${prevPath(prevChronos,.5)}" fill="none" stroke="#3B82F6" stroke-width="2" stroke-dasharray="7 3"/>` : ''}

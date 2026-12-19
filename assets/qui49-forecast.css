@@ -73,3 +73,17 @@
  .q5-root .q5-table{font-size:12px}
  .q5-root .q5-muted{line-height:1.5}
 }
+
+
+/* Portfolio presentation: keep the research forecast available but out of the way. */
+.q5-portfolio-fold { margin: 0 0 12px; padding: 0; overflow: hidden; }
+.q5-portfolio-fold > .q5-portfolio-summary { display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:64px; padding:14px 16px; cursor:pointer; list-style:none; }
+.q5-portfolio-fold > .q5-portfolio-summary::-webkit-details-marker { display:none; }
+.q5-portfolio-summary > span:first-child { display:grid; gap:3px; min-width:0; }
+.q5-portfolio-summary .q5-eyebrow { margin:0; }
+.q5-portfolio-summary strong { color:#F5F7FF; font-size:15px; }
+.q5-portfolio-summary small { color:#A7AEC4; font-size:12px; }
+.q5-fold-indicator { color:#22D3EE; font-size:20px; flex:none; }
+.q5-portfolio-fold[open] .q5-fold-indicator { transform:rotate(45deg); }
+.q5-portfolio-content { padding:0 14px 14px; }
+.q5-portfolio-content > .q5-card { margin:0; }

@@ -127,6 +127,16 @@ test('forecast evolution compares matching absolute target timestamps', () => {
   assert.match(h,/Δ price/);
 });
 
+test('validated palette is used consistently across market, models, vintages and uncertainty', () => {
+  const h=Q.render(data(),ui(),NOW);
+  assert.match(h,/stroke="#22D3EE" stroke-width="2\.8"/,'BTC actual uses validated cyan');
+  assert.match(h,/data-q5="btc-trend"[^>]*stroke="#FFFFFF"/,'BTC trend remains white');
+  assert.match(h,/data-q5="line-timesfm"[^>]*stroke="#FDE047"/,'TimesFM uses validated yellow');
+  assert.match(h,/data-q5="line-chronos"[^>]*stroke="#A78BFA"/,'Chronos uses validated purple');
+  assert.match(h,/data-q5="band"[^>]*fill="rgba\(168,85,247,\.16\)"/,'outer uncertainty band uses purple');
+  assert.match(h,/fill="rgba\(236,72,153,\.24\)"/,'inner uncertainty band uses pink');
+  assert.match(h,/Forecast revision/,'legend names the revision comparison');
+});
 test('legend toggles remove series', () => {
   const h = Q.render(data(), ui({ show: { timesfm: false, chronos: true, cone: false } }), NOW);
   assert.doesNotMatch(h, /data-q5="line-timesfm"/); assert.doesNotMatch(h, /data-q5="band"/); assert.match(h, /data-q5="line-chronos"/);

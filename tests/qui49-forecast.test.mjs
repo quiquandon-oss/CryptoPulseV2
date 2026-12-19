@@ -116,6 +116,9 @@ test('forecast evolution compares matching absolute target timestamps', () => {
   const previous=data(p); current.vintages=[previous];
   const h=Q.render(current,ui({horizon:'24h'}),NOW);
   assert.match(h,/data-q5="previous-chronos"/);
+  assert.match(h,/data-q5="previous-cone-outer"/);
+  assert.match(h,/data-q5="previous-cone-inner"/);
+  assert.match(h,/data-q5="previous-inner-range-bar"/);
   assert.match(h,/data-q5="previous-timesfm"/);
   assert.match(h,/Forecast evolution/);
   assert.match(h,/latest shared target time/);

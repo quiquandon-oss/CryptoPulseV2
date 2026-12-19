@@ -248,5 +248,5 @@
     });
   }
 
-  root.Qui49Forecast = { normalize, render, renderState, status, load, bind, pick, SCORECARD, LIVE_URL, FIXTURE_URL, STALE_MS, _cache: cache };
+  root.Qui49Forecast = { normalize, render, renderState, status, load, bind, pick, SCORECARD, LIVE_URL, HYPERLIQUID_URL, FIXTURE_URL, STALE_MS, _cache: cache };
 })(typeof window !== 'undefined' ? window : globalThis);

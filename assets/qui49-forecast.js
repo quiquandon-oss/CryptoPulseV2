@@ -81,22 +81,7 @@
   }
 
   // ---- chart (inline SVG, 360 x 230 viewBox)
-  function previousRanges(rec) {
-    if (!rec || !rec.levels) return '';
-    const outer = line([[prev.origin_ts, prev.price_at_origin], ...rec.target_ts.map((t, i) => [t, q(rec, .9, i)])]) +
-      'L' + rec.target_ts.slice().reverse().map((t, j) => X(t).toFixed(1) + ',' + Y(q(rec, .1, rec.target_ts.length - 1 - j)).toFixed(1)).join('L') + 'Z';
-    const inner = line([[prev.origin_ts, prev.price_at_origin], ...rec.target_ts.map((t, i) => [t, q(rec, .75, i)])]) +
-      'L' + rec.target_ts.slice().reverse().map((t, j) => X(t).toFixed(1) + ',' + Y(q(rec, .25, rec.target_ts.length - 1 - j)).toFixed(1)).join('L') + 'Z';
-    const bars = rec.target_ts.map((t, i) =>
-      '<line data-q5="previous-range-bar" x1="' + X(t).toFixed(1) + '" x2="' + X(t).toFixed(1) +
-      '" y1="' + Y(q(rec, .9, i)).toFixed(1) + '" y2="' + Y(q(rec, .1, i)).toFixed(1) +
-      '" stroke="#3B82F6" stroke-width="5" opacity=".55"/>' +
-      '<line data-q5="previous-inner-range-bar" x1="' + X(t).toFixed(1) + '" x2="' + X(t).toFixed(1) +
-      '" y1="' + Y(q(rec, .75, i)).toFixed(1) + '" y2="' + Y(q(rec, .25, i)).toFixed(1) +
-      '" stroke="#93C5FD" stroke-width="3"/>').join('');
-    return '<path data-q5="previous-cone-outer" d="' + outer + '" fill="rgba(59,130,246,.12)" stroke="none"/>' +
-      '<path data-q5="previous-cone-inner" d="' + inner + '" fill="rgba(96,165,250,.22)" stroke="none"/>' + bars;
-  }
+
   function chart(d, ui) {
     const W = 360, H = 230, padL = 6, padR = 58, padT = 12, padB = 22;
     const cron = ui.show.chronos || ui.show.cone ? pick(d, 'chronos-2', ui.variant, ui.horizon) : null;
@@ -120,6 +105,22 @@
       xs.slice().reverse().map((t, j) => { const i = xs.length - 1 - j; return `${X(t).toFixed(1)},${Y(i ? q(cron, lo, i - 1) : d.price_at_origin).toFixed(1)}`; }).join('L') + 'Z';
     const line = (pts) => 'M' + pts.map(([t, v]) => `${X(t).toFixed(1)},${Y(v).toFixed(1)}`).join('L');
     const trend = (pts) => { if (pts.length < 2) return null; const n=pts.length, mx=pts.reduce((a,p)=>a+p[0],0)/n, my=pts.reduce((a,p)=>a+p[1],0)/n; let num=0,den=0; for(const p of pts){num+=(p[0]-mx)*(p[1]-my);den+=(p[0]-mx)**2;} if(!den) return null; const m=num/den,b=my-m*mx; return [[pts[0][0],m*pts[0][0]+b],[pts[pts.length-1][0],m*pts[pts.length-1][0]+b]]; };
+    function previousRanges(rec) {
+    if (!rec || !rec.levels) return '';
+    const outer = line([[prev.origin_ts, prev.price_at_origin], ...rec.target_ts.map((t, i) => [t, q(rec, .9, i)])]) +
+      'L' + rec.target_ts.slice().reverse().map((t, j) => X(t).toFixed(1) + ',' + Y(q(rec, .1, rec.target_ts.length - 1 - j)).toFixed(1)).join('L') + 'Z';
+    const inner = line([[prev.origin_ts, prev.price_at_origin], ...rec.target_ts.map((t, i) => [t, q(rec, .75, i)])]) +
+      'L' + rec.target_ts.slice().reverse().map((t, j) => X(t).toFixed(1) + ',' + Y(q(rec, .25, rec.target_ts.length - 1 - j)).toFixed(1)).join('L') + 'Z';
+    const bars = rec.target_ts.map((t, i) =>
+      '<line data-q5="previous-range-bar" x1="' + X(t).toFixed(1) + '" x2="' + X(t).toFixed(1) +
+      '" y1="' + Y(q(rec, .9, i)).toFixed(1) + '" y2="' + Y(q(rec, .1, i)).toFixed(1) +
+      '" stroke="#3B82F6" stroke-width="5" opacity=".55"/>' +
+      '<line data-q5="previous-inner-range-bar" x1="' + X(t).toFixed(1) + '" x2="' + X(t).toFixed(1) +
+      '" y1="' + Y(q(rec, .75, i)).toFixed(1) + '" y2="' + Y(q(rec, .25, i)).toFixed(1) +
+      '" stroke="#93C5FD" stroke-width="3"/>').join('');
+    return '<path data-q5="previous-cone-outer" d="' + outer + '" fill="rgba(59,130,246,.12)" stroke="none"/>' +
+      '<path data-q5="previous-cone-inner" d="' + inner + '" fill="rgba(96,165,250,.22)" stroke="none"/>' + bars;
+    }
     const from = [d.origin_ts, d.price_at_origin];
     const cEnd = cron && ui.show.chronos ? endOf(cron) : null, tEnd = tfm ? endOf(tfm) : null;
     const ends = [cEnd, tEnd].filter(isNum);

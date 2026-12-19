@@ -35,7 +35,7 @@ async function open(browser, viewport, hash, { liveStatus = 200, scale = 1, ageM
   const seen = { live: 0, actual: 0, errors: [] };
   await ctx.route(WORKER, (r) => r.fulfill({ status: 503, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' }, body: '{"ok":false}' }));
   await ctx.route(LIVE, (r) => { seen.live++; return r.fulfill({ status: liveStatus, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' }, body: liveStatus === 200 ? redated(ageMs) : 'nope' }); });
-  await ctx.route(ARCHIVE, (r) => { const ts=Number(r.request().url().match(/issues\\/(\\d+)\\.json/)[1]); return r.fulfill({status:200,headers:{'access-control-allow-origin':'*','content-type':'application/json'},body:archivedIssue(ts)}); });
+  await ctx.route(ARCHIVE, (r) => { const ts=Number(r.request().url().match(/issues\/(\d+)\.json/)[1]); return r.fulfill({status:200,headers:{'access-control-allow-origin':'*','content-type':'application/json'},body:archivedIssue(ts)}); });
   await ctx.route(HYPERLIQUID, (r) => {
     seen.actual++;
     const req = JSON.parse(r.request().postData() || '{}').req || {};

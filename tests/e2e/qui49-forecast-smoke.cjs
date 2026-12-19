@@ -102,7 +102,7 @@ const noHScroll = (p) => p.evaluate(() => document.documentElement.scrollWidth <
     {
       const { ctx, p } = await open(browser, { width: 390, height: 844 }, '#sentiment-v2/aurora-forecast', { ageMs: 9 * 3600e3 });
       await p.waitForSelector('#q49Forecast svg.q5-chart', { timeout: 15000 });
-      ok(await p.locator('#q49Forecast [data-q5="stale"]').count() === 1, 'issue older than two cycles is marked stale');
+      ok(await p.locator('#q49Forecast [data-q5="stale"]').count() === 1, 'issue older than two cycles is marked stale in the compact schedule tile');
       await ctx.close();
     }
     // 3. Feed unavailable: tile says so, backtest still shown, page keeps working.
@@ -116,7 +116,9 @@ const noHScroll = (p) => p.evaluate(() => document.documentElement.scrollWidth <
     // 4. Portfolio › Holdings: collapsed copy, loaded on first open.
     {
       const { ctx, p, seen } = await open(browser, { width: 390, height: 844 }, '#portfolio/holdings');
-      await p.waitForSelector('#pfQ49 svg.q5-chart', { state: 'attached', timeout: 15000 });
+      await p.locator('[data-area="portfolio"]').first().click();
+      await p.locator('[data-route="portfolio/holdings"]').click();
+      await p.waitForSelector('#view-portfolio:not(.hidden) #pfQ49 svg.q5-chart', { state: 'visible', timeout: 15000 });
       ok(seen.live === 1, 'Portfolio forecast renders from the live feed');
       const holdingsOrder = await p.evaluate(() => {
         const chart = document.getElementById('pfQ49'), coins = document.getElementById('pfCoinsDetails');

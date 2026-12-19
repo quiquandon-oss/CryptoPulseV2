@@ -201,7 +201,8 @@ test('load: unavailable state on a network error, then data; one fetch shared by
 test('wiring: Forecast order, Holdings chart before collapsible coins, local-time schedule', () => {
   assert.ok(html.indexOf('id="afChart"') < html.indexOf('id="q49Forecast"') && html.indexOf('id="q49Forecast"') < html.indexOf('id="afScoreboard"'));
   assert.ok(html.indexOf('id="pfQ49"') < html.indexOf('id="pfCoinsSec"'), 'BTC forecast appears before Your coins');
-  assert.match(html, /<details class="pfa-more" id="pfCoinsDetails" open>/);
+  assert.match(html, /<details class="pfa-coins-fold" id="pfCoinsDetails" open><summary class="pfa-coins-summary"><span><strong>Your coins<\/strong><small id="pfCoinsSub"><\/small><\/span>/, 'Your coins is one collapsible tile');
+  assert.match(html, /k = 'cp\.pf\.coinsOpen'[^]*localStorage\.getItem\(k\)/, 'Your coins remembers being collapsed');
   assert.doesNotMatch(html, /pfQ49Details|BTC: research forecast/);
   assert.match(js, /BTC forecast · new model feeding/);
   assert.match(js, /timeZone: 'Europe\/Madrid'/);

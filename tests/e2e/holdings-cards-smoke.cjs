@@ -56,6 +56,14 @@ async function mock(ctx){
   ok(!(await btc.evaluate((d) => d.open)), 'phone: tapping again closes it');
   ok(await p.evaluate(() => document.documentElement.scrollWidth - innerWidth) <= 1, 'phone: no horizontal page overflow');
   if(process.env.SMOKE_SHOT) await p.locator('#pfCoinsSec').screenshot({ path: process.env.SMOKE_SHOT });
+  const fold = p.locator('#pfCoinsDetails');
+  ok(/Your coins/.test(await fold.locator(':scope > summary').innerText()) && await fold.evaluate((d) => d.open), 'phone: Your coins is a tile that starts open');
+  await fold.locator(':scope > summary').click();
+  ok(!(await fold.evaluate((d) => d.open)) && !(await p.locator('#pfCoinsSec').isVisible()), 'phone: tapping the Your coins header collapses the tile');
+  await p.reload(); await p.waitForSelector('#pfCoinsDetails');
+  ok(!(await p.locator('#pfCoinsDetails').evaluate((d) => d.open)), 'phone: Your coins stays collapsed after a reload');
+  await p.locator('#pfCoinsDetails > summary').click();
+  ok(await p.locator('#pfCoinsDetails').evaluate((d) => d.open), 'phone: tapping again re-opens it');
   ok(errs.length === 0, 'phone: no page errors ' + errs.join(' | '));
   await ctx.close();
   // narrow phone (320 and 360 px): nothing is cut off or overflows its row

@@ -106,7 +106,16 @@
 #pf-holdings .pfa-crow-detail .pfa-crow-more { padding:8px 10px; border-radius:10px; background:rgba(255,255,255,.035); }
 #pf-holdings .pfa-cols { row-gap:12px; }
 #pf-holdings #pfQ49 { margin:0 0 12px; min-height:0; }
-#pf-holdings #pfCoinsDetails { margin-top:0; }
+/* "Your coins" is one collapsible tile (same pattern as the BTC forecast tile above it). */
+#pf-holdings #pfCoinsDetails { margin:0 0 12px; background:var(--pa-card); border:1px solid var(--pa-line); border-radius:18px; box-shadow:0 10px 32px rgba(0,0,0,.2); overflow:hidden; }
+#pf-holdings #pfCoinsDetails > .pfa-coins-summary { display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:64px; padding:14px 16px; cursor:pointer; list-style:none; }
+#pf-holdings #pfCoinsDetails > .pfa-coins-summary::-webkit-details-marker { display:none; }
+#pf-holdings .pfa-coins-summary > span:first-child { display:grid; gap:3px; min-width:0; }
+#pf-holdings .pfa-coins-summary strong { color:#F5F7FF; font-size:15px; }
+#pf-holdings .pfa-coins-summary small { color:#A7AEC4; font-size:12px; }
+#pf-holdings .pfa-fold-ind { color:#22D3EE; font-size:20px; flex:none; transition:transform .15s; }
+#pf-holdings #pfCoinsDetails[open] .pfa-fold-ind { transform:rotate(45deg); }
+#pf-holdings #pfCoinsDetails > #pfCoinsSec { margin:0; padding:0 14px 14px; background:none; border:0; border-radius:0; box-shadow:none; }
 @media (max-width:767px) {
   #pf-holdings .pfa-cols { display:block; }
   #pf-holdings .pfa-cols > div + div { margin-top:12px; }

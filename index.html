@@ -1530,12 +1530,17 @@
       <div class="pfa-cols">
         <div>
           <div class="q5-root" id="pfQ49"></div>
-          <details class="pfa-more" id="pfCoinsDetails" open><summary>Your coins <span id="pfCoinsSub" class="pfa-sub font-normal"></span></summary>
+          <details class="pfa-coins-fold" id="pfCoinsDetails" open><summary class="pfa-coins-summary"><span><strong>Your coins</strong><small id="pfCoinsSub"></small></span><span class="pfa-fold-ind" aria-hidden="true">＋</span></summary>
             <section id="pfCoinsSec" class="pfa-card" aria-labelledby="pfPosTitle" data-ux-fold="off"><h3 id="pfPosTitle" class="sr-only">Your coins</h3>
               <div id="pfCoins"></div>
               <p class="pfa-sub mt-2">Average-cost method. Fees paid in the price currency are part of the cost; a fee paid in the asset reduces the quantity. Internal transfers move quantity and cost between accounts without a buy or a sell. A cost recorded in another currency without an FX rate stays in that currency and is never converted with a guessed rate. Tap a coin for its quantity, locked-in gain / loss and accounts.</p>
             </section>
           </details>
+          <script>(function () { // per-viewer convenience only: remember whether "Your coins" is open
+            var d = document.getElementById('pfCoinsDetails'), k = 'cp.pf.coinsOpen';
+            try { var v = localStorage.getItem(k); if (v === '0') d.open = false; } catch (e) {}
+            d.addEventListener('toggle', function () { try { localStorage.setItem(k, d.open ? '1' : '0'); } catch (e) {} });
+          })();</script>
         </div>
         <div>
           <section id="mpSection" class="hidden pfa-card" aria-labelledby="mpTitle" data-ux-fold="off"><div id="mpBody"></div></section>
@@ -7905,7 +7910,7 @@ function renderPfHoldings(m){
   // ---- your coins: compact portfolio summary and expandable coin detail ----
   const rows = pfCoinRows(positions, A ? null : m.accounts);
   const big = rows.find(r => r.share !== null && r.share > 0.5);
-  document.getElementById('pfCoinsSub').textContent = rows.length ? `· ${rows.length} coin${rows.length === 1 ? '' : 's'}${big ? ' · ' + big.asset + ' is over half the value' : ''}` : '';
+  document.getElementById('pfCoinsSub').textContent = rows.length ? `${rows.length} coin${rows.length === 1 ? '' : 's'}${big ? ' · ' + big.asset + ' is over half the value' : ''}` : '';
   const invested = (r) => r.costUsd === null ? (Object.entries(r.costByCcy).filter(([, v]) => Math.abs(v) > 1e-9).map(([k, v]) => esc(k) + ' ' + v.toFixed(2)).join(' + ') || '—') : pfMoney(r.costUsd);
   const coinRow = (r) => { const np = r.price === null, b = r.bar, lo = Math.min(b.now ?? 0, b.avg ?? 0), hi = Math.max(b.now ?? 0, b.avg ?? 0);
     const pnl = np ? '<span class="pfa-chip">no price</span>' : r.unrealizedUsd === null ? '<span class="pfa-chip">P&amp;L unknown</span>'

@@ -120,6 +120,8 @@
         '<path data-q5="previous-cone-inner" d="' + polygon(.25, .75) + '" fill="rgba(203,213,225,.10)" stroke="none"/>' + bars;
     }
     const from = [d.origin_ts, d.price_at_origin];
+    const trendFit = trend(hist.map((h) => [h.ts, h.price]).concat([from]));
+    const trendProjection = trendFit ? [[d.origin_ts, trendFit[1][1] + (d.origin_ts - trendFit[1][0]) * (trendFit[1][1] - trendFit[0][1]) / (trendFit[1][0] - trendFit[0][0])], [endTs, trendFit[1][1] + (endTs - trendFit[1][0]) * (trendFit[1][1] - trendFit[0][1]) / (trendFit[1][0] - trendFit[0][0])]] : null;
     const cEnd = cron && ui.show.chronos ? endOf(cron) : null, tEnd = tfm ? endOf(tfm) : null;
     const ends = [cEnd, tEnd].filter(isNum);
     const ticks = [y0 + (y1 - y0) * 0.15, (y0 + y1) / 2, y1 - (y1 - y0) * 0.15].filter((v) => ends.every((e) => Math.abs(Y(v) - Y(e)) > 14));
@@ -136,7 +138,7 @@
       ${cHasBand ? `<path data-q5="band" d="${band(0.1, 0.9)}" fill="rgba(168,85,247,.16)"/><path d="${band(0.25, 0.75)}" fill="rgba(236,72,153,.24)"/>${cron.target_ts.map((t,i)=>`<line data-q5="current-range-bar" x1="${X(t).toFixed(1)}" x2="${X(t).toFixed(1)}" y1="${Y(q(cron,.9,i)).toFixed(1)}" y2="${Y(q(cron,.1,i)).toFixed(1)}" stroke="#A855F7" stroke-width="6" opacity=".60"/><line x1="${X(t).toFixed(1)}" x2="${X(t).toFixed(1)}" y1="${Y(q(cron,.75,i)).toFixed(1)}" y2="${Y(q(cron,.25,i)).toFixed(1)}" stroke="#EC4899" stroke-width="3"/>`).join('')}` : ''}
             ${previousRanges(prevChronos)}
       <path d="${line(hist.map((h) => [h.ts, h.price]).concat([[d.origin_ts,d.price_at_origin]]))}" fill="none" stroke="#22D3EE" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
-      ${trend(hist.map((h) => [h.ts,h.price])) ? `<path data-q5="btc-trend" d="${line(trend(hist.map((h) => [h.ts,h.price]).concat([[d.origin_ts,d.price_at_origin]])))}" fill="none" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" paint-order="stroke" />` : ''}
+      ${trendFit ? `<path data-q5="btc-trend" d="${line([ [hist[0].ts, trendFit[0][1]], [d.origin_ts, trendFit[1][1] + (d.origin_ts - trendFit[1][0]) * (trendFit[1][1] - trendFit[0][1]) / (trendFit[1][0] - trendFit[0][0])] ])}" fill="none" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" paint-order="stroke" /><path data-q5="btc-trend-projection" d="${line(trendProjection)}" fill="none" stroke="#FFFFFF" stroke-width="1.5" stroke-dasharray="4 4" opacity=".8" /></path>` : ''}
       ${prevChronos && ui.show.chronos ? `<path data-q5="previous-chronos" d="${prevPath(prevChronos,.5)}" fill="none" stroke="#C4B5FD" stroke-width="2" stroke-dasharray="3 4" opacity=".55"/>` : ''}
       ${prevTimesfm && ui.show.timesfm ? `<path data-q5="previous-timesfm" d="${prevPath(prevTimesfm,null)}" fill="none" stroke="#FDE68A" stroke-width="2" stroke-dasharray="1 4" opacity=".55"/>` : ''}
       ${cron && ui.show.chronos ? `<path data-q5="line-chronos" d="${line([from, ...cron.target_ts.map((t, i) => [t, q(cron, 0.5, i) ?? cron.point[i]])])}" fill="none" stroke="#A78BFA" stroke-width="2" stroke-dasharray="7 3"/>` : ''}
@@ -236,14 +238,14 @@
         ${body}
         <details class="q5-schedule" data-q5="schedule"><summary><span>Forecast issue · ${esc(fmtLocalTs(d.origin_ts))}</span><span class="q5-schedule-summary">${status(d,now).stale ? '<span data-q5="stale" class="q5-stale">STALE</span> · ' : ''}Next · ${esc(fmtLocalTs(status(d,now).next))}</span></summary><div class="q5-schedule-grid"><span>Forecast issue <b>${esc(fmtLocalTs(d.origin_ts))}</b></span><span>Next scheduled <b>${esc(fmtLocalTs(status(d,now).next))}</b></span>${status(d,now).stale ? '<span data-q5="stale" class="q5-stale">Issue is stale · more than two 3-hour cycles old</span>' : ''}${d.vintages&&d.vintages[0]?'<span>Previous issue <b>'+esc(fmtLocalTs(d.vintages[0].origin_ts))+'</b></span>':'<span>Previous issue <b>Not available</b></span>'}</div></details>
         <div class="q5-controls">${seg('range', [['3H', '3 hours'], ['24H', '24 h'], ['7D', '7 days'], ['30D', '30 days']], ui.range)}</div>
-        <div class="q5-explain" aria-label="Legend — How to read this chart">
-          <h4>Legend — How to read this chart</h4>
+        <details class="q5-explain" data-q5="legend">
+          <summary>Legend — How to read this chart</summary>
           <div class="q5-explain-row"><b>1 · Market (real data)</b><span><i class="q5-swatch" style="background:#22D3EE"></i> BTC actual: observed Bitcoin prices (cyan). <i class="q5-swatch" style="background:#FFFFFF"></i> BTC trend: white linear trend through the visible historical prices.</span></div>
           <div class="q5-explain-row"><b>2 · Forecasts (two models)</b><span><i class="q5-swatch" style="background:#FDE047"></i> TimesFM 2.5: yellow short-dashed point forecast. <i class="q5-swatch" style="background:#A78BFA"></i> Chronos-2: purple long-dashed median forecast.</span></div>
           <div class="q5-explain-row"><b>3 · Forecast versions</b><span>Current forecast: yellow TimesFM and purple Chronos dashed lines, with filled uncertainty ranges. Previous forecast: lighter dashed model lines and pale outlined ranges from the earlier issue (+${previousGapHours == null ? "—" : previousGapHours + " h"}).</span></div>
           <div class="q5-explain-row"><b>4 · Uncertainty (ranges)</b><span><i class="q5-swatch" style="background:#EC4899"></i> Pink inner band/bars: Chronos q25–q75 (middle 50%). <i class="q5-swatch" style="background:#A855F7"></i> Purple outer band/bars: q10–q90 (wider 80%). Model ranges, not guarantees or touch probabilities.</span></div>
           <div class="q5-explain-row"><b>5 · Forecast revision</b><span>The evolution table compares previous and current forecasts at the same absolute future UTC target. Positive delta means higher; negative delta means lower. This is a price revision, not a probability change.</span></div>
-        </div>
+        </details>
         <p class="q5-muted">“With evidence” runs also read the A1 source scores and V1 composite known at that time. TimesFM is a point forecast; its uncertainty ranges are not available in the current data.</p>
         ${endTable(d, ui)}
         ${evolutionTable(d, ui)}

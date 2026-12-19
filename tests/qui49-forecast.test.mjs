@@ -180,7 +180,7 @@ test('wiring: Forecast order, Holdings chart before collapsible coins, local-tim
   assert.ok(html.indexOf('id="pfQ49"') < html.indexOf('id="pfCoinsSec"'), 'BTC forecast appears before Your coins');
   assert.match(html, /<details class="pfa-more" id="pfCoinsDetails" open>/);
   assert.doesNotMatch(html, /pfQ49Details|BTC: research forecast/);
-  assert.match(html, /BTC forecast · new model feeding/);
+  assert.match(js, /BTC forecast · new model feeding/);
   assert.match(js, /timeZone: 'Europe\/Madrid'/);
   assert.match(js, /Forecast issue ·/);
   assert.match(html, /<script src="assets\/qui49-forecast\.js"><\/script>/);

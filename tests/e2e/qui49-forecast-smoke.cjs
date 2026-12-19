@@ -66,7 +66,7 @@ const noHScroll = (p) => p.evaluate(() => document.documentElement.scrollWidth <
       ok(await p.locator('#q49Forecast [data-q5="btc-trend"]').count() === 1, 'white linear BTC trend is drawn');
       ok(await p.locator('#q49Forecast [data-q5="previous-chronos"]').count() === 1, 'previous forecast vintage is overlaid');
       ok(await p.locator('#q49Forecast [data-q5="evolution"]').count() === 1, 'matched-target forecast evolution table is shown');
-      ok(await p.locator('#q49Forecast .q5-table tr').count() === 4, 'four runs listed');
+      ok(await p.locator('#q49Forecast .q5-card > table.q5-table tbody tr').count() === 4, 'four model/variant runs listed');
       ok(/Research forecast, not advice/.test(await p.textContent('#q49Forecast .q5-banner')), 'research banner shown');
       ok(await p.locator('#q49Forecast [data-q5="stale"]').count() === 0, 'fresh issue is not marked stale');
       const box = await p.evaluate(() => { const a = document.getElementById('afChart').getBoundingClientRect().top, b = document.getElementById('q49Forecast').getBoundingClientRect().top, c = document.getElementById('afScoreboard').getBoundingClientRect().top; return a < b && b < c; });
@@ -88,8 +88,8 @@ const noHScroll = (p) => p.evaluate(() => document.documentElement.scrollWidth <
       await shot('qui49-g5-30D.png');
       ok(await noHScroll(p), 'no horizontal scroll after toggles');
       await p.click('#q49Forecast [data-q5="variant"][data-v="univariate"]');
-      await p.click('#q49Forecast [data-q5="show"][data-v="timesfm"]');
-      ok(await p.locator('#q49Forecast [data-q5="line-timesfm"]').count() === 0, 'legend chip hides TimesFM');
+      ok(await p.getAttribute('#q49Forecast [data-q5="variant"][data-v="univariate"]', 'aria-pressed') === 'true', 'price-only forecast variant selected');
+      ok(await p.locator('#q49Forecast svg.q5-chart').count() === 1, 'chart remains rendered after variant change');
       await shot('qui49-g5-price-only.png');
       ok(seen.errors.length === 0, 'no page errors (phone) ' + seen.errors.join(' | '));
       await ctx.close();

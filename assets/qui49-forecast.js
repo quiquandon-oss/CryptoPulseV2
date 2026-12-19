@@ -234,24 +234,28 @@
     const previousGapHours = d.vintages&&d.vintages[0] ? Math.round((d.origin_ts-d.vintages[0].origin_ts)/3600e3) : null;
     const sel = ['chronos-2', 'timesfm-2.5-200m'].map((m) => refusal(d, m, ui.variant, ui.horizon)).filter(Boolean);
     const body = historyGap ? `<div class="q5-empty" data-q5="history-gap"><b>30-day BTC history is not available.</b> Verified history currently covers ${coverageDays.toFixed(1)} days. The chart will not stretch shorter history to look like 30 days.</div>` : svg || `<div class="q5-empty" data-q5="state-insufficient"><b>Not enough data for this forecast.</b> ${sel.length ? esc(REASON[sel[0].reason] || sel[0].reason) + '. ' : ''}The next issue is due ${esc(fmtTs(status(d, now).next))}.</div>`;
-    return `<section class="q5-card"><p class="q5-eyebrow">BTC · TimesFM 2.5 &amp; Chronos-2</p><h3 class="q5-h3">BTC forecast · new model feeding</h3>
-        <div class="q5-controls">${seg('variant', [['covariates', 'With evidence'], ['univariate', 'Price only']], ui.variant)}${seg('horizon', [['12h', '12 h'], ['24h', '24 h']], ui.horizon)}</div>
-        ${body}
-        <details class="q5-schedule" data-q5="schedule"><summary><span>Forecast issue · ${esc(fmtLocalTs(d.origin_ts))}</span><span class="q5-schedule-summary">${status(d,now).stale ? '<span data-q5="stale" class="q5-stale">STALE</span> · ' : ''}Next · ${esc(fmtLocalTs(status(d,now).next))}</span></summary><div class="q5-schedule-grid"><span>Forecast issue <b>${esc(fmtLocalTs(d.origin_ts))}</b></span><span>Next scheduled <b>${esc(fmtLocalTs(status(d,now).next))}</b></span>${status(d,now).stale ? '<span data-q5="stale" class="q5-stale">Issue is stale · more than two 3-hour cycles old</span>' : ''}${d.vintages&&d.vintages[0]?'<span>Previous issue <b>'+esc(fmtLocalTs(d.vintages[0].origin_ts))+'</b></span>':'<span>Previous issue <b>Not available</b></span>'}</div></details>
-        <div class="q5-controls">${seg('range', [['3H', '3 hours'], ['24H', '24 h'], ['7D', '7 days'], ['30D', '30 days']], ui.range)}</div>
-        <details class="q5-explain" data-q5="legend">
-          <summary>Legend — How to read this chart</summary>
-          <div class="q5-explain-row"><b>1 · Market (real data)</b><span><i class="q5-swatch" style="background:#22D3EE"></i> BTC actual: observed Bitcoin prices (cyan). <i class="q5-swatch" style="background:#FFFFFF"></i> BTC trend: white linear trend through the visible historical prices.</span></div>
-          <div class="q5-explain-row"><b>2 · Forecasts (two models)</b><span><i class="q5-swatch" style="background:#FDE047"></i> TimesFM 2.5: yellow short-dashed point forecast. <i class="q5-swatch" style="background:#A78BFA"></i> Chronos-2: purple long-dashed median forecast.</span></div>
-          <div class="q5-explain-row"><b>3 · Forecast versions</b><span>Current forecast: yellow TimesFM and purple Chronos dashed lines, with filled uncertainty ranges. Previous forecast: lighter dashed model lines and pale outlined ranges from the earlier issue (+${previousGapHours == null ? "—" : previousGapHours + " h"}).</span></div>
-          <div class="q5-explain-row"><b>4 · Uncertainty (ranges)</b><span><i class="q5-swatch" style="background:#EC4899"></i> Pink inner band/bars: Chronos q25–q75 (middle 50%). <i class="q5-swatch" style="background:#A855F7"></i> Purple outer band/bars: q10–q90 (wider 80%). Model ranges, not guarantees or touch probabilities.</span></div>
-          <div class="q5-explain-row"><b>5 · Forecast revision</b><span>The evolution table compares previous and current forecasts at the same absolute future UTC target. Positive delta means higher; negative delta means lower. This is a price revision, not a probability change.</span></div>
-        </details>
-        <p class="q5-muted">“With evidence” runs also read the A1 source scores and V1 composite known at that time. TimesFM is a point forecast; its uncertainty ranges are not available in the current data.</p>
-        ${endTable(d, ui)}
-        ${evolutionTable(d, ui)}
-      </section>
-      ${scoreCard(ui)}`;
+    const currentPrice = d.current_price == null ? 'latest price unavailable' : 'BTC ' + usd(d.current_price);
+    return `<details class="q5-card q5-portfolio-fold" data-q5="portfolio-fold">
+        <summary class="q5-portfolio-summary"><span><span class="q5-eyebrow">BTC · TimesFM 2.5 &amp; Chronos-2</span><strong>Forecast comparison</strong><small>${esc(fmtLocalTs(d.origin_ts))} · ${esc(currentPrice)}</small></span><span class="q5-fold-indicator" aria-hidden="true">＋</span></summary>
+        <div class="q5-portfolio-content">
+          <h3 class="q5-h3">BTC forecast · new model feeding</h3>
+          <div class="q5-controls">${seg('variant', [['covariates', 'With evidence'], ['univariate', 'Price only']], ui.variant)}${seg('horizon', [['12h', '12 h'], ['24h', '24 h']], ui.horizon)}</div>
+          ${body}
+          <details class="q5-schedule" data-q5="schedule"><summary><span>Forecast issue · ${esc(fmtLocalTs(d.origin_ts))}</span><span class="q5-schedule-summary">${status(d,now).stale ? '<span data-q5="stale" class="q5-stale">STALE</span> · ' : ''}Next · ${esc(fmtLocalTs(status(d,now).next))}</span></summary><div class="q5-schedule-grid"><span>Forecast issue <b>${esc(fmtLocalTs(d.origin_ts))}</b></span><span>Next scheduled <b>${esc(fmtLocalTs(status(d,now).next))}</b></span>${status(d,now).stale ? '<span data-q5="stale" class="q5-stale">Issue is stale · more than two 3-hour cycles old</span>' : ''}${d.vintages&&d.vintages[0]?'<span>Previous issue <b>'+esc(fmtLocalTs(d.vintages[0].origin_ts))+'</b></span>':'<span>Previous issue <b>Not available</b></span>'}</div></details>
+          <div class="q5-controls">${seg('range', [['3H', '3 hours'], ['24H', '24 h'], ['7D', '7 days'], ['30D', '30 days']], ui.range)}</div>
+          <details class="q5-explain" data-q5="legend">
+            <summary>Legend — How to read this chart</summary>
+            <div class="q5-explain-row"><b>1 · Market (real data)</b><span><i class="q5-swatch" style="background:#22D3EE"></i> BTC actual: observed Bitcoin prices (cyan). <i class="q5-swatch" style="background:#FFFFFF"></i> BTC trend: white linear trend through the visible historical prices.</span></div>
+            <div class="q5-explain-row"><b>2 · Forecasts (two models)</b><span><i class="q5-swatch" style="background:#FDE047"></i> TimesFM 2.5: yellow short-dashed point forecast. <i class="q5-swatch" style="background:#A78BFA"></i> Chronos-2: purple long-dashed median forecast.</span></div>
+            <div class="q5-explain-row"><b>3 · Forecast versions</b><span>Current forecast: yellow TimesFM and purple Chronos dashed lines, with filled uncertainty ranges. Previous forecast: lighter dashed model lines and pale outlined ranges from the earlier issue (+${previousGapHours == null ? "—" : previousGapHours + " h"}).</span></div>
+            <div class="q5-explain-row"><b>4 · Uncertainty (ranges)</b><span><i class="q5-swatch" style="background:#EC4899"></i> Pink inner band/bars: Chronos q25–q75 (middle 50%). <i class="q5-swatch" style="background:#A855F7"></i> Purple outer band/bars: q10–q90 (wider 80%). Model ranges, not guarantees or touch probabilities.</span></div>
+            <div class="q5-explain-row"><b>5 · Forecast revision</b><span>The evolution table compares previous and current forecasts at the same absolute future UTC target. Positive delta means higher; negative delta means lower. This is a price revision, not a probability change.</span></div>
+          </details>
+          <p class="q5-muted">“With evidence” runs also read the A1 source scores and V1 composite known at that time. TimesFM is a point forecast; its uncertainty ranges are not available in the current data.</p>
+          ${endTable(d, ui)}
+          ${evolutionTable(d, ui)}
+        </div>
+      </details>`;
   }
 
   // ---- data source and mounting (several mounts share one fetch)

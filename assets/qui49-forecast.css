@@ -73,3 +73,48 @@
  .q5-root .q5-table{font-size:12px}
  .q5-root .q5-muted{line-height:1.5}
 }
+
+
+/* Portfolio presentation: keep the research forecast available but out of the way. */
+.q5-portfolio-fold { margin: 0 0 12px; padding: 0; overflow: hidden; }
+.q5-portfolio-fold > .q5-portfolio-summary { display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:64px; padding:14px 16px; cursor:pointer; list-style:none; }
+.q5-portfolio-fold > .q5-portfolio-summary::-webkit-details-marker { display:none; }
+.q5-portfolio-summary > span:first-child { display:grid; gap:3px; min-width:0; }
+.q5-portfolio-summary .q5-eyebrow { margin:0; }
+.q5-portfolio-summary strong { color:#F5F7FF; font-size:15px; }
+.q5-portfolio-summary small { color:#A7AEC4; font-size:12px; }
+.q5-fold-indicator { color:#22D3EE; font-size:20px; flex:none; }
+.q5-portfolio-fold[open] .q5-fold-indicator { transform:rotate(45deg); }
+.q5-portfolio-content { padding:0 14px 14px; }
+.q5-portfolio-content > .q5-card { margin:0; }
+
+
+/* Compact Portfolio Holdings: the account summary stays visible; per-coin cost detail opens on demand. */
+#pf-holdings .pfa-compact-summary { margin:0 0 8px; padding:14px; border:1px solid rgba(255,255,255,.12); border-radius:14px; background:linear-gradient(135deg,rgba(167,139,250,.10),rgba(34,211,238,.06)); }
+#pf-holdings .pfa-compact-head { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+#pf-holdings .pfa-compact-head > div { display:grid; gap:3px; min-width:0; }
+#pf-holdings .pfa-compact-head small,#pf-holdings .pfa-compact-kpis small { color:var(--pa-soft); font-size:11px; }
+#pf-holdings .pfa-compact-head strong { color:var(--pa-ink); font-size:24px; font-weight:700; letter-spacing:-.03em; }
+#pf-holdings .pfa-asset-count { color:var(--pa-soft); font-size:12px; white-space:nowrap; }
+#pf-holdings .pfa-compact-kpis { display:grid; grid-template-columns:1fr 1fr; gap:10px; padding-top:10px; margin-top:10px; border-top:1px solid rgba(255,255,255,.09); }
+#pf-holdings .pfa-compact-kpis > div { display:grid; gap:3px; min-width:0; }
+#pf-holdings .pfa-compact-kpis b { color:var(--pa-ink); font-size:14px; overflow-wrap:anywhere; }
+#pf-holdings .pfa-allocation { display:flex; flex-wrap:wrap; gap:8px 12px; margin-top:11px; padding-top:10px; border-top:1px solid rgba(255,255,255,.09); }
+#pf-holdings .pfa-allocation-item { display:inline-flex; align-items:center; gap:5px; color:var(--pa-soft); font-size:11px; white-space:nowrap; }
+#pf-holdings .pfa-allocation-item i { width:7px; height:7px; border-radius:50%; display:inline-block; }
+#pf-holdings .pfa-allocation-item b { color:var(--pa-ink); font-weight:600; }
+#pf-holdings .pfa-crow > summary { padding:11px 0; }
+#pf-holdings .pfa-crow-top { grid-template-columns:32px minmax(0,1fr) auto 12px; }
+#pf-holdings .pfa-crow-chevron { color:#8F9AB5; font-size:22px; line-height:1; transition:transform .15s ease; }
+#pf-holdings .pfa-crow[open] .pfa-crow-chevron { transform:rotate(90deg); }
+#pf-holdings .pfa-crow-detail { margin:0 0 12px 42px; padding:0 0 10px; }
+#pf-holdings .pfa-crow-detail .pfa-cbar { margin:0 0 8px; }
+#pf-holdings .pfa-crow-detail .pfa-crow-foot { margin-bottom:8px; }
+#pf-holdings .pfa-crow-detail .pfa-crow-more { padding:8px 10px; border-radius:10px; background:rgba(255,255,255,.035); }
+#pf-holdings .pfa-cols { row-gap:12px; }
+#pf-holdings #pfQ49 { margin:0 0 12px; min-height:0; }
+#pf-holdings #pfCoinsDetails { margin-top:0; }
+@media (max-width:767px) {
+  #pf-holdings .pfa-cols { display:block; }
+  #pf-holdings .pfa-cols > div + div { margin-top:12px; }
+}

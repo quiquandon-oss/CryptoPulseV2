@@ -58,7 +58,11 @@ const noHScroll = (p) => p.evaluate(() => document.documentElement.scrollWidth <
     // 1. Phone, Forecast view, live path.
     {
       const { ctx, p, seen } = await open(browser, { width: 390, height: 844 }, '#sentiment-v2/aurora-forecast', { scale: SHOTS ? 2 : 1 });
-      await p.waitForSelector('#q49Forecast svg.q5-chart', { timeout: 15000 });
+      const forecastFold = p.locator('#q49Forecast details[data-q5="portfolio-fold"]');
+      await forecastFold.waitFor({ state: 'visible', timeout: 15000 });
+      ok(await forecastFold.evaluate((e) => !e.open), 'forecast comparison starts collapsed');
+      await forecastFold.locator(':scope > summary').click();
+      await p.waitForSelector('#q49Forecast svg.q5-chart', { state: 'visible', timeout: 15000 });
       ok(seen.live === 1, 'one request to the live research feed (' + seen.live + ')');
       ok(await p.locator('#q49Forecast [data-q5="line-timesfm"]').count() === 1 && await p.locator('#q49Forecast [data-q5="line-chronos"]').count() === 1, 'TimesFM and Chronos lines drawn');
       ok(await p.locator('#q49Forecast [data-q5="band"]').count() === 1, 'Chronos range drawn');
@@ -68,7 +72,7 @@ const noHScroll = (p) => p.evaluate(() => document.documentElement.scrollWidth <
       ok(await p.locator('#q49Forecast details[data-q5="legend"]').count() === 1 && await p.locator('#q49Forecast details[data-q5="legend"]').evaluate((e) => !e.open), 'chart legend is collapsible and starts closed');
       ok(await p.locator('#q49Forecast [data-q5="previous-chronos"]').count() === 1, 'previous forecast vintage is overlaid');
       ok(await p.locator('#q49Forecast [data-q5="evolution"]').count() === 1, 'matched-target forecast evolution table is shown');
-      ok(await p.locator('#q49Forecast .q5-card > table.q5-table tbody tr').count() === 4, 'four model/variant runs listed');
+      ok(await p.locator('#q49Forecast [data-q5="evolution"] table.q5-table tbody tr').count() === 2, 'forecast evolution compares both models; variants are selected separately');
       ok(await p.locator('#q49Forecast .q5-banner').count() === 0, 'ready forecast has no redundant research/staleness banner');
       ok(await p.locator('#q49Forecast [data-q5="schedule"]').count() === 1, 'schedule details are shown in one compact collapsible tile');
       const schedule = await p.locator('#q49Forecast [data-q5="schedule"]').textContent();
@@ -82,17 +86,23 @@ const noHScroll = (p) => p.evaluate(() => document.documentElement.scrollWidth <
       await p.click('#q49Forecast [data-q5="range"][data-v="3H"]');
       ok(await p.getAttribute('#q49Forecast [data-q5="range"][data-v="3H"]', 'aria-pressed') === 'true', '3-hour chart window selected');
       await shot('qui49-g5-3H.png');
+      await forecastFold.locator(':scope > summary').click();
       await p.click('#q49Forecast [data-q5="range"][data-v="24H"]');
+      await forecastFold.locator(':scope > summary').click();
       await p.click('#q49Forecast [data-q5="horizon"][data-v="24h"]');
-      ok(/Shown for reference only/.test(await p.textContent('#q49Forecast [data-q5="scorecard"]')), '24 h backtest is reference only');
+      ok(await p.locator('#q49Forecast [data-q5="scorecard"]').count() === 0, 'research backtest scorecard is hidden from the forecast tile');
       await shot('qui49-g5-24H.png');
+      await forecastFold.locator(':scope > summary').click();
       await p.click('#q49Forecast [data-q5="range"][data-v="7D"]');
+      await forecastFold.locator(':scope > summary').click();
       await p.click('#q49Forecast [data-q5="horizon"][data-v="12h"]');
       await shot('qui49-g5-7D.png');
+      await forecastFold.locator(':scope > summary').click();
       await p.click('#q49Forecast [data-q5="range"][data-v="30D"]');
       ok(await p.getAttribute('#q49Forecast [data-q5="range"][data-v="30D"]', 'aria-pressed') === 'true', '30-day chart window selected');
       await shot('qui49-g5-30D.png');
       ok(await noHScroll(p), 'no horizontal scroll after toggles');
+      await forecastFold.locator(':scope > summary').click();
       await p.click('#q49Forecast [data-q5="variant"][data-v="univariate"]');
       ok(await p.getAttribute('#q49Forecast [data-q5="variant"][data-v="univariate"]', 'aria-pressed') === 'true', 'price-only forecast variant selected');
       ok(await p.locator('#q49Forecast svg.q5-chart').count() === 1, 'chart remains rendered after variant change');
@@ -103,7 +113,8 @@ const noHScroll = (p) => p.evaluate(() => document.documentElement.scrollWidth <
     // 2. Stale issue (9 h old).
     {
       const { ctx, p } = await open(browser, { width: 390, height: 844 }, '#sentiment-v2/aurora-forecast', { ageMs: 24 * 3600e3 });
-      await p.waitForSelector('#q49Forecast svg.q5-chart', { timeout: 15000 });
+      await p.locator('#q49Forecast details[data-q5="portfolio-fold"] > summary').click();
+      await p.waitForSelector('#q49Forecast svg.q5-chart', { state: 'visible', timeout: 15000 });
       ok(await p.locator('#q49Forecast [data-q5="schedule"] [data-q5="stale"]').count() >= 1, '24-hour-old issue is marked stale in the compact schedule tile');
       await ctx.close();
     }
@@ -132,7 +143,8 @@ const noHScroll = (p) => p.evaluate(() => document.documentElement.scrollWidth <
     // 5. Desktop.
     {
       const { ctx, p, seen } = await open(browser, { width: 1280, height: 900 }, '#sentiment-v2/aurora-forecast');
-      await p.waitForSelector('#q49Forecast svg.q5-chart', { timeout: 15000 });
+      await p.locator('#q49Forecast details[data-q5="portfolio-fold"] > summary').click();
+      await p.waitForSelector('#q49Forecast svg.q5-chart', { state: 'visible', timeout: 15000 });
       ok(await noHScroll(p), 'no horizontal scroll on desktop');
       ok(seen.errors.length === 0, 'no page errors (desktop) ' + seen.errors.join(' | '));
       await ctx.close();

@@ -116,8 +116,8 @@
       ${ticks.map((v) => `<line x1="${padL}" x2="${W - padR}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="rgba(255,255,255,.07)"/><text x="${W - padR + 4}" y="${(Y(v) + 3).toFixed(1)}" fill="#6B7194" font-size="9">${usd(v)}</text>`).join('')}
       <line x1="${X(d.origin_ts).toFixed(1)}" x2="${X(d.origin_ts).toFixed(1)}" y1="${padT}" y2="${H - padB}" stroke="#9399B8" stroke-dasharray="2 3"/>
       <text x="${(X(d.origin_ts) - 3).toFixed(1)}" y="${H - 8}" fill="#9399B8" font-size="9" text-anchor="end">forecast made ${esc(dayTs(d.origin_ts))}</text>
-      ${cHasBand ? `<path data-q5="band" d="${band(0.1, 0.9)}" fill="rgba(249,115,22,.12)"/><path d="${band(0.25, 0.75)}" fill="rgba(249,115,22,.22)"/>` : ''}
-      ${prevChronos && prevChronos.levels ? `<path data-q5="previous-cone" d="${line([[prev.origin_ts,prev.price_at_origin],...prevChronos.target_ts.map((t,i)=>[t,q(prevChronos,.9,i)])])}L${prevChronos.target_ts.slice().reverse().map((t,j)=>`${X(t).toFixed(1)},${Y(q(prevChronos,.1,prevChronos.target_ts.length-1-j)).toFixed(1)}`).join('L')}Z" fill="rgba(59,130,246,.13)" stroke="none"/>` : ''}
+      ${cHasBand ? `<path data-q5="band" d="${band(0.1, 0.9)}" fill="rgba(249,115,22,.12)"/><path d="${band(0.25, 0.75)}" fill="rgba(249,115,22,.22)"/>${cron.target_ts.map((t,i)=>`<line data-q5="current-range-bar" x1="${X(t).toFixed(1)}" x2="${X(t).toFixed(1)}" y1="${Y(q(cron,.9,i)).toFixed(1)}" y2="${Y(q(cron,.1,i)).toFixed(1)}" stroke="#F97316" stroke-width="6" opacity=".65"/><line x1="${X(t).toFixed(1)}" x2="${X(t).toFixed(1)}" y1="${Y(q(cron,.75,i)).toFixed(1)}" y2="${Y(q(cron,.25,i)).toFixed(1)}" stroke="#FDBA74" stroke-width="3"/>`).join('')}` : ''}
+      ${prevChronos && prevChronos.levels ? `<path data-q5="previous-cone" d="${line([[prev.origin_ts,prev.price_at_origin],...prevChronos.target_ts.map((t,i)=>[t,q(prevChronos,.9,i)])])}L${prevChronos.target_ts.slice().reverse().map((t,j)=>`${X(t).toFixed(1)},${Y(q(prevChronos,.1,prevChronos.target_ts.length-1-j)).toFixed(1)}`).join('L')}Z" fill="rgba(59,130,246,.13)" stroke="none"/>${prevChronos.target_ts.map((t,i)=>`<line data-q5="previous-range-bar" x1="${X(t).toFixed(1)}" x2="${X(t).toFixed(1)}" y1="${Y(q(prevChronos,.9,i)).toFixed(1)}" y2="${Y(q(prevChronos,.1,i)).toFixed(1)}" stroke="#3B82F6" stroke-width="5" opacity=".55"/>`).join('')}` : ''}
       <path d="${line(hist.map((h) => [h.ts, h.price]))}" fill="none" stroke="#22D3EE" stroke-width="2"/>
       ${trend(hist.map((h) => [h.ts,h.price])) ? `<path data-q5="btc-trend" d="${line(trend(hist.map((h) => [h.ts,h.price])))}" fill="none" stroke="#FFFFFF" stroke-width="1.8"/>` : ''}
       ${prevChronos && ui.show.chronos ? `<path data-q5="previous-chronos" d="${prevPath(prevChronos,.5)}" fill="none" stroke="#3B82F6" stroke-width="2" stroke-dasharray="5 3"/>` : ''}
@@ -149,6 +149,21 @@
     return `<p class="q5-eyebrow">Where each run ends · ${esc(ui.horizon)}${tgt ? ' · ' + esc(fmtTs(tgt)) : ''}</p>
       <table class="q5-table"><tbody>${rows.join('')}</tbody></table>
       <p class="q5-muted">Price when the forecast was made: ${d.price_at_origin != null ? usd(d.price_at_origin) : 'not available'}. Chronos-2 shows its median and its q10–q90 price range at that time; TimesFM 2.5 gives one price only.</p>`;
+  }
+
+  function evolutionTable(d, ui) {
+    const prev=d.vintages&&d.vintages[0]; if(!prev) return '<p class="q5-muted" data-q5="vintage-gap">Previous forecast not available in the archive. The current forecast is shown without inventing a comparison.</p>';
+    const rows=[];
+    for(const model of ['timesfm-2.5-200m','chronos-2']){
+      const old=pick(prev,model,ui.variant,ui.horizon), cur=pick(d,model,ui.variant,ui.horizon);
+      if(!old||!cur){rows.push('<tr><td>'+esc(MODELS[model].name)+'</td><td colspan="4">No matching forecast in both issues</td></tr>');continue;}
+      const oldMap=new Map(old.target_ts.map((t,i)=>[t,{point:model==='chronos-2'?(q(old,.5,i)??old.point[i]):old.point[i],q25:model==='chronos-2'?q(old,.25,i):null,q75:model==='chronos-2'?q(old,.75,i):null}]));
+      const shared=cur.target_ts.filter(t=>oldMap.has(t)); if(!shared.length){rows.push('<tr><td>'+esc(MODELS[model].name)+'</td><td colspan="4">No shared future target times</td></tr>');continue;}
+      const t=shared[shared.length-1], oi=oldMap.get(t), ci=cur.target_ts.indexOf(t), cv=model==='chronos-2'?(q(cur,.5,ci)??cur.point[ci]):cur.point[ci], delta=cv-oi.point, pct=oi.point?delta/oi.point*100:null;
+      const cls=delta>0?'q5-up':delta<0?'q5-down':'q5-flat';
+      rows.push('<tr><td>'+esc(MODELS[model].name)+'</td><td>'+usd(oi.point)+'</td><td>'+usd(cv)+'</td><td class="'+cls+'">'+sgnUsd(delta)+'</td><td class="'+cls+'">'+(pct==null?'—':(delta>=0?'+':'')+pct.toFixed(2)+'%')+'</td></tr>');
+    }
+    return '<section class="q5-evolution" data-q5="evolution"><h4>Forecast evolution · '+esc(fmtTs(prev.origin_ts))+' → '+esc(fmtTs(d.origin_ts))+'</h4><p class="q5-muted">Compared at the latest shared target time: '+esc(fmtTs((()=>{const r=pick(d,'chronos-2',ui.variant,ui.horizon)||pick(d,'timesfm-2.5-200m',ui.variant,ui.horizon); const o=pick(prev,'chronos-2',ui.variant,ui.horizon)||pick(prev,'timesfm-2.5-200m',ui.variant,ui.horizon); return r&&o?r.target_ts.filter(t=>o.target_ts.includes(t)).slice(-1)[0]||r.target_ts[r.target_ts.length-1]:d.origin_ts;})())+'</p><div class="q5-table-wrap"><table class="q5-table"><thead><tr><th>Model</th><th>Initial</th><th>Updated</th><th>Δ price</th><th>Δ %</th></tr></thead><tbody>'+rows.join('')+'</tbody></table></div></section>';
   }
 
   function scoreCard(ui) {
@@ -202,6 +217,7 @@
         </div>
         <p class="q5-muted">“With evidence” runs also read the A1 source scores and V1 composite known at that time. TimesFM is a point forecast; its uncertainty ranges are not available in the current data.</p>
         ${endTable(d, ui)}
+        ${evolutionTable(d, ui)}
       </section>
       ${scoreCard(ui)}`;
   }

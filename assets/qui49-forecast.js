@@ -107,9 +107,9 @@
       <text x="${(X(d.origin_ts) - 3).toFixed(1)}" y="${H - 8}" fill="#9399B8" font-size="9" text-anchor="end">forecast made ${esc(dayTs(d.origin_ts))}</text>
       ${cHasBand ? `<path data-q5="band" d="${band(0.1, 0.9)}" fill="rgba(167,139,250,.16)"/><path d="${band(0.25, 0.75)}" fill="rgba(167,139,250,.26)"/>` : ''}
       <path d="${line(hist.map((h) => [h.ts, h.price]))}" fill="none" stroke="#22D3EE" stroke-width="2"/>
-      ${actual.length ? `<path data-q5="actual-live" d="${line([[d.origin_ts, d.price_at_origin], ...actual.map((h) => [h.ts, h.price])])}" fill="none" stroke="#22D3EE" stroke-width="2.5" stroke-linejoin="round"/>` : ''}
       ${cron && ui.show.chronos ? `<path data-q5="line-chronos" d="${line([from, ...cron.target_ts.map((t, i) => [t, q(cron, 0.5, i) ?? cron.point[i]])])}" fill="none" stroke="#A78BFA" stroke-width="2" stroke-dasharray="5 3"/>` : ''}
       ${tfm ? `<path data-q5="line-timesfm" d="${line([from, ...tfm.target_ts.map((t, i) => [t, tfm.point[i]])])}" fill="none" stroke="#FBBF24" stroke-width="2" stroke-dasharray="5 3"/>` : ''}
+      ${actual.length ? `<path data-q5="actual-live" d="${line([[d.origin_ts, d.price_at_origin], ...actual.map((h) => [h.ts, h.price])])}" fill="none" stroke="#22D3EE" stroke-width="2.5" stroke-linejoin="round"/>` : ''}
       ${cEnd != null ? endLbl(cEnd, '#C4B5FD', sep[0]) : ''}${tEnd != null ? endLbl(tEnd, '#FCD34D', sep[1]) : ''}
       <circle cx="${X(d.origin_ts).toFixed(1)}" cy="${Y(d.price_at_origin).toFixed(1)}" r="3.5" fill="#22D3EE"/>
     </svg>`;

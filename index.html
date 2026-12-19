@@ -495,6 +495,18 @@
 #view-aur-learning .al-unavailable{color:#AEB5D0;font-size:13px;padding:10px 0}
 @media(max-width:420px){#view-aur-learning .al-card{padding:13px}#view-aur-learning .al-track-row{grid-template-columns:88px minmax(45px,1fr) auto;gap:6px;font-size:10px}#view-aur-learning .al-stats{grid-template-columns:1fr 1fr}}
 
+
+  /* QUI-49 presentation refinement: local issue times and compact expandable metadata. */
+  .q5-schedule { margin: .75rem 0; padding: .65rem .8rem; border: 1px solid rgba(186,201,205,.16); border-radius: .75rem; background: rgba(255,255,255,.025); font-size: 12px; color: #BAC9CD; }
+  .q5-schedule > summary { display: flex; justify-content: space-between; align-items: center; gap: .75rem; cursor: pointer; font-weight: 600; color: #E6E8EC; min-height: 32px; }
+  .q5-schedule > summary::after { content: '＋'; color: #00E0FF; font-size: 15px; }
+  .q5-schedule[open] > summary::after { content: '−'; }
+  .q5-schedule-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .55rem .9rem; padding-top: .65rem; }
+  .q5-schedule-grid span { display: flex; flex-direction: column; gap: .15rem; min-width: 0; }
+  .q5-schedule-grid b { color: #E6E8EC; font-variant-numeric: tabular-nums; }
+  .q5-schedule-summary { color: #BAC9CD; font-weight: 400; }
+  @media(max-width:359px){ .q5-schedule-grid { grid-template-columns: minmax(0,1fr); } .q5-schedule-summary { font-size: 11px; } }
+
 </style>
 </head>
 <body class="bg-[#0B0E11] text-[#E6E8EC] min-h-screen pb-24 md:pb-8">
@@ -959,7 +971,7 @@
         <div class="af-chart mt-3"><canvas id="afChart" role="img" aria-label="BTC actual price, live BTC, TimesFM and Chronos forecasts, uncertainty band and actual target markers"></canvas><div id="afEmpty" class="hidden absolute inset-0 items-center justify-center text-sm text-[#98A4A8]">No price data or forecasts in this period.</div></div>
         <p id="afChartNote" class="af-muted mt-2"></p><div id="afLegend" class="flex flex-wrap gap-2 mt-2" role="group" aria-label="Toggle chart series"></div>
       </section>
-      <!-- QUI-49 G5: research forecast tile (assets/qui49-forecast.js), live every 3 h from research-data/qui49-live. -->
+      <!-- BTC forecast · new model feeding. -->
       <div class="q5-root" id="q49Forecast" aria-live="polite"></div>
       <section class="af-card" id="afScoreboard"><p class="af-eyebrow">Price-model scoreboard · BTC 24 h</p><p class="af-muted">Loading resolved forecasts…</p></section>
       <section class="af-card" id="afSentiment"><p class="af-eyebrow">Market sentiment · BTC 24 h</p><p class="af-muted">Loading V1/V2 readings…</p></section>
@@ -1517,10 +1529,13 @@
       <ul id="pfIssues" class="space-y-1 text-[12px] mb-3"></ul>
       <div class="pfa-cols">
         <div>
-          <section id="pfCoinsSec" class="pfa-card" aria-labelledby="pfPosTitle" data-ux-fold="off"><h3 id="pfPosTitle">Your coins <span id="pfCoinsSub" class="pfa-sub font-normal"></span></h3>
-            <div id="pfCoins"></div>
-            <p class="pfa-sub mt-2">Average-cost method. Fees paid in the price currency are part of the cost; a fee paid in the asset reduces the quantity. Internal transfers move quantity and cost between accounts without a buy or a sell. A cost recorded in another currency without an FX rate stays in that currency and is never converted with a guessed rate. Tap a coin for its quantity, locked-in gain / loss and accounts.</p>
-          </section>
+          <div class="q5-root" id="pfQ49"></div>
+          <details class="pfa-more" id="pfCoinsDetails" open><summary>Your coins <span id="pfCoinsSub" class="pfa-sub font-normal"></span></summary>
+            <section id="pfCoinsSec" class="pfa-card" aria-labelledby="pfPosTitle" data-ux-fold="off"><h3 id="pfPosTitle">Your coins</h3>
+              <div id="pfCoins"></div>
+              <p class="pfa-sub mt-2">Average-cost method. Fees paid in the price currency are part of the cost; a fee paid in the asset reduces the quantity. Internal transfers move quantity and cost between accounts without a buy or a sell. A cost recorded in another currency without an FX rate stays in that currency and is never converted with a guessed rate. Tap a coin for its quantity, locked-in gain / loss and accounts.</p>
+            </section>
+          </details>
         </div>
         <div>
           <section id="mpSection" class="hidden pfa-card" aria-labelledby="mpTitle" data-ux-fold="off"><div id="mpBody"></div></section>
@@ -1577,8 +1592,7 @@
       <div id="pfBtcLegend" class="fl-legend flex items-center gap-x-3 gap-y-1.5 flex-wrap text-[12px] text-[#BAC9CD] mt-2" role="list" aria-label="Chart legend"></div>
       </section>
           </details>
-          <!-- QUI-49 G5: the same research forecast tile, collapsed; loaded on first open. -->
-          <details class="pfa-more" id="pfQ49Details"><summary>BTC: research forecast (QUI-49)</summary><div class="q5-root" id="pfQ49"></div></details>
+
         </div>
       </div>
     </div>
@@ -6719,17 +6733,13 @@ function renderAuroraForecast(){
   }
 }
 
-// QUI-49 G5: research forecast tile (Forecast view, and collapsed in Portfolio > Holdings). ?q49Fixture=1 uses the
-// labelled test fixture instead of the live research-data/qui49-live feed.
+// QUI-49: shared forecast renderer for Forecast and Portfolio > Holdings.
 function loadQui49(el, force){
   if (!el || !window.Qui49Forecast) return;
   window.Qui49Forecast.load(el, { force: !!force, fixture: new URLSearchParams(location.search).get('q49Fixture') === '1' });
 }
 function loadPfQui49(force){
-  const d = document.getElementById('pfQ49Details');
-  if (!d) return;
-  if (!d._q49) { d._q49 = true; d.addEventListener('toggle', () => { if (d.open) loadQui49(document.getElementById('pfQ49'), false); }); }
-  if (d.open) loadQui49(document.getElementById('pfQ49'), force);
+  loadQui49(document.getElementById('pfQ49'), force);
 }
 function loadAuroraForecast(force){
   const seq=++_aurForecast.seq;

@@ -30,6 +30,7 @@
   const usd = (v) => '$' + Math.round(v).toLocaleString('en-US');
   const sgnUsd = (v) => (v >= 0 ? '+' : '−') + '$' + Math.abs(Math.round(v)).toLocaleString('en-US');
   const fmtTs = (ts) => new Date(ts).toISOString().slice(0, 16).replace('T', ' ') + ' UTC';
+  const fmtLocalTs = (ts) => new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Madrid', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(ts)).replace(',', '');
   const dayTs = (ts) => { const d = new Date(ts); return d.toLocaleString('en-GB', { day: '2-digit', month: 'short', timeZone: 'UTC' }) + ' ' + d.toISOString().slice(11, 16); };
   const ago = (ms) => ms < 3600e3 ? Math.max(1, Math.round(ms / 60e3)) + ' min' : (ms / 3600e3).toFixed(ms < 36e6 ? 1 : 0) + ' h';
   const MODELS = { 'timesfm-2.5-200m': { name: 'TimesFM 2.5', color: '#FDE047' }, 'chronos-2': { name: 'Chronos-2', color: '#A78BFA' } };
@@ -135,7 +136,7 @@
       ${cHasBand ? `<path data-q5="band" d="${band(0.1, 0.9)}" fill="rgba(168,85,247,.16)"/><path d="${band(0.25, 0.75)}" fill="rgba(236,72,153,.24)"/>${cron.target_ts.map((t,i)=>`<line data-q5="current-range-bar" x1="${X(t).toFixed(1)}" x2="${X(t).toFixed(1)}" y1="${Y(q(cron,.9,i)).toFixed(1)}" y2="${Y(q(cron,.1,i)).toFixed(1)}" stroke="#A855F7" stroke-width="6" opacity=".60"/><line x1="${X(t).toFixed(1)}" x2="${X(t).toFixed(1)}" y1="${Y(q(cron,.75,i)).toFixed(1)}" y2="${Y(q(cron,.25,i)).toFixed(1)}" stroke="#EC4899" stroke-width="3"/>`).join('')}` : ''}
             ${previousRanges(prevChronos)}
       <path d="${line(hist.map((h) => [h.ts, h.price]).concat([[d.origin_ts,d.price_at_origin]]))}" fill="none" stroke="#22D3EE" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
-      ${trend(hist.map((h) => [h.ts,h.price])) ? `<path data-q5="btc-trend" d="${line(trend(hist.map((h) => [h.ts,h.price]).concat([[d.origin_ts,d.price_at_origin]])))}" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" paint-order="stroke" />` : ''}
+      ${trend(hist.map((h) => [h.ts,h.price])) ? `<path data-q5="btc-trend" d="${line(trend(hist.map((h) => [h.ts,h.price]).concat([[d.origin_ts,d.price_at_origin]])))}" fill="none" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" paint-order="stroke" />` : ''}
       ${prevChronos && ui.show.chronos ? `<path data-q5="previous-chronos" d="${prevPath(prevChronos,.5)}" fill="none" stroke="#C4B5FD" stroke-width="2" stroke-dasharray="3 4" opacity=".55"/>` : ''}
       ${prevTimesfm && ui.show.timesfm ? `<path data-q5="previous-timesfm" d="${prevPath(prevTimesfm,null)}" fill="none" stroke="#FDE68A" stroke-width="2" stroke-dasharray="1 4" opacity=".55"/>` : ''}
       ${cron && ui.show.chronos ? `<path data-q5="line-chronos" d="${line([from, ...cron.target_ts.map((t, i) => [t, q(cron, 0.5, i) ?? cron.point[i]])])}" fill="none" stroke="#A78BFA" stroke-width="2" stroke-dasharray="7 3"/>` : ''}
@@ -211,18 +212,12 @@
       <p class="q5-muted">${s.n} matched forecast times (${s.n_eff} independent), same times for every run, 9 Oct – 17 Dec 2026. Scorecard run ${esc(SCORECARD.run)}, reviewed. “No change” assumes the price stays where it was when the forecast was made.</p></section>`;
   }
 
-  function banner(d, now, fixture) {
-    const st = status(d, now);
-    const base = `<b>Research forecast, not advice.</b> Made ${esc(fmtTs(d.origin_ts))} from data known then; a new one every 3 hours. It does not feed the app's forecast or any decision.`;
-    const stale = st.stale ? `<br><b data-q5="stale">Last issue was ${esc(ago(st.age))} ago.</b> The 3-hourly research job has missed runs; this is the latest one available.` : '';
-    const fx = fixture ? '<br><b>Test fixture</b> (?q49Fixture=1), not the live feed.' : '';
-    return `<div class="q5-banner${st.stale ? ' q5-stale' : ''}" role="note">${base}${stale}${fx}</div>`;
-  }
+  function banner() { return ''; }
 
   function renderState(kind, msg) {
     const text = kind === 'loading' ? 'Loading the latest research forecast…'
       : `Research forecast unavailable${msg ? ' (' + esc(msg) + ')' : ''}. The backtest below is unaffected.`;
-    return `<div class="q5-banner" role="note" data-q5="state-${kind}">${text}</div><section class="q5-card"><p class="q5-eyebrow">BTC · TimesFM 2.5 &amp; Chronos-2 · research (QUI-49)</p><p class="q5-muted">${text}</p></section>`;
+    return `<div class="q5-banner" role="note" data-q5="state-${kind}">${text}</div><section class="q5-card"><p class="q5-eyebrow">BTC · TimesFM 2.5 &amp; Chronos-2</p><p class="q5-muted">${text}</p></section>`;
   }
 
   function render(d, ui, now, opts) {
@@ -236,11 +231,10 @@
     const previousGapHours = d.vintages&&d.vintages[0] ? Math.round((d.origin_ts-d.vintages[0].origin_ts)/3600e3) : null;
     const sel = ['chronos-2', 'timesfm-2.5-200m'].map((m) => refusal(d, m, ui.variant, ui.horizon)).filter(Boolean);
     const body = historyGap ? `<div class="q5-empty" data-q5="history-gap"><b>30-day BTC history is not available.</b> Verified history currently covers ${coverageDays.toFixed(1)} days. The chart will not stretch shorter history to look like 30 days.</div>` : svg || `<div class="q5-empty" data-q5="state-insufficient"><b>Not enough data for this forecast.</b> ${sel.length ? esc(REASON[sel[0].reason] || sel[0].reason) + '. ' : ''}The next issue is due ${esc(fmtTs(status(d, now).next))}.</div>`;
-    return `${banner(d, now, o.fixture)}
-      <section class="q5-card"><p class="q5-eyebrow">BTC · TimesFM 2.5 &amp; Chronos-2 · research (QUI-49)</p><h3 class="q5-h3">Price forecasts, with and without evidence</h3>
+    return `<section class="q5-card"><p class="q5-eyebrow">BTC · TimesFM 2.5 &amp; Chronos-2</p><h3 class="q5-h3">BTC forecast · new model feeding</h3>
         <div class="q5-controls">${seg('variant', [['covariates', 'With evidence'], ['univariate', 'Price only']], ui.variant)}${seg('horizon', [['12h', '12 h'], ['24h', '24 h']], ui.horizon)}</div>
         ${body}
-        <p class="q5-schedule" data-q5="schedule"><span>Forecast issue: <b>${esc(fmtTs(d.origin_ts))}</b></span><span>Next scheduled: <b>${esc(fmtTs(status(d,now).next))}</b></span>${d.vintages&&d.vintages[0]?'<span>Previous issue: <b>'+esc(fmtTs(d.vintages[0].origin_ts))+'</b></span>':'<span>Previous issue: <b>not found in archive</b></span>'}</p>
+        <details class="q5-schedule" data-q5="schedule"><summary><span>Forecast issue · ${esc(fmtLocalTs(d.origin_ts))}</span><span class="q5-schedule-summary">${status(d,now).stale ? '<span data-q5="stale" class="q5-stale">STALE</span> · ' : ''}Next · ${esc(fmtLocalTs(status(d,now).next))}</span></summary><div class="q5-schedule-grid"><span>Forecast issue <b>${esc(fmtLocalTs(d.origin_ts))}</b></span><span>Next scheduled <b>${esc(fmtLocalTs(status(d,now).next))}</b></span>${status(d,now).stale ? '<span data-q5="stale" class="q5-stale">Issue is stale · more than two 3-hour cycles old</span>' : ''}${d.vintages&&d.vintages[0]?'<span>Previous issue <b>'+esc(fmtLocalTs(d.vintages[0].origin_ts))+'</b></span>':'<span>Previous issue <b>Not available</b></span>'}</div></details>
         <div class="q5-controls">${seg('range', [['3H', '3 hours'], ['24H', '24 h'], ['7D', '7 days'], ['30D', '30 days']], ui.range)}</div>
         <div class="q5-explain" aria-label="Legend — How to read this chart">
           <h4>Legend — How to read this chart</h4>

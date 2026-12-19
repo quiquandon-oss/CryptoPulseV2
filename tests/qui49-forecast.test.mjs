@@ -113,6 +113,7 @@ test('load: unavailable state on a network error, then data; one fetch shared by
   const bad = mk();
   await Q.load(bad, { fetchImpl: async () => ({ ok: false, status: 404 }), force: true });
   assert.match(bad.innerHTML, /data-q5="state-unavailable"/); assert.match(bad.innerHTML, /HTTP 404/);
+  const liveNow = fixture.origin_ts + 3 * 3600e3;
   let calls = 0, actualCalls = 0;
   const fetchImpl = async (url, init) => {
     if (url === Q.LIVE_URL) { calls++; assert.equal(init.credentials, 'omit'); return { ok: true, json: async () => clone() }; }
@@ -129,8 +130,8 @@ test('load: unavailable state on a network error, then data; one fetch shared by
     throw new Error('unexpected URL ' + url);
   };
   const a = mk(), b = mk();
-  await Q.load(a, { fetchImpl, force: true, now: NOW });
-  await Q.load(b, { fetchImpl, now: NOW });
+  await Q.load(a, { fetchImpl, force: true, now: liveNow });
+  await Q.load(b, { fetchImpl, now: liveNow });
   assert.equal(calls, 1);
   assert.equal(actualCalls, 1, 'live BTC candles are shared by both mounts');
   assert.match(a.innerHTML, /<svg/);

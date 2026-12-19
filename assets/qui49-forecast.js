@@ -152,18 +152,32 @@
   }
 
   function evolutionTable(d, ui) {
-    const prev=d.vintages&&d.vintages[0]; if(!prev) return '<p class="q5-muted" data-q5="vintage-gap">Previous forecast not available in the archive. The current forecast is shown without inventing a comparison.</p>';
-    const rows=[];
-    for(const model of ['timesfm-2.5-200m','chronos-2']){
-      const old=pick(prev,model,ui.variant,ui.horizon), cur=pick(d,model,ui.variant,ui.horizon);
-      if(!old||!cur){rows.push('<tr><td>'+esc(MODELS[model].name)+'</td><td colspan="4">No matching forecast in both issues</td></tr>');continue;}
-      const oldMap=new Map(old.target_ts.map((t,i)=>[t,{point:model==='chronos-2'?(q(old,.5,i)??old.point[i]):old.point[i],q25:model==='chronos-2'?q(old,.25,i):null,q75:model==='chronos-2'?q(old,.75,i):null}]));
-      const shared=cur.target_ts.filter(t=>oldMap.has(t)); if(!shared.length){rows.push('<tr><td>'+esc(MODELS[model].name)+'</td><td colspan="4">No shared future target times</td></tr>');continue;}
-      const t=shared[shared.length-1], oi=oldMap.get(t), ci=cur.target_ts.indexOf(t), cv=model==='chronos-2'?(q(cur,.5,ci)??cur.point[ci]):cur.point[ci], delta=cv-oi.point, pct=oi.point?delta/oi.point*100:null;
-      const cls=delta>0?'q5-up':delta<0?'q5-down':'q5-flat';
-      rows.push('<tr><td>'+esc(MODELS[model].name)+'</td><td>'+usd(oi.point)+'</td><td>'+usd(cv)+'</td><td class="'+cls+'">'+sgnUsd(delta)+'</td><td class="'+cls+'">'+(pct==null?'—':(delta>=0?'+':'')+pct.toFixed(2)+'%')+'</td></tr>');
+    const prev = d.vintages && d.vintages[0];
+    if (!prev) return '<p class="q5-muted" data-q5="vintage-gap">Previous forecast not available in the archive. The current forecast is shown without inventing a comparison.</p>';
+    const rows = [];
+    let sharedTime = null;
+    for (const model of ['timesfm-2.5-200m', 'chronos-2']) {
+      const old = pick(prev, model, ui.variant, ui.horizon), cur = pick(d, model, ui.variant, ui.horizon);
+      if (!old || !cur) {
+        rows.push('<tr><td>' + esc(MODELS[model].name) + '</td><td colspan="4">No matching forecast in both issues</td></tr>');
+        continue;
+      }
+      const oldMap = new Map(old.target_ts.map((t, i) => [t, model === 'chronos-2' ? (q(old, .5, i) ?? old.point[i]) : old.point[i]]));
+      const shared = cur.target_ts.filter((t) => oldMap.has(t));
+      if (!shared.length) {
+        rows.push('<tr><td>' + esc(MODELS[model].name) + '</td><td colspan="4">No shared future target times</td></tr>');
+        continue;
+      }
+      const t = shared[shared.length - 1];
+      if (sharedTime == null || t > sharedTime) sharedTime = t;
+      const oldPrice = oldMap.get(t), i = cur.target_ts.indexOf(t);
+      const newPrice = model === 'chronos-2' ? (q(cur, .5, i) ?? cur.point[i]) : cur.point[i];
+      const delta = newPrice - oldPrice, pct = oldPrice ? delta / oldPrice * 100 : null;
+      const cls = delta > 0 ? 'q5-up' : delta < 0 ? 'q5-down' : 'q5-flat';
+      rows.push('<tr><td>' + esc(MODELS[model].name) + '</td><td>' + usd(oldPrice) + '</td><td>' + usd(newPrice) + '</td><td class="' + cls + '">' + sgnUsd(delta) + '</td><td class="' + cls + '">' + (pct == null ? '—' : (delta >= 0 ? '+' : '') + pct.toFixed(2) + '%') + '</td></tr>');
     }
-    return '<section class="q5-evolution" data-q5="evolution"><h4>Forecast evolution · '+esc(fmtTs(prev.origin_ts))+' → '+esc(fmtTs(d.origin_ts))+'</h4><p class="q5-muted">Compared at the latest shared target time: '+esc(fmtTs((()=>{const r=pick(d,'chronos-2',ui.variant,ui.horizon)||pick(d,'timesfm-2.5-200m',ui.variant,ui.horizon); const o=pick(prev,'chronos-2',ui.variant,ui.horizon)||pick(prev,'timesfm-2.5-200m',ui.variant,ui.horizon); return r&&o?r.target_ts.filter(t=>o.target_ts.includes(t)).slice(-1)[0]||r.target_ts[r.target_ts.length-1]:d.origin_ts;})())+'</p><div class="q5-table-wrap"><table class="q5-table"><thead><tr><th>Model</th><th>Initial</th><th>Updated</th><th>Δ price</th><th>Δ %</th></tr></thead><tbody>'+rows.join('')+'</tbody></table></div></section>';
+    const targetLabel = sharedTime == null ? 'No shared future target time' : fmtTs(sharedTime);
+    return '<section class="q5-evolution" data-q5="evolution"><h4>Forecast evolution · ' + esc(fmtTs(prev.origin_ts)) + ' → ' + esc(fmtTs(d.origin_ts)) + '</h4><p class="q5-muted">Compared at the latest shared target time: ' + esc(targetLabel) + '</p><div class="q5-table-wrap"><table class="q5-table"><thead><tr><th>Model</th><th>Initial</th><th>Updated</th><th>Δ price</th><th>Δ %</th></tr></thead><tbody>' + rows.join('') + '</tbody></table></div></section>';
   }
 
   function scoreCard(ui) {

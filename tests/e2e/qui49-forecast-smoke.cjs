@@ -117,12 +117,11 @@ const noHScroll = (p) => p.evaluate(() => document.documentElement.scrollWidth <
     }
     // 4. Portfolio › Holdings: collapsed copy, loaded on first open.
     {
-      const { ctx, p, seen } = await open(browser, { width: 390, height: 844 }, '#portfolio/holdings');
-      // Portfolio is behind the mobile More sheet. Navigate through the
-      // visible mobile control, then select Portfolio from that sheet.
-      await p.locator('#areaNavMobile #moreBtn').click();
-      await p.locator('#moreSheet [data-area="portfolio"]').click();
-      await p.waitForFunction(() => location.hash === '#portfolio', { timeout: 10000 });
+      const { ctx, p, seen } = await open(browser, { width: 390, height: 844 }, '#sentiment-v2/aurora-forecast');
+      // Portfolio is a primary mobile navigation item, not an item in More.
+      // Exercise the real visible navigation control from another area.
+      await p.locator('#areaNavMobile [data-area="portfolio"]').click();
+      await p.waitForFunction(() => location.hash.startsWith('#portfolio'), { timeout: 10000 });
       await p.waitForSelector('#view-portfolio:not(.hidden)', { state: 'visible', timeout: 15000 });
       await p.waitForSelector('#view-portfolio:not(.hidden) #pfQ49 svg.q5-chart', { state: 'visible', timeout: 15000 });
       ok(seen.live === 1, 'Portfolio forecast renders from the live feed');

@@ -32,7 +32,7 @@
   const fmtTs = (ts) => new Date(ts).toISOString().slice(0, 16).replace('T', ' ') + ' UTC';
   const dayTs = (ts) => { const d = new Date(ts); return d.toLocaleString('en-GB', { day: '2-digit', month: 'short', timeZone: 'UTC' }) + ' ' + d.toISOString().slice(11, 16); };
   const ago = (ms) => ms < 3600e3 ? Math.max(1, Math.round(ms / 60e3)) + ' min' : (ms / 3600e3).toFixed(ms < 36e6 ? 1 : 0) + ' h';
-  const MODELS = { 'timesfm-2.5-200m': { name: 'TimesFM 2.5', color: '#FBBF24' }, 'chronos-2': { name: 'Chronos-2', color: '#A78BFA' } };
+  const MODELS = { 'timesfm-2.5-200m': { name: 'TimesFM 2.5', color: '#FDE047' }, 'chronos-2': { name: 'Chronos-2', color: '#A78BFA' } };
   const VARIANT = { covariates: 'with evidence', univariate: 'price only' };
   const HOURS = { '12h': 12, '24h': 24 };
   const RANGE_MS = { '3H': 3 * 3600e3, '24H': 24 * 3600e3, '7D': 7 * 864e5, '30D': 30 * 864e5 };
@@ -141,7 +141,7 @@
       ${cron && ui.show.chronos ? `<path data-q5="line-chronos" d="${line([from, ...cron.target_ts.map((t, i) => [t, q(cron, 0.5, i) ?? cron.point[i]])])}" fill="none" stroke="#A78BFA" stroke-width="2" stroke-dasharray="7 3"/>` : ''}
       ${tfm ? `<path data-q5="line-timesfm" d="${line([from, ...tfm.target_ts.map((t, i) => [t, tfm.point[i]])])}" fill="none" stroke="#FDE047" stroke-width="2" stroke-dasharray="2 3"/>` : ''}
       ${actual.length ? `<path data-q5="actual-live" d="${line([[d.origin_ts, d.price_at_origin], ...actual.map((h) => [h.ts, h.price])])}" fill="none" stroke="#22D3EE" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>` : ''}
-      ${cEnd != null ? endLbl(cEnd, '#C4B5FD', sep[0]) : ''}${tEnd != null ? endLbl(tEnd, '#FCD34D', sep[1]) : ''}
+      ${cEnd != null ? endLbl(cEnd, '#C4B5FD', sep[0]) : ''}${tEnd != null ? endLbl(tEnd, '#FDE047', sep[1]) : ''}
       <circle cx="${X(d.origin_ts).toFixed(1)}" cy="${Y(d.price_at_origin).toFixed(1)}" r="3.5" fill="#22D3EE"/>
     </svg>`;
   }

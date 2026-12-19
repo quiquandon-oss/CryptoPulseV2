@@ -95,6 +95,8 @@
     if (cron && ui.show.cone) for (let i = 0; i < steps; i++) ys.push(q(cron, 0.1, i), q(cron, 0.9, i));
     if (cron && ui.show.chronos) ys.push(...cron.point);
     if (tfm) ys.push(...tfm.point);
+    const priorForScale=d.vintages&&d.vintages[0];
+    if(priorForScale) for(const model of ['chronos-2','timesfm-2.5-200m']) { const r=pick(priorForScale,model,ui.variant,ui.horizon); if(r){ys.push(...r.point);if(r.model==='chronos-2'&&r.quantiles)for(const row of r.quantiles)ys.push(...row);} }
     let y0 = Math.min(...ys.filter(isNum)), y1 = Math.max(...ys.filter(isNum)); const pad = (y1 - y0) * 0.08 || 50; y0 -= pad; y1 += pad;
     const X = (t) => padL + (t - t0) / (t1 - t0) * (W - padL - padR), Y = (v) => padT + (y1 - v) / (y1 - y0) * (H - padT - padB);
     const xs = [d.origin_ts, ...any.target_ts];
@@ -120,10 +122,10 @@
       ${prevChronos && prevChronos.levels ? `<path data-q5="previous-cone" d="${line([[prev.origin_ts,prev.price_at_origin],...prevChronos.target_ts.map((t,i)=>[t,q(prevChronos,.9,i)])])}L${prevChronos.target_ts.slice().reverse().map((t,j)=>`${X(t).toFixed(1)},${Y(q(prevChronos,.1,prevChronos.target_ts.length-1-j)).toFixed(1)}`).join('L')}Z" fill="rgba(59,130,246,.13)" stroke="none"/>${prevChronos.target_ts.map((t,i)=>`<line data-q5="previous-range-bar" x1="${X(t).toFixed(1)}" x2="${X(t).toFixed(1)}" y1="${Y(q(prevChronos,.9,i)).toFixed(1)}" y2="${Y(q(prevChronos,.1,i)).toFixed(1)}" stroke="#3B82F6" stroke-width="5" opacity=".55"/>`).join('')}` : ''}
       <path d="${line(hist.map((h) => [h.ts, h.price]))}" fill="none" stroke="#22D3EE" stroke-width="2"/>
       ${trend(hist.map((h) => [h.ts,h.price])) ? `<path data-q5="btc-trend" d="${line(trend(hist.map((h) => [h.ts,h.price])))}" fill="none" stroke="#FFFFFF" stroke-width="1.8"/>` : ''}
-      ${prevChronos && ui.show.chronos ? `<path data-q5="previous-chronos" d="${prevPath(prevChronos,.5)}" fill="none" stroke="#3B82F6" stroke-width="2" stroke-dasharray="5 3"/>` : ''}
-      ${prevTimesfm && ui.show.timesfm ? `<path data-q5="previous-timesfm" d="${prevPath(prevTimesfm,null)}" fill="none" stroke="#60A5FA" stroke-width="2" stroke-dasharray="3 3"/>` : ''}
-      ${cron && ui.show.chronos ? `<path data-q5="line-chronos" d="${line([from, ...cron.target_ts.map((t, i) => [t, q(cron, 0.5, i) ?? cron.point[i]])])}" fill="none" stroke="#F97316" stroke-width="2" stroke-dasharray="5 3"/>` : ''}
-      ${tfm ? `<path data-q5="line-timesfm" d="${line([from, ...tfm.target_ts.map((t, i) => [t, tfm.point[i]])])}" fill="none" stroke="#FB923C" stroke-width="2" stroke-dasharray="5 3"/>` : ''}
+      ${prevChronos && ui.show.chronos ? `<path data-q5="previous-chronos" d="${prevPath(prevChronos,.5)}" fill="none" stroke="#3B82F6" stroke-width="2" stroke-dasharray="7 3"/>` : ''}
+      ${prevTimesfm && ui.show.timesfm ? `<path data-q5="previous-timesfm" d="${prevPath(prevTimesfm,null)}" fill="none" stroke="#60A5FA" stroke-width="2" stroke-dasharray="2 3"/>` : ''}
+      ${cron && ui.show.chronos ? `<path data-q5="line-chronos" d="${line([from, ...cron.target_ts.map((t, i) => [t, q(cron, 0.5, i) ?? cron.point[i]])])}" fill="none" stroke="#F97316" stroke-width="2" stroke-dasharray="7 3"/>` : ''}
+      ${tfm ? `<path data-q5="line-timesfm" d="${line([from, ...tfm.target_ts.map((t, i) => [t, tfm.point[i]])])}" fill="none" stroke="#FB923C" stroke-width="2" stroke-dasharray="2 3"/>` : ''}
       ${actual.length ? `<path data-q5="actual-live" d="${line([[d.origin_ts, d.price_at_origin], ...actual.map((h) => [h.ts, h.price])])}" fill="none" stroke="#22D3EE" stroke-width="2.5" stroke-linejoin="round"/>` : ''}
       ${cEnd != null ? endLbl(cEnd, '#C4B5FD', sep[0]) : ''}${tEnd != null ? endLbl(tEnd, '#FCD34D', sep[1]) : ''}
       <circle cx="${X(d.origin_ts).toFixed(1)}" cy="${Y(d.price_at_origin).toFixed(1)}" r="3.5" fill="#22D3EE"/>
@@ -228,7 +230,7 @@
           <div class="q5-explain-row"><b>2 · Forecasts (two models)</b><span><i class="q5-swatch" style="background:#FBBF24"></i> TimesFM 2.5: one predicted price. <i class="q5-swatch" style="background:#A78BFA"></i> Chronos-2: a second model's predicted price.</span></div>
           <div class="q5-explain-row"><b>3 · Forecast versions</b><span><i class="q5-swatch" style="background:#3B82F6"></i> Initial forecast (T0). <i class="q5-swatch" style="background:#F97316"></i> New forecast (+3 h), when an archived issue is available.</span></div>
           <div class="q5-explain-row"><b>4 · Uncertainty (ranges)</b><span>Chronos q25–q75: middle 50% range. q10–q90: wider 80% model range. These are not guarantees or touch probabilities.</span></div>
-          <div class="q5-explain-row"><b>5 · Change / difference</b><span>Green means the updated forecast is higher; red means it is lower, compared at the same future UTC time.</span></div>
+          <div class="q5-explain-row"><b>5 · Change / Difference</b><span>Green means the updated forecast is higher; red means it is lower, compared at the same future UTC time.</span></div>
         </div>
         <p class="q5-muted">“With evidence” runs also read the A1 source scores and V1 composite known at that time. TimesFM is a point forecast; its uncertainty ranges are not available in the current data.</p>
         ${endTable(d, ui)}

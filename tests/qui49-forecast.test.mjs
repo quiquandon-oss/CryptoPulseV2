@@ -39,15 +39,16 @@ test('end prices match the payload: Chronos median, TimesFM point', () => {
   assert.ok(h.includes(`${usd(c.quantiles[3][0])} – ${usd(c.quantiles[3][4])}`), 'chronos q10-q90');
 });
 
-test('wording rules: no probability percentages, benchmark is "no change", no redundant disclaimer banner', () => {
+test('portfolio forecast is collapsed by default and the research backtest tile is hidden', () => {
   for (const horizon of ['12h', '24h']) {
-    const t = text(Q.render(data(), ui({ horizon }), NOW));
-    assert.doesNotMatch(t, /\d+(\.\d+)?\s?% (chance|probability|likely)|probability of/i);
-    assert.doesNotMatch(t, /Research forecast, not advice|does not feed the app's forecast or any decision/);
-    assert.match(t, /No change/i);
+    const html = Q.render(data(), ui({ horizon }), NOW);
+    assert.match(html, /<details class="q5-card q5-portfolio-fold"/);
+    assert.match(html, /<summary class="q5-portfolio-summary"/);
+    assert.match(html, /data-q5="legend"/);
+    assert.match(html, /Forecast evolution/);
+    assert.doesNotMatch(html, /data-q5="scorecard"/);
+    assert.doesNotMatch(text(html), /No change|independent windows/);
   }
-  assert.match(text(Q.render(data(), ui({ horizon: '24h' }), NOW)), /Shown for reference only.*48 independent windows/);
-  assert.match(text(Q.render(data(), ui({ horizon: '12h' }), NOW)), /borderline \(it does not survive a sensitivity check\)/);
 });
 
 test('scorecard numbers are the accepted G4 run', () => {

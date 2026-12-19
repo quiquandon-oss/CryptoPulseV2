@@ -7902,7 +7902,7 @@ function renderPfHoldings(m){
   document.getElementById('pfIssues').innerHTML = (neg.length ? `<li>${chip('CASH', 'warn')} Buys exceed recorded deposits in ${neg.map(([c]) => esc(c)).join(', ')}: record deposits to track cash; holdings and P&L are unaffected.</li>` : '') +
     m.issues.slice(0, 12).map(i => `<li>${chip(i.code.replace(/_/g, ' ').toUpperCase(), i.code === 'fx_missing' || i.code === 'reward_no_price' || i.code === 'in_transit' ? 'warn' : 'bad')} <span class="text-[#BAC9CD]">${esc(i.text)}</span></li>`).join('') +
     (m.issues.length > 12 ? `<li class="text-[#98A4A8]">…and ${m.issues.length - 12} more.</li>` : '');
-  // ---- your coins: one compact row per coin; quantity, locked-in and accounts behind the tap ----
+  // ---- your coins: compact portfolio summary and expandable coin detail ----
   const rows = pfCoinRows(positions, A ? null : m.accounts);
   const big = rows.find(r => r.share !== null && r.share > 0.5);
   document.getElementById('pfCoinsSub').textContent = rows.length ? `· ${rows.length} coin${rows.length === 1 ? '' : 's'}${big ? ' · ' + big.asset + ' is over half the value' : ''}` : '';
@@ -7911,15 +7911,28 @@ function renderPfHoldings(m){
     const pnl = np ? '<span class="pfa-chip">no price</span>' : r.unrealizedUsd === null ? '<span class="pfa-chip">P&amp;L unknown</span>'
       : `<span class="pfa-chip ${r.unrealizedUsd >= 0 ? 'pfa-ok' : 'pfa-bad'} font-mono-data">${r.unrealizedUsd >= 0 ? '+' : ''}${pfMoney(r.unrealizedUsd)}${r.pnlPct === null ? '' : ' · ' + (r.pnlPct >= 0 ? '+' : '−') + Math.abs(r.pnlPct).toFixed(2) + '%'}</span>`;
     return `<details class="pfa-crow" data-asset="${esc(r.asset)}"><summary>
-      <div class="pfa-crow-top">${pfCoinIcon(r.asset)}<div class="min-w-0"><b>${esc(r.asset)}</b><div class="pfa-sub">${r.share === null ? (np ? 'share needs a price' : 'no market value') : (r.share * 100).toFixed(0) + '% of value'}</div></div>
-        <div class="pfa-r"><b class="font-mono-data" data-coin-value>${np ? '—' : pfMoney(r.valueUsd)}</b><div>${pnl}</div></div></div>
-      <div class="pfa-cbar" role="img" aria-label="${esc(r.asset)}: price ${np ? 'not available' : pfPx(r.price)} against average cost ${r.avgCostUsd === null ? 'unknown' : pfPx(r.avgCostUsd)}">
-        <div class="pfa-ctrack">${b.now !== null && b.avg !== null ? `<div class="pfa-cgap ${b.up ? 'up' : 'dn'}" style="left:${lo.toFixed(1)}%;width:${(hi - lo).toFixed(1)}%"></div>` : ''}${b.now !== null ? `<div class="pfa-cnow" style="left:${b.now.toFixed(1)}%"></div>` : ''}${b.avg !== null ? `<div class="pfa-cavg" style="left:${b.avg.toFixed(1)}%"></div>` : ''}</div>
-        <div class="pfa-clabels"><span>Now <b class="font-mono-data">${pfPx(r.price)}</b></span><span>Avg cost <b class="font-mono-data">${r.avgCostUsd === null ? (r.qty > 0 ? 'FX missing' : '—') : pfPx(r.avgCostUsd)}</b></span></div></div>
-      <div class="pfa-crow-foot"><span>Invested <b class="font-mono-data">${invested(r)}</b></span><span>${r.beMove === null ? '' : 'Break-even <b class="font-mono-data">' + pfBeMoveText(r.beMove) + '</b>'}</span></div></summary>
-      <div class="pfa-crow-more">Quantity <span class="font-mono-data text-[#C4C9E0]">${pfQty(r.qty)}</span> · locked-in ${pfSigned(r.realizedUsd)}${r.accounts.length ? ' · held in: ' + r.accounts.map(a => esc(a.name) + ' ' + pfQty(a.qty)).join(' · ') : ''}</div></details>`; };
+      <div class="pfa-crow-top">${pfCoinIcon(r.asset)}<div class="min-w-0"><b>${esc(r.asset)}</b><div class="pfa-sub">${r.share === null ? (np ? 'share needs a price' : 'no market value') : (r.share * 100).toFixed(0) + '% of portfolio'}</div></div>
+        <div class="pfa-r"><b class="font-mono-data" data-coin-value>${np ? '—' : pfMoney(r.valueUsd)}</b><div>${pnl}</div></div><span class="pfa-crow-chevron" aria-hidden="true">›</span></div>
+      </summary>
+      <div class="pfa-crow-detail">
+        <div class="pfa-cbar" role="img" aria-label="${esc(r.asset)}: price ${np ? 'not available' : pfPx(r.price)} against average cost ${r.avgCostUsd === null ? 'unknown' : pfPx(r.avgCostUsd)}">
+          <div class="pfa-ctrack">${b.now !== null && b.avg !== null ? `<div class="pfa-cgap ${b.up ? 'up' : 'dn'}" style="left:${lo.toFixed(1)}%;width:${(hi - lo).toFixed(1)}%"></div>` : ''}${b.now !== null ? `<div class="pfa-cnow" style="left:${b.now.toFixed(1)}%"></div>` : ''}${b.avg !== null ? `<div class="pfa-cavg" style="left:${b.avg.toFixed(1)}%"></div>` : ''}</div>
+          <div class="pfa-clabels"><span>Now <b class="font-mono-data">${pfPx(r.price)}</b></span><span>Avg cost <b class="font-mono-data">${r.avgCostUsd === null ? (r.qty > 0 ? 'FX missing' : '—') : pfPx(r.avgCostUsd)}</b></span></div></div>
+        <div class="pfa-crow-foot"><span>Invested <b class="font-mono-data">${invested(r)}</b></span><span>${r.beMove === null ? '' : 'Break-even <b class="font-mono-data">' + pfBeMoveText(r.beMove) + '</b>'}</span></div>
+        <div class="pfa-crow-more">Quantity <span class="font-mono-data text-[#C4C9E0]">${pfQty(r.qty)}</span> · locked-in ${pfSigned(r.realizedUsd)}${r.accounts.length ? ' · held in: ' + r.accounts.map(a => esc(a.name) + ' ' + pfQty(a.qty)).join(' · ') : ''}</div>
+      </div></details>`; };
   const interestRow = iEurH > 0 ? `<div class="pfa-crow py-3"><div class="pfa-crow-top"><span class="pfa-coin" style="background:#334155" aria-hidden="true">EUR</span><div class="min-w-0"><b>EUR interest</b><div class="pfa-sub">Neverless savings interest (V1 accrual) · €${iEurH.toFixed(2)}</div></div><div class="pfa-r"><b class="font-mono-data">${iUsdH === null ? '—' : pfMoney(iUsdH)}</b></div></div></div>` : '';
-  document.getElementById('pfCoins').innerHTML = !s.txs.length ? '' : (rows.map(coinRow).join('') + interestRow) || '<p class="pfa-sub py-2">No holdings in this account.</p>';
+  const allocation = rows.filter(r => r.share !== null && r.share > 0).map(r =>
+    `<span class="pfa-allocation-item"><i style="background:${({BTC:'#F7931A',ETH:'#A78BFA',LINK:'#3861FB',SOL:'#14B8A6',HYPE:'#14B8A6'})[r.asset] || '#64748B'}"></i>${esc(r.asset)} <b>${(r.share * 100).toFixed(0)}%</b></span>`).join('');
+  const summaryPnl = unreal === null || !uDone ? '—' : pfSigned(unreal);
+  const summaryPnlClass = unreal === null || !uDone ? '' : unreal >= 0 ? 'pfa-pos' : 'pfa-neg';
+  const portfolioSummary = `<div class="pfa-compact-summary">
+    <div class="pfa-compact-head"><div><small>Portfolio value</small><strong class="font-mono-data">${vDone || value > 0 ? pfMoney(value) : '—'}</strong></div><span class="pfa-asset-count">${rows.length} assets</span></div>
+    <div class="pfa-compact-kpis"><div><small>Invested</small><b class="font-mono-data">${T.costUsd.complete ? pfMoney(T.costUsd.value) : 'Partial'}</b></div><div><small>Unrealised P/L</small><b class="${summaryPnlClass} font-mono-data">${summaryPnl}</b></div></div>
+    ${allocation ? `<div class="pfa-allocation" aria-label="Portfolio allocation">${allocation}</div>` : ''}
+    ${!vDone && value > 0 ? '<small class="pfa-sub">Partial value: some holdings do not have a current price.</small>' : ''}
+  </div>`;
+  document.getElementById('pfCoins').innerHTML = !s.txs.length ? '' : portfolioSummary + (rows.map(coinRow).join('') + interestRow || '<p class="pfa-sub py-2">No holdings in this account.</p>');
   // ---- hero chart: value history (P1), invested line (P1-b), projection cone for the next 7 days (OD-15/16) ----
   if(!PF_HERO_PRESETS.includes(_pf.range)) _pf.range = 'ALL';
   buildPresetTabs('pfValuePresets', _pf.range, k => { _pf.range = k; renderPortfolio(); }, PF_HERO_PRESETS);

@@ -88,7 +88,7 @@
     const cron = ui.show.chronos || ui.show.cone ? pick(d, 'chronos-2', ui.variant, ui.horizon) : null;
     const tfm = ui.show.timesfm ? pick(d, 'timesfm-2.5-200m', ui.variant, ui.horizon) : null;
     const any = pick(d, 'chronos-2', ui.variant, ui.horizon) || pick(d, 'timesfm-2.5-200m', ui.variant, ui.horizon);
-    const hist = d.history.concat(Array.isArray(d.actualHistory) ? d.actualHistory : []).filter((h) => h.ts <= d.origin_ts && h.ts >= d.origin_ts - RANGE_MS[ui.range]).sort((a,b)=>a.ts-b.ts);
+    const hist = (Array.isArray(d.actualHistory) && d.actualHistory.length >= 2 ? d.actualHistory : d.history).filter((h) => h.ts <= d.origin_ts && h.ts >= d.origin_ts - RANGE_MS[ui.range]).sort((a,b)=>a.ts-b.ts);
     const actual = (Array.isArray(d.actual) ? d.actual : []).filter((h) => h && isNum(h.ts) && isNum(h.price) && h.ts > d.origin_ts).sort((a, b) => a.ts - b.ts);
     if (!any || d.price_at_origin == null || hist.length < 2) return '';
     const endTs = any.target_ts[any.target_ts.length - 1];
@@ -99,6 +99,8 @@
     if (tfm) ys.push(...tfm.point);
     const priorForScale=d.vintages&&d.vintages[0];
     if(priorForScale) for(const model of ['chronos-2','timesfm-2.5-200m']) { const r=pick(priorForScale,model,ui.variant,ui.horizon); if(r){ys.push(...r.point);if(r.model==='chronos-2'&&r.quantiles)for(const row of r.quantiles)ys.push(...row);} }
+    { const tp = hist.map((h) => [h.ts, h.price]).concat([[d.origin_ts, d.price_at_origin]]);
+      if (tp.length >= 2) { const n = tp.length, mx = tp.reduce((a, p) => a + p[0], 0) / n, my = tp.reduce((a, p) => a + p[1], 0) / n; let nu = 0, de = 0; for (const p of tp) { nu += (p[0] - mx) * (p[1] - my); de += (p[0] - mx) ** 2; } if (de) { const m = nu / de; ys.push(my + m * (endTs - mx)); } } }
     let y0 = Math.min(...ys.filter(isNum)), y1 = Math.max(...ys.filter(isNum)); const pad = (y1 - y0) * 0.08 || 50; y0 -= pad; y1 += pad;
     const X = (t) => padL + (t - t0) / (t1 - t0) * (W - padL - padR), Y = (v) => padT + (y1 - v) / (y1 - y0) * (H - padT - padB);
     const xs = [d.origin_ts, ...any.target_ts];
@@ -135,7 +137,7 @@
     return `<svg viewBox="0 0 ${W} ${H}" class="q5-chart" role="img" aria-label="BTC price history and research forecasts to ${esc(fmtTs(endTs))}">
       ${ticks.map((v) => `<line x1="${padL}" x2="${W - padR}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="rgba(255,255,255,.07)"/><text x="${W - padR + 4}" y="${(Y(v) + 3).toFixed(1)}" fill="#6B7194" font-size="9">${usd(v)}</text>`).join('')}
       <line x1="${X(d.origin_ts).toFixed(1)}" x2="${X(d.origin_ts).toFixed(1)}" y1="${padT}" y2="${H - padB}" stroke="#9399B8" stroke-dasharray="2 3"/>
-      <text x="${(X(d.origin_ts) - 3).toFixed(1)}" y="${H - 8}" fill="#9399B8" font-size="9" text-anchor="end">forecast made ${esc(dayTs(d.origin_ts))}</text>
+      <text x="${(X(d.origin_ts) - 3).toFixed(1)}" y="${H - 8}" fill="#9399B8" font-size="9" text-anchor="end">forecast made ${esc(fmtLocalTs(d.origin_ts))}</text>
       ${cHasBand ? `<path data-q5="band" d="${band(0.1, 0.9)}" fill="rgba(168,85,247,.16)"/><path d="${band(0.25, 0.75)}" fill="rgba(236,72,153,.24)"/>${cron.target_ts.map((t,i)=>`<line data-q5="current-range-bar" x1="${X(t).toFixed(1)}" x2="${X(t).toFixed(1)}" y1="${Y(q(cron,.9,i)).toFixed(1)}" y2="${Y(q(cron,.1,i)).toFixed(1)}" stroke="#A855F7" stroke-width="6" opacity=".60"/><line x1="${X(t).toFixed(1)}" x2="${X(t).toFixed(1)}" y1="${Y(q(cron,.75,i)).toFixed(1)}" y2="${Y(q(cron,.25,i)).toFixed(1)}" stroke="#EC4899" stroke-width="3"/>`).join('')}` : ''}
             ${previousRanges(prevChronos)}
       <path d="${line(hist.map((h) => [h.ts, h.price]).concat([[d.origin_ts,d.price_at_origin]]))}" fill="none" stroke="#22D3EE" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
@@ -166,7 +168,7 @@
       const range = r.model === 'chronos-2' && q(r, 0.1, n) != null ? `${usd(q(r, 0.1, n))} – ${usd(q(r, 0.9, n))}` : 'no range (point model)';
       rows.push(`<tr class="${variant === ui.variant ? 'q5-on' : ''}">${label}<td>${usd(end)}<br><span class="q5-muted">${d.price_at_origin != null ? sgnUsd(end - d.price_at_origin) : ''}</span></td><td class="q5-muted">${esc(range)}</td></tr>`);
     }
-    return `<p class="q5-eyebrow">Where each run ends · ${esc(ui.horizon)}${tgt ? ' · ' + esc(fmtTs(tgt)) : ''}</p>
+    return `<p class="q5-eyebrow">Where each run ends · ${esc(ui.horizon)}${tgt ? ' · ' + esc(fmtLocalTs(tgt)) : ''}</p>
       <table class="q5-table"><tbody>${rows.join('')}</tbody></table>
       <p class="q5-muted">Price when the forecast was made: ${d.price_at_origin != null ? usd(d.price_at_origin) : 'not available'}. Chronos-2 shows its median and its q10–q90 price range at that time; TimesFM 2.5 gives one price only.</p>`;
   }
@@ -179,13 +181,13 @@
     for (const model of ['timesfm-2.5-200m', 'chronos-2']) {
       const old = pick(prev, model, ui.variant, ui.horizon), cur = pick(d, model, ui.variant, ui.horizon);
       if (!old || !cur) {
-        rows.push('<tr><td>' + esc(MODELS[model].name) + '</td><td colspan="4">No matching forecast in both issues</td></tr>');
+        rows.push('<tr><td>' + esc(MODELS[model].name) + '</td><td colspan="3">No matching forecast in both issues</td></tr>');
         continue;
       }
       const oldMap = new Map(old.target_ts.map((t, i) => [t, model === 'chronos-2' ? (q(old, .5, i) ?? old.point[i]) : old.point[i]]));
       const shared = cur.target_ts.filter((t) => oldMap.has(t));
       if (!shared.length) {
-        rows.push('<tr><td>' + esc(MODELS[model].name) + '</td><td colspan="4">No shared future target times</td></tr>');
+        rows.push('<tr><td>' + esc(MODELS[model].name) + '</td><td colspan="3">No shared future target times</td></tr>');
         continue;
       }
       const t = shared[shared.length - 1];
@@ -194,10 +196,10 @@
       const newPrice = model === 'chronos-2' ? (q(cur, .5, i) ?? cur.point[i]) : cur.point[i];
       const delta = newPrice - oldPrice, pct = oldPrice ? delta / oldPrice * 100 : null;
       const cls = delta > 0 ? 'q5-up' : delta < 0 ? 'q5-down' : 'q5-flat';
-      rows.push('<tr><td>' + esc(MODELS[model].name) + '</td><td>' + usd(oldPrice) + '</td><td>' + usd(newPrice) + '</td><td class="' + cls + '">' + sgnUsd(delta) + '</td><td class="' + cls + '">' + (pct == null ? '—' : (delta >= 0 ? '+' : '') + pct.toFixed(2) + '%') + '</td></tr>');
+      rows.push('<tr><td>' + esc(MODELS[model].name) + '</td><td>' + usd(oldPrice) + '</td><td>' + usd(newPrice) + '</td><td class="' + cls + '">' + sgnUsd(delta) + '<br><small>' + (pct == null ? '—' : (delta >= 0 ? '+' : '') + pct.toFixed(2) + '%') + '</small></td></tr>');
     }
-    const targetLabel = sharedTime == null ? 'No shared future target time' : fmtTs(sharedTime);
-    return '<section class="q5-evolution" data-q5="evolution"><h4>Forecast evolution · ' + esc(fmtTs(prev.origin_ts)) + ' → ' + esc(fmtTs(d.origin_ts)) + '</h4><p class="q5-muted">Compared at the latest shared target time: ' + esc(targetLabel) + '</p><div class="q5-table-wrap"><table class="q5-table"><thead><tr><th>Model</th><th>Initial</th><th>Updated</th><th>Δ price</th><th>Δ %</th></tr></thead><tbody>' + rows.join('') + '</tbody></table></div></section>';
+    const targetLabel = sharedTime == null ? 'No shared future target time' : fmtLocalTs(sharedTime);
+    return '<section class="q5-evolution" data-q5="evolution"><h4>Forecast evolution · ' + esc(fmtLocalTs(prev.origin_ts)) + ' → ' + esc(fmtLocalTs(d.origin_ts)) + '</h4><p class="q5-muted">Compared at the latest shared target time: ' + esc(targetLabel) + '</p><div class="q5-table-wrap"><table class="q5-table"><thead><tr><th>Model</th><th>Previous</th><th>Current</th><th>Change</th></tr></thead><tbody>' + rows.join('') + '</tbody></table></div></section>';
   }
 
   function scoreCard(ui) {
@@ -236,12 +238,11 @@
     const body = historyGap ? `<div class="q5-empty" data-q5="history-gap"><b>30-day BTC history is not available.</b> Verified history currently covers ${coverageDays.toFixed(1)} days. The chart will not stretch shorter history to look like 30 days.</div>` : svg || `<div class="q5-empty" data-q5="state-insufficient"><b>Not enough data for this forecast.</b> ${sel.length ? esc(REASON[sel[0].reason] || sel[0].reason) + '. ' : ''}The next issue is due ${esc(fmtTs(status(d, now).next))}.</div>`;
     const currentPrice = d.current_price == null ? 'latest price unavailable' : 'BTC ' + usd(d.current_price);
     return `<details class="q5-card q5-portfolio-fold" data-q5="portfolio-fold">
-        <summary class="q5-portfolio-summary"><span><span class="q5-eyebrow">BTC · TimesFM 2.5 &amp; Chronos-2</span><strong>Forecast comparison</strong><small>${esc(fmtLocalTs(d.origin_ts))} · ${esc(currentPrice)}</small></span><span class="q5-fold-indicator" aria-hidden="true">＋</span></summary>
+        <summary class="q5-portfolio-summary"><span><span class="q5-eyebrow">BTC · TimesFM 2.5 &amp; Chronos-2</span><strong>BTC forecast · new model feeding</strong><small>${esc(fmtLocalTs(d.origin_ts))} · ${esc(currentPrice)}</small></span><span class="q5-fold-indicator" aria-hidden="true">＋</span></summary>
         <div class="q5-portfolio-content">
-          <h3 class="q5-h3">BTC forecast · new model feeding</h3>
           <div class="q5-controls">${seg('variant', [['covariates', 'With evidence'], ['univariate', 'Price only']], ui.variant)}${seg('horizon', [['12h', '12 h'], ['24h', '24 h']], ui.horizon)}</div>
           ${body}
-          <details class="q5-schedule" data-q5="schedule"><summary><span>Forecast issue · ${esc(fmtLocalTs(d.origin_ts))}</span><span class="q5-schedule-summary">${status(d,now).stale ? '<span data-q5="stale" class="q5-stale">STALE</span> · ' : ''}Next · ${esc(fmtLocalTs(status(d,now).next))}</span></summary><div class="q5-schedule-grid"><span>Forecast issue <b>${esc(fmtLocalTs(d.origin_ts))}</b></span><span>Next scheduled <b>${esc(fmtLocalTs(status(d,now).next))}</b></span>${status(d,now).stale ? '<span data-q5="stale" class="q5-stale">Issue is stale · more than two 3-hour cycles old</span>' : ''}${d.vintages&&d.vintages[0]?'<span>Previous issue <b>'+esc(fmtLocalTs(d.vintages[0].origin_ts))+'</b></span>':'<span>Previous issue <b>Not available</b></span>'}</div></details>
+          <p class="q5-schedule" data-q5="schedule"><span>Issued <b>${esc(fmtLocalTs(d.origin_ts))}</b></span><span>Previous <b>${d.vintages && d.vintages[0] ? esc(fmtLocalTs(d.vintages[0].origin_ts)) : 'not available'}</b></span><span>Next <b>${esc(fmtLocalTs(status(d,now).next))}</b></span>${status(d,now).stale ? '<span data-q5="stale" class="q5-stale">Stale: more than two 3-hour cycles old</span>' : ''}<span class="q5-tz">Barcelona time</span></p>
           <div class="q5-controls">${seg('range', [['3H', '3 hours'], ['24H', '24 h'], ['7D', '7 days'], ['30D', '30 days']], ui.range)}</div>
           <details class="q5-explain" data-q5="legend">
             <summary>Legend — How to read this chart</summary>
@@ -249,7 +250,7 @@
             <div class="q5-explain-row"><b>2 · Forecasts (two models)</b><span><i class="q5-swatch" style="background:#FDE047"></i> TimesFM 2.5: yellow short-dashed point forecast. <i class="q5-swatch" style="background:#A78BFA"></i> Chronos-2: purple long-dashed median forecast.</span></div>
             <div class="q5-explain-row"><b>3 · Forecast versions</b><span>Current forecast: yellow TimesFM and purple Chronos dashed lines, with filled uncertainty ranges. Previous forecast: lighter dashed model lines and pale outlined ranges from the earlier issue (+${previousGapHours == null ? "—" : previousGapHours + " h"}).</span></div>
             <div class="q5-explain-row"><b>4 · Uncertainty (ranges)</b><span><i class="q5-swatch" style="background:#EC4899"></i> Pink inner band/bars: Chronos q25–q75 (middle 50%). <i class="q5-swatch" style="background:#A855F7"></i> Purple outer band/bars: q10–q90 (wider 80%). Model ranges, not guarantees or touch probabilities.</span></div>
-            <div class="q5-explain-row"><b>5 · Forecast revision</b><span>The evolution table compares previous and current forecasts at the same absolute future UTC target. Positive delta means higher; negative delta means lower. This is a price revision, not a probability change.</span></div>
+            <div class="q5-explain-row"><b>5 · Forecast revision</b><span>The evolution table compares previous and current forecasts at the same future target time (Barcelona time). Positive delta means higher; negative delta means lower. This is a price revision, not a probability change.</span></div>
           </details>
           <p class="q5-muted">“With evidence” runs also read the A1 source scores and V1 composite known at that time. TimesFM is a point forecast; its uncertainty ranges are not available in the current data.</p>
           ${endTable(d, ui)}
@@ -299,6 +300,13 @@
     return cache.promise;
   }
 
+  // Re-render without losing which folds are open (the card itself, the legend).
+  function paint(el, html) {
+    const open = new Set([...el.querySelectorAll ? el.querySelectorAll('details[data-q5][open]') : []].map((x) => x.dataset.q5));
+    el.innerHTML = html();
+    if (el.querySelectorAll) for (const x of el.querySelectorAll('details[data-q5]')) if (open.has(x.dataset.q5)) x.open = true;
+  }
+
   function newUi() { return { variant: 'covariates', horizon: '24h', range: '24H', show: { timesfm: true, chronos: true, cone: true } }; }
 
   function bind(el) {
@@ -310,7 +318,7 @@
       if (!b || !m.data) return;
       const k = b.dataset.q5, v = b.dataset.v;
       if (k === 'show') m.ui.show[v] = !m.ui.show[v]; else if (k in m.ui) m.ui[k] = v; else return;
-      el.innerHTML = render(m.data, m.ui, Date.now(), { fixture: m.fixture });
+      paint(el, () => render(m.data, m.ui, Date.now(), { fixture: m.fixture }));
     });
     return m;
   }
@@ -330,8 +338,9 @@
       const actualHistory = fixture ? [] : await fetchActualHistory(fetchImpl, res.data.origin_ts, !!o.force);
       const vintages = fixture ? [] : (res.data.vintages && res.data.vintages.length ? res.data.vintages : await fetchPreviousVintages(fetchImpl, res.data, !!o.force));
       if (seq !== m.seq) return;
-      m.data = { ...res.data, actual, actualHistory, vintages }; m.fixture = fixture;
-      el.innerHTML = render(m.data, m.ui, now, { fixture });
+      const last = actual.length ? actual[actual.length - 1].price : null;
+      m.data = { ...res.data, actual, actualHistory, vintages, current_price: last }; m.fixture = fixture;
+      paint(el, () => render(m.data, m.ui, now, { fixture }));
     });
   }
 

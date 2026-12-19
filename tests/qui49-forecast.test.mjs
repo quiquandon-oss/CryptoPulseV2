@@ -78,12 +78,14 @@ test('all runs refused: insufficient-data state with the next issue time, no cha
 
 test('stale state is shown inside the compact schedule tile, not a separate warning tile', () => {
   const h = Q.render(data(), ui(), fixture.origin_ts + 9 * 3600e3);
-  assert.match(h, /<details class="q5-schedule"/);
+  assert.match(h, /<p class="q5-schedule" data-q5="schedule">/);
   assert.match(h, /data-q5="stale"/);
-  assert.match(h, /Issue is stale · more than two 3-hour cycles old/);
+  assert.match(h, /Stale: more than two 3-hour cycles old/);
   assert.doesNotMatch(h, /q5-banner|Research forecast, not advice/);
-  assert.match(h, /Forecast issue · 18\/12 19:05/);
-  assert.match(h, /Next scheduled/);
+  assert.match(text(h), /Issued 18\/12 19:05/);
+  assert.match(text(h), /Next 19\/12 04:05/);
+  assert.match(text(h), /Barcelona time/);
+  assert.equal((text(h).match(/Issued/g) || []).length, 1, 'issue time shown once, not repeated in a fold');
 });
 test('malformed payloads are refused, malformed records are dropped', () => {
   assert.equal(Q.normalize(null).ok, false);
@@ -145,7 +147,7 @@ test('forecast evolution compares matching absolute target timestamps', () => {
   assert.match(h,/data-q5="previous-timesfm"/);
   assert.match(h,/Forecast evolution/);
   assert.match(h,/latest shared target time/);
-  assert.match(h,/Δ price/);
+  assert.match(h,/<th>Previous<\/th><th>Current<\/th><th>Change<\/th>/);
 });
 
 test('validated palette is used consistently across market, models, vintages and uncertainty', () => {
@@ -203,8 +205,54 @@ test('wiring: Forecast order, Holdings chart before collapsible coins, local-tim
   assert.doesNotMatch(html, /pfQ49Details|BTC: research forecast/);
   assert.match(js, /BTC forecast · new model feeding/);
   assert.match(js, /timeZone: 'Europe\/Madrid'/);
-  assert.match(js, /Forecast issue ·/);
+  assert.match(js, /Issued <b>/);
+  assert.match(html, /<h3 id="pfPosTitle" class="sr-only">Your coins<\/h3>/, 'Your coins heading not repeated under its own fold');
   assert.match(html, /<script src="assets\/qui49-forecast\.js"><\/script>/);
   assert.equal(Q.LIVE_URL, 'https://raw.githubusercontent.com/quiquandon-oss/PulseWorkerV2/refs/heads/research-data/qui49-live/qui49_live/latest.json');
   assert.doesNotMatch(js, /localStorage|sessionStorage|Authorization|token/i);
+});
+
+// ---- Portfolio visual review (19 Dec): regressions for the defects found on the phone
+const css = await readFile(new URL('../assets/qui49-forecast.css', import.meta.url), 'utf8');
+
+test('one title and one time zone: no second heading, chart label in Barcelona time', () => {
+  const h = Q.render(data(), ui(), NOW);
+  assert.equal((h.match(/BTC forecast · new model feeding/g) || []).length, 1);
+  assert.doesNotMatch(h, /Forecast comparison/);
+  assert.match(h, /forecast made 18\/12 19:05/);
+  assert.doesNotMatch(h, / UTC</);
+});
+
+test('the summary shows the latest live BTC price when it is known', () => {
+  const d = data(); d.current_price = 47123.4;
+  assert.match(text(Q.render(d, ui(), NOW)), /BTC \$47,123/);
+  assert.match(text(Q.render(data(), ui(), NOW)), /latest price unavailable/);
+});
+
+test('tapping a control re-renders without collapsing the open card or legend', async () => {
+  globalThis.document = undefined;
+  const opened = new Set(['portfolio-fold', 'legend']);
+  const el = { innerHTML: '', listeners: {}, addEventListener(t, f) { this.listeners[t] = f; },
+    querySelectorAll(sel) { const ids = [...this.innerHTML.matchAll(/<details[^>]*data-q5="([^"]+)"/g)].map((x) => x[1]);
+      const list = ids.map((id) => ({ dataset: { q5: id }, open: false, set _o(v) {} }));
+      if (sel.includes('[open]')) return ids.filter((id) => opened.has(id)).map((id) => ({ dataset: { q5: id } }));
+      this.last = list; return list; } };
+  Q._cache.promise = null;
+  await Q.load(el, { fetchImpl: async (u) => u === Q.LIVE_URL ? { ok: true, json: async () => clone() } : { ok: false, status: 404 }, force: true, now: NOW });
+  const btn = { dataset: { q5: 'horizon', v: '12h' } };
+  el.listeners.click({ target: { closest: () => btn } });
+  assert.deepEqual(el.last.filter((x) => x.open).map((x) => x.dataset.q5).sort(), ['legend', 'portfolio-fold']);
+});
+
+test('no mid-page padding under the tile; evolution table has no forced width', () => {
+  assert.doesNotMatch(css, /\.q5-root\{padding-bottom/);
+  assert.doesNotMatch(css, /padding-bottom:calc\(1[13]6px/);
+  assert.doesNotMatch(css, /q5-evolution \.q5-table\{min-width/);
+});
+
+test('the extended trend stays inside the plot', () => {
+  const h = Q.render(data(), ui({ range: '7D' }), NOW);
+  const m = h.match(/data-q5="btc-trend-projection" d="M([\d.-]+),([\d.-]+)L([\d.-]+),([\d.-]+)"/);
+  assert.ok(m, 'projection drawn');
+  for (const y of [m[2], m[4]]) assert.ok(+y >= 0 && +y <= 230, 'y inside the 230 px viewBox: ' + y);
 });

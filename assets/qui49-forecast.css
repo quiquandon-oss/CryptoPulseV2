@@ -37,8 +37,9 @@
 .q5-root .q5-evolution{margin-top:12px;padding:10px;border:1px solid rgba(192,132,252,.55);border-radius:13px;background:rgba(168,85,247,.055)}
 .q5-root .q5-evolution h4{font-size:14px;font-weight:700;margin:0 0 5px}
 .q5-root .q5-table-wrap{width:100%;overflow-x:auto}
-.q5-root .q5-evolution .q5-table{min-width:420px}
-.q5-root .q5-evolution .q5-table th,.q5-root .q5-evolution .q5-table td{padding:7px 5px;text-align:right;white-space:nowrap}
+.q5-root .q5-evolution .q5-table th,.q5-root .q5-evolution .q5-table td{padding:7px 4px;text-align:right;white-space:nowrap;width:auto;opacity:1}
+.q5-root .q5-evolution .q5-table th{color:#9399B8;font-size:11px;font-weight:600}
+.q5-root .q5-evolution .q5-table small{font-size:11px}
 .q5-root .q5-evolution .q5-table th:first-child,.q5-root .q5-evolution .q5-table td:first-child{text-align:left}
 .q5-root .q5-up{color:#4ADE80;font-weight:700}
 .q5-root .q5-down{color:#F87171;font-weight:700}
@@ -48,7 +49,6 @@
  .q5-root .q5-controls{justify-content:flex-start}
  .q5-root .q5-seg button{padding:6px 8px;font-size:11px}
  .q5-root .q5-explain-row{grid-template-columns:1fr;gap:3px}
- .q5-root .q5-evolution .q5-table{min-width:390px}
 }
 
 .q5-root .q5-schedule{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;padding:8px 2px;color:#AEB5D0;font-size:11px;border-top:1px solid rgba(255,255,255,.08);border-bottom:1px solid rgba(255,255,255,.08)}
@@ -56,7 +56,6 @@
 
 
 /* QUI-49 visual acceptance corrections: preserve a clear scroll end above the fixed phone navigation. */
-.q5-root{padding-bottom:calc(116px + env(safe-area-inset-bottom, 0px));scroll-margin-bottom:calc(116px + env(safe-area-inset-bottom, 0px))}
 .q5-root .q5-card{scroll-margin-bottom:calc(116px + env(safe-area-inset-bottom, 0px))}
 .q5-root .q5-chart{overflow:visible}
 .q5-root .q5-schedule{line-height:1.55}
@@ -64,7 +63,6 @@
 .q5-root .q5-explain-row{font-size:12px;line-height:1.5}
 .q5-root .q5-swatch{height:5px}
 @media(max-width:420px){
- .q5-root{padding-bottom:calc(136px + env(safe-area-inset-bottom, 0px))}
  .q5-root .q5-card{padding:12px}
  .q5-root .q5-h3{font-size:19px;line-height:1.25}
  .q5-root .q5-controls{gap:7px}
@@ -90,16 +88,11 @@
 
 
 /* Compact Portfolio Holdings: the account summary stays visible; per-coin cost detail opens on demand. */
-#pf-holdings .pfa-compact-summary { margin:0 0 8px; padding:14px; border:1px solid rgba(255,255,255,.12); border-radius:14px; background:linear-gradient(135deg,rgba(167,139,250,.10),rgba(34,211,238,.06)); }
+#pf-holdings .pfa-compact-summary { margin:0 0 8px; padding:10px 14px; border:1px solid rgba(255,255,255,.12); border-radius:14px; background:linear-gradient(135deg,rgba(167,139,250,.10),rgba(34,211,238,.06)); }
 #pf-holdings .pfa-compact-head { display:flex; align-items:center; justify-content:space-between; gap:12px; }
-#pf-holdings .pfa-compact-head > div { display:grid; gap:3px; min-width:0; }
-#pf-holdings .pfa-compact-head small,#pf-holdings .pfa-compact-kpis small { color:var(--pa-soft); font-size:11px; }
-#pf-holdings .pfa-compact-head strong { color:var(--pa-ink); font-size:24px; font-weight:700; letter-spacing:-.03em; }
+#pf-holdings .pfa-compact-head small { color:var(--pa-soft); font-size:11px; }
 #pf-holdings .pfa-asset-count { color:var(--pa-soft); font-size:12px; white-space:nowrap; }
-#pf-holdings .pfa-compact-kpis { display:grid; grid-template-columns:1fr 1fr; gap:10px; padding-top:10px; margin-top:10px; border-top:1px solid rgba(255,255,255,.09); }
-#pf-holdings .pfa-compact-kpis > div { display:grid; gap:3px; min-width:0; }
-#pf-holdings .pfa-compact-kpis b { color:var(--pa-ink); font-size:14px; overflow-wrap:anywhere; }
-#pf-holdings .pfa-allocation { display:flex; flex-wrap:wrap; gap:8px 12px; margin-top:11px; padding-top:10px; border-top:1px solid rgba(255,255,255,.09); }
+#pf-holdings .pfa-allocation { display:flex; flex-wrap:wrap; gap:8px 12px; margin-top:8px; }
 #pf-holdings .pfa-allocation-item { display:inline-flex; align-items:center; gap:5px; color:var(--pa-soft); font-size:11px; white-space:nowrap; }
 #pf-holdings .pfa-allocation-item i { width:7px; height:7px; border-radius:50%; display:inline-block; }
 #pf-holdings .pfa-allocation-item b { color:var(--pa-ink); font-weight:600; }
@@ -118,3 +111,12 @@
   #pf-holdings .pfa-cols { display:block; }
   #pf-holdings .pfa-cols > div + div { margin-top:12px; }
 }
+
+/* Portfolio visual review (19 Dec): legend title, compact schedule line. */
+.q5-root .q5-explain > summary{padding:10px 12px;cursor:pointer;list-style:none;font-size:13px;font-weight:600;color:#E9D5FF;background:rgba(167,139,250,.10)}
+.q5-root .q5-explain > summary::-webkit-details-marker{display:none}
+.q5-root .q5-explain > summary::after{content:"＋";float:right;color:#A78BFA}
+.q5-root .q5-explain[open] > summary::after{content:"−"}
+.q5-root p.q5-schedule{margin:8px 0;display:flex;flex-wrap:wrap;gap:2px 14px}
+.q5-root .q5-schedule .q5-tz{color:#6B7194}
+.q5-root .q5-schedule .q5-stale{color:#FCA5A5;font-weight:600;flex-basis:100%}

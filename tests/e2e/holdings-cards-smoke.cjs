@@ -39,7 +39,8 @@ async function mock(ctx){
   ok(/−\$764\.\d\d · −36\.4\d%/.test(link), `phone: gain / loss with % of invested (${(link.match(/−\$[\d.,]+ · [^ ]+/) || [''])[0]})`);
   ok(await p.locator('#pfCoins .pfa-compact-summary').count() === 1, 'phone: compact portfolio summary is shown once');
   const summary = await p.locator('#pfCoins .pfa-compact-summary').innerText();
-  ok(/Portfolio value/.test(summary) && /Invested/.test(summary) && /Unrealised P\/L/.test(summary) && /LINK/.test(summary), 'phone: summary shows value, invested, P/L and allocation');
+  ok(!/Portfolio value/.test(summary) && !/Invested/.test(summary) && !/Unrealised P\/L/.test(summary), 'phone: summary does not repeat the hero value, invested and P/L figures');
+  ok(/LINK/.test(summary) && /3 assets/.test(summary), `phone: summary keeps allocation and asset count (${summary.replace(/\s+/g, ' ').slice(0, 80)})`);
   ok(/Now \$8\.5924/.test(link) === false, 'phone: detailed price labels are not repeated in collapsed coin rows');
   const bar = await p.$eval('#pfCoins [data-asset="LINK"] .pfa-ctrack', (t) => ({ now: parseFloat(t.querySelector('.pfa-cnow').style.left), avg: parseFloat(t.querySelector('.pfa-cavg').style.left), gap: !!t.querySelector('.pfa-cgap.dn') }));
   ok(bar.now < bar.avg && bar.gap, `phone: the bar puts today's price left of the average cost, loss gap shown (${JSON.stringify(bar)})`);

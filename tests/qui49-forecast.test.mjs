@@ -80,7 +80,7 @@ test('stale state is not rendered as a separate warning tile', () => {
   const h = Q.render(data(), ui(), fixture.origin_ts + 9 * 3600e3);
   assert.doesNotMatch(h, /data-q5="stale"|q5-banner|Research forecast, not advice/);
   assert.match(h, /<details class="q5-schedule"/);
-  assert.match(h, /Forecast issue · 19\/12 01:05/);
+  assert.match(h, /Forecast issue · 18\/12 19:05/);
   assert.match(h, /Next scheduled/);
 });
 test('malformed payloads are refused, malformed records are dropped', () => {

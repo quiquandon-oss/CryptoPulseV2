@@ -110,6 +110,25 @@ test('chart windows expose 3 hours, 24 hours, 7 days and 30 days', () => {
   assert.ok(n('3H')<n('24H')&&n('24H')<n('7D')&&n('7D')<n('30D'));
 });
 
+test('BTC trend has a forward projection and the legend is collapsed by default', () => {
+  const d=data(); d.actualHistory=Array.from({length:48},(_,i)=>({ts:d.origin_ts-(48-i)*3600e3,price:45000+i*5}));
+  const h=Q.render(d,ui(),NOW);
+  assert.match(h,/data-q5="btc-trend-projection"[^>]*stroke="#FFFFFF"[^>]*stroke-dasharray="4 4"/);
+  assert.match(h,/<details class="q5-explain" data-q5="legend">\s*<summary>Legend — How to read this chart<\/summary>/);
+  assert.doesNotMatch(h,/<details class="q5-explain"[^>]*open/);
+});
+
+test('normalizer accepts an embedded previous immutable issue', () => {
+  const p=clone(), prev=clone(); prev.origin_ts-=3*3600e3; prev.issued_at-=3*3600e3;
+  prev.records.forEach(r=>{r.origin_ts-=3*3600e3;r.target_ts=r.target_ts.map(t=>t-3*3600e3);});
+  prev.history=prev.history.map(x=>({...x,ts:x.ts-3*3600e3}));
+  p.previous_issue=prev;
+  const d=data(p);
+  assert.equal(d.vintages.length,1);
+  assert.equal(d.vintages[0].origin_ts,prev.origin_ts);
+  assert.match(Q.render(d,ui(),NOW),/data-q5="previous-chronos"/);
+});
+
 test('plain-language mobile legend explains market, models, vintages, uncertainty and revisions', () => {
   const h=Q.render(data(),ui(),NOW);
   for(const phrase of ['Market (real data)','Forecasts (two models)','Forecast versions','Uncertainty (ranges)','Forecast revision','Current forecast: yellow TimesFM and purple Chronos dashed lines','Previous forecast: lighter dashed model lines']) assert.ok(h.includes(phrase),phrase);

@@ -1,4 +1,4 @@
-// QUI-49 G5: research forecast tile. Payload checks, insufficient-data / stale / unavailable states, wording rules.
+// QUI-49 G5: research forecast tile. Payload checks, insufficient-data / unavailable states, local schedule and layout.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
@@ -39,12 +39,11 @@ test('end prices match the payload: Chronos median, TimesFM point', () => {
   assert.ok(h.includes(`${usd(c.quantiles[3][0])} – ${usd(c.quantiles[3][4])}`), 'chronos q10-q90');
 });
 
-test('wording rules: no probability percentages, benchmark is "no change", research label always shown', () => {
+test('wording rules: no probability percentages, benchmark is "no change", no redundant disclaimer banner', () => {
   for (const horizon of ['12h', '24h']) {
     const t = text(Q.render(data(), ui({ horizon }), NOW));
     assert.doesNotMatch(t, /\d+(\.\d+)?\s?% (chance|probability|likely)|probability of/i);
-    assert.match(t, /Research forecast, not advice/);
-    assert.match(t, /does not feed the app's forecast or any decision/);
+    assert.doesNotMatch(t, /Research forecast, not advice|does not feed the app's forecast or any decision/);
     assert.match(t, /No change/i);
   }
   assert.match(text(Q.render(data(), ui({ horizon: '24h' }), NOW)), /Shown for reference only.*48 independent windows/);
@@ -77,12 +76,13 @@ test('all runs refused: insufficient-data state with the next issue time, no cha
   assert.match(h, /data-q5="scorecard"/);
 });
 
-test('stale after two missed issues, not before', () => {
-  assert.doesNotMatch(Q.render(data(), ui(), fixture.origin_ts + 6 * 3600e3), /data-q5="stale"/);
+test('stale state is not rendered as a separate warning tile', () => {
   const h = Q.render(data(), ui(), fixture.origin_ts + 9 * 3600e3);
-  assert.match(h, /data-q5="stale"/); assert.match(text(h), /Last issue was 9\.0 h ago/);
+  assert.doesNotMatch(h, /data-q5="stale"|q5-banner|Research forecast, not advice/);
+  assert.match(h, /<details class="q5-schedule"/);
+  assert.match(h, /Forecast issue · 18\/12 01:05/);
+  assert.match(h, /Next scheduled/);
 });
-
 test('malformed payloads are refused, malformed records are dropped', () => {
   assert.equal(Q.normalize(null).ok, false);
   assert.equal(Q.normalize({ ...clone(), payload_version: 'other' }).ok, false);
@@ -101,7 +101,7 @@ test('chart windows expose 3 hours, 24 hours, 7 days and 30 days', () => {
   const d=data(); d.actualHistory=Array.from({length:720},(_,i)=>({ts:d.origin_ts-(720-i)*3600e3,price:45000+i})); d.actual=[{ts:d.origin_ts+3*3600e3,price:45700}];
   const h=Q.render(d,ui({range:'30D'}),NOW);
   for(const label of ['3 hours','24 h','7 days','30 days']) assert.match(h,new RegExp(label));
-  assert.match(h,/data-q5="btc-trend"[^>]*stroke="#FFFFFF" stroke-width="3"/,'white linear BTC trend is clearly visible');
+  assert.match(h,/data-q5="btc-trend"[^>]*stroke="#FFFFFF" stroke-width="1.5"/,'white linear BTC trend is thinner');
   assert.match(h,/<path d="M[^>]+stroke="#22D3EE" stroke-width="2.8"/,'historical BTC actual line is cyan');
   assert.match(h,/data-q5="actual-live"[^>]*stroke="#22D3EE"/,'post-origin BTC actual line is cyan');
   const n=(range)=>{const x=Q.render(d,ui({range}),NOW).match(/<path d="M[^>]+stroke="#22D3EE" stroke-width="2\.8"/);return x?x[0].length:0;};
@@ -130,7 +130,7 @@ test('forecast evolution compares matching absolute target timestamps', () => {
 test('validated palette is used consistently across market, models, vintages and uncertainty', () => {
   const h=Q.render(data(),ui(),NOW);
   assert.match(h,/stroke="#22D3EE" stroke-width="2\.8"/,'BTC actual uses validated cyan');
-  assert.match(h,/data-q5="btc-trend"[^>]*stroke="#FFFFFF"/,'BTC trend remains white');
+  assert.match(h,/data-q5="btc-trend"[^>]*stroke="#FFFFFF"/,'BTC trend remains white and thinner');
   assert.match(h,/data-q5="line-timesfm"[^>]*stroke="#FDE047"/,'TimesFM uses validated yellow');
   assert.match(h,/data-q5="line-chronos"[^>]*stroke="#A78BFA"/,'Chronos uses validated purple');
   assert.match(h,/data-q5="band"[^>]*fill="rgba\(168,85,247,\.16\)"/,'outer uncertainty band uses purple');
@@ -175,9 +175,14 @@ test('load: unavailable state on a network error, then data; one fetch shared by
   assert.equal(a.innerHTML, b.innerHTML);
 });
 
-test('wiring: Forecast card below the QUI-45 chart, collapsed Portfolio copy, live URL on the research-data branch', () => {
+test('wiring: Forecast order, Holdings chart before collapsible coins, local-time schedule', () => {
   assert.ok(html.indexOf('id="afChart"') < html.indexOf('id="q49Forecast"') && html.indexOf('id="q49Forecast"') < html.indexOf('id="afScoreboard"'));
-  assert.match(html, /<details class="pfa-more" id="pfQ49Details"><summary>BTC: research forecast \(QUI-49\)<\/summary><div class="q5-root" id="pfQ49"><\/div><\/details>/);
+  assert.ok(html.indexOf('id="pfQ49"') < html.indexOf('id="pfCoinsSec"'), 'BTC forecast appears before Your coins');
+  assert.match(html, /<details class="pfa-more" id="pfCoinsDetails" open>/);
+  assert.doesNotMatch(html, /pfQ49Details|BTC: research forecast/);
+  assert.match(html, /BTC forecast · new model feeding/);
+  assert.match(js, /timeZone: 'Europe\/Madrid'/);
+  assert.match(js, /Forecast issue ·/);
   assert.match(html, /<script src="assets\/qui49-forecast\.js"><\/script>/);
   assert.equal(Q.LIVE_URL, 'https://raw.githubusercontent.com/quiquandon-oss/PulseWorkerV2/refs/heads/research-data/qui49-live/qui49_live/latest.json');
   assert.doesNotMatch(js, /localStorage|sessionStorage|Authorization|token/i);

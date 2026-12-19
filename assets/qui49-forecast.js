@@ -12,6 +12,7 @@
   const STALE_MS = 6.5 * 3600e3;      // two issues missed
   const REFRESH_MS = 10 * 60e3;
   const HYPERLIQUID_URL = 'https://api.hyperliquid.xyz/info';
+  const ISSUE_BASE = 'https://raw.githubusercontent.com/quiquandon-oss/PulseWorkerV2/refs/heads/research-data/qui49-live/qui49_live/issues/';
 
   // Accepted G4 matched scorecard (PulseWorkerV2 run 50352261795, scorecard qui49-scorecard-1 at 52762a6),
   // provisional research result. Final-step mean absolute log error in basis points.
@@ -64,6 +65,12 @@
   }
 
   function pick(d, model, variant, horizon) { return d.records.find((r) => r.model === model && r.variant === variant && r.hours === HOURS[horizon]) || null; }
+  function pickVintage(v, model, variant, horizon) { return v ? pick(v, model, variant, horizon) : null; }
+  function normalizeVintage(p) { const n=normalize(p); return n.ok ? n.data : null; }
+  async function fetchPreviousVintages(fetchImpl, current, force) {
+    const found=[]; for(let back=1; back<=8; back++) { const ts=current.origin_ts-back*STEP_MS; try { const r=await fetchImpl(ISSUE_BASE+ts+'.json',{cache:'no-store',credentials:'omit'}); if(!r.ok) continue; const d=normalizeVintage(await r.json()); if(d && d.origin_ts===ts) { found.push(d); if(found.length>=1) break; } } catch(_) {} }
+    return found;
+  }
   function refusal(d, model, variant, horizon) { return d.refusals.find((x) => x.model === model && x.variant === variant && x.horizon_hours === HOURS[horizon]) || null; }
   function q(rec, level, step) { if (!rec || !rec.levels) return null; const i = rec.levels.findIndex((l) => Math.abs(l - level) < 1e-9); return i < 0 ? null : rec.quantiles[step][i]; }
   function endOf(rec) { const n = rec.target_ts.length - 1; return rec.model === 'chronos-2' && q(rec, 0.5, n) != null ? q(rec, 0.5, n) : rec.point[n]; }
@@ -102,15 +109,21 @@
     const sep = cEnd != null && tEnd != null && Math.abs(Y(cEnd) - Y(tEnd)) < 12 ? (Y(cEnd) < Y(tEnd) ? [-5, 6] : [6, -5]) : [3, 3];
     const endLbl = (v, c, dy) => `<text x="${W - padR + 4}" y="${(Y(v) + dy).toFixed(1)}" fill="${c}" font-size="10" font-weight="600">${usd(v)}</text>`;
     const cHasBand = cron && ui.show.cone && q(cron, 0.1, 0) != null;
+    const prev = d.vintages && d.vintages[0];
+    const prevChronos = pickVintage(prev,'chronos-2',ui.variant,ui.horizon), prevTimesfm = pickVintage(prev,'timesfm-2.5-200m',ui.variant,ui.horizon);
+    const prevPath = (rec, level) => rec ? line([[prev.origin_ts,prev.price_at_origin],...rec.target_ts.map((t,i)=>[t,level===null?rec.point[i]:(q(rec,level,i)??rec.point[i])])]) : '';
     return `<svg viewBox="0 0 ${W} ${H}" class="q5-chart" role="img" aria-label="BTC price history and research forecasts to ${esc(fmtTs(endTs))}">
       ${ticks.map((v) => `<line x1="${padL}" x2="${W - padR}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="rgba(255,255,255,.07)"/><text x="${W - padR + 4}" y="${(Y(v) + 3).toFixed(1)}" fill="#6B7194" font-size="9">${usd(v)}</text>`).join('')}
       <line x1="${X(d.origin_ts).toFixed(1)}" x2="${X(d.origin_ts).toFixed(1)}" y1="${padT}" y2="${H - padB}" stroke="#9399B8" stroke-dasharray="2 3"/>
       <text x="${(X(d.origin_ts) - 3).toFixed(1)}" y="${H - 8}" fill="#9399B8" font-size="9" text-anchor="end">forecast made ${esc(dayTs(d.origin_ts))}</text>
-      ${cHasBand ? `<path data-q5="band" d="${band(0.1, 0.9)}" fill="rgba(167,139,250,.16)"/><path d="${band(0.25, 0.75)}" fill="rgba(167,139,250,.26)"/>` : ''}
+      ${cHasBand ? `<path data-q5="band" d="${band(0.1, 0.9)}" fill="rgba(249,115,22,.12)"/><path d="${band(0.25, 0.75)}" fill="rgba(249,115,22,.22)"/>` : ''}
+      ${prevChronos && prevChronos.levels ? `<path data-q5="previous-cone" d="${line([[prev.origin_ts,prev.price_at_origin],...prevChronos.target_ts.map((t,i)=>[t,q(prevChronos,.9,i)])])}L${prevChronos.target_ts.slice().reverse().map((t,j)=>`${X(t).toFixed(1)},${Y(q(prevChronos,.1,prevChronos.target_ts.length-1-j)).toFixed(1)}`).join('L')}Z" fill="rgba(59,130,246,.13)" stroke="none"/>` : ''}
       <path d="${line(hist.map((h) => [h.ts, h.price]))}" fill="none" stroke="#22D3EE" stroke-width="2"/>
       ${trend(hist.map((h) => [h.ts,h.price])) ? `<path data-q5="btc-trend" d="${line(trend(hist.map((h) => [h.ts,h.price])))}" fill="none" stroke="#FFFFFF" stroke-width="1.8"/>` : ''}
-      ${cron && ui.show.chronos ? `<path data-q5="line-chronos" d="${line([from, ...cron.target_ts.map((t, i) => [t, q(cron, 0.5, i) ?? cron.point[i]])])}" fill="none" stroke="#A78BFA" stroke-width="2" stroke-dasharray="5 3"/>` : ''}
-      ${tfm ? `<path data-q5="line-timesfm" d="${line([from, ...tfm.target_ts.map((t, i) => [t, tfm.point[i]])])}" fill="none" stroke="#FBBF24" stroke-width="2" stroke-dasharray="5 3"/>` : ''}
+      ${prevChronos && ui.show.chronos ? `<path data-q5="previous-chronos" d="${prevPath(prevChronos,.5)}" fill="none" stroke="#3B82F6" stroke-width="2" stroke-dasharray="5 3"/>` : ''}
+      ${prevTimesfm && ui.show.timesfm ? `<path data-q5="previous-timesfm" d="${prevPath(prevTimesfm,null)}" fill="none" stroke="#60A5FA" stroke-width="2" stroke-dasharray="3 3"/>` : ''}
+      ${cron && ui.show.chronos ? `<path data-q5="line-chronos" d="${line([from, ...cron.target_ts.map((t, i) => [t, q(cron, 0.5, i) ?? cron.point[i]])])}" fill="none" stroke="#F97316" stroke-width="2" stroke-dasharray="5 3"/>` : ''}
+      ${tfm ? `<path data-q5="line-timesfm" d="${line([from, ...tfm.target_ts.map((t, i) => [t, tfm.point[i]])])}" fill="none" stroke="#FB923C" stroke-width="2" stroke-dasharray="5 3"/>` : ''}
       ${actual.length ? `<path data-q5="actual-live" d="${line([[d.origin_ts, d.price_at_origin], ...actual.map((h) => [h.ts, h.price])])}" fill="none" stroke="#22D3EE" stroke-width="2.5" stroke-linejoin="round"/>` : ''}
       ${cEnd != null ? endLbl(cEnd, '#C4B5FD', sep[0]) : ''}${tEnd != null ? endLbl(tEnd, '#FCD34D', sep[1]) : ''}
       <circle cx="${X(d.origin_ts).toFixed(1)}" cy="${Y(d.price_at_origin).toFixed(1)}" r="3.5" fill="#22D3EE"/>
@@ -263,11 +276,12 @@
       const now = o.now || Date.now();
       const actual = fixture ? [] : await fetchActualSinceOrigin(fetchImpl, res.data.origin_ts, now, !!o.force);
       const actualHistory = fixture ? [] : await fetchActualHistory(fetchImpl, res.data.origin_ts, !!o.force);
+      const vintages = fixture ? [] : await fetchPreviousVintages(fetchImpl, res.data, !!o.force);
       if (seq !== m.seq) return;
-      m.data = { ...res.data, actual, actualHistory }; m.fixture = fixture;
+      m.data = { ...res.data, actual, actualHistory, vintages }; m.fixture = fixture;
       el.innerHTML = render(m.data, m.ui, now, { fixture });
     });
   }
 
-  root.Qui49Forecast = { normalize, render, renderState, status, load, bind, pick, SCORECARD, LIVE_URL, HYPERLIQUID_URL, FIXTURE_URL, STALE_MS, RANGE_MS, _cache: cache };
+  root.Qui49Forecast = { normalize, render, renderState, status, load, bind, pick, fetchPreviousVintages, SCORECARD, LIVE_URL, HYPERLIQUID_URL, FIXTURE_URL, ISSUE_BASE, STALE_MS, RANGE_MS, _cache: cache };
 })(typeof window !== 'undefined' ? window : globalThis);

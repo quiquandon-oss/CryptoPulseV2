@@ -70,7 +70,7 @@ const noHScroll = (p) => p.evaluate(() => document.documentElement.scrollWidth <
       ok(await p.locator('#q49Forecast .q5-banner').count() === 0, 'ready forecast has no redundant research/staleness banner');
       ok(await p.locator('#q49Forecast [data-q5="schedule"]').count() === 1, 'schedule details are shown in one compact collapsible tile');
       const schedule = await p.locator('#q49Forecast [data-q5="schedule"]').textContent();
-      ok(/Forecast issue\\s+\\d{2}\\/\\d{2} \\d{2}:\\d{2}/.test(schedule) && /Next scheduled\\s+\\d{2}\\/\\d{2} \\d{2}:\\d{2}/.test(schedule) && /Previous issue\\s+(?:\\d{2}\\/\\d{2} \\d{2}:\\d{2}|Not available)/.test(schedule), 'issue, next and previous timestamps use Barcelona DD/MM HH:mm');
+      ok(/Forecast issue\s+\\d{2}\/\\d{2} \\d{2}:\\d{2}/.test(schedule) && /Next scheduled\s+\\d{2}\/\\d{2} \\d{2}:\\d{2}/.test(schedule) && /Previous issue\s+(?:\\d{2}\/\\d{2} \\d{2}:\\d{2}|Not available)/.test(schedule), 'issue, next and previous timestamps use Barcelona DD/MM HH:mm');
       ok(await p.locator('#q49Forecast [data-q5="schedule"]').evaluate((e) => !e.open), 'schedule details start collapsed');
       ok(await p.locator('#q49Forecast [data-q5="stale"]').count() === 0, 'fresh issue is not marked stale');
       const box = await p.evaluate(() => { const a = document.getElementById('afChart').getBoundingClientRect().top, b = document.getElementById('q49Forecast').getBoundingClientRect().top, c = document.getElementById('afScoreboard').getBoundingClientRect().top; return a < b && b < c; });

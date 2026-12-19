@@ -30,7 +30,7 @@
   const usd = (v) => '$' + Math.round(v).toLocaleString('en-US');
   const sgnUsd = (v) => (v >= 0 ? '+' : '−') + '$' + Math.abs(Math.round(v)).toLocaleString('en-US');
   const fmtTs = (ts) => new Date(ts).toISOString().slice(0, 16).replace('T', ' ') + ' UTC';
-  const fmtLocalTs = (ts) => new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Madrid', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(ts));
+  const fmtLocalTs = (ts) => new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Madrid', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(ts)).replace(',', '');
   const dayTs = (ts) => { const d = new Date(ts); return d.toLocaleString('en-GB', { day: '2-digit', month: 'short', timeZone: 'UTC' }) + ' ' + d.toISOString().slice(11, 16); };
   const ago = (ms) => ms < 3600e3 ? Math.max(1, Math.round(ms / 60e3)) + ' min' : (ms / 3600e3).toFixed(ms < 36e6 ? 1 : 0) + ' h';
   const MODELS = { 'timesfm-2.5-200m': { name: 'TimesFM 2.5', color: '#FDE047' }, 'chronos-2': { name: 'Chronos-2', color: '#A78BFA' } };

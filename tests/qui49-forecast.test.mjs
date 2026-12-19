@@ -113,13 +113,30 @@ test('load: unavailable state on a network error, then data; one fetch shared by
   const bad = mk();
   await Q.load(bad, { fetchImpl: async () => ({ ok: false, status: 404 }), force: true });
   assert.match(bad.innerHTML, /data-q5="state-unavailable"/); assert.match(bad.innerHTML, /HTTP 404/);
-  let calls = 0;
-  const fetchImpl = async (url, init) => { calls++; assert.equal(url, Q.LIVE_URL); assert.equal(init.credentials, 'omit'); return { ok: true, json: async () => clone() }; };
+  let calls = 0, actualCalls = 0;
+  const fetchImpl = async (url, init) => {
+    if (url === Q.LIVE_URL) { calls++; assert.equal(init.credentials, 'omit'); return { ok: true, json: async () => clone() }; }
+    if (url === Q.HYPERLIQUID_URL) {
+      actualCalls++;
+      const req = JSON.parse(init.body).req;
+      assert.equal(req.coin, 'BTC'); assert.equal(req.interval, '1h'); assert.equal(req.startTime, fixture.origin_ts);
+      return { ok: true, json: async () => [
+        { t: fixture.origin_ts + 3600e3, c: '46510' },
+        { t: fixture.origin_ts + 7200e3, c: '46420' },
+        { t: req.endTime + 3600e3, c: '99999' }
+      ] };
+    }
+    throw new Error('unexpected URL ' + url);
+  };
   const a = mk(), b = mk();
   await Q.load(a, { fetchImpl, force: true, now: NOW });
   await Q.load(b, { fetchImpl, now: NOW });
   assert.equal(calls, 1);
-  assert.match(a.innerHTML, /<svg/); assert.equal(a.innerHTML, b.innerHTML);
+  assert.equal(actualCalls, 1, 'live BTC candles are shared by both mounts');
+  assert.match(a.innerHTML, /<svg/);
+  assert.match(a.innerHTML, /data-q5="actual-live"/, 'actual BTC continues beyond the forecast origin');
+  assert.equal((a.innerHTML.match(/data-q5="actual-live"/g) || []).length, 1);
+  assert.equal(a.innerHTML, b.innerHTML);
 });
 
 test('wiring: Forecast card below the QUI-45 chart, collapsed Portfolio copy, live URL on the research-data branch', () => {

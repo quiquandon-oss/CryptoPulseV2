@@ -22,7 +22,7 @@ function redated(ageMs) {
   return JSON.stringify(f);
 }
 
-async function open(browser, viewport, hash, { liveStatus = 200, scale = 1, ageMs = 20 * 60e3 } = {}) {
+async function open(browser, viewport, hash, { liveStatus = 200, scale = 1, ageMs = 3 * 3600e3 } = {}) {
   const ctx = await browser.newContext({ viewport, deviceScaleFactor: scale });
   const seen = { live: 0, actual: 0, errors: [] };
   await ctx.route(WORKER, (r) => r.fulfill({ status: 503, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' }, body: '{"ok":false}' }));

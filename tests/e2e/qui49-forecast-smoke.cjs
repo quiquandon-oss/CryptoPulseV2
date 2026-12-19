@@ -9,6 +9,7 @@ const BASE = process.argv[2] || 'http://127.0.0.1:8765/index.html';
 const SHOTS = process.env.SMOKE_SHOT_DIR || '';
 const FIXTURE = fs.readFileSync(path.join(__dirname, '..', '..', 'assets', 'qui49-live-fixture.json'), 'utf8');
 const LIVE = /raw\.githubusercontent\.com\/quiquandon-oss\/PulseWorkerV2\/refs\/heads\/research-data\/qui49-live\/qui49_live\/latest\.json/;
+const HYPERLIQUID = 'https://api.hyperliquid.xyz/info';
 const WORKER = /^https:\/\/(pulseworker-v2(?:-staging)?|sentiment-ff75)\.quiquandon\.workers\.dev\//;
 const res = []; const ok = (c, m) => res.push((c ? 'PASS ' : 'FAIL ') + m);
 
@@ -23,9 +24,16 @@ function redated(ageMs) {
 
 async function open(browser, viewport, hash, { liveStatus = 200, scale = 1, ageMs = 20 * 60e3 } = {}) {
   const ctx = await browser.newContext({ viewport, deviceScaleFactor: scale });
-  const seen = { live: 0, errors: [] };
+  const seen = { live: 0, actual: 0, errors: [] };
   await ctx.route(WORKER, (r) => r.fulfill({ status: 503, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' }, body: '{"ok":false}' }));
   await ctx.route(LIVE, (r) => { seen.live++; return r.fulfill({ status: liveStatus, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' }, body: liveStatus === 200 ? redated(ageMs) : 'nope' }); });
+  await ctx.route(HYPERLIQUID, (r) => {
+    seen.actual++;
+    const req = JSON.parse(r.request().postData() || '{}').req || {};
+    const rows = [];
+    for (let t = req.startTime + 3600e3, i = 0; t <= req.endTime; t += 3600e3, i++) rows.push({ t, c: String(46500 + (i % 5) * 35 - (i % 3) * 18) });
+    return r.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' }, body: JSON.stringify(rows) });
+  });
   const p = await ctx.newPage();
   // Pre-existing, unrelated: aurForecastEvidenceHtml throws when the Worker is offline (503 here); it happens with this
   // module blocked too. Every other page error fails the smoke.
@@ -45,6 +53,7 @@ const noHScroll = (p) => p.evaluate(() => document.documentElement.scrollWidth <
       ok(seen.live === 1, 'one request to the live research feed (' + seen.live + ')');
       ok(await p.locator('#q49Forecast [data-q5="line-timesfm"]').count() === 1 && await p.locator('#q49Forecast [data-q5="line-chronos"]').count() === 1, 'TimesFM and Chronos lines drawn');
       ok(await p.locator('#q49Forecast [data-q5="band"]').count() === 1, 'Chronos range drawn');
+      ok(await p.locator('#q49Forecast [data-q5="actual-live"]').count() === 1, 'actual BTC continues into the forecast cone');
       ok(await p.locator('#q49Forecast .q5-table tr').count() === 4, 'four runs listed');
       ok(/Research forecast, not advice/.test(await p.textContent('#q49Forecast .q5-banner')), 'research banner shown');
       ok(await p.locator('#q49Forecast [data-q5="stale"]').count() === 0, 'fresh issue is not marked stale');

@@ -35,7 +35,7 @@ async function mock(ctx){
   const rows = await rowsOf(p);
   ok(rows.length === 3 && rows.every((c) => c.visible), `phone: one visible row per held coin (${rows.map((c) => c.asset).join(',')})`);
   const link = (rows.find((c) => c.asset === 'LINK') || {}).text || '';
-  ok(/\$1,332\.3\d/.test(link) && /51% of value/.test(link), `phone: LINK row shows value and share (${link.slice(0, 70)})`);
+  ok(/\$1,332\.3\d/.test(link) && /51% of portfolio/.test(link), `phone: LINK row shows value and share (${link.slice(0, 70)})`);
   ok(/−\$764\.\d\d · −36\.4\d%/.test(link), `phone: gain / loss with % of invested (${(link.match(/−\$[\d.,]+ · [^ ]+/) || [''])[0]})`);
   ok(await p.locator('#pfCoins .pfa-compact-summary').count() === 1, 'phone: compact portfolio summary is shown once');
   const summary = await p.locator('#pfCoins .pfa-compact-summary').innerText();

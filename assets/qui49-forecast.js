@@ -111,12 +111,12 @@
       const bars = rec.target_ts.map((t, i) =>
         '<line data-q5="previous-range-bar" x1="' + X(t).toFixed(1) + '" x2="' + X(t).toFixed(1) +
         '" y1="' + Y(q(rec, .9, i)).toFixed(1) + '" y2="' + Y(q(rec, .1, i)).toFixed(1) +
-        '" stroke="#A855F7" stroke-width="5" opacity=".45"/>' +
+        '" stroke="#94A3B8" stroke-width="5" opacity=".55"/>' +
         '<line data-q5="previous-inner-range-bar" x1="' + X(t).toFixed(1) + '" x2="' + X(t).toFixed(1) +
         '" y1="' + Y(q(rec, .75, i)).toFixed(1) + '" y2="' + Y(q(rec, .25, i)).toFixed(1) +
-        '" stroke="#EC4899" stroke-width="3"/>').join('');
-      return '<path data-q5="previous-cone-outer" d="' + polygon(.1, .9) + '" fill="rgba(168,85,247,.13)" stroke="none"/>' +
-        '<path data-q5="previous-cone-inner" d="' + polygon(.25, .75) + '" fill="rgba(236,72,153,.18)" stroke="none"/>' + bars;
+        '" stroke="#CBD5E1" stroke-width="3"/>').join('');
+      return '<path data-q5="previous-cone-outer" d="' + polygon(.1, .9) + '" fill="rgba(148,163,184,.08)" stroke="none"/>' +
+        '<path data-q5="previous-cone-inner" d="' + polygon(.25, .75) + '" fill="rgba(203,213,225,.10)" stroke="none"/>' + bars;
     }
     const from = [d.origin_ts, d.price_at_origin];
     const cEnd = cron && ui.show.chronos ? endOf(cron) : null, tEnd = tfm ? endOf(tfm) : null;
@@ -132,17 +132,17 @@
       ${ticks.map((v) => `<line x1="${padL}" x2="${W - padR}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="rgba(255,255,255,.07)"/><text x="${W - padR + 4}" y="${(Y(v) + 3).toFixed(1)}" fill="#6B7194" font-size="9">${usd(v)}</text>`).join('')}
       <line x1="${X(d.origin_ts).toFixed(1)}" x2="${X(d.origin_ts).toFixed(1)}" y1="${padT}" y2="${H - padB}" stroke="#9399B8" stroke-dasharray="2 3"/>
       <text x="${(X(d.origin_ts) - 3).toFixed(1)}" y="${H - 8}" fill="#9399B8" font-size="9" text-anchor="end">forecast made ${esc(dayTs(d.origin_ts))}</text>
-      ${cHasBand ? `<path data-q5="band" d="${band(0.1, 0.9)}" fill="rgba(168,85,247,.16)"/><path d="${band(0.25, 0.75)}" fill="rgba(236,72,153,.24)"/>${cron.target_ts.map((t,i)=>`<line data-q5="current-range-bar" x1="${X(t).toFixed(1)}" x2="${X(t).toFixed(1)}" y1="${Y(q(cron,.9,i)).toFixed(1)}" y2="${Y(q(cron,.1,i)).toFixed(1)}" stroke="#A855F7" stroke-width="6" opacity=".60"/><line x1="${X(t).toFixed(1)}" x2="${X(t).toFixed(1)}" y1="${Y(q(cron,.75,i)).toFixed(1)}" y2="${Y(q(cron,.25,i)).toFixed(1)}" stroke="#EC4899" stroke-width="3"/>`).join('')}` : ''}
+      ${cHasBand ? `<path data-q5="band" d="${band(0.1, 0.9)}" fill="rgba(168,85,247,.16)"/><path d="${band(0.25, 0.75)}" fill="rgba(236,72,153,.24)"/>${cron.target_ts.map((t,i)=>`<line data-q5="current-range-bar" x1="${X(t).toFixed(1)}" x2="${X(t).toFixed(1)}" y1="${Y(q(cron,.9,i)).toFixed(1)}" y2="${Y(q(cron,.1,i)).toFixed(1)}" stroke="#A855F7" stroke-width="6" opacity=".60"/><line x1="${X(t).toFixed(1)}" x2="${X(t).toFixed(1)}" y1="${Y(q(cron,.75,i)).toFixed(1)}" y2="${Y(q(cron,.25,i)).toFixed(1)}" stroke="#CBD5E1" stroke-width="3"/>`).join('')}` : ''}
             ${previousRanges(prevChronos)}
       <path d="${line(hist.map((h) => [h.ts, h.price]).concat([[d.origin_ts,d.price_at_origin]]))}" fill="none" stroke="#22D3EE" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
       ${trend(hist.map((h) => [h.ts,h.price])) ? `<path data-q5="btc-trend" d="${line(trend(hist.map((h) => [h.ts,h.price]).concat([[d.origin_ts,d.price_at_origin]])))}" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" paint-order="stroke" />` : ''}
-      ${prevChronos && ui.show.chronos ? `<path data-q5="previous-chronos" d="${prevPath(prevChronos,.5)}" fill="none" stroke="#A78BFA" stroke-width="2" stroke-dasharray="7 3"/>` : ''}
-      ${prevTimesfm && ui.show.timesfm ? `<path data-q5="previous-timesfm" d="${prevPath(prevTimesfm,null)}" fill="none" stroke="#FDE047" stroke-width="2" stroke-dasharray="2 3"/>` : ''}
+      ${prevChronos && ui.show.chronos ? `<path data-q5="previous-chronos" d="${prevPath(prevChronos,.5)}" fill="none" stroke="#C4B5FD" stroke-width="2" stroke-dasharray="3 4" opacity=".55"/>` : ''}
+      ${prevTimesfm && ui.show.timesfm ? `<path data-q5="previous-timesfm" d="${prevPath(prevTimesfm,null)}" fill="none" stroke="#FDE68A" stroke-width="2" stroke-dasharray="1 4" opacity=".55"/>` : ''}
       ${cron && ui.show.chronos ? `<path data-q5="line-chronos" d="${line([from, ...cron.target_ts.map((t, i) => [t, q(cron, 0.5, i) ?? cron.point[i]])])}" fill="none" stroke="#A78BFA" stroke-width="2" stroke-dasharray="7 3"/>` : ''}
       ${tfm ? `<path data-q5="line-timesfm" d="${line([from, ...tfm.target_ts.map((t, i) => [t, tfm.point[i]])])}" fill="none" stroke="#FDE047" stroke-width="2" stroke-dasharray="2 3"/>` : ''}
       ${actual.length ? `<path data-q5="actual-live" d="${line([[d.origin_ts, d.price_at_origin], ...actual.map((h) => [h.ts, h.price])])}" fill="none" stroke="#22D3EE" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>` : ''}
       ${cEnd != null ? endLbl(cEnd, '#C4B5FD', sep[0]) : ''}${tEnd != null ? endLbl(tEnd, '#FCD34D', sep[1]) : ''}
-      <circle cx="${X(d.origin_ts).toFixed(1)}" cy="${Y(d.price_at_origin).toFixed(1)}" r="3.5" fill="#2563EB"/>
+      <circle cx="${X(d.origin_ts).toFixed(1)}" cy="${Y(d.price_at_origin).toFixed(1)}" r="3.5" fill="#22D3EE"/>
     </svg>`;
   }
 
@@ -246,7 +246,7 @@
           <h4>Legend — How to read this chart</h4>
           <div class="q5-explain-row"><b>1 · Market (real data)</b><span><i class="q5-swatch" style="background:#22D3EE"></i> BTC actual: observed Bitcoin prices (cyan). <i class="q5-swatch" style="background:#FFFFFF"></i> BTC trend: white linear trend through the visible historical prices.</span></div>
           <div class="q5-explain-row"><b>2 · Forecasts (two models)</b><span><i class="q5-swatch" style="background:#FDE047"></i> TimesFM 2.5: yellow short-dashed point forecast. <i class="q5-swatch" style="background:#A78BFA"></i> Chronos-2: purple long-dashed median forecast.</span></div>
-          <div class="q5-explain-row"><b>3 · Forecast versions</b><span>Current forecast: solid model-colour lines and filled ranges. Previous forecast: lighter, dashed/outlined overlays from the earlier issue (+${previousGapHours == null ? "—" : previousGapHours + " h"}).</span></div>
+          <div class="q5-explain-row"><b>3 · Forecast versions</b><span>Current forecast: yellow TimesFM and purple Chronos dashed lines, with filled uncertainty ranges. Previous forecast: lighter dashed model lines and pale outlined ranges from the earlier issue (+${previousGapHours == null ? "—" : previousGapHours + " h"}).</span></div>
           <div class="q5-explain-row"><b>4 · Uncertainty (ranges)</b><span><i class="q5-swatch" style="background:#EC4899"></i> Pink inner band/bars: Chronos q25–q75 (middle 50%). <i class="q5-swatch" style="background:#A855F7"></i> Purple outer band/bars: q10–q90 (wider 80%). Model ranges, not guarantees or touch probabilities.</span></div>
           <div class="q5-explain-row"><b>5 · Forecast revision</b><span>The evolution table compares previous and current forecasts at the same absolute future UTC target. Positive delta means higher; negative delta means lower. This is a price revision, not a probability change.</span></div>
         </div>

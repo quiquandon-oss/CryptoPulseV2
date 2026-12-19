@@ -216,8 +216,12 @@
     const seg = (name, list, cur) => `<div class="q5-seg" role="group">${list.map(([v, l]) => `<button type="button" data-q5="${name}" data-v="${v}" aria-pressed="${v === cur}">${l}</button>`).join('')}</div>`;
     const chip = (k, label, color) => `<button type="button" class="q5-chip" data-q5="show" data-v="${k}" aria-pressed="${ui.show[k]}"><span class="q5-dot" style="background:${color}"></span>${label}</button>`;
     const svg = chart(d, ui);
+    const histCoverage = d.history.concat(Array.isArray(d.actualHistory) ? d.actualHistory : []).filter(h=>h.ts<=d.origin_ts).reduce((m,h)=>Math.min(m,h.ts),d.origin_ts);
+    const coverageDays = (d.origin_ts-histCoverage)/864e5;
+    const historyGap = ui.range==='30D' && coverageDays < 29;
+    const previousGapHours = d.vintages&&d.vintages[0] ? Math.round((d.origin_ts-d.vintages[0].origin_ts)/3600e3) : null;
     const sel = ['chronos-2', 'timesfm-2.5-200m'].map((m) => refusal(d, m, ui.variant, ui.horizon)).filter(Boolean);
-    const body = svg || `<div class="q5-empty" data-q5="state-insufficient"><b>Not enough data for this forecast.</b> ${sel.length ? esc(REASON[sel[0].reason] || sel[0].reason) + '. ' : ''}The next issue is due ${esc(fmtTs(status(d, now).next))}.</div>`;
+    const body = historyGap ? `<div class="q5-empty" data-q5="history-gap"><b>30-day BTC history is not available.</b> Verified history currently covers ${coverageDays.toFixed(1)} days. The chart will not stretch shorter history to look like 30 days.</div>` : svg || `<div class="q5-empty" data-q5="state-insufficient"><b>Not enough data for this forecast.</b> ${sel.length ? esc(REASON[sel[0].reason] || sel[0].reason) + '. ' : ''}The next issue is due ${esc(fmtTs(status(d, now).next))}.</div>`;
     return `${banner(d, now, o.fixture)}
       <section class="q5-card"><p class="q5-eyebrow">BTC · TimesFM 2.5 &amp; Chronos-2 · research (QUI-49)</p><h3 class="q5-h3">Price forecasts, with and without evidence</h3>
         <div class="q5-controls">${seg('variant', [['covariates', 'With evidence'], ['univariate', 'Price only']], ui.variant)}${seg('horizon', [['12h', '12 h'], ['24h', '24 h']], ui.horizon)}</div>
@@ -227,8 +231,8 @@
         <div class="q5-explain" aria-label="Legend — How to read this chart">
           <h4>Legend — How to read this chart</h4>
           <div class="q5-explain-row"><b>1 · Market (real data)</b><span><i class="q5-swatch" style="background:#22D3EE"></i> BTC actual: real observed Bitcoin prices. <i class="q5-swatch" style="background:#FFFFFF"></i> BTC trend: smoothed direction over the visible history.</span></div>
-          <div class="q5-explain-row"><b>2 · Forecasts (two models)</b><span><i class="q5-swatch" style="background:#FBBF24"></i> TimesFM 2.5: one predicted price. <i class="q5-swatch" style="background:#A78BFA"></i> Chronos-2: a second model's predicted price.</span></div>
-          <div class="q5-explain-row"><b>3 · Forecast versions</b><span><i class="q5-swatch" style="background:#3B82F6"></i> Initial forecast (T0). <i class="q5-swatch" style="background:#F97316"></i> New forecast (+3 h), when an archived issue is available.</span></div>
+          <div class="q5-explain-row"><b>2 · Forecasts (two models)</b><span>TimesFM 2.5: short-dashed line (one predicted price). Chronos-2: long-dashed line (a second model's predicted price).</span></div>
+          <div class="q5-explain-row"><b>3 · Forecast versions</b><span><i class="q5-swatch" style="background:#3B82F6"></i> Initial forecast (T0, blue). <i class="q5-swatch" style="background:#F97316"></i> Updated forecast (orange, +${previousGapHours == null ? '—' : previousGapHours + ' h'}).</span></div>
           <div class="q5-explain-row"><b>4 · Uncertainty (ranges)</b><span>Chronos q25–q75: middle 50% range. q10–q90: wider 80% model range. These are not guarantees or touch probabilities.</span></div>
           <div class="q5-explain-row"><b>5 · Change / Difference</b><span>Green means the updated forecast is higher; red means it is lower, compared at the same future UTC time.</span></div>
         </div>

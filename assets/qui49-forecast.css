@@ -50,3 +50,6 @@
  .q5-root .q5-explain-row{grid-template-columns:1fr;gap:3px}
  .q5-root .q5-evolution .q5-table{min-width:390px}
 }
+
+.q5-root .q5-schedule{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;padding:8px 2px;color:#AEB5D0;font-size:11px;border-top:1px solid rgba(255,255,255,.08);border-bottom:1px solid rgba(255,255,255,.08)}
+.q5-root .q5-schedule b{color:#E5E7EB;font-weight:600}

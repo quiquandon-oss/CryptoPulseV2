@@ -97,11 +97,46 @@ test('malformed payloads are refused, malformed records are dropped', () => {
   assert.ok(d.history.every((x) => x.ts <= p.origin_ts));
 });
 
-test('chart range: 12H shows fewer history points than 7D', () => {
-  const n = (range) => (Q.render(data(), ui({ range }), NOW).match(/stroke="#22D3EE" stroke-width="2"/) ? Q.render(data(), ui({ range }), NOW).split('L').length : 0);
-  assert.ok(n('12H') < n('24H') && n('24H') < n('7D'));
+test('chart windows expose 3 hours, 24 hours, 7 days and 30 days', () => {
+  const d=data(); d.actualHistory=Array.from({length:720},(_,i)=>({ts:d.origin_ts-(720-i)*3600e3,price:45000+i})); d.actual=[{ts:d.origin_ts+3*3600e3,price:45700}];
+  const h=Q.render(d,ui({range:'30D'}),NOW);
+  for(const label of ['3 hours','24 h','7 days','30 days']) assert.match(h,new RegExp(label));
+  assert.match(h,/data-q5="btc-trend"[^>]*stroke="#FFFFFF" stroke-width="3"/,'white linear BTC trend is clearly visible');
+  assert.match(h,/<path d="M[^>]+stroke="#22D3EE" stroke-width="2.8"/,'historical BTC actual line is cyan');
+  assert.match(h,/data-q5="actual-live"[^>]*stroke="#22D3EE"/,'post-origin BTC actual line is cyan');
+  const n=(range)=>{const x=Q.render(d,ui({range}),NOW).match(/<path d="M[^>]+stroke="#22D3EE" stroke-width="2\.8"/);return x?x[0].length:0;};
+  assert.ok(n('3H')<n('24H')&&n('24H')<n('7D')&&n('7D')<n('30D'));
 });
 
+test('plain-language mobile legend explains market, models, vintages, uncertainty and revisions', () => {
+  const h=Q.render(data(),ui(),NOW);
+  for(const phrase of ['Market (real data)','Forecasts (two models)','Forecast versions','Uncertainty (ranges)','Forecast revision','Current forecast: yellow TimesFM and purple Chronos dashed lines','Previous forecast: lighter dashed model lines']) assert.ok(h.includes(phrase),phrase);
+});
+
+test('forecast evolution compares matching absolute target timestamps', () => {
+  const current=data(), p=clone(); p.origin_ts-=3*3600e3; p.issued_at-=3*3600e3; p.records.forEach(r=>{r.origin_ts-=3*3600e3;r.target_ts=r.target_ts.map(t=>t-3*3600e3);r.point=r.point.map(v=>v+100);if(r.quantiles)r.quantiles=r.quantiles.map(row=>row.map(v=>v+100));}); p.history=p.history.map(x=>({...x,ts:x.ts-3*3600e3}));
+  const previous=data(p); current.vintages=[previous];
+  const h=Q.render(current,ui({horizon:'24h'}),NOW);
+  assert.match(h,/data-q5="previous-chronos"/);
+  assert.match(h,/data-q5="previous-cone-outer"/);
+  assert.match(h,/data-q5="previous-cone-inner"/);
+  assert.match(h,/data-q5="previous-inner-range-bar"/);
+  assert.match(h,/data-q5="previous-timesfm"/);
+  assert.match(h,/Forecast evolution/);
+  assert.match(h,/latest shared target time/);
+  assert.match(h,/Δ price/);
+});
+
+test('validated palette is used consistently across market, models, vintages and uncertainty', () => {
+  const h=Q.render(data(),ui(),NOW);
+  assert.match(h,/stroke="#22D3EE" stroke-width="2\.8"/,'BTC actual uses validated cyan');
+  assert.match(h,/data-q5="btc-trend"[^>]*stroke="#FFFFFF"/,'BTC trend remains white');
+  assert.match(h,/data-q5="line-timesfm"[^>]*stroke="#FDE047"/,'TimesFM uses validated yellow');
+  assert.match(h,/data-q5="line-chronos"[^>]*stroke="#A78BFA"/,'Chronos uses validated purple');
+  assert.match(h,/data-q5="band"[^>]*fill="rgba\(168,85,247,\.16\)"/,'outer uncertainty band uses purple');
+  assert.match(h,/fill="rgba\(236,72,153,\.24\)"/,'inner uncertainty band uses pink');
+  assert.match(h,/Forecast revision/,'legend names the revision comparison');
+});
 test('legend toggles remove series', () => {
   const h = Q.render(data(), ui({ show: { timesfm: false, chronos: true, cone: false } }), NOW);
   assert.doesNotMatch(h, /data-q5="line-timesfm"/); assert.doesNotMatch(h, /data-q5="band"/); assert.match(h, /data-q5="line-chronos"/);
@@ -120,7 +155,7 @@ test('load: unavailable state on a network error, then data; one fetch shared by
     if (url === Q.HYPERLIQUID_URL) {
       actualCalls++;
       const req = JSON.parse(init.body).req;
-      assert.equal(req.coin, 'BTC'); assert.equal(req.interval, '1h'); assert.equal(req.startTime, fixture.origin_ts);
+      assert.equal(req.coin, 'BTC'); assert.equal(req.interval, '1h'); assert.ok(req.startTime === fixture.origin_ts || req.startTime === fixture.origin_ts - 30 * 864e5);
       return { ok: true, json: async () => [
         { t: fixture.origin_ts + 3600e3, c: '46510' },
         { t: fixture.origin_ts + 7200e3, c: '46420' },
@@ -133,7 +168,7 @@ test('load: unavailable state on a network error, then data; one fetch shared by
   await Q.load(a, { fetchImpl, force: true, now: liveNow });
   await Q.load(b, { fetchImpl, now: liveNow });
   assert.equal(calls, 1);
-  assert.equal(actualCalls, 1, 'live BTC candles are shared by both mounts');
+  assert.equal(actualCalls, 2, 'one live candle request plus one 30-day historical BTC request are shared by both mounts');
   assert.match(a.innerHTML, /<svg/);
   assert.match(a.innerHTML, /data-q5="actual-live"/, 'actual BTC continues beyond the forecast origin');
   assert.equal((a.innerHTML.match(/data-q5="actual-live"/g) || []).length, 1);

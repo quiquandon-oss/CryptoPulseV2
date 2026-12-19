@@ -43,7 +43,19 @@ jobs:
           sleep 2
       - name: Smoke tests
         # QUI-18 PR 1: the gate fails on a non-zero exit, any FAIL line, a "<n> failed" summary or no PASS line.
+        # QUI-49: retain the phone screenshots as review evidence; the test uses labelled fixtures, not production APIs.
+        env:
+          SMOKE_SHOT_DIR: artifacts/qui49
         run: |
+          mkdir -p "$SMOKE_SHOT_DIR"
           node tests/e2e/run-smoke.cjs http://127.0.0.1:8765/index.html \
             stage2-smoke stage7-portfolio-smoke projection-smoke holdings-cards-smoke ops-panel-smoke market-pulse-smoke \
             comparison-smoke backup-smoke cmc-smoke sv3-smoke beginner-view-smoke qui45-chart-smoke qui53-etf-smoke qui49-forecast-smoke
+      - name: Upload QUI-49 phone screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qui49-mobile-visual-evidence
+          path: artifacts/qui49/*.png
+          if-no-files-found: error
+          retention-days: 14

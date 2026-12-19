@@ -10,10 +10,18 @@ const SHOTS = process.env.SMOKE_SHOT_DIR || '';
 const FIXTURE = fs.readFileSync(path.join(__dirname, '..', '..', 'assets', 'qui49-live-fixture.json'), 'utf8');
 const LIVE = /raw\.githubusercontent\.com\/quiquandon-oss\/PulseWorkerV2\/refs\/heads\/research-data\/qui49-live\/qui49_live\/latest\.json/;
 const HYPERLIQUID = 'https://api.hyperliquid.xyz/info';
+const ARCHIVE = /raw\.githubusercontent\.com\/quiquandon-oss\/PulseWorkerV2\/refs\/heads\/research-data\/qui49-live\/qui49_live\/issues\/\d+\.json/;
 const WORKER = /^https:\/\/(pulseworker-v2(?:-staging)?|sentiment-ff75)\.quiquandon\.workers\.dev\//;
 const res = []; const ok = (c, m) => res.push((c ? 'PASS ' : 'FAIL ') + m);
 
 // The fixture re-dated so its origin is `ageMs` before now (no clock override: the app's own timers keep real time).
+function archivedIssue(originTs) {
+  const f = JSON.parse(FIXTURE), d = originTs - f.origin_ts;
+  f.origin_ts += d; f.issued_at += d;
+  f.history.forEach((h) => { h.ts += d; });
+  f.records.forEach((r) => { r.origin_ts += d; r.target_ts = r.target_ts.map((t) => t + d); });
+  return JSON.stringify(f);
+}
 function redated(ageMs) {
   const f = JSON.parse(FIXTURE), d = Date.now() - ageMs - f.origin_ts;
   f.origin_ts += d; f.issued_at += d;
@@ -27,6 +35,7 @@ async function open(browser, viewport, hash, { liveStatus = 200, scale = 1, ageM
   const seen = { live: 0, actual: 0, errors: [] };
   await ctx.route(WORKER, (r) => r.fulfill({ status: 503, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' }, body: '{"ok":false}' }));
   await ctx.route(LIVE, (r) => { seen.live++; return r.fulfill({ status: liveStatus, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' }, body: liveStatus === 200 ? redated(ageMs) : 'nope' }); });
+  await ctx.route(ARCHIVE, (r) => { const ts=Number(r.request().url().match(/issues\/(\d+)\.json/)[1]); return r.fulfill({status:200,headers:{'access-control-allow-origin':'*','content-type':'application/json'},body:archivedIssue(ts)}); });
   await ctx.route(HYPERLIQUID, (r) => {
     seen.actual++;
     const req = JSON.parse(r.request().postData() || '{}').req || {};
@@ -54,16 +63,19 @@ const noHScroll = (p) => p.evaluate(() => document.documentElement.scrollWidth <
       ok(await p.locator('#q49Forecast [data-q5="line-timesfm"]').count() === 1 && await p.locator('#q49Forecast [data-q5="line-chronos"]').count() === 1, 'TimesFM and Chronos lines drawn');
       ok(await p.locator('#q49Forecast [data-q5="band"]').count() === 1, 'Chronos range drawn');
       ok(await p.locator('#q49Forecast [data-q5="actual-live"]').count() === 1, 'actual BTC continues into the forecast cone');
-      ok(await p.locator('#q49Forecast .q5-table tr').count() === 4, 'four runs listed');
+      ok(await p.locator('#q49Forecast [data-q5="btc-trend"]').count() === 1, 'white linear BTC trend is drawn');
+      ok(await p.locator('#q49Forecast [data-q5="previous-chronos"]').count() === 1, 'previous forecast vintage is overlaid');
+      ok(await p.locator('#q49Forecast [data-q5="evolution"]').count() === 1, 'matched-target forecast evolution table is shown');
+      ok(await p.locator('#q49Forecast .q5-card > table.q5-table tbody tr').count() === 4, 'four model/variant runs listed');
       ok(/Research forecast, not advice/.test(await p.textContent('#q49Forecast .q5-banner')), 'research banner shown');
       ok(await p.locator('#q49Forecast [data-q5="stale"]').count() === 0, 'fresh issue is not marked stale');
       const box = await p.evaluate(() => { const a = document.getElementById('afChart').getBoundingClientRect().top, b = document.getElementById('q49Forecast').getBoundingClientRect().top, c = document.getElementById('afScoreboard').getBoundingClientRect().top; return a < b && b < c; });
       ok(box, 'tile sits below the QUI-45 chart and above the scoreboard');
       ok(await noHScroll(p), 'no horizontal scroll at 390 px (12H default range shows 24H)');
       const shot = async (name) => { if (SHOTS) await (await p.$('#q49Forecast')).screenshot({ path: path.join(SHOTS, name) }); };
-      await p.click('#q49Forecast [data-q5="range"][data-v="12H"]');
-      ok(await p.getAttribute('#q49Forecast [data-q5="range"][data-v="12H"]', 'aria-pressed') === 'true', '12H range selected');
-      await shot('qui49-g5-12H.png');
+      await p.click('#q49Forecast [data-q5="range"][data-v="3H"]');
+      ok(await p.getAttribute('#q49Forecast [data-q5="range"][data-v="3H"]', 'aria-pressed') === 'true', '3-hour chart window selected');
+      await shot('qui49-g5-3H.png');
       await p.click('#q49Forecast [data-q5="range"][data-v="24H"]');
       await p.click('#q49Forecast [data-q5="horizon"][data-v="24h"]');
       ok(/Shown for reference only/.test(await p.textContent('#q49Forecast [data-q5="scorecard"]')), '24 h backtest is reference only');
@@ -71,10 +83,13 @@ const noHScroll = (p) => p.evaluate(() => document.documentElement.scrollWidth <
       await p.click('#q49Forecast [data-q5="range"][data-v="7D"]');
       await p.click('#q49Forecast [data-q5="horizon"][data-v="12h"]');
       await shot('qui49-g5-7D.png');
+      await p.click('#q49Forecast [data-q5="range"][data-v="30D"]');
+      ok(await p.getAttribute('#q49Forecast [data-q5="range"][data-v="30D"]', 'aria-pressed') === 'true', '30-day chart window selected');
+      await shot('qui49-g5-30D.png');
       ok(await noHScroll(p), 'no horizontal scroll after toggles');
       await p.click('#q49Forecast [data-q5="variant"][data-v="univariate"]');
-      await p.click('#q49Forecast [data-q5="show"][data-v="timesfm"]');
-      ok(await p.locator('#q49Forecast [data-q5="line-timesfm"]').count() === 0, 'legend chip hides TimesFM');
+      ok(await p.getAttribute('#q49Forecast [data-q5="variant"][data-v="univariate"]', 'aria-pressed') === 'true', 'price-only forecast variant selected');
+      ok(await p.locator('#q49Forecast svg.q5-chart').count() === 1, 'chart remains rendered after variant change');
       await shot('qui49-g5-price-only.png');
       ok(seen.errors.length === 0, 'no page errors (phone) ' + seen.errors.join(' | '));
       await ctx.close();

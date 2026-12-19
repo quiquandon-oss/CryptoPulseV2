@@ -81,6 +81,22 @@
   }
 
   // ---- chart (inline SVG, 360 x 230 viewBox)
+  function previousRanges(rec) {
+    if (!rec || !rec.levels) return '';
+    const outer = line([[prev.origin_ts, prev.price_at_origin], ...rec.target_ts.map((t, i) => [t, q(rec, .9, i)])]) +
+      'L' + rec.target_ts.slice().reverse().map((t, j) => X(t).toFixed(1) + ',' + Y(q(rec, .1, rec.target_ts.length - 1 - j)).toFixed(1)).join('L') + 'Z';
+    const inner = line([[prev.origin_ts, prev.price_at_origin], ...rec.target_ts.map((t, i) => [t, q(rec, .75, i)])]) +
+      'L' + rec.target_ts.slice().reverse().map((t, j) => X(t).toFixed(1) + ',' + Y(q(rec, .25, rec.target_ts.length - 1 - j)).toFixed(1)).join('L') + 'Z';
+    const bars = rec.target_ts.map((t, i) =>
+      '<line data-q5="previous-range-bar" x1="' + X(t).toFixed(1) + '" x2="' + X(t).toFixed(1) +
+      '" y1="' + Y(q(rec, .9, i)).toFixed(1) + '" y2="' + Y(q(rec, .1, i)).toFixed(1) +
+      '" stroke="#3B82F6" stroke-width="5" opacity=".55"/>' +
+      '<line data-q5="previous-inner-range-bar" x1="' + X(t).toFixed(1) + '" x2="' + X(t).toFixed(1) +
+      '" y1="' + Y(q(rec, .75, i)).toFixed(1) + '" y2="' + Y(q(rec, .25, i)).toFixed(1) +
+      '" stroke="#93C5FD" stroke-width="3"/>').join('');
+    return '<path data-q5="previous-cone-outer" d="' + outer + '" fill="rgba(59,130,246,.12)" stroke="none"/>' +
+      '<path data-q5="previous-cone-inner" d="' + inner + '" fill="rgba(96,165,250,.22)" stroke="none"/>' + bars;
+  }
   function chart(d, ui) {
     const W = 360, H = 230, padL = 6, padR = 58, padT = 12, padB = 22;
     const cron = ui.show.chronos || ui.show.cone ? pick(d, 'chronos-2', ui.variant, ui.horizon) : null;
@@ -113,10 +129,7 @@
     const cHasBand = cron && ui.show.cone && q(cron, 0.1, 0) != null;
     const prev = d.vintages && d.vintages[0];
     const prevChronos = pickVintage(prev,'chronos-2',ui.variant,ui.horizon), prevTimesfm = pickVintage(prev,'timesfm-2.5-200m',ui.variant,ui.horizon);
-    const prevPath = (rec, level) => rec ? line([[prev.origin_ts,prev.price_at_origin],...rec.target_ts.map((t,i)=>[t,level===null?rec.point[i]:(q(rec,level,i)??rec.point[i])])]) : '';
-    return `<svg viewBox="0 0 ${W} ${H}" class="q5-chart" role="img" aria-label="BTC price history and research forecasts to ${esc(fmtTs(endTs))}">
-      ${ticks.map((v) => `<line x1="${padL}" x2="${W - padR}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="rgba(255,255,255,.07)"/><text x="${W - padR + 4}" y="${(Y(v) + 3).toFixed(1)}" fill="#6B7194" font-size="9">${usd(v)}</text>`).join('')}
-      <line x1="${X(d.origin_ts).toFixed(1)}" x2="${X(d.origin_ts).toFixed(1)}" y1="${padT}" y2="${H - padB}" stroke="#9399B8" stroke-dasharray="2 3"/>
+    const prevPath = (rec, level) => rec ? line([[prev.origin_ts,      ${previousRanges(prevChronos)}asharray="2 3"/>
       <text x="${(X(d.origin_ts) - 3).toFixed(1)}" y="${H - 8}" fill="#9399B8" font-size="9" text-anchor="end">forecast made ${esc(dayTs(d.origin_ts))}</text>
       ${cHasBand ? `<path data-q5="band" d="${band(0.1, 0.9)}" fill="rgba(249,115,22,.12)"/><path d="${band(0.25, 0.75)}" fill="rgba(249,115,22,.22)"/>${cron.target_ts.map((t,i)=>`<line data-q5="current-range-bar" x1="${X(t).toFixed(1)}" x2="${X(t).toFixed(1)}" y1="${Y(q(cron,.9,i)).toFixed(1)}" y2="${Y(q(cron,.1,i)).toFixed(1)}" stroke="#F97316" stroke-width="6" opacity=".65"/><line x1="${X(t).toFixed(1)}" x2="${X(t).toFixed(1)}" y1="${Y(q(cron,.75,i)).toFixed(1)}" y2="${Y(q(cron,.25,i)).toFixed(1)}" stroke="#FDBA74" stroke-width="3"/>`).join('')}` : ''}
       ${prevChronos && prevChronos.levels ? `<path data-q5="previous-cone" d="${line([[prev.origin_ts,prev.price_at_origin],...prevChronos.target_ts.map((t,i)=>[t,q(prevChronos,.9,i)])])}L${prevChronos.target_ts.slice().reverse().map((t,j)=>`${X(t).toFixed(1)},${Y(q(prevChronos,.1,prevChronos.target_ts.length-1-j)).toFixed(1)}`).join('L')}Z" fill="rgba(59,130,246,.13)" stroke="none"/>${prevChronos.target_ts.map((t,i)=>`<line data-q5="previous-range-bar" x1="${X(t).toFixed(1)}" x2="${X(t).toFixed(1)}" y1="${Y(q(prevChronos,.9,i)).toFixed(1)}" y2="${Y(q(prevChronos,.1,i)).toFixed(1)}" stroke="#3B82F6" stroke-width="5" opacity=".55"/>`).join('')}` : ''}

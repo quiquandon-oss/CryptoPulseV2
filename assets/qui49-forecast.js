@@ -11,6 +11,7 @@
   const STEP_MS = 3 * 3600e3;
   const STALE_MS = 6.5 * 3600e3;      // two issues missed
   const REFRESH_MS = 10 * 60e3;
+  const HYPERLIQUID_URL = 'https://api.hyperliquid.xyz/info';
 
   // Accepted G4 matched scorecard (PulseWorkerV2 run 50352261795, scorecard qui49-scorecard-1 at 52762a6),
   // provisional research result. Final-step mean absolute log error in basis points.
@@ -59,7 +60,7 @@
     }
     const refusals = (Array.isArray(p.refusals) ? p.refusals : []).filter((x) => x && MODELS[x.model] && VARIANT[x.variant]);
     const price = isNum(p.price_at_origin) ? p.price_at_origin : null;
-    return { ok: true, data: { origin_ts: p.origin_ts, issued_at: isNum(p.issued_at) ? p.issued_at : p.origin_ts, price_at_origin: price, history, records, refusals, code_sha: String(p.code_sha || '').slice(0, 7) } };
+    return { ok: true, data: { origin_ts: p.origin_ts, issued_at: isNum(p.issued_at) ? p.issued_at : p.origin_ts, price_at_origin: price, history, actual: [], records, refusals, code_sha: String(p.code_sha || '').slice(0, 7) } };
   }
 
   function pick(d, model, variant, horizon) { return d.records.find((r) => r.model === model && r.variant === variant && r.hours === HOURS[horizon]) || null; }
@@ -79,10 +80,11 @@
     const tfm = ui.show.timesfm ? pick(d, 'timesfm-2.5-200m', ui.variant, ui.horizon) : null;
     const any = pick(d, 'chronos-2', ui.variant, ui.horizon) || pick(d, 'timesfm-2.5-200m', ui.variant, ui.horizon);
     const hist = d.history.filter((h) => h.ts >= d.origin_ts - RANGE_MS[ui.range]);
+    const actual = (Array.isArray(d.actual) ? d.actual : []).filter((h) => h && isNum(h.ts) && isNum(h.price) && h.ts > d.origin_ts).sort((a, b) => a.ts - b.ts);
     if (!any || d.price_at_origin == null || hist.length < 2) return '';
     const endTs = any.target_ts[any.target_ts.length - 1];
-    const t0 = hist[0].ts, t1 = endTs, steps = any.target_ts.length;
-    const ys = hist.map((h) => h.price).concat([d.price_at_origin]);
+    const t0 = hist[0].ts, t1 = Math.max(endTs, actual.length ? actual[actual.length - 1].ts : endTs), steps = any.target_ts.length;
+    const ys = hist.map((h) => h.price).concat([d.price_at_origin], actual.map((h) => h.price));
     if (cron && ui.show.cone) for (let i = 0; i < steps; i++) ys.push(q(cron, 0.1, i), q(cron, 0.9, i));
     if (cron && ui.show.chronos) ys.push(...cron.point);
     if (tfm) ys.push(...tfm.point);
@@ -105,6 +107,7 @@
       <text x="${(X(d.origin_ts) - 3).toFixed(1)}" y="${H - 8}" fill="#9399B8" font-size="9" text-anchor="end">forecast made ${esc(dayTs(d.origin_ts))}</text>
       ${cHasBand ? `<path data-q5="band" d="${band(0.1, 0.9)}" fill="rgba(167,139,250,.16)"/><path d="${band(0.25, 0.75)}" fill="rgba(167,139,250,.26)"/>` : ''}
       <path d="${line(hist.map((h) => [h.ts, h.price]))}" fill="none" stroke="#22D3EE" stroke-width="2"/>
+      ${actual.length ? `<path data-q5="actual-live" d="${line([[d.origin_ts, d.price_at_origin], ...actual.map((h) => [h.ts, h.price])])}" fill="none" stroke="#22D3EE" stroke-width="2.5" stroke-linejoin="round"/>` : ''}
       ${cron && ui.show.chronos ? `<path data-q5="line-chronos" d="${line([from, ...cron.target_ts.map((t, i) => [t, q(cron, 0.5, i) ?? cron.point[i]])])}" fill="none" stroke="#A78BFA" stroke-width="2" stroke-dasharray="5 3"/>` : ''}
       ${tfm ? `<path data-q5="line-timesfm" d="${line([from, ...tfm.target_ts.map((t, i) => [t, tfm.point[i]])])}" fill="none" stroke="#FBBF24" stroke-width="2" stroke-dasharray="5 3"/>` : ''}
       ${cEnd != null ? endLbl(cEnd, '#C4B5FD', sep[0]) : ''}${tEnd != null ? endLbl(tEnd, '#FCD34D', sep[1]) : ''}
@@ -182,7 +185,25 @@
   }
 
   // ---- data source and mounting (several mounts share one fetch)
-  const cache = { at: 0, promise: null };
+  const cache = { at: 0, promise: null, actualAt: 0, actualPromise: null, actualKey: null };
+
+  // Fetch real BTC candles after the forecast origin. The research payload is a point-in-time snapshot
+  // and intentionally contains no post-origin observations; this live overlay is display-only.
+  function fetchActualSinceOrigin(fetchImpl, originTs, now, force) {
+    if (now <= originTs) return Promise.resolve([]);
+    if (!force && cache.actualPromise && cache.actualKey === originTs && Date.now() - cache.actualAt < REFRESH_MS) return cache.actualPromise;
+    cache.actualAt = Date.now();
+    cache.actualKey = originTs;
+    cache.actualPromise = fetchImpl(HYPERLIQUID_URL, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ type: 'candleSnapshot', req: { coin: 'BTC', interval: '1h', startTime: originTs, endTime: now } })
+    }).then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then((rows) => Array.isArray(rows) ? rows.map((c) => ({ ts: Number(c.t), price: Number(c.c) }))
+        .filter((p) => isNum(p.ts) && isNum(p.price) && p.ts > originTs && p.ts <= now)
+        .sort((a, b) => a.ts - b.ts) : [])
+      .catch(() => []);
+    return cache.actualPromise;
+  }
   function fetchLatest(fetchImpl, url, force) {
     if (!force && cache.promise && Date.now() - cache.at < REFRESH_MS) return cache.promise;
     cache.at = Date.now();
@@ -216,11 +237,14 @@
     const seq = ++m.seq;
     if (!m.data) el.innerHTML = renderState('loading');
     const fetchImpl = o.fetchImpl || (root.fetch && root.fetch.bind(root));
-    return fetchLatest(fetchImpl, fixture ? FIXTURE_URL : LIVE_URL, !!o.force).then((res) => {
+    return fetchLatest(fetchImpl, fixture ? FIXTURE_URL : LIVE_URL, !!o.force).then(async (res) => {
       if (seq !== m.seq) return;
       if (!res.ok) { if (!m.data) el.innerHTML = renderState('unavailable', res.error); return; }
-      m.data = res.data; m.fixture = fixture;
-      el.innerHTML = render(m.data, m.ui, o.now || Date.now(), { fixture });
+      const now = o.now || Date.now();
+      const actual = fixture ? [] : await fetchActualSinceOrigin(fetchImpl, res.data.origin_ts, now, !!o.force);
+      if (seq !== m.seq) return;
+      m.data = { ...res.data, actual }; m.fixture = fixture;
+      el.innerHTML = render(m.data, m.ui, now, { fixture });
     });
   }
 

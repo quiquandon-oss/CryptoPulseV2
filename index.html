@@ -7924,11 +7924,8 @@ function renderPfHoldings(m){
   const interestRow = iEurH > 0 ? `<div class="pfa-crow py-3"><div class="pfa-crow-top"><span class="pfa-coin" style="background:#334155" aria-hidden="true">EUR</span><div class="min-w-0"><b>EUR interest</b><div class="pfa-sub">Neverless savings interest (V1 accrual) · €${iEurH.toFixed(2)}</div></div><div class="pfa-r"><b class="font-mono-data">${iUsdH === null ? '—' : pfMoney(iUsdH)}</b></div></div></div>` : '';
   const allocation = rows.filter(r => r.share !== null && r.share > 0).map(r =>
     `<span class="pfa-allocation-item"><i style="background:${({BTC:'#F7931A',ETH:'#A78BFA',LINK:'#3861FB',SOL:'#14B8A6',HYPE:'#14B8A6'})[r.asset] || '#64748B'}"></i>${esc(r.asset)} <b>${(r.share * 100).toFixed(0)}%</b></span>`).join('');
-  const summaryPnl = unreal === null || !uDone ? '—' : pfSigned(unreal);
-  const summaryPnlClass = unreal === null || !uDone ? '' : unreal >= 0 ? 'pfa-pos' : 'pfa-neg';
   const portfolioSummary = `<div class="pfa-compact-summary">
-    <div class="pfa-compact-head"><div><small>Portfolio value</small><strong class="font-mono-data">${vDone || value > 0 ? pfMoney(value) : '—'}</strong></div><span class="pfa-asset-count">${rows.length} assets</span></div>
-    <div class="pfa-compact-kpis"><div><small>Invested</small><b class="font-mono-data">${T.costUsd.complete ? pfMoney(T.costUsd.value) : 'Partial'}</b></div><div><small>Unrealised P/L</small><b class="${summaryPnlClass} font-mono-data">${summaryPnl}</b></div></div>
+    <div class="pfa-compact-head"><small>Allocation</small><span class="pfa-asset-count">${rows.length} assets</span></div>
     ${allocation ? `<div class="pfa-allocation" aria-label="Portfolio allocation">${allocation}</div>` : ''}
     ${!vDone && value > 0 ? '<small class="pfa-sub">Partial value: some holdings do not have a current price.</small>' : ''}
   </div>`;

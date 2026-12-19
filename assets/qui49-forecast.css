@@ -88,16 +88,11 @@
 
 
 /* Compact Portfolio Holdings: the account summary stays visible; per-coin cost detail opens on demand. */
-#pf-holdings .pfa-compact-summary { margin:0 0 8px; padding:14px; border:1px solid rgba(255,255,255,.12); border-radius:14px; background:linear-gradient(135deg,rgba(167,139,250,.10),rgba(34,211,238,.06)); }
+#pf-holdings .pfa-compact-summary { margin:0 0 8px; padding:10px 14px; border:1px solid rgba(255,255,255,.12); border-radius:14px; background:linear-gradient(135deg,rgba(167,139,250,.10),rgba(34,211,238,.06)); }
 #pf-holdings .pfa-compact-head { display:flex; align-items:center; justify-content:space-between; gap:12px; }
-#pf-holdings .pfa-compact-head > div { display:grid; gap:3px; min-width:0; }
-#pf-holdings .pfa-compact-head small,#pf-holdings .pfa-compact-kpis small { color:var(--pa-soft); font-size:11px; }
-#pf-holdings .pfa-compact-head strong { color:var(--pa-ink); font-size:24px; font-weight:700; letter-spacing:-.03em; }
+#pf-holdings .pfa-compact-head small { color:var(--pa-soft); font-size:11px; }
 #pf-holdings .pfa-asset-count { color:var(--pa-soft); font-size:12px; white-space:nowrap; }
-#pf-holdings .pfa-compact-kpis { display:grid; grid-template-columns:1fr 1fr; gap:10px; padding-top:10px; margin-top:10px; border-top:1px solid rgba(255,255,255,.09); }
-#pf-holdings .pfa-compact-kpis > div { display:grid; gap:3px; min-width:0; }
-#pf-holdings .pfa-compact-kpis b { color:var(--pa-ink); font-size:14px; overflow-wrap:anywhere; }
-#pf-holdings .pfa-allocation { display:flex; flex-wrap:wrap; gap:8px 12px; margin-top:11px; padding-top:10px; border-top:1px solid rgba(255,255,255,.09); }
+#pf-holdings .pfa-allocation { display:flex; flex-wrap:wrap; gap:8px 12px; margin-top:8px; }
 #pf-holdings .pfa-allocation-item { display:inline-flex; align-items:center; gap:5px; color:var(--pa-soft); font-size:11px; white-space:nowrap; }
 #pf-holdings .pfa-allocation-item i { width:7px; height:7px; border-radius:50%; display:inline-block; }
 #pf-holdings .pfa-allocation-item b { color:var(--pa-ink); font-weight:600; }

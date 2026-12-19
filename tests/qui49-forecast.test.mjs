@@ -76,10 +76,12 @@ test('all runs refused: insufficient-data state with the next issue time, no cha
   assert.match(h, /data-q5="scorecard"/);
 });
 
-test('stale state is not rendered as a separate warning tile', () => {
+test('stale state is shown inside the compact schedule tile, not a separate warning tile', () => {
   const h = Q.render(data(), ui(), fixture.origin_ts + 9 * 3600e3);
-  assert.doesNotMatch(h, /data-q5="stale"|q5-banner|Research forecast, not advice/);
   assert.match(h, /<details class="q5-schedule"/);
+  assert.match(h, /data-q5="stale"/);
+  assert.match(h, /Issue is stale · more than two 3-hour cycles old/);
+  assert.doesNotMatch(h, /q5-banner|Research forecast, not advice/);
   assert.match(h, /Forecast issue · 18\/12 19:05/);
   assert.match(h, /Next scheduled/);
 });

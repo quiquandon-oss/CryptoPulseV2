@@ -62,7 +62,8 @@
     }
     const refusals = (Array.isArray(p.refusals) ? p.refusals : []).filter((x) => x && MODELS[x.model] && VARIANT[x.variant]);
     const price = isNum(p.price_at_origin) ? p.price_at_origin : null;
-    return { ok: true, data: { origin_ts: p.origin_ts, issued_at: isNum(p.issued_at) ? p.issued_at : p.origin_ts, price_at_origin: price, history, actual: [], records, refusals, code_sha: String(p.code_sha || '').slice(0, 7) } };
+    const previous = p.previous_issue ? normalizeVintage(p.previous_issue) : null;
+    return { ok: true, data: { origin_ts: p.origin_ts, issued_at: isNum(p.issued_at) ? p.issued_at : p.origin_ts, price_at_origin: price, history, actual: [], records, refusals, code_sha: String(p.code_sha || '').slice(0, 7), vintages: previous ? [previous] : [] } };
   }
 
   function pick(d, model, variant, horizon) { return d.records.find((r) => r.model === model && r.variant === variant && r.hours === HOURS[horizon]) || null; }
@@ -323,7 +324,7 @@
       const now = o.now || Date.now();
       const actual = fixture ? [] : await fetchActualSinceOrigin(fetchImpl, res.data.origin_ts, now, !!o.force);
       const actualHistory = fixture ? [] : await fetchActualHistory(fetchImpl, res.data.origin_ts, !!o.force);
-      const vintages = fixture ? [] : await fetchPreviousVintages(fetchImpl, res.data, !!o.force);
+      const vintages = fixture ? [] : (res.data.vintages && res.data.vintages.length ? res.data.vintages : await fetchPreviousVintages(fetchImpl, res.data, !!o.force));
       if (seq !== m.seq) return;
       m.data = { ...res.data, actual, actualHistory, vintages }; m.fixture = fixture;
       el.innerHTML = render(m.data, m.ui, now, { fixture });

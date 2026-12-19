@@ -206,6 +206,7 @@
       <section class="q5-card"><p class="q5-eyebrow">BTC · TimesFM 2.5 &amp; Chronos-2 · research (QUI-49)</p><h3 class="q5-h3">Price forecasts, with and without evidence</h3>
         <div class="q5-controls">${seg('variant', [['covariates', 'With evidence'], ['univariate', 'Price only']], ui.variant)}${seg('horizon', [['12h', '12 h'], ['24h', '24 h']], ui.horizon)}</div>
         ${body}
+        <p class="q5-schedule" data-q5="schedule"><span>Forecast issue: <b>${esc(fmtTs(d.origin_ts))}</b></span><span>Next scheduled: <b>${esc(fmtTs(status(d,now).next))}</b></span>${d.vintages&&d.vintages[0]?'<span>Previous issue: <b>'+esc(fmtTs(d.vintages[0].origin_ts))+'</b></span>':'<span>Previous issue: <b>not found in archive</b></span>'}</p>
         <div class="q5-controls">${seg('range', [['3H', '3 hours'], ['24H', '24 h'], ['7D', '7 days'], ['30D', '30 days']], ui.range)}</div>
         <div class="q5-explain" aria-label="Legend — How to read this chart">
           <h4>Legend — How to read this chart</h4>

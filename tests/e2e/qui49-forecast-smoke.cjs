@@ -10,7 +10,7 @@ const SHOTS = process.env.SMOKE_SHOT_DIR || '';
 const FIXTURE = fs.readFileSync(path.join(__dirname, '..', '..', 'assets', 'qui49-live-fixture.json'), 'utf8');
 const LIVE = /raw\.githubusercontent\.com\/quiquandon-oss\/PulseWorkerV2\/refs\/heads\/research-data\/qui49-live\/qui49_live\/latest\.json/;
 const HYPERLIQUID = 'https://api.hyperliquid.xyz/info';
-const ARCHIVE = /raw\\.githubusercontent\\.com\\/quiquandon-oss\\/PulseWorkerV2\\/refs\\/heads\\/research-data\\/qui49-live\\/qui49_live\\/issues\\/\\d+\\.json/;
+const ARCHIVE = /raw\.githubusercontent\.com\/quiquandon-oss\/PulseWorkerV2\/refs\/heads\/research-data\/qui49-live\/qui49_live\/issues\/\d+\.json/;
 const WORKER = /^https:\/\/(pulseworker-v2(?:-staging)?|sentiment-ff75)\.quiquandon\.workers\.dev\//;
 const res = []; const ok = (c, m) => res.push((c ? 'PASS ' : 'FAIL ') + m);
 

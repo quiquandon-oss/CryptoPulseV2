@@ -98,7 +98,7 @@ test('malformed payloads are refused, malformed records are dropped', () => {
 });
 
 test('chart windows expose 3 hours, 24 hours, 7 days and 30 days', () => {
-  const d=data(); d.actualHistory=Array.from({length:720},(_,i)=>({ts:d.origin_ts-(720-i)*3600e3,price:45000+i}));
+  const d=data(); d.actualHistory=Array.from({length:720},(_,i)=>({ts:d.origin_ts-(720-i)*3600e3,price:45000+i})); d.actual=[{ts:d.origin_ts+3*3600e3,price:45700}];
   const h=Q.render(d,ui({range:'30D'}),NOW);
   for(const label of ['3 hours','24 h','7 days','30 days']) assert.match(h,new RegExp(label));
   assert.match(h,/data-q5="btc-trend"[^>]*stroke="#FFFFFF" stroke-width="3"/,'white linear BTC trend is clearly visible');

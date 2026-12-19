@@ -64,6 +64,8 @@ const noHScroll = (p) => p.evaluate(() => document.documentElement.scrollWidth <
       ok(await p.locator('#q49Forecast [data-q5="band"]').count() === 1, 'Chronos range drawn');
       ok(await p.locator('#q49Forecast [data-q5="actual-live"]').count() === 1, 'actual BTC continues into the forecast cone');
       ok(await p.locator('#q49Forecast [data-q5="btc-trend"]').count() === 1, 'white linear BTC trend is drawn');
+      ok(await p.locator('#q49Forecast [data-q5="btc-trend-projection"]').count() === 1, 'white BTC trend continues into the forecast as a dashed projection');
+      ok(await p.locator('#q49Forecast details[data-q5="legend"]').count() === 1 && await p.locator('#q49Forecast details[data-q5="legend"]').evaluate((e) => !e.open), 'chart legend is collapsible and starts closed');
       ok(await p.locator('#q49Forecast [data-q5="previous-chronos"]').count() === 1, 'previous forecast vintage is overlaid');
       ok(await p.locator('#q49Forecast [data-q5="evolution"]').count() === 1, 'matched-target forecast evolution table is shown');
       ok(await p.locator('#q49Forecast .q5-card > table.q5-table tbody tr').count() === 4, 'four model/variant runs listed');

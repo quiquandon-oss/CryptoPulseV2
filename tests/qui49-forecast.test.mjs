@@ -108,7 +108,7 @@ test('chart windows expose 3 hours, 24 hours, 7 days and 30 days', () => {
 
 test('plain-language mobile legend explains market, models, vintages, uncertainty and revisions', () => {
   const h=Q.render(data(),ui(),NOW);
-  for(const phrase of ['Market (real data)','Forecasts (two models)','Forecast versions','Uncertainty (ranges)','Change / Difference','Initial forecast (T0)','New forecast (+3 h)']) assert.ok(h.includes(phrase),phrase);
+  for(const phrase of ['Market (real data)','Forecasts (two models)','Forecast versions','Uncertainty (ranges)','Change / Difference','Initial forecast (T0, blue)','New forecast (+3 h)']) assert.ok(h.includes(phrase),phrase);
 });
 
 test('forecast evolution compares matching absolute target timestamps', () => {

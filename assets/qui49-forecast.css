@@ -53,3 +53,23 @@
 
 .q5-root .q5-schedule{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;padding:8px 2px;color:#AEB5D0;font-size:11px;border-top:1px solid rgba(255,255,255,.08);border-bottom:1px solid rgba(255,255,255,.08)}
 .q5-root .q5-schedule b{color:#E5E7EB;font-weight:600}
+
+
+/* QUI-49 visual acceptance corrections: preserve a clear scroll end above the fixed phone navigation. */
+.q5-root{padding-bottom:calc(116px + env(safe-area-inset-bottom, 0px));scroll-margin-bottom:calc(116px + env(safe-area-inset-bottom, 0px))}
+.q5-root .q5-card{scroll-margin-bottom:calc(116px + env(safe-area-inset-bottom, 0px))}
+.q5-root .q5-chart{overflow:visible}
+.q5-root .q5-schedule{line-height:1.55}
+.q5-root .q5-explain{margin-bottom:16px}
+.q5-root .q5-explain-row{font-size:12px;line-height:1.5}
+.q5-root .q5-swatch{height:5px}
+@media(max-width:420px){
+ .q5-root{padding-bottom:calc(136px + env(safe-area-inset-bottom, 0px))}
+ .q5-root .q5-card{padding:12px}
+ .q5-root .q5-h3{font-size:19px;line-height:1.25}
+ .q5-root .q5-controls{gap:7px}
+ .q5-root .q5-seg{max-width:100%;flex-wrap:wrap}
+ .q5-root .q5-seg button{font-size:12px;min-height:34px;padding:7px 9px}
+ .q5-root .q5-table{font-size:12px}
+ .q5-root .q5-muted{line-height:1.5}
+}

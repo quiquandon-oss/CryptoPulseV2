@@ -886,12 +886,32 @@ test('page structure: backtests live in Research; Learning & Audit holds prospec
   // V1 is called on exactly three routes (contracts §4/§6/§8): the digest (GET), the user's own backup (GET, explicit
   // click with confirmation, security register S-10) and the Narrative (POST, explicit click). Nothing else.
   const v1Calls = (SRC.match(/V1_WORKER_URL \+ '[^']+'/g) || []).sort();
-  assert.deepEqual(v1Calls, ["V1_WORKER_URL + '/alert-configs'", "V1_WORKER_URL + '/alert-log?limit=50'", "V1_WORKER_URL + '/foufi-latest'", "V1_WORKER_URL + '/gemini-outlook'", "V1_WORKER_URL + '/trader-analysis-gemini'", "V1_WORKER_URL + '/txs-backup'", "V1_WORKER_URL + '/txs-backup'"]);   // backup: import + "Check against V1" (both GET, explicit clicks)
+  assert.deepEqual(v1Calls, ["V1_WORKER_URL + '/alert-configs'", "V1_WORKER_URL + '/alert-log?limit=50'", "V1_WORKER_URL + '/foufi-latest'", "V1_WORKER_URL + '/gemini-outlook'", "V1_WORKER_URL + '/trader-analysis-gemini'", "V1_WORKER_URL + '/txs-backup'", "V1_WORKER_URL + '/txs-backup'", "V1_WORKER_URL + '/txs-backup'"]);   // backup: import + "Check against V1" (both GET, explicit clicks); the third is the comparison in apiFetch(), no third call
   assert.doesNotMatch(SRC, /test-telegram|alert-configs\/toggle|alert-configs\/delete/, 'V2 never changes or tests V1 alerts');
   const imp = SRC.slice(SRC.indexOf('async function pfImportFromV1()'), SRC.indexOf('function pfDownload'));
   assert.match(imp, /if\(!confirm\(/, 'V1 backup read only after confirmation');
   assert.match(imp, /getJson\(V1_WORKER_URL \+ '\/txs-backup'\)/, 'GET only');
   assert.doesNotMatch(SRC, /foufi-check|foufi-backfill|X-App-Secret|portfolio-log/);
+});
+
+test('the V1 login goes to the private V1 backup only, and only while it is valid', async () => {
+  const from = SRC.indexOf('function v1Login(){'), code = SRC.slice(from, SRC.indexOf('// ---- CMC Global Market Intelligence', from));
+  const run = async (saved, path, answer) => {
+    const sent = [], map = "var _apiCache = new Map(), API_CACHE_MS = 60000, V1_WORKER_URL = 'https://v1.example';\n";
+    const getJson = new Function('localStorage', 'fetch', map + code + '\nreturn getJson;')({ getItem: () => saved }, async (u, o) => { sent.push(o && o.headers ? o.headers.Authorization : null); return new Response(JSON.stringify(answer || { ok: true }), { status: answer ? 401 : 200 }); });
+    return { r: await getJson(path), sent };
+  };
+  const good = JSON.stringify({ token: 'T', expires: Date.now() + 1e6 }), old = JSON.stringify({ token: 'T', expires: 1 }), B = 'https://v1.example/txs-backup';
+  assert.deepEqual((await run(good, B)).sent, ['Bearer T']);
+  for (const u of ['https://v1.example/foufi-latest', 'https://other.example/txs-backup', B + '?x=1']) assert.deepEqual((await run(good, u)).sent, [null]);
+  for (const s of [old, null, '{broken', 'null']) assert.deepEqual((await run(s, B)).sent, [null]);
+  assert.equal((await run(null, B, { ok: false, error: 'login_needed' })).r.error, 'log in on the V1 page first');
+  // A logout works at once: the private list is never answered from memory. Another route still is.
+  let saved = good; const sent = [];
+  const getJson = new Function('localStorage', 'fetch', "var _apiCache = new Map(), API_CACHE_MS = 60000, V1_WORKER_URL = 'https://v1.example';\n" + code + '\nreturn getJson;')({ getItem: () => saved }, async (u, o) => { const login = o && o.headers && o.headers.Authorization; sent.push([u, !!login, o && o.cache]); return new Response(JSON.stringify(login || u !== B ? { ok: true, txs: [1] } : { ok: false, error: 'login_needed' }), { status: login || u !== B ? 200 : 401 }); });
+  assert.equal((await getJson(B)).ok, true); saved = null; const out = await getJson(B);
+  assert.deepEqual([out.ok, out.error], [false, 'log in on the V1 page first']); assert.deepEqual(sent, [[B, true, 'no-store'], [B, false, 'no-store']]);
+  await getJson('https://v1.example/foufi-latest'); await getJson('https://v1.example/foufi-latest'); assert.equal(sent.length, 3);
 });
 
 // ---- Stage 7: Portfolio accounting (contracts §8.4/§8.6). Synthetic data only. ----

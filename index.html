@@ -5141,10 +5141,15 @@ function qsBandModel(s, H){
 // the same routes). Failed responses are not kept. The refresh button clears it. GET only; nothing is written. ----
 var _apiCache = new Map();
 var API_CACHE_MS = 60 * 1000;
+// The login of the V1 page (same address, so the same browser storage). It goes only to V1's private backup route.
+function v1Login(url){
+  if(url !== V1_WORKER_URL + '/txs-backup') return undefined;
+  try{ const l = JSON.parse(localStorage.getItem('cp_login') || 'null'); return l && l.expires > Date.now() ? { headers: { Authorization: 'Bearer ' + l.token } } : undefined; }catch(e){ return undefined; }
+}
 function apiFetch(url){
   const hit = _apiCache.get(url);
   if(hit && Date.now() - hit.t < API_CACHE_MS) return hit.p.then(r => r.clone());
-  const p = fetch(url);
+  const p = fetch(url, v1Login(url));
   _apiCache.set(url, { t: Date.now(), p });
   p.then(r => { if(!r.ok && _apiCache.get(url) && _apiCache.get(url).p === p) _apiCache.delete(url); },
          () => { if(_apiCache.get(url) && _apiCache.get(url).p === p) _apiCache.delete(url); });
@@ -5155,7 +5160,7 @@ async function getJson(url){
   try{
     const r = await apiFetch(url);
     let d; try{ d = await r.json(); }catch(e){ if(!r.ok) return { ok: false, error: 'HTTP ' + r.status, status: r.status }; throw e; }
-    if(!r.ok || (d && d.ok === false)) return { ok: false, error: (d && d.error) || ('HTTP ' + r.status), status: r.status, data: d };
+    if(!r.ok || (d && d.ok === false)) return { ok: false, error: d && d.error === 'login_needed' ? 'log in on the V1 page first' : (d && d.error) || ('HTTP ' + r.status), status: r.status, data: d };
     return { ok: true, data: d };
   }catch(e){ return { ok: false, error: 'request failed' }; }
 }

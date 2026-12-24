@@ -5142,14 +5142,14 @@ function qsBandModel(s, H){
 var _apiCache = new Map();
 var API_CACHE_MS = 60 * 1000;
 // The login of the V1 page (same address, so the same browser storage). It goes only to V1's private backup route.
-function v1Login(url){
-  if(url !== V1_WORKER_URL + '/txs-backup') return undefined;
+function v1Login(){
   try{ const l = JSON.parse(localStorage.getItem('cp_login') || 'null'); return l && l.expires > Date.now() ? { headers: { Authorization: 'Bearer ' + l.token } } : undefined; }catch(e){ return undefined; }
 }
 function apiFetch(url){
+  if(url === V1_WORKER_URL + '/txs-backup') return fetch(url, { ...v1Login(), cache: 'no-store' });   // private: never kept in memory, so a logout works at once
   const hit = _apiCache.get(url);
   if(hit && Date.now() - hit.t < API_CACHE_MS) return hit.p.then(r => r.clone());
-  const p = fetch(url, v1Login(url));
+  const p = fetch(url);
   _apiCache.set(url, { t: Date.now(), p });
   p.then(r => { if(!r.ok && _apiCache.get(url) && _apiCache.get(url).p === p) _apiCache.delete(url); },
          () => { if(_apiCache.get(url) && _apiCache.get(url).p === p) _apiCache.delete(url); });

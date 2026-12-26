@@ -2404,17 +2404,89 @@ var GLM_REASON_TEXT = {
   candidate_not_applied: 'candidate: never applied', applied: 'applied within the cap', applied_no_flip_capped: 'applied, stopped at 50% (GLM never reverses the model call)', asset_out_of_scope: 'asset not in GLM scope', no_signal: 'no signal',
 };
 function glmReasonText(code){ return GLM_REASON_TEXT[code] || String(code || ''); }
+// QUI-16 (11 Dec 2026): the GLM cites its evidence with internal reference IDs. Display only: each ID becomes a plain source
+// name, a 13-digit epoch becomes a UTC date, a technical agreement state becomes plain words. The text is not otherwise changed
+// and nothing is inferred: the raw text stays available for audit. Prefixes verified in PulseWorkerV2 at 77fc1b5:
+// glm/runner.js (tfm, chr), glm/adapters.js (gem, v1t, v1h, v1c, v1s, v1r, cat, ev, evt, v2s, learn), technical/snapshot.js (tech).
+const GLM_REF_LABEL = { chr: 'Chronos-2 forecast', tfm: 'TimesFM forecast', v1t: 'V1 AI technical read', v1h: 'V1 history composite reading',
+  v1c: 'V1 server composite reading', v1s: 'V1 source reading', v1r: 'V1 risk-regime reading', cat: 'V1 catalyst classification', ev: 'collected news article',
+  evt: 'detected event', v2s: 'Sentiment V2 reading', learn: 'past decision record' };
+const GLM_TF_TEXT = { '15m': '15-minute', '1h': '1-hour', '4h': '4-hour', '1d': 'daily', '1w': 'weekly' };
+const GLM_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+// technical/snapshot.js agreement.state over EMA trend, MACD histogram and 10-candle momentum: aligned_bullish = all three point up;
+// aligned_bearish = all three point down; conflicting = some up and some down; mixed = otherwise; unavailable = not enough history.
+// glm/compact.js reduces aligned_bullish/aligned_bearish to aligned. The words describe the indicators only, not a forecast.
+const GLM_AGREEMENT_TEXT = { aligned: 'aligned',
+  aligned_bullish: 'aligned up (the trend, MACD and momentum indicators all point up)',
+  aligned_bearish: 'aligned down (the trend, MACD and momentum indicators all point down)', mixed: 'mixed (the indicators do not all point the same way)',
+  conflicting: 'conflicting (the indicators point in opposite directions)', unavailable: 'not available' };
+function glmUtcText(ms){
+  const n = Number(ms);
+  if(!Number.isFinite(n) || n <= 0) return null;
+  const d = new Date(n);
+  if(isNaN(d.getTime())) return null;
+  const p = (x) => String(x).padStart(2, '0');
+  return d.getUTCDate() + ' ' + GLM_MONTHS[d.getUTCMonth()] + ' ' + d.getUTCFullYear() + ', ' + p(d.getUTCHours()) + ':' + p(d.getUTCMinutes()) + ' UTC';
+}
+function glmRefLabel(ref){
+  const s = String(ref || ''), i = s.indexOf(':');
+  const pre = (i > 0 ? s.slice(0, i) : '').toLowerCase(), rest = i > 0 ? s.slice(i + 1) : '';
+  if(pre === 'tech'){
+    const [asset, tf, ts] = rest.split(':'), when = glmUtcText(ts);
+    return [asset, GLM_TF_TEXT[tf] || tf, 'technicals'].filter(Boolean).join(' ') + (when ? ' (candle closed ' + when + ')' : '');
+  }
+  if(pre === 'gem'){ const k = rest.split(':')[0]; return k === 'foufi' ? 'Foufi video summary (Gemini)' : k === 'daily' ? 'Gemini daily market summary' : 'Gemini summary'; }
+  return GLM_REF_LABEL[pre] || 'other source';
+}
+// An unknown prefix counts as a reference only when its value has 3+ characters and a digit, so plain prose ("ratio:2") is left as is.
+const GLM_REF_RE = /\b([a-z][a-z0-9]{1,5}):(?!\/\/)([A-Za-z0-9_][^\s,;()]*)/g;
+function glmPlainText(text){
+  if(text == null) return null;
+  let t = String(text);
+  if(!t.trim()) return '';
+  t = t.replace(GLM_REF_RE, (m, pre, val) => {
+    let tail = '';
+    while(/[.:]$/.test(val)){ tail = val.slice(-1) + tail; val = val.slice(0, -1); }
+    const known = pre === 'tech' || pre === 'gem' || Object.prototype.hasOwnProperty.call(GLM_REF_LABEL, pre);
+    if(!known && !(val.length >= 3 && /\d/.test(val))) return m;
+    return '\u0001' + glmRefLabel(pre + ':' + val) + '\u0002' + tail;
+  });
+  t = t.replace(/\u0001([^\u0002]*)\u0002(?:(?:,\s*|\s+and\s+)\u0001\1\u0002)+/g, '\u0001$1\u0002');
+  t = t.replace(/\btechnicals?\s+(?=\u0001[^\u0002]*technicals[^\u0002]*\u0002)/gi, '');
+  t = t.replace(/[\u0001\u0002]/g, '');
+  t = t.replace(/\b(1\d{12})\b/g, (m) => glmUtcText(m) || m);
+  const AG = '(aligned_bullish|aligned_bearish|aligned|mixed|conflicting|unavailable)';
+  t = t.replace(new RegExp('\\b' + AG + '\\/' + AG + ' agreement\\b', 'gi'), (m, a, b) => {
+    const x = a.toLowerCase(), y = b.toLowerCase();
+    return x === y ? 'indicator agreement ' + GLM_AGREEMENT_TEXT[x] + ' on both timeframes'
+      : 'indicator agreement ' + GLM_AGREEMENT_TEXT[x] + ' on the first timeframe and ' + GLM_AGREEMENT_TEXT[y] + ' on the second';
+  });
+  // A machine state left on its own (e.g. "agreement aligned_bullish") becomes the same words; plain prose words are left as is.
+  t = t.replace(/\b(aligned_bullish|aligned_bearish)\b/gi, (m) => GLM_AGREEMENT_TEXT[m.toLowerCase()]);
+  // glm/package.js: a V1 source is "not ok" when its status at the V1 source slot is anything other than ok.
+  t = t.replace(/\b(\d+) V1 sources were not ok at the cutoff\b/g, '$1 V1 data sources were not working normally at the cutoff (status other than ok)');
+  t = t.replace(/\b(forecast|technicals|reading)\s+\1\b/gi, '$1');
+  return t.replace(/[ \t]{2,}/g, ' ').trim();
+}
 // The GLM's own words for one V2 decision (/api/glm/signals `why`, copied from the validated run output; display only),
 // plus, when a proposal did not become a signal, the rule that blocked it. `summary` is the one line shown on the list.
 function glmWhyModel(sig){
   const w = sig && sig.why && typeof sig.why === 'object' ? sig.why : null;
-  const rationale = w && w.rationale ? String(w.rationale) : null;
-  const limitations = w && Array.isArray(w.limitations) ? w.limitations.map(String).filter(Boolean) : [];
+  const rawRationale = w && w.rationale ? String(w.rationale) : null;
+  const rawLimitations = w && Array.isArray(w.limitations) ? w.limitations.map(String).filter(Boolean) : [];
+  const rawTechnical = w && w.technical ? String(w.technical) : null, rawUncertainty = w && w.uncertainty ? String(w.uncertainty) : null;
+  const rationale = rawRationale ? glmPlainText(rawRationale) || null : null;
+  const key = (s) => String(s).toLowerCase().replace(/[.;\s]+$/, '').trim();
+  const seen = new Set(rationale ? [key(rationale)] : []);
+  const limitations = rawLimitations.map(glmPlainText).filter((l) => { const k = key(l || ''); if(!k || seen.has(k)) return false; seen.add(k); return true; });
+  const technical = rawTechnical ? glmPlainText(rawTechnical) || null : null, uncertainty = rawUncertainty ? glmPlainText(rawUncertainty) || null : null;
+  const raw = { rationale: rawRationale, limitations: rawLimitations, technical: rawTechnical, uncertainty: rawUncertainty };
+  const rawChanged = rationale !== rawRationale || technical !== rawTechnical || uncertainty !== rawUncertainty
+    || limitations.length !== rawLimitations.length || limitations.some((l, i) => l !== rawLimitations[i]);
   const proposed = sig && (sig.proposed_direction === 'UP' || sig.proposed_direction === 'DOWN') ? sig.proposed_direction : null;
   const blocked = proposed && sig.direction === 'NO_SIGNAL' ? (Array.isArray(sig.reasons) ? sig.reasons : []).map(glmReasonText).filter(Boolean) : [];
   const summary = rationale || (limitations.length ? 'No direction: ' + limitations.slice(0, 2).map((l) => l.replace(/[.;\s]+$/, '')).join('; ') : null);
-  return { available: !!(rationale || limitations.length), rationale, limitations, uncertainty: w && w.uncertainty ? String(w.uncertainty) : null,
-    technical: w && w.technical ? String(w.technical) : null, blocked, summary };
+  return { available: !!(rationale || limitations.length), rationale, limitations, uncertainty, technical, blocked, summary, raw, rawChanged };
 }
 function glmStatusModel(res){
   if(!res || !res.ok || !res.data) return { state: 'unavailable', tone: 'bad', label: 'UNAVAILABLE', note: 'GLM status could not be loaded. Nothing is shown in its place.', blockers: [] };
@@ -2436,7 +2508,15 @@ function glmWhyHtml(w){
     (w.rationale ? `<p class="text-[13px] text-[#E6E8EC] mt-1">${esc(w.rationale)}</p>` : '') +
     (w.limitations.length ? `<p class="text-[12px] text-[#98A4A8] mt-1">${w.rationale ? 'Limits it noted' : 'Why no direction'}${w.uncertainty ? ' · uncertainty ' + esc(w.uncertainty) : ''}:</p><ul class="list-disc pl-4 text-[12px] text-[#BAC9CD]">${w.limitations.map((l) => `<li>${esc(l)}</li>`).join('')}</ul>` : '') +
     (w.technical ? `<p class="text-[12px] text-[#98A4A8] mt-1">Technical: ${esc(w.technical)}</p>` : '') +
-    (w.blocked.length ? `<p class="text-[12px] text-[#FBBF24] mt-1">Proposal not applied: ${esc(w.blocked.join('; '))}</p>` : '') + '</div>';
+    (w.blocked.length ? `<p class="text-[12px] text-[#FBBF24] mt-1">Proposal not applied: ${esc(w.blocked.join('; '))}</p>` : '') + glmWhyRawHtml(w) + '</div>';
+}
+// Audit: the model text exactly as recorded, with its source IDs, folded away. Shown only when the plain text differs.
+function glmWhyRawHtml(w){
+  if(!w || !w.rawChanged || !w.raw) return '';
+  const r = w.raw, li = r.limitations.map((l) => `<li>${esc(l)}</li>`).join('');
+  return `<details class="mt-1" data-glm-why-raw><summary class="text-[11px] text-[#98A4A8] cursor-pointer">Original model text with source IDs</summary><div class="text-[11px] text-[#98A4A8] mt-1 break-words">` +
+    (r.rationale ? `<p>${esc(r.rationale)}</p>` : '') + (li ? `<ul class="list-disc pl-4 mt-1">${li}</ul>` : '') +
+    (r.technical ? `<p class="mt-1">Technical: ${esc(r.technical)}</p>` : '') + (r.uncertainty ? `<p class="mt-1">Uncertainty: ${esc(r.uncertainty)}</p>` : '') + '</div></details>';
 }
 function glmSignalModel(sig, now){
   if(!sig) return { state: 'none', direction: 'NO_SIGNAL', tone: 'neutral', label: 'NO SIGNAL', reasons: ['no signal recorded yet'] };
@@ -6633,7 +6713,7 @@ function aurForecastEvidenceHtml(now){
     '<p>Signal ID: '+(sm.id?esc(sm.id):'—')+' · GLM run: '+(sm.runId?esc(sm.runId):'—')+'</p>'+
     '<p>Supporting families: '+esc(sm.supportingFamilies.join(', ')||'not recorded')+'</p><p>Contradicting families: '+esc(sm.contradictingFamilies.join(', ')||'not recorded')+'</p>'+
     (why.uncertainty?'<p>Uncertainty: '+esc(why.uncertainty)+'</p>':'')+(why.technical?'<p>Technical context: '+esc(why.technical)+'</p>':'')+
-    (aiNote?'<p>Sentiment AI note: '+esc(String(aiNote))+'</p>':'')+
+    (aiNote?'<p>Sentiment AI note: '+esc(String(aiNote))+'</p>':'')+glmWhyRawHtml(why)+
     (sources.length?'<ul class="list-disc pl-4">'+sources.map(x=>'<li>'+esc(typeof x==='string'?x:JSON.stringify(x))+'</li>').join('')+'</ul>':'<p>No sentiment source list was returned by this endpoint.</p>')+
     '</div></details>';
 }

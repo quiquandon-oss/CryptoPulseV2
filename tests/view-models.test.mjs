@@ -10,7 +10,7 @@ const SRC = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const a = SRC.indexOf('// ---- BEGIN view-model helpers'), b = SRC.indexOf('// ---- END view-model helpers ----');
 assert.ok(a > 0 && b > a, 'helper block markers present');
 const ctx = vm.createContext({});
-vm.runInContext(SRC.slice(a, b) + '\nthis.api = { headlineOf, glmHeadlineNote, forecastTileModel, predictionRunsModel, eventDetectionModel, collectorModel, variantCycleRows, nextTickTs, d1UsageModel, alertModel, sentimentV2Model, SV2_PERIODS, sv2LineBreakMs, sv2SeriesStyle, sv2AiAnnotationModel, sv2EvidenceModel, flTimesfmRows, flChronosRows, flWilson, flPairs, flDirectionStats, flErrorStats, flScatterPoints, flWindowStats, flCumulative, flAgreement, flModelCard, flPev1Model, flLedgerFilter, FL_SEAL_END, FL_PROSPECTIVE_START, sv2StatusModel, glmStatusModel, glmSignalModel, glmWhyModel, glmAdjustmentRows, glmEvidenceGroups, glmReasonText, apiBaseFor, GLM_CLASS_ORDER, CHART_PRESETS, CHART_DEFAULT_PRESET, chartPreset, clipSeries, coverageNote, AREAS, LEGACY_ROUTES, MOBILE_PRIMARY_AREAS, resolveRoute, allAreaViews, cmpSentimentSummary, flCoverage, glmEvalModel, GLM_PE1_MIN_APPLIED, foufiModel, V1_WORKER_URL, pfValidateTx, pfCompute, pfDryPowder, pfScenario, pfParseCsv, pfCsvRowsToTxs, pfToCsv, pfFromV1Backup, pfDedupKey, PF_TYPES, v1AlertsModel, cmpSummaryModel, cmpRecordRows, CMP_CLAIM_TEXT, cmpFeedStatus, cmpFeed, cmpGate, cmpDirCorrect, cmpScore, cmpWeekStart, cmpBuckets, cmpAgreement, cmpAgreementRows, cmpAssetRows, cmpHorizonRows, cmpGlmSplit, cmpDetailRows, cmpDifference, cmpHeadline, cmpExecutive, cmpCiBars, CMP_GRAPH_SERIES, traderTechnicals, traderPayloadV2, techRsi, techSma, normCDF, beRealizedVol, beSigma, beProba, breakEvenTable, BE_COIN_PARAMS, BE_HORIZONS, pfParseEcbCsv, pfFxLookup, pfStmtNum, pfStmtDate, pfRowObjects, pfDetectStatement, pfFromRevolut, pfFromNeverless, pfStmtMatchKey, pfHasV1NeverlessSeed, pfXlsxSheetRows, PF_NEVERLESS_V1_SEED_DATE, pfParseV1Embedded, pfV1InterestAt, pfDailyHistory, pfV1RepairPlan, pfV1Compare, pfCandlesToDaily, SV2F_SERIES, sv2fState, sv2fClaimText, sv2fHeadToHeadRows, sv2fTrackRows, sv2fCounts, sv2fBandRows, sv2fDir, sv2fCorrect, sv2fMark, sv2fOutcomeText, sv2fNowModel, sv2fAgeText, sv2fRecordRows, sv2fChartPoints, sv2fMethodologyItems, sv2fResearchModel, glmRunsModel, cmpBaselines, uxWords, uxShouldClamp, uxTablePlan, uxCaptionFor, uxCardOpenByDefault, UX_CAPTIONS, UX_FOLD_VIEWS, auroraDecisionModel, auroraGlmReasonText };', ctx);
+vm.runInContext(SRC.slice(a, b) + '\nthis.api = { headlineOf, glmHeadlineNote, forecastTileModel, predictionRunsModel, eventDetectionModel, collectorModel, variantCycleRows, nextTickTs, d1UsageModel, alertModel, sentimentV2Model, SV2_PERIODS, sv2LineBreakMs, sv2SeriesStyle, sv2AiAnnotationModel, sv2EvidenceModel, flTimesfmRows, flChronosRows, flWilson, flPairs, flDirectionStats, flErrorStats, flScatterPoints, flWindowStats, flCumulative, flAgreement, flModelCard, flPev1Model, flLedgerFilter, FL_SEAL_END, FL_PROSPECTIVE_START, sv2StatusModel, glmStatusModel, glmSignalModel, glmWhyModel, glmPlainText, glmRefLabel, glmUtcText, glmWhyRawHtml, glmAdjustmentRows, glmEvidenceGroups, glmReasonText, apiBaseFor, GLM_CLASS_ORDER, CHART_PRESETS, CHART_DEFAULT_PRESET, chartPreset, clipSeries, coverageNote, AREAS, LEGACY_ROUTES, MOBILE_PRIMARY_AREAS, resolveRoute, allAreaViews, cmpSentimentSummary, flCoverage, glmEvalModel, GLM_PE1_MIN_APPLIED, foufiModel, V1_WORKER_URL, pfValidateTx, pfCompute, pfDryPowder, pfScenario, pfParseCsv, pfCsvRowsToTxs, pfToCsv, pfFromV1Backup, pfDedupKey, PF_TYPES, v1AlertsModel, cmpSummaryModel, cmpRecordRows, CMP_CLAIM_TEXT, cmpFeedStatus, cmpFeed, cmpGate, cmpDirCorrect, cmpScore, cmpWeekStart, cmpBuckets, cmpAgreement, cmpAgreementRows, cmpAssetRows, cmpHorizonRows, cmpGlmSplit, cmpDetailRows, cmpDifference, cmpHeadline, cmpExecutive, cmpCiBars, CMP_GRAPH_SERIES, traderTechnicals, traderPayloadV2, techRsi, techSma, normCDF, beRealizedVol, beSigma, beProba, breakEvenTable, BE_COIN_PARAMS, BE_HORIZONS, pfParseEcbCsv, pfFxLookup, pfStmtNum, pfStmtDate, pfRowObjects, pfDetectStatement, pfFromRevolut, pfFromNeverless, pfStmtMatchKey, pfHasV1NeverlessSeed, pfXlsxSheetRows, PF_NEVERLESS_V1_SEED_DATE, pfParseV1Embedded, pfV1InterestAt, pfDailyHistory, pfV1RepairPlan, pfV1Compare, pfCandlesToDaily, SV2F_SERIES, sv2fState, sv2fClaimText, sv2fHeadToHeadRows, sv2fTrackRows, sv2fCounts, sv2fBandRows, sv2fDir, sv2fCorrect, sv2fMark, sv2fOutcomeText, sv2fNowModel, sv2fAgeText, sv2fRecordRows, sv2fChartPoints, sv2fMethodologyItems, sv2fResearchModel, glmRunsModel, cmpBaselines, uxWords, uxShouldClamp, uxTablePlan, uxCaptionFor, uxCardOpenByDefault, UX_CAPTIONS, UX_FOLD_VIEWS, auroraDecisionModel, auroraGlmReasonText };', ctx);
 const H = ctx.api;
 const plain = (v) => JSON.parse(JSON.stringify(v));
 const NOW = Date.UTC(2026, 10, 13, 14, 0, 0);
@@ -1611,6 +1611,113 @@ test('glmWhyModel: rationale, no-conclusion limitations and the rule that blocke
   const none = H.glmWhyModel({ direction: 'NO_SIGNAL' });
   assert.equal(none.available, false);
   assert.equal(none.summary, null);
+});
+
+// ---- QUI-16 (11 Dec 2026): "In the model's words" in plain language (display only) ----
+const RAW_WHY = 'Mixed signals: models chr:BTC_24h_2026-12-10T030056Z, tfm:200 forecast UP; gem:foufi:-PBfWpsNQfY, v1t:1605, evt:ev_0418ca6c9f760b960c5c7879, tech:BTC:1d:1796860800000, v2s:417 suggest DOWN or bearish risk.';
+const RAW_TECH = 'Technicals tech:BTC:4h:1796889600000, tech:BTC:1d:1796860800000 show mixed/mixed agreement. No clear consensus.';
+// esc() sits before the helper block in index.html; load it so the HTML helpers can be tested here.
+vm.runInContext(SRC.slice(SRC.indexOf('function esc(v){'), SRC.indexOf('// Every timestamp is shown in UTC')), ctx);
+const glmWhyHtml = ctx.glmWhyHtml;
+const REF_LEFT = /\b(chr|tfm|gem|v1t|v1h|v1c|v1s|v1r|cat|ev|evt|tech|v2s|learn):/;
+
+test('glmRefLabel: every prefix verified in PulseWorkerV2 has a plain name; an unknown prefix is "other source"', () => {
+  const cases = { 'chr:BTC_24h_x': 'Chronos-2 forecast', 'tfm:200': 'TimesFM forecast', 'gem:foufi:-PBfW': 'Foufi video summary (Gemini)',
+    'gem:daily:7': 'Gemini daily market summary', 'gem:zz:1': 'Gemini summary', 'v1t:1605': 'V1 AI technical read', 'v1h:3': 'V1 history composite reading',
+    'v1c:1': 'V1 server composite reading', 'v1s:1:fng': 'V1 source reading', 'v1r:1': 'V1 risk-regime reading', 'cat:9': 'V1 catalyst classification',
+    'ev:9': 'collected news article', 'evt:ev_04': 'detected event', 'v2s:417': 'Sentiment V2 reading', 'learn:BTC:24:1': 'past decision record',
+    'zz9:abc123': 'other source' };
+  for (const [ref, label] of Object.entries(cases)) assert.equal(H.glmRefLabel(ref), label, ref);
+  assert.equal(H.glmRefLabel('tech:BTC:1d:1796860800000:tech-1.0.0'), 'BTC daily technicals (candle closed 10 Dec 2026, 00:00 UTC)');
+  assert.equal(H.glmRefLabel('tech:BTC:4h:1796889600000'), 'BTC 4-hour technicals (candle closed 10 Dec 2026, 08:00 UTC)');
+  assert.equal(H.glmRefLabel('tech:BTC:1d:bad'), 'BTC daily technicals');
+});
+
+test('glmUtcText: epoch ms to UTC text; invalid, empty and missing give null without throwing', () => {
+  assert.equal(H.glmUtcText(1796860800000), '10 Dec 2026, 00:00 UTC');
+  assert.equal(H.glmUtcText('1796889600000'), '10 Dec 2026, 08:00 UTC');
+  for (const v of [null, undefined, '', 'abc', 0, -5, NaN, 1e20]) assert.equal(H.glmUtcText(v), null, String(v));
+});
+
+test('glmPlainText: the 11 Dec screenshot text has no source ID, no 13-digit epoch and no "mixed/mixed"', () => {
+  const a = H.glmPlainText(RAW_WHY), t = H.glmPlainText(RAW_TECH);
+  for (const s of [a, t]) { assert.doesNotMatch(s, REF_LEFT); assert.doesNotMatch(s, /\b\d{13}\b/); assert.doesNotMatch(s, /mixed\/mixed/); }
+  assert.equal(a, 'Mixed signals: models Chronos-2 forecast, TimesFM forecast UP; Foufi video summary (Gemini), V1 AI technical read, detected event, BTC daily technicals (candle closed 10 Dec 2026, 00:00 UTC), Sentiment V2 reading suggest DOWN or bearish risk.');
+  assert.equal(t, 'BTC 4-hour technicals (candle closed 10 Dec 2026, 08:00 UTC), BTC daily technicals (candle closed 10 Dec 2026, 00:00 UTC) show indicator agreement mixed (the indicators do not all point the same way) on both timeframes. No clear consensus.');
+  // the direction words of the model are kept; nothing neutral is turned into bullish or bearish
+  assert.match(a, /forecast UP/); assert.match(a, /suggest DOWN/);
+  assert.doesNotMatch(t, /bullish|bearish/);
+});
+
+test('glmPlainText: other states, unknown prefixes, prose, URLs, repeats and empty input', () => {
+  assert.equal(H.glmPlainText('Technicals tech:BTC:4h:1796889600000, tech:BTC:1d:1796860800000 show aligned/conflicting agreement.'),
+    'BTC 4-hour technicals (candle closed 10 Dec 2026, 08:00 UTC), BTC daily technicals (candle closed 10 Dec 2026, 00:00 UTC) show indicator agreement aligned on the first timeframe and conflicting (the indicators point in opposite directions) on the second.');
+  assert.equal(H.glmPlainText('See zz9:abc123.'), 'See other source.');
+  assert.equal(H.glmPlainText('ratio:2 and https://example.com/a:1 at 11:00 UTC'), 'ratio:2 and https://example.com/a:1 at 11:00 UTC');
+  assert.equal(H.glmPlainText('v1t:1, v1t:2 and v1t:3 disagree'), 'V1 AI technical read disagree');
+  assert.equal(H.glmPlainText('cutoff 1796860800000'), 'cutoff 10 Dec 2026, 00:00 UTC');
+  assert.equal(H.glmPlainText('6 V1 sources were not ok at the cutoff'), '6 V1 data sources were not working normally at the cutoff (status other than ok)');
+  assert.equal(H.glmPlainText('No ID here.'), 'No ID here.');
+  assert.equal(H.glmPlainText(''), '');
+  assert.equal(H.glmPlainText('   '), '');
+  assert.equal(H.glmPlainText(null), null);
+  assert.equal(H.glmPlainText(undefined), null);
+});
+
+test('glmPlainText: v1h, v1c and cat keep their source meaning (ChatGPT review 76ef2f03)', () => {
+  assert.equal(H.glmPlainText('Context from v1h:3 and v1c:1796860800000.'), 'Context from V1 history composite reading and V1 server composite reading.');
+  assert.equal(H.glmPlainText('cat:42 flags a listing.'), 'V1 catalyst classification flags a listing.');
+  assert.doesNotMatch(H.glmPlainText('cat:42 flags a listing.'), /news headline/);
+  assert.notEqual(H.glmRefLabel('v1h:3'), H.glmRefLabel('v1c:1'), 'v1h and v1c stay distinct');
+});
+
+test('glmPlainText: aligned_bullish and aligned_bearish get explicit neutral words; mixed and unavailable get no direction', () => {
+  const up = 'indicator agreement aligned up (the trend, MACD and momentum indicators all point up)';
+  const down = 'indicator agreement aligned down (the trend, MACD and momentum indicators all point down)';
+  assert.equal(H.glmPlainText('aligned_bullish/aligned_bullish agreement'), up + ' on both timeframes');
+  assert.equal(H.glmPlainText('aligned_bearish/aligned_bearish agreement'), down + ' on both timeframes');
+  assert.equal(H.glmPlainText('aligned_bullish/aligned_bearish agreement'),
+    up + ' on the first timeframe and aligned down (the trend, MACD and momentum indicators all point down) on the second');
+  assert.equal(H.glmPlainText('aligned_bearish/mixed agreement'),
+    down + ' on the first timeframe and mixed (the indicators do not all point the same way) on the second');
+  assert.equal(H.glmPlainText('Agreement: aligned_bullish.'), 'Agreement: aligned up (the trend, MACD and momentum indicators all point up).');
+  assert.equal(H.glmPlainText('Agreement: aligned_bearish.'), 'Agreement: aligned down (the trend, MACD and momentum indicators all point down).');
+  for (const s of ['aligned_bullish', 'aligned_bearish', 'aligned_bullish/aligned_bearish agreement']) assert.doesNotMatch(H.glmPlainText(s), /aligned_(bullish|bearish)/);
+  for (const s of ['mixed/unavailable agreement', 'unavailable/unavailable agreement', 'mixed/mixed agreement']) {
+    const o = H.glmPlainText(s); assert.doesNotMatch(o, /\bup\b|\bdown\b|bullish|bearish/i, s);
+  }
+  assert.equal(H.glmPlainText('unavailable/unavailable agreement'), 'indicator agreement not available on both timeframes');
+});
+
+test('glmWhyModel: plain text in the card, raw text kept for audit, duplicate limitations removed', () => {
+  const w = H.glmWhyModel({ direction: 'NO_SIGNAL', why: { status: 'completed', rationale: RAW_WHY, technical: RAW_TECH, uncertainty: 'high',
+    limitations: [RAW_TECH, RAW_TECH, '6 V1 sources were not ok at the cutoff', '', RAW_WHY] } });
+  assert.doesNotMatch(w.rationale, REF_LEFT);
+  assert.equal(w.limitations.length, 2, 'the repeated technical line and the copy of the rationale are dropped');
+  for (const l of w.limitations) { assert.doesNotMatch(l, REF_LEFT); assert.doesNotMatch(l, /\b\d{13}\b/); }
+  assert.match(w.limitations[1], /not working normally/);
+  assert.doesNotMatch(w.technical, REF_LEFT);
+  assert.equal(w.rawChanged, true);
+  assert.equal(w.raw.rationale, RAW_WHY);
+  assert.equal(w.raw.limitations.length, 4);
+  const html = H.glmWhyRawHtml(w);
+  assert.match(html, /<details/);
+  assert.ok(html.includes('chr:BTC_24h_2026-12-10T030056Z') && html.includes('tech:BTC:1d:1796860800000'), 'raw IDs present in the folded block');
+  const plain = H.glmWhyModel({ direction: 'NO_SIGNAL', why: { rationale: 'Plain text.', limitations: ['a'] } });
+  assert.equal(plain.rawChanged, false);
+  assert.equal(H.glmWhyRawHtml(plain), '');
+  assert.equal(H.glmWhyRawHtml(null), '');
+  const empty = H.glmWhyModel({ direction: 'NO_SIGNAL', why: { rationale: '   ', limitations: [] } });
+  assert.equal(empty.available, false);
+});
+
+test('glmWhyHtml: the main card shows no source ID; the IDs are only in the folded block', () => {
+  const w = H.glmWhyModel({ direction: 'NO_SIGNAL', why: { rationale: RAW_WHY, limitations: [RAW_TECH] } });
+  const html = glmWhyHtml(w);
+  const main = html.split('<details')[0];
+  assert.doesNotMatch(main, REF_LEFT);
+  assert.doesNotMatch(main, /\b\d{13}\b/);
+  assert.match(html, /data-glm-why-raw/);
 });
 
 // ---- QUI-12 PR-2: Sentiment V2 Overview (display only) ----
